@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Salepro POS Documentation" />
+  <title>Salepro POS Docs</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet">
+  <style>
+    body {
+      font-family: "Jost", sans-serif;
+      padding: 2rem;
+    }
+
+    h1,
+    h3,
+    h4 {
+      margin-top: 2rem;
+    }
+
+    pre {
+      background-color: #f5f5f5;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1 class="mb-4">🛍️ Salepro POS - Full Documentation</h1>
+
+    <p>Welcome to the official documentation for the <strong>Salepro POS App</strong>. This guide walks you through
+      backend setup, multi-platform configuration, and customization of your App.</p>
+
+
+    <h3>⚙️ 1. Flutter Environment Setup</h3>
+    <p>Before you start, ensure you have Flutter set up on your machine. Follow these steps:</p>
+    <ol>
+      <li>Install Flutter from the official website: <a href="https://flutter.dev/docs/get-started/install">Flutter
+          Install Guide</a></li>
+      <li>Ensure you have all necessary dependencies like Android Studio, Xcode (for macOS), and other tools required
+        for your platform.</li>
+      <li>Run the following command to check for any missing dependencies:
+        <pre><code>flutter doctor</code></pre>
+      </li>
+      <li>Make sure your IDE (VS Code/Android Studio) is set up with Flutter and Dart plugins.</li>
+      <li>Verify your setup by running:
+        <pre><code>flutter run</code></pre>
+      </li>
+    </ol>
+
+    <h3>🔔 2. OneSignal Setup (Android & iOS)</h3>
+    <p>To enable push notifications, follow these steps:</p>
+    <ol>
+      <li>Create a OneSignal account and set up an app for both Android and iOS. For setup details, visit the official
+        OneSignal documentation:
+        <a href="https://documentation.onesignal.com/docs">OneSignal Docs</a>
+      </li>
+      <li>Integrate Firebase for Android and upload the APNs key for iOS.</li>
+      <li>Add SDK to <code>pubspec.yaml</code>:
+        <pre><code>onesignal_flutter: ^5.3.0</code></pre>
+      </li>
+      <li>Initialize OneSignal in <code>main.dart</code>:
+        <pre><code>OneSignal.initialize("Your Onesignal App ID");</code></pre>
+      </li>
+      <li><strong>⚠️ Important:</strong> To change the OneSignal App ID, update the <code>onesignalAppID</code> directly
+        in
+        your <code>config.dart</code> under <code>AppConfig</code>.</li>
+      <li><strong>Android:</strong> Add App ID to <code>AndroidManifest.xml</code>, add required permissions, and
+        integrate
+        Firebase config.</li>
+      <li><strong>iOS:</strong> Enable push capabilities in Xcode and upload your APNs authentication key.</li>
+    </ol>
+
+
+    <p><strong>💡 Stuck or facing issues with setup?</strong> We offer full installation and configuration assistance
+      via AnyDesk or Google Meet for a one-time fee of <strong>USD $100</strong>. Reach out to our team to schedule
+      support.</p>
+
+    <h3>📱 3. Platform Setup</h3>
+
+    <h4>🤖 Android</h4>
+    <ul>
+      <li>Change package name manually or using rename tools</li>
+      <li>Replace icons in <code>android/app/src/main/res/</code> or use <a
+          href="https://pub.dev/packages/flutter_launcher_icons">flutter_launcher_icons</a></li>
+    </ul>
+
+    <h4>🍎 iOS</h4>
+    <ul>
+      <li>Update app icon in <code>ios/Runner/Assets.xcassets</code></li>
+      <li>Update bundle identifier in Xcode (General tab)</li>
+    </ul>
+
+    <h4>🌍 Web</h4>
+    <ul>
+      <li>Update <code>web/index.html</code>: meta tags, icons, manifest</li>
+      <li>Use <code>flutter build web --release</code> to generate assets with custom icons</li>
+      <li>
+        Make sure you change permissions to 755 for all image & animation files located in /assets/assets directory.
+      </li>
+    </ul>
+
+    <h4>🖥️ Desktop</h4>
+    <ul>
+      <li>Update app name and icons for Windows/macOS/Linux in respective runner folders</li>
+      <li>Use assets or platform-specific launchers to define icon</li>
+    </ul>
+
+    <h3>🎨 4. App Icon + Splash Screen Setup</h3>
+    <p>Configure your app icon for all platforms with the following <code>flutter_launcher_icons</code> section in your
+      <code>pubspec.yaml</code>:
+    </p>
+    <pre><code>flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/icons/icon.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/images/icons/icon.png"
+  windows:
+    generate: true
+    image_path: "assets/images/icons/icon.png"
+  macos:
+    generate: true
+    image_path: "assets/images/icons/icon.png"</code></pre>
+    <p>Then run:</p>
+    <pre><code>dart run flutter_launcher_icons</code></pre>
+
+    <p>Configure your app icon for all platforms with the following <code>flutter_native_splash</code> section in your
+      <code>pubspec.yaml</code>:
+    </p>
+    <pre><code>flutter_native_splash:
+  color: "#ffffff"
+  color_dark: "#000000"
+  image: "assets/images/icons/icon.png"
+  image_web: "assets/images/logos/logo-light.png"
+  image_dark_web: "assets/images/logos/logo-dark.png"</code></pre>
+    <p>Then run:</p>
+    <pre><code>dart run flutter_native_splash:create</code></pre>
+
+    <h3>🧩 5. Content and Configuration</h3>
+
+    <h4>⚙️ <code>lib/api/client.dart</code></h4>
+    <p>Core configuration file for connecting api.</p>
+    <ul>
+      <li><strong>serverUrl</strong> and <strong>defaultApiURL</strong> for connecting with the server.</li>
+      <li><strong>appKey</strong> for validating your api key. You can get it from General Settings of your Salepro Web
+        App.
+      </li>
+    </ul>
+
+    <h3>🎨 6. Theme & Appearance Customization</h3>
+    <ul>
+      <li><code>assets.dart</code> – Image and icon paths</li>
+      <li><code>colors.dart</code> – App color palette</li>
+      <li><code>config.dart</code> – CMS and logic-level configuration</li>
+      <li><code>hero_tags.dart</code> – Hero animations</li>
+      <li><code>spacing.dart</code> – 16pt spacing system</li>
+      <li><code>theme_appearance.dart</code>, <code>theme_colors.dart</code>, <code>theme_fonts.dart</code> – Theme
+        customizer settings.</li>
+    </ul>
+    <p>Remember to update logos for each themes in this piece of code:</p>
+    <pre><code>final Map<String, Map<String, String>> themeLogos = {
+  'blue': {
+    'light': "assets/images/logos/logo-blue.png",
+    'dark': "assets/images/logos/logo-light.png"
+  },
+  'indigo': {
+    'light': "assets/images/logos/logo-indigo.png",
+    'dark': "assets/images/logos/logo-light.png"
+  },
+  'red': {
+    'light': "assets/images/logos/logo-red.png",
+    'dark': "assets/images/logos/logo-light.png"
+  },
+  'orange': {
+    'light': "assets/images/logos/logo-orange.png",
+    'dark': "assets/images/logos/logo-light.png"
+  },
+  'green': {
+    'light': "assets/images/logos/logo-green.png",
+    'dark': "assets/images/logos/logo-light.png"
+  },
+};</code></pre>
+
+
+    <h4>🎯 Material Theme</h4>
+    <p>To modify the Flutter <code>ThemeData</code> like <code>primarySwatch</code>, navigate to the <code>themes</code>
+      directory.</p>
+
+    <h3>🛠️ 7. Customizing Themes, Images & Lottie Animations</h3>
+
+    <h4>🎨 Theme Customization</h4>
+    <ul>
+      <li>Modify <code>theme_colors.dart</code> to update app colors like primary, secondary, and background shades.
+      </li>
+      <li>Update <code>theme_fonts.dart</code> to switch fonts or change font weights and sizes.</li>
+      <li>Use <code>theme_appearance.dart</code> to enable or disable dark mode, switch themes dynamically, or toggle
+        font scaling.</li>
+      <li>In <code>themes/</code> folder, edit <code>ThemeData</code> values to further refine UI appearance.</li>
+    </ul>
+
+    <h4>🖼️ Updating Image Paths</h4>
+    <ul>
+      <li>All image and icon paths are defined in <code>assets.dart</code>.</li>
+      <li>To change an image, update the corresponding asset path:
+        <pre><code>// Example
+static const String nodata = 'assets/images/notfound.png';</code></pre>
+      </li>
+      <li>Replace the asset file in the <code>assets/images/</code> folder or update the path to point to a different
+        file.</li>
+    </ul>
+
+    <h4>🎞️ Updating Lottie Animations</h4>
+    <ul>
+      <li>Lottie animations are also managed in <code>assets.dart</code>.</li>
+      <li>To change an animation, update the asset path like:
+        <pre><code>// Example
+static const String loadingAnimation = 'assets/animations/loading.json';</code></pre>
+      </li>
+      <li>Ensure the new Lottie file is added in <code>assets/animations/</code> and listed in your
+        <code>pubspec.yaml</code>.
+      </li>
+    </ul>
+
+    <h4>📦 Remember to:</h4>
+    <ul>
+      <li>Run <code>flutter pub get</code> after modifying asset files or paths.</li>
+      <li>Rebuild the app to see the changes take effect.</li>
+    </ul>
+
+    <h3>🚀 Ready to Launch</h3>
+    <p>Once you've completed the setup steps above, you're ready to publish your cross-platform e-commerce app!</p>
+
+    <h3>💬 Need Help?</h3>
+    <p>Reach out via our support or submit issues on the project’s GitHub page.</p>
+    <p>Or let us take care of the full setup for you via AnyDesk or Google Meet – <strong>only $100</strong>! <a
+        href="mailto:support@lion-coders.com">Contact us</a>
+      to get started.</p>
+  </div>
+</body>
+
+</html>

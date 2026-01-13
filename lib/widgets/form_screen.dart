@@ -1,0 +1,137 @@
+/*
+  Author Name: Zarif Sadman
+  Company: ZS Software Studio
+  Website: https://zarifprogrammer.com/
+  File Name: form_screen
+*/
+
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:heroicons/heroicons.dart';
+import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
+import 'package:provider/provider.dart';
+import 'package:salepro/constants/colors.dart';
+import 'package:salepro/constants/spacing.dart';
+import 'package:salepro/providers/common_data_provider.dart';
+import 'package:salepro/screens/debug_screen.dart';
+import 'package:salepro/utils/get_theme_color.dart';
+import 'package:salepro/utils/is_dark.dart';
+import 'package:salepro/widgets/app_loader.dart';
+import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/form.dart';
+
+class FormScreen extends StatelessWidget {
+  const FormScreen({
+    super.key,
+    required this.title,
+    required this.onSubmit,
+    required this.children,
+    this.scaffoldKey,
+    this.padding,
+    this.onRefresh,
+    this.debugBar = false,
+  });
+
+  final String title;
+  final VoidCallback onSubmit;
+  final List<Widget> children;
+  final GlobalKey<ScaffoldState>? scaffoldKey;
+  final EdgeInsetsGeometry? padding;
+  final Future<void> Function()? onRefresh;
+  final bool debugBar;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppLoader(
+      child: Scaffold(
+        key: scaffoldKey,
+        appBar: AppBar(
+          title: Text(title),
+          actions: debugBar
+              ? [
+                  IconButton(
+                    icon: const Icon(Icons.bug_report),
+                    tooltip: 'Debug Console',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const DebugScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ]
+              : null,
+        ),
+        drawer: const AppDrawer(),
+        body: SizedBox(
+          width: double.infinity,
+          child: LiquidPullToRefresh(
+            color: useThemeMode(
+              context,
+              light: getThemeColor(context)?.shade400.withValues(alpha: 0.2),
+              dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+            ),
+            backgroundColor: useThemeMode(
+              context,
+              light: getThemeColor(context),
+              dark: getThemeColor(context)?.shade100,
+            ),
+            onRefresh: () async {
+              if (onRefresh != null) {
+                await onRefresh!();
+              }
+            },
+            child: Stack(
+              children: [
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: AppForm(
+                      onSubmit: onSubmit,
+                      padding: padding,
+                      children: children,
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: AnimatedContainer(
+                    duration: Duration(
+                      milliseconds: 500,
+                    ),
+                    color: context.watch<CommonDataProvider>().noInternet
+                        ? AppColors.roseSwatch
+                        : Colors.transparent,
+                    padding: EdgeInsets.only(
+                      bottom: AppSpacing.kDefaultPadding * 2,
+                    ),
+                    child: AppBanner(
+                      title: "It seems like you are currently in Offline...",
+                      color: AppColors.roseSwatch,
+                      show: context.watch<CommonDataProvider>().noInternet,
+                      right: SizedBox(
+                        height: AppSpacing.kDefaultPadding,
+                        child: HeroIcon(
+                          HeroIcons.exclamationTriangle,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ).animate().fade(
+              duration: Duration(
+                seconds: 1,
+              ),
+              curve: Curves.easeInOutExpo,
+            ),
+      ),
+    );
+  }
+}
