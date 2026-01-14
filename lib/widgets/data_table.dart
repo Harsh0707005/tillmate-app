@@ -182,12 +182,21 @@ class _DataTableScreenState extends State<DataTableScreen> {
       final startDateStr = '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
       final endDateStr = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
       
+      // Set default order column based on endpoint
+      String defaultOrderColumn = '1'; // Default for sales/purchases (date column)
+      String defaultOrderDir = 'desc';
+      
+      if (baseUrlPart.contains('product-data')) {
+        defaultOrderColumn = '2'; // Products default to column 2 (name)
+        defaultOrderDir = 'asc';
+      }
+      
       postBody = {
         'draw': page.toString(),
         'start': start.toString(),
         'length': length.toString(),
-        'order[0][column]': '1', // Default order column (date column)
-        'order[0][dir]': 'desc', // Default order direction
+        'order[0][column]': defaultOrderColumn,
+        'order[0][dir]': defaultOrderDir,
         'starting_date': startDateStr, // Last 30 days
         'ending_date': endDateStr, // Today
         'warehouse_id': '0', // All warehouses
@@ -203,6 +212,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
       } else if (baseUrlPart.contains('purchase-data')) {
         postBody!['purchase_status'] = '';
         postBody!['payment_status'] = '';
+      } else if (baseUrlPart.contains('product-data')) {
+        // warehouse_id already set above, but ensure it's there
+        postBody!['warehouse_id'] = '0'; // All warehouses
+        // all_permission will be added by the API controller if missing
       }
       
       debugPrint('[MOBILE APP] DataTableScreen: Using POST for DataTables endpoint');
@@ -379,13 +392,43 @@ class _DataTableScreenState extends State<DataTableScreen> {
              
              _initEnabledColumns(); // Generate columns if needed
           } else {
-             // For subsequent pages, replace data (pagination, not infinite scroll)
+             // For subsequent pages, preserve metadata from page 1 and only update rows/data
+             // This ensures columns, title, add_url, etc. are preserved
+             final preservedMetadata = <String, dynamic>{};
+             if (jsonData != null) {
+               // Preserve important metadata fields
+               final metadataKeys = ['columns', 'title', 'add_url', 'import_url', 'view', 'totals', 'totals_style', 'row_height', 'debug_bar'];
+               for (var key in metadataKeys) {
+                 if (jsonData!.containsKey(key)) {
+                   preservedMetadata[key] = jsonData![key];
+                 }
+               }
+               // Also preserve enabledColumns state
+               if (enabledColumns != null) {
+                 preservedMetadata['_enabledColumns'] = enabledColumns;
+               }
+             }
+             
+             // Replace jsonData with new response
              jsonData = decoded;
              _applyPaginationMeta(jsonData!, page);
              
              // AUTO-TRANSFORM: If 'rows' is missing but 'data' exists, convert it
              if (jsonData != null && jsonData!['rows'] == null && jsonData!['data'] != null && jsonData!['data'] is List) {
                jsonData!['rows'] = jsonData!['data'];
+             }
+             
+             // Restore preserved metadata (only if not present in new response)
+             for (var entry in preservedMetadata.entries) {
+               if (entry.key == '_enabledColumns') {
+                 // Restore enabledColumns separately
+                 if (enabledColumns == null && entry.value is List<bool>) {
+                   enabledColumns = List<bool>.from(entry.value as List);
+                 }
+               } else if (!jsonData!.containsKey(entry.key) || jsonData![entry.key] == null) {
+                 // Only restore if missing or null in new response
+                 jsonData![entry.key] = entry.value;
+               }
              }
              
              debugPrint('[MOBILE APP] DataTableScreen: Loaded page $page - ${jsonData!['rows'] is List ? (jsonData!['rows'] as List).length : 0} rows');
