@@ -51,22 +51,94 @@ class _DataTableScreenState extends State<DataTableScreen> {
   Map<String, dynamic>? jsonData;
   List<bool>? enabledColumns;
   bool isLoading = true;
+  bool isListView = true; // Default to ListView for better mobile experience
+  
+  // Pagination
+  int _currentPage = 1;
+  bool _isInfiniteLoading = false;
+  bool _hasMoreData = true;
+  int? _lastPage;
+  final ScrollController _scrollController = ScrollController();
+  final int _perPage = 10; // API uses 10 per page by default (DataTables length)
 
   @override
   void initState() {
     super.initState();
+    debugPrint('[MOBILE APP] DataTableScreen: initState called - apiUrl=${widget.apiUrl}, title=${widget.title}');
     fetchData();
+  }
+
+  Widget _buildPaginationBar() {
+    final bool canGoPrev = _currentPage > 1 && !_isInfiniteLoading && !isLoading;
+    final bool canGoNext = _hasMoreData && !_isInfiniteLoading && !isLoading;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.kDefaultPadding,
+        vertical: AppSpacing.kDefaultPadding,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          ElevatedButton(
+            onPressed: canGoPrev
+                ? () => fetchData(page: _currentPage - 1, repeat: true)
+                : null,
+            child: const Text('Previous'),
+          ),
+          Row(
+            children: [
+              Text(
+                  _lastPage != null
+                      ? 'Page $_currentPage / $_lastPage'
+                      : 'Page $_currentPage',
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              const SizedBox(width: AppSpacing.kDefaultPadding),
+              if (_isInfiniteLoading)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+            ],
+          ),
+          ElevatedButton(
+            onPressed: canGoNext
+                ? () => fetchData(page: _currentPage + 1, repeat: true)
+                : null,
+            child: const Text('Next'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   void dispose() {
+    _scrollController.dispose();
     super.dispose();
   }
 
-  Future<void> fetchData({bool repeat = false}) async {
-    setState(() {
-      isLoading = true;
-    });
+  Future<void> fetchData({bool repeat = false, int page = 1}) async {
+    debugPrint('[MOBILE APP] DataTableScreen: fetchData called - apiUrl=${widget.apiUrl}, title=${widget.title}, repeat=$repeat, page=$page');
+    
+    // Prevent loading the same page multiple times (only block if requesting the exact same page)
+    if (page == _currentPage && _isInfiniteLoading) {
+      debugPrint('[MOBILE APP] DataTableScreen: Skipping duplicate page load - currentPage: $_currentPage, requestedPage: $page');
+      return;
+    }
+    
+    if (page == 1) {
+      setState(() {
+        isLoading = true;
+        _currentPage = 1;
+        _hasMoreData = true;
+      });
+    } else {
+      setState(() {
+        _isInfiniteLoading = true;
+      });
+    }
 
     context.read<CommonDataProvider>().getData();
 
@@ -76,22 +148,45 @@ class _DataTableScreenState extends State<DataTableScreen> {
     String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
     String token = prefs.getString(AppKeys.loginKey) ?? "";
 
-    final url =
-        "$serverUrl${widget.apiUrl.split('?')[0]}?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}";
+    String baseUrlPart = widget.apiUrl.split('?')[0];
+    if (baseUrlPart.startsWith('/api/')) {
+      baseUrlPart = baseUrlPart.substring(4); // Remove "/api"
+    } else if (baseUrlPart.startsWith('api/')) {
+      baseUrlPart = baseUrlPart.substring(3); // Remove "api"
+    }
+    
+    String url =
+        "$serverUrl$baseUrlPart?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}";
+        
+    // Append pagination parameters in DataTables format (start, length)
+    // DataTables uses 0-based start: page 1 = start 0, page 2 = start 10, etc.
+    final start = (page - 1) * _perPage;
+    final length = _perPage;
+    
+    if (url.contains('?')) {
+      url += "&start=$start&length=$length&draw=$page";
+    } else {
+      url += "?start=$start&length=$length&draw=$page";
+    }
+
+    debugPrint('[MOBILE APP] DataTableScreen: Request URL = $url');
+    debugPrint('[MOBILE APP] DataTableScreen: Bearer token present = ${token.isNotEmpty ? "yes (${token.substring(0, 20)}...)" : "no"}');
+    debugPrint('[MOBILE APP] DataTableScreen: Setup token present = ${spToken.isNotEmpty ? "yes (${spToken.substring(0, 15)}...)" : "no"}');
 
     String? logId;
     final startTime = DateTime.now();
 
     try {
-      if (!repeat &&
-          prefs.getString(widget.apiUrl) != null &&
-          prefs.getString(widget.apiUrl)!.isNotEmpty) {
-        jsonData = jsonDecode(prefs.getString(widget.apiUrl)!);
-        _initEnabledColumns();
-        setState(() {
-          isLoading = false;
-        });
-      }
+      // CACHE DISABLED - Always fetch fresh data
+      // if (!repeat &&
+      //     prefs.getString(widget.apiUrl) != null &&
+      //     prefs.getString(widget.apiUrl)!.isNotEmpty) {
+      //   jsonData = jsonDecode(prefs.getString(widget.apiUrl)!);
+      //   _initEnabledColumns();
+      //   setState(() {
+      //     isLoading = false;
+      //   });
+      // }
 
       // Log request
       if (mounted) {
@@ -105,6 +200,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
         );
       }
 
+      debugPrint('[MOBILE APP] DataTableScreen: Making GET request to $url');
+      
       final response = await http.get(
         Uri.parse(url),
         headers: {
@@ -112,6 +209,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
           'Accept': 'application/json'
         },
       );
+
+      debugPrint('[MOBILE APP] DataTableScreen: Response status = ${response.statusCode}');
+      debugPrint('[MOBILE APP] DataTableScreen: Response body length = ${response.body.length}');
+      debugPrint('[MOBILE APP] DataTableScreen: Response body preview = ${response.body.length > 200 ? response.body.substring(0, 200) + "..." : response.body}');
 
       final duration = DateTime.now().difference(startTime);
 
@@ -129,16 +230,123 @@ class _DataTableScreenState extends State<DataTableScreen> {
       await context.read<CommonDataProvider>().checkInternet();
 
       if (response.statusCode == 200) {
-        prefs.setString(widget.apiUrl, response.body);
-        jsonData = jsonDecode(response.body);
+        // CACHE DISABLED - Don't save response to cache
+        // prefs.setString(widget.apiUrl, response.body);
+        
+        try {
+          final decoded = jsonDecode(response.body);
 
-        _initEnabledColumns();
-        setState(() {});
+          // Helper to update pagination meta from API (DataTables format)
+          void _applyPaginationMeta(Map<String, dynamic> data, int requestedPage) {
+            // Try Laravel pagination format first
+            final currentPage = data['current_page'];
+            final lastPage = data['last_page'];
+            final nextPageUrl = data['next_page_url'];
+
+            if (currentPage is int && lastPage is int) {
+              // Laravel pagination format
+              _currentPage = currentPage;
+              _lastPage = lastPage;
+              _hasMoreData = currentPage < lastPage;
+              debugPrint('[MOBILE APP] DataTableScreen: Using Laravel pagination - page $currentPage/$lastPage');
+            } else {
+              // DataTables format - use recordsTotal and recordsFiltered
+              final recordsTotal = data['recordsTotal'] ?? data['records_total'];
+              final recordsFiltered = data['recordsFiltered'] ?? data['records_filtered'];
+              
+              if (recordsTotal != null) {
+                final totalRecords = recordsTotal is int ? recordsTotal : int.tryParse(recordsTotal.toString()) ?? 0;
+                
+                // Calculate last page: ceil(totalRecords / perPage)
+                _lastPage = (totalRecords / _perPage).ceil();
+                if (_lastPage == 0) _lastPage = 1; // At least page 1
+                
+                _currentPage = requestedPage;
+                _hasMoreData = requestedPage < (_lastPage ?? requestedPage);
+                
+                debugPrint('[MOBILE APP] DataTableScreen: Using DataTables pagination - recordsTotal: $totalRecords, perPage: $_perPage, page $requestedPage/$_lastPage, hasMore: $_hasMoreData');
+              } else {
+                // Fallback: use row count
+                _currentPage = requestedPage;
+                final rowsInResponse = data['rows'] is List ? (data['rows'] as List).length : 
+                                      (data['data'] is List ? (data['data'] as List).length : 0);
+                if (rowsInResponse < _perPage) {
+                  _hasMoreData = false;
+                  _lastPage = requestedPage;
+                } else {
+                  // Can't determine last page without recordsTotal, assume there might be more
+                  _hasMoreData = true;
+                }
+                debugPrint('[MOBILE APP] DataTableScreen: Using fallback pagination - page $requestedPage, rows: $rowsInResponse, hasMore: $_hasMoreData');
+              }
+            }
+          }
+
+          if (page == 1) {
+            jsonData = decoded;
+            _applyPaginationMeta(jsonData!, page);
+            
+            // AUTO-TRANSFORM: If 'rows' is missing but 'data' exists, convert it
+            // (Same logic as before, but ensuring we handle it for page 1)
+             if (jsonData != null && jsonData!['rows'] == null && jsonData!['data'] != null && jsonData!['data'] is List) {
+               jsonData!['rows'] = jsonData!['data'];
+             }
+             
+             _initEnabledColumns(); // Generate columns if needed
+          } else {
+             // For subsequent pages, replace data (pagination, not infinite scroll)
+             jsonData = decoded;
+             _applyPaginationMeta(jsonData!, page);
+             
+             // AUTO-TRANSFORM: If 'rows' is missing but 'data' exists, convert it
+             if (jsonData != null && jsonData!['rows'] == null && jsonData!['data'] != null && jsonData!['data'] is List) {
+               jsonData!['rows'] = jsonData!['data'];
+             }
+             
+             debugPrint('[MOBILE APP] DataTableScreen: Loaded page $page - ${jsonData!['rows'] is List ? (jsonData!['rows'] as List).length : 0} rows');
+          }
+
+          // Same helper logic for columns if they were missing in page 1 response (already handled in _initEnabledColumns if jsonData had rows)
+           if (page == 1 && jsonData != null && jsonData!['rows'] != null && jsonData!['columns'] == null) {
+             // ... existing column generation logic for page 1 ...
+              List<dynamic> dataList = jsonData!['rows'];
+              if (jsonData!['columns'] == null && dataList.isNotEmpty && dataList.first is Map) {
+                Map<String, dynamic> firstRow = dataList.first;
+                jsonData!['columns'] = firstRow.keys
+                  .where((key) => !['sale', 'purchase', 'return', 'options'].contains(key))
+                  .map((key) => {
+                    'name': key,
+                    'field': key,
+                    'label': key.replaceAll('_', ' ').toUpperCase(),
+                    'type': (key.contains('status') || key.contains('customer')) ? 'html' : 'text',
+                  }).toList();
+              }
+              _initEnabledColumns();
+           }
+
+          setState(() {
+            isLoading = false;
+            _isInfiniteLoading = false;
+          });
+        } catch (e) {
+          debugPrint('[MOBILE APP] DataTableScreen: JSON parse error = $e');
+          setState(() {
+            isLoading = false;
+            _isInfiniteLoading = false;
+          });
+        }
       } else {
+        debugPrint('[MOBILE APP] DataTableScreen: Error response status = ${response.statusCode}');
+        debugPrint('[MOBILE APP] DataTableScreen: Error response body = ${response.body}');
         Message message = Message.fromJson(jsonDecode(response.body));
         showSnackBar(message.message, context, type: "error");
+        setState(() {
+          isLoading = false;
+          _isInfiniteLoading = false;
+        });
       }
     } on SocketException catch (e) {
+      debugPrint('[MOBILE APP] DataTableScreen: SocketException = ${e.message}');
       // Log error
       if (mounted && logId != null) {
         context.read<DebugProvider>().logResponse(
@@ -148,8 +356,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
             );
       }
       prefs.setString(AppKeys.noInternetKey, "true");
-      await context.read<CommonDataProvider>().checkInternet();
-    } catch (e) {
+      setState(() {
+        isLoading = false;
+        _isInfiniteLoading = false;
+      });
+    } catch (e, stackTrace) {
+      debugPrint('[MOBILE APP] DataTableScreen: Unexpected error = $e');
+      debugPrint('[MOBILE APP] DataTableScreen: Stack trace = $stackTrace');
       // Log error
       if (mounted && logId != null) {
         context.read<DebugProvider>().logResponse(
@@ -158,12 +371,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
               duration: DateTime.now().difference(startTime),
             );
       }
+      await context.read<CommonDataProvider>().checkInternet();
       showSnackBar("Something went wrong...", context, type: "error");
+      setState(() {
+        isLoading = false;
+        _isInfiniteLoading = false;
+      });
     }
-
-    setState(() {
-      isLoading = false;
-    });
   }
 
   void _initEnabledColumns() {
@@ -291,6 +505,518 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  Widget _buildListView(ScrollController controller) {
+    final rows = jsonData!['rows'] as List;
+    final columns = jsonData!['columns'] as List;
+
+    return ListView.builder(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      itemCount: rows.length + 1, // extra slot for pagination bar
+      itemBuilder: (context, index) {
+        if (index == rows.length) {
+          return _buildPaginationBar();
+        }
+        final row = rows[index];
+        final id = row['id'] ?? index;
+        
+        // Find reference column or use ID
+        String title = "Item #$id";
+        String subtitle = "";
+        
+        // Try to find a good title (reference_no, name, date)
+        final titleKeys = ['reference_no', 'name', 'date', 'reference'];
+        for (var key in titleKeys) {
+          if (row[key] != null && row[key].toString().isNotEmpty) {
+            title = stripTags(row[key].toString());
+            break;
+          }
+        }
+
+        // Try to find a good subtitle
+        final subtitleKeys = ['customer', 'biller', 'supplier', 'category'];
+        for (var key in subtitleKeys) {
+          if (row[key] != null && row[key].toString().isNotEmpty) {
+            subtitle = stripTags(row[key].toString());
+            break;
+          }
+        }
+
+        return Card(
+          margin: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.kDefaultPadding,
+            vertical: AppSpacing.kDefaultPadding * 0.5,
+          ),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: ExpansionTile(
+            title: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
+            leading: CircleAvatar(
+              backgroundColor: getThemeColor(context)?.shade100,
+              child: Icon(
+                Icons.receipt_long,
+                color: getThemeColor(context)?.shade900,
+              ),
+            ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                child: Column(
+                  children: [
+                    ...columns.where((col) {
+                      final name = col is Map ? col['name'] : col.toString();
+                      return !['id', 'options', 'sale', 'purchase', 'return'].contains(name);
+                    }).map((col) {
+                      final name = col is Map ? col['name'] : col.toString();
+                      final label = col is Map ? (col['label'] ?? name) : name;
+                      final value = row[name];
+                      
+                      if (value == null || value.toString().isEmpty) return const SizedBox.shrink();
+                      
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              label.toString().replaceAll('_', ' ').toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade600,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                stripTags(value.toString()),
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                    const Divider(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.more_vert, color: Colors.black87),
+                          onPressed: () => _showActionsBottomSheet(id),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String stripTags(String html) {
+    return html.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ' ').trim();
+  }
+
+  /// Slide-up detail view for a row
+  void _showViewBottomSheet(dynamic rowId) {
+    if (jsonData == null || jsonData!['rows'] == null) return;
+
+    final rows = jsonData!['rows'] as List;
+    Map<String, dynamic>? row;
+    for (final r in rows) {
+      if (r is Map && r['id'] == rowId) {
+        row = Map<String, dynamic>.from(r);
+        break;
+      }
+    }
+    if (row == null) {
+      showSnackBar('Unable to load details', context, type: 'error');
+      return;
+    }
+
+    final cols = jsonData!['columns'] as List;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return DraggableScrollableSheet(
+          expand: false,
+          maxChildSize: 0.9,
+          initialChildSize: 0.7,
+          minChildSize: 0.4,
+          builder: (_, scrollController) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          jsonData?['title'] ?? widget.title,
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(ctx),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Expanded(
+                      child: ListView.builder(
+                        controller: scrollController,
+                        itemCount: cols.length,
+                        itemBuilder: (_, index) {
+                          final col = cols[index];
+                          final name = col is Map ? col['name'] : col.toString();
+                          if (name == 'options' || name == 'sale' || name == 'purchase' || name == 'return') {
+                            return const SizedBox.shrink();
+                          }
+                          final label = col is Map ? (col['label'] ?? name) : name;
+                          final value = row?[name];
+                          if (value == null || value.toString().isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return Container(
+                            margin: const EdgeInsets.symmetric(vertical: 6),
+                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: useThemeMode(context,
+                                  light: Colors.grey.shade100, dark: Colors.grey.shade900),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Expanded(
+                                  flex: 2,
+                                  child: Text(
+                                    label.toString().toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  flex: 3,
+                                  child: Text(
+                                    stripTags(value.toString()),
+                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  /// Slide-up action sheet for a row (View / Edit / Delete)
+  void _showActionsBottomSheet(dynamic rowId) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.visibility, color: Colors.black87),
+                  title: const Text('View'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _showViewBottomSheet(rowId);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.edit, color: Colors.blue),
+                  title: const Text('Edit'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _handleOnTap(rowId);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.delete, color: Colors.red),
+                  title: const Text('Delete'),
+                  onTap: () async {
+                    Navigator.pop(ctx);
+                    // Build delete URL: sales/{id} (matching web implementation)
+                    String deleteBase = widget.apiUrl.split('?')[0];
+                    if (deleteBase.startsWith('/api/')) {
+                      deleteBase = deleteBase.substring(4);
+                    } else if (deleteBase.startsWith('api/')) {
+                      deleteBase = deleteBase.substring(3);
+                    }
+                    // Remove trailing slash if present
+                    if (deleteBase.endsWith('/')) {
+                      deleteBase = deleteBase.substring(0, deleteBase.length - 1);
+                    }
+                    final deleteUrl = '$deleteBase/$rowId';
+                    await _showDeleteDialog(context, deleteUrl);
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _handleOnTap(dynamic rowId) {
+    // Re-use logic from SortableTable onTap in DataTableScreen
+    // Copying the logic from line 766 onwards
+    
+    // First, check if jsonData has a 'view' object
+    if (jsonData!['view'] != null && jsonData!['view'] is Map) {
+      final viewAction = jsonData!['view'] as Map<String, dynamic>;
+      final apiUrlValue = viewAction['api_url'];
+      final typeValue = viewAction['type'];
+
+      if (apiUrlValue != null && typeValue != null) {
+        final row = (jsonData!['rows'] as List).firstWhere(
+          (r) => r['id'] == rowId,
+          orElse: () => null,
+        );
+
+        if (row != null) {
+          String apiUrl = apiUrlValue.toString();
+          final regex = RegExp(r'\{([a-zA-Z0-9_]+)\}');
+          apiUrl = apiUrl.replaceAllMapped(regex, (match) {
+            String fieldName = match.group(1)!;
+            return row[fieldName]?.toString() ?? match.group(0)!;
+          });
+
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => getNavScreen(
+                context,
+                NavLink(
+                  title: "",
+                  group: false,
+                  apiUrl: apiUrl,
+                  type: typeValue.toString(),
+                ),
+              ),
+            ),
+          ).then((_) => fetchData(repeat: true));
+        }
+        return;
+      }
+    }
+
+    // Fallback to edit action search
+    Map<String, dynamic>? editAction;
+    for (var column in jsonData!['columns']) {
+      if (column is Map<String, dynamic> &&
+          column['type'] == 'row' &&
+          column['children'] != null) {
+        for (var child in column['children']) {
+          if (child is Map<String, dynamic> &&
+              child['type'] == 'action' &&
+              child['icon'] == 'edit' &&
+              child['action'] != null &&
+              child['action'] is Map) {
+            editAction = child['action'] as Map<String, dynamic>;
+            break;
+          }
+        }
+        if (editAction != null) break;
+      }
+    }
+
+    if (editAction != null) {
+      final apiUrlValue = editAction['api_url'];
+      final typeValue = editAction['type'];
+
+      if (apiUrlValue != null && typeValue != null) {
+        final row = (jsonData!['rows'] as List).firstWhere(
+          (r) => r['id'] == rowId,
+          orElse: () => null,
+        );
+
+        if (row != null) {
+          String apiUrl = apiUrlValue.toString();
+          final regex = RegExp(r'\{([a-zA-Z0-9_]+)\}');
+          apiUrl = apiUrl.replaceAllMapped(regex, (match) {
+            String fieldName = match.group(1)!;
+            return row[fieldName]?.toString() ?? match.group(0)!;
+          });
+
+          // Check if this should be opened in a bottom sheet
+          // For sales edit, we want a slide up drawer modal
+          if (typeValue.toString().toLowerCase() == 'form' || 
+              widget.apiUrl.toLowerCase().contains('sale')) {
+            // Clean apiUrl before passing to DynamicFormScreen
+            String cleanEditApiUrl = apiUrl;
+            if (cleanEditApiUrl.startsWith('/api/')) {
+              cleanEditApiUrl = cleanEditApiUrl.substring(4);
+            } else if (cleanEditApiUrl.startsWith('api/')) {
+              cleanEditApiUrl = cleanEditApiUrl.substring(3);
+            }
+
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              backgroundColor: Colors.transparent,
+              builder: (ctx) => Container(
+                height: MediaQuery.of(context).size.height * 0.9,
+                decoration: BoxDecoration(
+                  color: useThemeMode(context,
+                      light: AppColors.white, dark: AppColors.slateSwatch),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.only(top: 10, bottom: 5),
+                      width: 40,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    Expanded(
+                      child: DynamicFormScreen(
+                        apiUrl: cleanEditApiUrl,
+                        title: "Edit " + (jsonData?['title'] ?? widget.title),
+                        isModal: true,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ).then((_) => fetchData(repeat: true));
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => getNavScreen(
+                  context,
+                  NavLink(
+                    title: "",
+                    group: false,
+                    apiUrl: apiUrl,
+                    type: typeValue.toString(),
+                  ),
+                ),
+              ),
+            ).then((_) => fetchData(repeat: true));
+          }
+        }
+      }
+    }
+
+    if (editAction == null) {
+      final row = (jsonData!['rows'] as List).firstWhere(
+        (r) => r['id'] == rowId,
+        orElse: () => null,
+      );
+      if (row != null) {
+        // Build the edit URL: if widget.apiUrl is '/api/sales', make it '/sales/{id}'
+        String fallbackBase = widget.apiUrl.split('?')[0];
+        if (fallbackBase.startsWith('/api/')) {
+          fallbackBase = fallbackBase.substring(4);
+        } else if (fallbackBase.startsWith('api/')) {
+          fallbackBase = fallbackBase.substring(3);
+        }
+        final fallbackApiUrl = '$fallbackBase/$rowId';
+
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          backgroundColor: Colors.transparent,
+          builder: (ctx) => Container(
+            height: MediaQuery.of(context).size.height * 0.9,
+            decoration: BoxDecoration(
+              color: useThemeMode(context,
+                  light: AppColors.white, dark: AppColors.slateSwatch),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.only(top: 10, bottom: 5),
+                  width: 40,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                Expanded(
+                  child: DynamicFormScreen(
+                    apiUrl: fallbackApiUrl,
+                    title: "Edit " + (jsonData?['title'] ?? widget.title),
+                    isModal: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ).then((_) => fetchData(repeat: true));
+      }
+    }
+  }
+
   Future<void> deleteItem(String deleteUrl) async {
     final prefs = await SharedPreferences.getInstance();
     String serverUrl =
@@ -302,7 +1028,20 @@ class _DataTableScreenState extends State<DataTableScreen> {
     final startTime = DateTime.now();
 
     try {
-      final url = "$serverUrl$deleteUrl?token=$spToken";
+      // Clean URL: remove /api/ prefix if present
+      String cleanApiUrl = deleteUrl;
+      if (cleanApiUrl.startsWith('/api/')) {
+        cleanApiUrl = cleanApiUrl.substring(4);
+      } else if (cleanApiUrl.startsWith('api/')) {
+        cleanApiUrl = cleanApiUrl.substring(3);
+      }
+      
+      // Ensure URL starts with / for proper path construction
+      if (!cleanApiUrl.startsWith('/')) {
+        cleanApiUrl = '/$cleanApiUrl';
+      }
+      
+      final url = "$serverUrl$cleanApiUrl?token=$spToken";
 
       // Log DELETE request
       if (mounted) {
@@ -334,13 +1073,35 @@ class _DataTableScreenState extends State<DataTableScreen> {
             );
       }
 
-      if (response.statusCode == 200) {
-        Message message = Message.fromJson(jsonDecode(response.body));
-        showSnackBar(message.message, context, type: "success");
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        // Try to parse JSON response, but handle plain text or redirect responses
+        try {
+          final responseData = jsonDecode(response.body);
+          if (responseData is Map && responseData.containsKey('message')) {
+            showSnackBar(responseData['message'], context, type: "success");
+          } else if (responseData is Map && responseData.containsKey('success')) {
+            final message = responseData['message'] ?? 'Sale deleted successfully';
+            showSnackBar(message, context, type: "success");
+          } else {
+            // Default success message matching web: "Sale deleted successfully" or "Draft deleted successfully"
+            showSnackBar('Sale deleted successfully', context, type: "success");
+          }
+        } catch (e) {
+          // If response is not JSON (might be redirect or plain text), use default message
+          showSnackBar('Sale deleted successfully', context, type: "success");
+        }
         await fetchData(repeat: true);
       } else {
-        Message message = Message.fromJson(jsonDecode(response.body));
-        showSnackBar(message.message, context, type: "error");
+        // Handle error response
+        try {
+          final responseData = jsonDecode(response.body);
+          final errorMessage = responseData['message'] ?? 
+                              responseData['error'] ?? 
+                              'Failed to delete sale';
+          showSnackBar(errorMessage, context, type: "error");
+        } catch (e) {
+          showSnackBar('Failed to delete sale', context, type: "error");
+        }
       }
     } on SocketException catch (e) {
       // Log error
@@ -362,25 +1123,26 @@ class _DataTableScreenState extends State<DataTableScreen> {
               duration: DateTime.now().difference(startTime),
             );
       }
-      showSnackBar("An error occurred while deleting", context, type: "error");
+      showSnackBar("An error occurred while deleting: ${e.toString()}", context, type: "error");
     }
   }
 
   Future<void> _showDeleteDialog(BuildContext context, String deleteUrl) async {
+    // Match web confirmation message: "Are you sure want to delete?"
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text("Confirm Delete"),
-          content: Text("Are you sure you want to delete this item?"),
+          title: const Text("Confirm Delete"),
+          content: const Text("Are you sure want to delete?"),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false), // Cancel
-              child: Text("Cancel"),
+              child: const Text("Cancel"),
             ),
             TextButton(
               onPressed: () => Navigator.of(context).pop(true), // Confirm
-              child: Text("Delete", style: TextStyle(color: Colors.red)),
+              child: const Text("Delete", style: TextStyle(color: Colors.red)),
             ),
           ],
         );
@@ -585,6 +1347,20 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   curve: Curves.easeInOut,
                 ),
           IconButton(
+            icon: Icon(isListView ? Icons.table_chart : Icons.list),
+            onPressed: () {
+              setState(() {
+                isListView = !isListView;
+              });
+            },
+            tooltip: isListView ? "Switch to Table View" : "Switch to List View",
+          ).animate().slideX(
+                begin: 1.0,
+                end: 0.0,
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeInOut,
+              ),
+          IconButton(
             icon: const Icon(FontAwesomeIcons.eye),
             onPressed: () {
               _showModal(context);
@@ -622,20 +1398,20 @@ class _DataTableScreenState extends State<DataTableScreen> {
       body: AppLoader(
         isSyncing: isLoading,
         isForm: false,
-        child: LiquidPullToRefresh(
-          color: useThemeMode(
-            context,
-            light: getThemeColor(context)?.shade400.withValues(alpha: 0.2),
-            dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
-          ),
-          backgroundColor: useThemeMode(
-            context,
-            light: getThemeColor(context),
-            dark: getThemeColor(context)?.shade100,
-          ),
-          onRefresh: () => fetchData(repeat: true),
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+        includeScrollView: false,
+        child: Expanded(
+          child: LiquidPullToRefresh(
+            color: useThemeMode(
+              context,
+              light: getThemeColor(context)?.shade400.withValues(alpha: 0.2),
+              dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+            ),
+            backgroundColor: useThemeMode(
+              context,
+              light: getThemeColor(context),
+              dark: getThemeColor(context)?.shade100,
+            ),
+            onRefresh: () => fetchData(repeat: true),
             child: jsonData == null
                 ? Center(
                     child: CircularProgressIndicator.adaptive(),
@@ -643,7 +1419,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 : jsonData!['rows'] == null ||
                         jsonData!['columns'] == null ||
                         (jsonData!['rows'] as List).isEmpty
-                    ? Container(
+                    ? SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Container(
                         padding: const EdgeInsets.symmetric(
                           vertical: AppSpacing.kDefaultPadding * 5,
                         ),
@@ -681,160 +1459,50 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             .scaleX(begin: 1.0, end: 1.1, duration: 600.ms)
                             .then(delay: 200.ms)
                             .scaleX(begin: 1.0, end: 1 / 1.1),
-                      )
-                    : SizedBox(
-                        width: getScreenSize(context, type: "width"),
-                        height: getScreenSize(context),
-                        child: AppTableScroller(
-                          controller: ScrollController(),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SortableTable(
-                                rows: jsonData!['rows'],
-                                columns: jsonData!['columns'],
-                                enabledColumns: enabledColumns,
-                                dataRowHeight:
-                                    jsonData!['row_height']?.toDouble() ?? 56.0,
-                                onTap: (rowId) {
-                                  // First, check if jsonData has a 'view' object
-                                  if (jsonData!['view'] != null &&
-                                      jsonData!['view'] is Map) {
-                                    final viewAction = jsonData!['view']
-                                        as Map<String, dynamic>;
-                                    final apiUrlValue = viewAction['api_url'];
-                                    final typeValue = viewAction['type'];
+                      ))
+                        : isListView 
+                          ? _buildListView(_scrollController) 
+                          : Column(
+                              children: [
+                                Expanded(
+                                  child: AppTableScroller(
+                                    controller: _scrollController,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.max,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        SortableTable(
+                                          rows: jsonData!['rows'],
+                                          columns: jsonData!['columns'],
+                                          enabledColumns: enabledColumns,
+                                          dataRowHeight:
+                                              jsonData!['row_height']?.toDouble() ?? 56.0,
+                                          onTap: (rowId) {
+                                            _handleOnTap(rowId);
+                                          },
+                                          onDelete: (apiUrl) async {
+                                            await _showDeleteDialog(context, apiUrl);
+                                          },
+                                        ),
+                                        
+                                        // Totals Section
+                                        if (jsonData!['totals'] != null &&
+                                            (jsonData!['totals'] as List).isNotEmpty)
+                                          _buildTotalsSection(),
 
-                                    if (apiUrlValue != null &&
-                                        typeValue != null) {
-                                      // Get the row data for placeholder replacement
-                                      final row = jsonData!['rows'].firstWhere(
-                                        (r) => r['id'] == rowId,
-                                        orElse: () => null,
-                                      );
-
-                                      if (row != null) {
-                                        // Replace placeholders in URL with row data
-                                        String apiUrl = apiUrlValue.toString();
-                                        final regex =
-                                            RegExp(r'\{([a-zA-Z0-9_]+)\}');
-                                        apiUrl = apiUrl.replaceAllMapped(regex,
-                                            (match) {
-                                          String fieldName = match.group(1)!;
-                                          return row[fieldName]?.toString() ??
-                                              match.group(0)!;
-                                        });
-
-                                        // Navigate to the screen
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) => getNavScreen(
-                                              context,
-                                              NavLink(
-                                                title: "",
-                                                group: false,
-                                                apiUrl: apiUrl,
-                                                type: typeValue.toString(),
-                                              ),
-                                            ),
-                                          ),
-                                        ).then((_) => fetchData(repeat: true));
-                                      }
-                                      return;
-                                    }
-                                  }
-
-                                  // If no view action, look for edit action in columns
-                                  Map<String, dynamic>? editAction;
-                                  for (var column in jsonData!['columns']) {
-                                    if (column is Map<String, dynamic> &&
-                                        column['type'] == 'row' &&
-                                        column['children'] != null) {
-                                      // Search for edit action in children
-                                      for (var child in column['children']) {
-                                        if (child is Map<String, dynamic> &&
-                                            child['type'] == 'action' &&
-                                            child['icon'] == 'edit' &&
-                                            child['action'] != null &&
-                                            child['action'] is Map) {
-                                          editAction = child['action']
-                                              as Map<String, dynamic>;
-                                          break;
-                                        }
-                                      }
-                                      if (editAction != null) break;
-                                    }
-                                  }
-
-                                  // If found edit action, use it
-                                  if (editAction != null) {
-                                    final apiUrlValue = editAction['api_url'];
-                                    final typeValue = editAction['type'];
-
-                                    if (apiUrlValue != null &&
-                                        typeValue != null) {
-                                      // Get the row data for placeholder replacement
-                                      final row = jsonData!['rows'].firstWhere(
-                                        (r) => r['id'] == rowId,
-                                        orElse: () => null,
-                                      );
-
-                                      if (row != null) {
-                                        // Replace placeholders in URL with row data
-                                        String apiUrl = apiUrlValue.toString();
-                                        final regex =
-                                            RegExp(r'\{([a-zA-Z0-9_]+)\}');
-                                        apiUrl = apiUrl.replaceAllMapped(regex,
-                                            (match) {
-                                          String fieldName = match.group(1)!;
-                                          return row[fieldName]?.toString() ??
-                                              match.group(0)!;
-                                        });
-
-                                        // Navigate to the screen
-                                        Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) => getNavScreen(
-                                              context,
-                                              NavLink(
-                                                title: "",
-                                                group: false,
-                                                apiUrl: apiUrl,
-                                                type: typeValue.toString(),
-                                              ),
-                                            ),
-                                          ),
-                                        ).then((_) => fetchData(repeat: true));
-                                      }
-                                      return;
-                                    }
-                                  }
-
-                                  // If neither view nor edit action exists, do nothing
-                                },
-                                onDelete: (apiUrl) async {
-                                  await _showDeleteDialog(context, apiUrl);
-                                },
-                              ),
-
-                              // Totals Section
-                              if (jsonData!['totals'] != null &&
-                                  (jsonData!['totals'] as List).isNotEmpty)
-                                _buildTotalsSection(),
-
-                              SizedBox(
-                                height: (jsonData!['rows'] != null &&
-                                        (jsonData!['rows'] as List).length > 20)
-                                    ? AppSpacing.kDefaultPadding * 12
-                                    : AppSpacing.kDefaultPadding * 20,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                                        SizedBox(
+                                          height: (jsonData!['rows'] != null &&
+                                                  (jsonData!['rows'] as List).length > 20)
+                                              ? AppSpacing.kDefaultPadding * 12
+                                              : AppSpacing.kDefaultPadding * 20,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                _buildPaginationBar(),
+                              ],
+                            ),
           ),
         ),
       ).animate().fade(
@@ -852,15 +1520,60 @@ class _DataTableScreenState extends State<DataTableScreen> {
               ),
               child: const Icon(Icons.add),
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => DynamicFormScreen(
-                      apiUrl: jsonData!['add_url'],
-                      title: "Add",
+                if (widget.apiUrl.toLowerCase().contains('sale')) {
+                  // Clean add_url before passing to DynamicFormScreen
+                  String cleanAddApiUrl = jsonData!['add_url'];
+                  if (cleanAddApiUrl.startsWith('/api/')) {
+                    cleanAddApiUrl = cleanAddApiUrl.substring(4);
+                  } else if (cleanAddApiUrl.startsWith('api/')) {
+                    cleanAddApiUrl = cleanAddApiUrl.substring(3);
+                  }
+
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (ctx) => Container(
+                      height: MediaQuery.of(context).size.height * 0.9,
+                      decoration: BoxDecoration(
+                        color: useThemeMode(context,
+                            light: AppColors.white, dark: AppColors.slateSwatch),
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            margin: const EdgeInsets.only(top: 10, bottom: 5),
+                            width: 40,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[300],
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          Expanded(
+                            child: DynamicFormScreen(
+                              apiUrl: cleanAddApiUrl,
+                              title: "Add " + (jsonData?['title'] ?? widget.title),
+                              isModal: true,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ).then((_) => fetchData(repeat: true));
+                  ).then((_) => fetchData(repeat: true));
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DynamicFormScreen(
+                        apiUrl: jsonData!['add_url'],
+                        title: "Add",
+                      ),
+                    ),
+                  ).then((_) => fetchData(repeat: true));
+                }
               },
             ).animate().slideY(
                 begin: 1.0,

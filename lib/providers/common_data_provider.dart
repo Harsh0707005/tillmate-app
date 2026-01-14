@@ -137,13 +137,31 @@ class CommonDataProvider with ChangeNotifier, DiagnosticableTreeMixin {
 
       if (token != null) {
         _token = token;
+        print('[MOBILE APP] getData: Login token found, calling verifyToken');
+        print('[MOBILE APP] getData: Token preview = ${token.substring(0, 20)}...');
         final Map<String, dynamic> data = await verifyToken(token);
+        print('[MOBILE APP] getData: verifyToken response success = ${data['success']}');
         if (data['success']) {
-          _drawer = data['drawer'];
-          _user = User.fromJson(data['user']);
+          print('[MOBILE APP] getData: Processing successful response');
+          if (data['drawer'] != null) {
+            _drawer = data['drawer'];
+            print('[MOBILE APP] getData: Drawer data loaded, items count = ${_drawer.length}');
+          } else {
+            print('[MOBILE APP] getData: ERROR - drawer data is null');
+          }
+          if (data['user'] != null) {
+            _user = User.fromJson(data['user']);
+            print('[MOBILE APP] getData: User data loaded, user ID = ${_user!.id}, name = ${_user!.name}');
+          } else {
+            print('[MOBILE APP] getData: ERROR - user data is null');
+          }
+        } else {
+          print('[MOBILE APP] getData: ERROR - verifyToken returned success=false');
+          print('[MOBILE APP] getData: Error data = $data');
         }
       } else {
         _token = null;
+        print('[MOBILE APP] getData: No login token found in SharedPreferences');
       }
     } finally {
       notifyListeners();

@@ -62,21 +62,22 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     final url =
         "$serverUrl${widget.apiUrl.split('?')[0]}?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}";
 
-    // Load cached data first if available (unless it's a refresh)
-    if (!repeat) {
-      if (prefs.getString(widget.apiUrl) != null &&
-          prefs.getString(widget.apiUrl)!.isNotEmpty) {
-        try {
-          final cachedData = jsonDecode(prefs.getString(widget.apiUrl)!);
-          setState(() {
-            viewData = cachedData;
-            isLoading = false;
-          });
-        } catch (e) {
-          // Invalid cached data, continue to fetch from network
-        }
-      }
-    }
+    // CACHE DISABLED - Always fetch fresh data
+    // // Load cached data first if available (unless it's a refresh)
+    // if (!repeat) {
+    //   if (prefs.getString(widget.apiUrl) != null &&
+    //       prefs.getString(widget.apiUrl)!.isNotEmpty) {
+    //     try {
+    //       final cachedData = jsonDecode(prefs.getString(widget.apiUrl)!);
+    //       setState(() {
+    //         viewData = cachedData;
+    //         isLoading = false;
+    //       });
+    //     } catch (e) {
+    //       // Invalid cached data, continue to fetch from network
+    //     }
+    //   }
+    // }
 
     String? logId;
     final startTime = DateTime.now();
@@ -120,8 +121,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
 
-        // Cache the response for offline access
-        prefs.setString(widget.apiUrl, response.body);
+        // CACHE DISABLED - Don't save response to cache
+        // // Cache the response for offline access
+        // prefs.setString(widget.apiUrl, response.body);
 
         // Handle success response wrapper if present
         if (responseData['success'] == true) {

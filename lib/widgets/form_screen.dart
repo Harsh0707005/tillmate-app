@@ -30,6 +30,7 @@ class FormScreen extends StatelessWidget {
     this.padding,
     this.onRefresh,
     this.debugBar = false,
+    this.isModal = false,
   });
 
   final String title;
@@ -39,9 +40,83 @@ class FormScreen extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final Future<void> Function()? onRefresh;
   final bool debugBar;
+  final bool isModal;
 
   @override
   Widget build(BuildContext context) {
+    Widget content = SizedBox(
+      width: double.infinity,
+      child: LiquidPullToRefresh(
+        color: useThemeMode(
+          context,
+          light: getThemeColor(context)?.shade400.withValues(alpha: 0.2),
+          dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+        ),
+        backgroundColor: useThemeMode(
+          context,
+          light: getThemeColor(context),
+          dark: getThemeColor(context)?.shade100,
+        ),
+        onRefresh: () async {
+          if (onRefresh != null) {
+            await onRefresh!();
+          }
+        },
+        child: Stack(
+          children: [
+            Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: AppForm(
+                  onSubmit: onSubmit,
+                  padding: padding,
+                  children: children,
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: AnimatedContainer(
+                duration: const Duration(
+                  milliseconds: 500,
+                ),
+                color: context.watch<CommonDataProvider>().noInternet
+                    ? AppColors.roseSwatch
+                    : Colors.transparent,
+                padding: EdgeInsets.only(
+                  bottom: isModal ? AppSpacing.kDefaultPadding : AppSpacing.kDefaultPadding * 2,
+                ),
+                child: AppBanner(
+                  title: "It seems like you are currently in Offline...",
+                  color: AppColors.roseSwatch,
+                  show: context.watch<CommonDataProvider>().noInternet,
+                  right: const SizedBox(
+                    height: AppSpacing.kDefaultPadding,
+                    child: HeroIcon(
+                      HeroIcons.exclamationTriangle,
+                      color: AppColors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ).animate().fade(
+          duration: const Duration(
+            seconds: 1,
+          ),
+          curve: Curves.easeInOutExpo,
+        );
+
+    if (isModal) {
+      return AppLoader(
+        child: content,
+      );
+    }
+
     return AppLoader(
       child: Scaffold(
         key: scaffoldKey,
@@ -65,72 +140,7 @@ class FormScreen extends StatelessWidget {
               : null,
         ),
         drawer: const AppDrawer(),
-        body: SizedBox(
-          width: double.infinity,
-          child: LiquidPullToRefresh(
-            color: useThemeMode(
-              context,
-              light: getThemeColor(context)?.shade400.withValues(alpha: 0.2),
-              dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
-            ),
-            backgroundColor: useThemeMode(
-              context,
-              light: getThemeColor(context),
-              dark: getThemeColor(context)?.shade100,
-            ),
-            onRefresh: () async {
-              if (onRefresh != null) {
-                await onRefresh!();
-              }
-            },
-            child: Stack(
-              children: [
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: AppForm(
-                      onSubmit: onSubmit,
-                      padding: padding,
-                      children: children,
-                    ),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: AnimatedContainer(
-                    duration: Duration(
-                      milliseconds: 500,
-                    ),
-                    color: context.watch<CommonDataProvider>().noInternet
-                        ? AppColors.roseSwatch
-                        : Colors.transparent,
-                    padding: EdgeInsets.only(
-                      bottom: AppSpacing.kDefaultPadding * 2,
-                    ),
-                    child: AppBanner(
-                      title: "It seems like you are currently in Offline...",
-                      color: AppColors.roseSwatch,
-                      show: context.watch<CommonDataProvider>().noInternet,
-                      right: SizedBox(
-                        height: AppSpacing.kDefaultPadding,
-                        child: HeroIcon(
-                          HeroIcons.exclamationTriangle,
-                          color: AppColors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ).animate().fade(
-              duration: Duration(
-                seconds: 1,
-              ),
-              curve: Curves.easeInOutExpo,
-            ),
+        body: content,
       ),
     );
   }

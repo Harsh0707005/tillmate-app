@@ -26,6 +26,7 @@ import 'package:salepro/providers/debug_provider.dart';
 import 'package:salepro/providers/theme_provider.dart';
 import 'package:salepro/utils/control_loading.dart';
 import 'package:salepro/utils/create_select_input_data.dart';
+import 'package:salepro/utils/formula_evaluator.dart';
 import 'package:salepro/utils/get_nav_link.dart';
 import 'package:salepro/utils/get_screensize.dart';
 import 'package:salepro/utils/get_theme_color.dart';
@@ -54,6 +55,7 @@ class DynamicFormScreen extends StatefulWidget {
   final String? jsonString;
   final String? apiUrl;
   final Widget? redirectScreen;
+  final bool isModal;
 
   const DynamicFormScreen({
     super.key,
@@ -61,6 +63,7 @@ class DynamicFormScreen extends StatefulWidget {
     this.redirectScreen,
     this.apiUrl,
     this.title,
+    this.isModal = false,
   });
 
   @override
@@ -99,6 +102,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
 
   Future<void> fetchForm({bool repeat = false}) async {
     if (widget.apiUrl != null) {
+      await Loading.start(context);
       context.read<CommonDataProvider>().getData();
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       String serverUrl =
@@ -107,17 +111,25 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
       String token = prefs.getString(AppKeys.loginKey) ?? "";
 
       try {
-        if (!repeat) {
-          if (prefs.getString(widget.apiUrl!) != null &&
-              prefs.getString(widget.apiUrl!)!.isNotEmpty) {
-            Loading.stop(context);
-            formSchema = jsonDecode(prefs.getString(widget.apiUrl!)!);
-            setState(() {});
-          }
+        // CACHE DISABLED - Always fetch fresh data
+        // if (!repeat) {
+        //   if (prefs.getString(widget.apiUrl!) != null &&
+        //       prefs.getString(widget.apiUrl!)!.isNotEmpty) {
+        //     Loading.stop(context);
+        //     formSchema = jsonDecode(prefs.getString(widget.apiUrl!)!);
+        //     setState(() {});
+        //   }
+        // }
+
+        String cleanApiUrl = widget.apiUrl.toString().split('?')[0];
+        if (cleanApiUrl.startsWith('/api/')) {
+          cleanApiUrl = cleanApiUrl.substring(4);
+        } else if (cleanApiUrl.startsWith('api/')) {
+          cleanApiUrl = cleanApiUrl.substring(3);
         }
 
         final uri = Uri.parse(
-            "$serverUrl${widget.apiUrl.toString().split('?')[0]}?token=$spToken${widget.apiUrl.toString().split('?').length > 1 ? "&${widget.apiUrl.toString().split('?')[1]}" : ""}");
+            "$serverUrl$cleanApiUrl?token=$spToken${widget.apiUrl.toString().split('?').length > 1 ? "&${widget.apiUrl.toString().split('?')[1]}" : ""}");
 
         // Start timing for debug logging
         final startTime = DateTime.now();
@@ -162,7 +174,8 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
         await context.read<CommonDataProvider>().checkInternet();
 
         if (response.statusCode == 200) {
-          prefs.setString(widget.apiUrl!, response.body);
+          // CACHE DISABLED - Don't save response to cache
+          // prefs.setString(widget.apiUrl!, response.body);
 
           setState(() {
             formSchema = jsonDecode(response.body);
@@ -179,7 +192,9 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
         await Loading.stop(context);
         if (prefs.getString(widget.apiUrl!) != null &&
             prefs.getString(widget.apiUrl!)!.isNotEmpty) {
-          formSchema = jsonDecode(prefs.getString(widget.apiUrl!)!);
+          setState(() {
+            formSchema = jsonDecode(prefs.getString(widget.apiUrl!)!);
+          });
           prefs.setString(AppKeys.noInternetKey, "true");
           await context.read<CommonDataProvider>().checkInternet();
         } else {
@@ -191,6 +206,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
               type: "error");
         }
       } catch (e) {
+        await Loading.stop(context);
         showSnackBar("Something went wrong...", context, type: "error");
       }
     }
@@ -213,6 +229,37 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
     // Pre-initialize all form data to avoid setState during build
     for (var field in formSchema!['fields']) {
       _initializeFieldData(field);
+    }
+    
+    // Evaluate formulas for initial state
+    _evaluateFormulas();
+  }
+
+  void _evaluateFormulas() {
+    if (formSchema == null || formSchema!['fields'] == null) return;
+
+    bool changed = false;
+    for (var field in formSchema!['fields']) {
+      if (field['formula'] != null && field['name'] != null) {
+        final formula = field['formula'].toString();
+        final name = field['name'].toString();
+        
+        // Don't evaluate aggregate formulas here, they are handled by table_generator
+        if (!FormulaEvaluator.hasAggregateFunction(formula)) {
+          final result = FormulaEvaluator.evaluateFormula(formula, formData);
+          if (formData[name] != result.toString()) {
+            formData[name] = result.toString();
+            if (controllers.containsKey(name)) {
+              controllers[name]!.text = result.toString();
+            }
+            changed = true;
+          }
+        }
+      }
+    }
+    
+    if (changed) {
+      setState(() {});
     }
   }
 
@@ -328,8 +375,16 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
       case 'text':
         final controller = controllers.putIfAbsent(
             field['name'],
-            () =>
-                TextEditingController(text: field['value']?.toString() ?? ""));
+            () {
+              final c = TextEditingController(text: field['value']?.toString() ?? "");
+              c.addListener(() {
+                if (formData[field['name']] != c.text) {
+                  formData[field['name']] = c.text;
+                  _evaluateFormulas();
+                }
+              });
+              return c;
+            });
         return AppInput(
           hintText: field['label'],
           placeholder: field['placeholder'],
@@ -353,8 +408,16 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
       case 'datagenerator':
         final controller = controllers.putIfAbsent(
             field['name'],
-            () =>
-                TextEditingController(text: field['value']?.toString() ?? ""));
+            () {
+              final c = TextEditingController(text: field['value']?.toString() ?? "");
+              c.addListener(() {
+                if (formData[field['name']] != c.text) {
+                  formData[field['name']] = c.text;
+                  _evaluateFormulas();
+                }
+              });
+              return c;
+            });
         return AppInput(
           hintText: field['label'],
           placeholder: field['placeholder'],
@@ -435,6 +498,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
             setState(() {
               formData[field['name']] = value;
             });
+            _evaluateFormulas();
           },
           enableFilter: field['enable_filter'] ?? false,
           enableSearch: field['enable_search'] ?? false,
@@ -475,6 +539,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
             setState(() {
               formData[field['name']] = value;
             });
+            _evaluateFormulas();
           },
           enableFilter: field['enable_filter'] ?? false,
           enableSearch: field['enable_search'] ?? false,
@@ -509,6 +574,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
             setState(() {
               formData[field['name']] = value!;
             });
+            _evaluateFormulas();
           },
           info: field['info'],
           showInfoIcon: field['show_info_icon'] ?? false,
@@ -676,8 +742,15 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
               formData[field['name']] = rows;
 
               // Also store totals for reference
-              formData['${field['name']}_totals'] = data['totals'];
+              final totals = data['totals'] as Map<String, double>;
+              formData['${field['name']}_totals'] = totals;
+              
+              // Map each total to formData top-level for easier formula access
+              totals.forEach((key, value) {
+                formData[key.toLowerCase().replaceAll(' ', '_')] = value;
+              });
             });
+            _evaluateFormulas();
           },
         );
 
@@ -1198,8 +1271,15 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
 
     await Loading.start(context);
 
+    String cleanSubmitUrl = formSchema?['submit_url'] ?? "";
+    if (cleanSubmitUrl.startsWith('/api/')) {
+      cleanSubmitUrl = cleanSubmitUrl.substring(4);
+    } else if (cleanSubmitUrl.startsWith('api/')) {
+      cleanSubmitUrl = cleanSubmitUrl.substring(3);
+    }
+
     final url =
-        Uri.parse("$serverUrl${formSchema?['submit_url']}?token=$spToken");
+        Uri.parse("$serverUrl$cleanSubmitUrl?token=$spToken");
     final method = formSchema?['method'] ?? 'POST';
 
     // collect values from controllers and editors
@@ -1483,6 +1563,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
 
     return FormScreen(
       scaffoldKey: _scaffoldKey,
+      isModal: widget.isModal,
       onRefresh: () async {
         setState(() {
           formSchema = null;

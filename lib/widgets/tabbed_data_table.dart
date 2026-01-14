@@ -45,6 +45,7 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
   Map<String, dynamic>? jsonData;
   List<bool>? enabledColumns;
   bool isLoading = true;
+  bool isListView = true; // Default to ListView for better mobile experience
   int _activeIndex = 0;
   late PageController _pageController;
   late TabController _tabController;
@@ -78,15 +79,16 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
     String token = prefs.getString(AppKeys.loginKey) ?? "";
 
     try {
-      if (!repeat &&
-          prefs.getString(widget.apiUrl) != null &&
-          prefs.getString(widget.apiUrl)!.isNotEmpty) {
-        jsonData = jsonDecode(prefs.getString(widget.apiUrl)!);
-        _updateTabController();
-        setState(() {
-          isLoading = false;
-        });
-      }
+      // CACHE DISABLED - Always fetch fresh data
+      // if (!repeat &&
+      //     prefs.getString(widget.apiUrl) != null &&
+      //     prefs.getString(widget.apiUrl)!.isNotEmpty) {
+      //   jsonData = jsonDecode(prefs.getString(widget.apiUrl)!);
+      //   _updateTabController();
+      //   setState(() {
+      //     isLoading = false;
+      //   });
+      // }
 
       final uri = Uri.parse(
           "$serverUrl${widget.apiUrl.split('?')[0]}?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}");
@@ -132,8 +134,34 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
       await context.read<CommonDataProvider>().checkInternet();
 
       if (response.statusCode == 200) {
-        prefs.setString(widget.apiUrl, response.body);
+        // CACHE DISABLED - Don't save response to cache
+        // prefs.setString(widget.apiUrl, response.body);
         jsonData = jsonDecode(response.body);
+        
+        // AUTO-TRANSFORM: If 'tabs' is missing but 'data' exists, convert it to a single tab
+        if (jsonData != null && jsonData!['tabs'] == null && jsonData!['data'] != null && jsonData!['data'] is List) {
+          debugPrint('[MOBILE APP] TabbedDataTableScreen: Auto-transforming DataTables format to tabs');
+          List<dynamic> dataList = jsonData!['data'];
+          
+          // Generate columns if missing
+          List<dynamic> columns = [];
+          if (dataList.isNotEmpty && dataList.first is Map) {
+            Map<String, dynamic> firstRow = dataList.first;
+            columns = firstRow.keys
+              .where((key) => !['sale', 'purchase', 'return', 'options'].contains(key))
+              .map((key) => key.replaceAll('_', ' ').toUpperCase())
+              .toList();
+          }
+          
+          jsonData!['tabs'] = [
+            {
+              'title': widget.title,
+              'rows': dataList,
+              'columns': columns,
+            }
+          ];
+        }
+        
         _updateTabController();
         setState(() {});
       } else {
@@ -157,6 +185,167 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
       final tabsLength = (jsonData!['tabs'] as List).length;
       _tabController.dispose();
       _tabController = TabController(length: tabsLength, vsync: this);
+    }
+  }
+
+  Widget _buildListView(int tabIndex) {
+    final tab = jsonData!['tabs'][tabIndex];
+    final rows = tab['rows'] as List;
+    final columns = tab['columns'] as List;
+
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: const BouncingScrollPhysics(),
+      itemCount: rows.length,
+      itemBuilder: (context, index) {
+        final row = rows[index];
+        final id = row['id'] ?? index;
+        
+        // Find reference column or use ID
+        String title = "Item #$id";
+        String subtitle = "";
+        
+        // Try to find a good title
+        final titleKeys = ['reference_no', 'name', 'date', 'reference'];
+        for (var key in titleKeys) {
+          if (row[key] != null && row[key].toString().isNotEmpty) {
+            title = stripTags(row[key].toString());
+            break;
+          }
+        }
+
+        // Try to find a good subtitle
+        final subtitleKeys = ['customer', 'biller', 'supplier', 'category'];
+        for (var key in subtitleKeys) {
+          if (row[key] != null && row[key].toString().isNotEmpty) {
+            subtitle = stripTags(row[key].toString());
+            break;
+          }
+        }
+
+        return Card(
+          margin: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.kDefaultPadding,
+            vertical: AppSpacing.kDefaultPadding * 0.5,
+          ),
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: ExpansionTile(
+            title: Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
+            leading: CircleAvatar(
+              backgroundColor: getThemeColor(context)?.shade100,
+              child: Icon(
+                Icons.receipt_long,
+                color: getThemeColor(context)?.shade900,
+              ),
+            ),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                child: Column(
+                  children: [
+                    ...columns.where((col) {
+                      final name = col is Map ? col['name'] : col.toString();
+                      return !['id', 'options', 'sale', 'purchase', 'return'].contains(name);
+                    }).map((col) {
+                      final name = col is Map ? col['name'] : col.toString();
+                      final label = col is Map ? (col['label'] ?? name) : name;
+                      final value = row[name];
+                      
+                      if (value == null || value.toString().isEmpty) return const SizedBox.shrink();
+                      
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              label.toString().replaceAll('_', ' ').toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade600,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                stripTags(value.toString()),
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                    const Divider(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.blue),
+                          onPressed: () => _handleOnTap(tabIndex, id),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.visibility, color: Colors.green),
+                          onPressed: () => _handleOnTap(tabIndex, id),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red),
+                          onPressed: () async {
+                            final deleteUrl = widget.apiUrl.replaceAll('api/', '') + "/$id";
+                            await _showDeleteDialog(context, deleteUrl);
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String stripTags(String html) {
+    return html.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ' ').trim();
+  }
+
+  void _handleOnTap(int tabIndex, dynamic rowId) {
+    final tab = jsonData!['tabs'][tabIndex];
+    // Re-use logic from SortableTable onTap
+    // Check if tab has a 'view' object
+    if (tab['view'] != null && tab['view'] is Map) {
+      final viewAction = tab['view'] as Map<String, dynamic>;
+      final apiUrlValue = viewAction['api_url'];
+      final typeValue = viewAction['type'];
+
+      if (apiUrlValue != null && typeValue != null) {
+        final row = (tab['rows'] as List).firstWhere(
+          (r) => r['id'] == rowId,
+          orElse: () => null,
+        );
+
+        if (row != null) {
+          String apiUrl = apiUrlValue.toString();
+          final regex = RegExp(r'\{([a-zA-Z0-9_]+)\}');
+          apiUrl = apiUrl.replaceAllMapped(regex, (match) {
+            String fieldName = match.group(1)!;
+            return row[fieldName]?.toString() ?? match.group(0)!;
+          });
+
+          // Navigation logic would go here, but TabbedDataTable doesn't have it explicitly
+          // It would likely use something similar to DataTableScreen's _handleOnTap
+        }
+      }
     }
   }
 
@@ -357,6 +546,20 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeInOut,
                 ),
+          IconButton(
+            icon: Icon(isListView ? Icons.table_chart : Icons.list),
+            onPressed: () {
+              setState(() {
+                isListView = !isListView;
+              });
+            },
+            tooltip: isListView ? "Switch to Table View" : "Switch to List View",
+          ).animate().slideX(
+                begin: 1.0,
+                end: 0.0,
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeInOut,
+              ),
           if (jsonData?['tabs'][_activeIndex]['import_url'] != null)
             IconButton(
               icon: const Icon(FontAwesomeIcons.fileImport),
@@ -464,19 +667,25 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
                         });
                       },
                       children: jsonData!['tabs'].map<Widget>((tab) {
+                        int tabIndex = (jsonData!['tabs'] as List).indexOf(tab);
                         return SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: SortableTable(
-                            rows: tab['rows'],
-                            columns: tab['columns']
-                                .map((c) => c.toString())
-                                .toList(),
-                            dataRowHeight:
-                                tab['row_height']?.toDouble() ?? 56.0,
-                            onDelete: (apiUrl) async {
-                              await _showDeleteDialog(context, apiUrl);
-                            },
-                          ),
+                          physics: const BouncingScrollPhysics(),
+                          child: isListView 
+                            ? _buildListView(tabIndex)
+                            : SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: SortableTable(
+                                  rows: tab['rows'],
+                                  columns: tab['columns']
+                                      .map((c) => c.toString())
+                                      .toList(),
+                                  dataRowHeight:
+                                      tab['row_height']?.toDouble() ?? 56.0,
+                                  onDelete: (apiUrl) async {
+                                    await _showDeleteDialog(context, apiUrl);
+                                  },
+                                ),
+                              ),
                         );
                       }).toList(),
                     ),
