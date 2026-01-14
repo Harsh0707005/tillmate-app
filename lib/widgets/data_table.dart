@@ -155,18 +155,70 @@ class _DataTableScreenState extends State<DataTableScreen> {
       baseUrlPart = baseUrlPart.substring(3); // Remove "api"
     }
     
-    String url =
-        "$serverUrl$baseUrlPart?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}";
-        
-    // Append pagination parameters in DataTables format (start, length)
-    // DataTables uses 0-based start: page 1 = start 0, page 2 = start 10, etc.
+    // Check if this is a DataTables endpoint (ends with -data like sale-data, purchase-data)
+    final isDataTablesEndpoint = baseUrlPart.endsWith('-data') || 
+                                  baseUrlPart.contains('/sale-data') || 
+                                  baseUrlPart.contains('/purchase-data') ||
+                                  baseUrlPart.contains('/product-data') ||
+                                  baseUrlPart.contains('/customer-data') ||
+                                  baseUrlPart.contains('/supplier-data');
+    
+    // DataTables endpoints use POST with parameters in body
+    // Other endpoints use GET with parameters in query string
     final start = (page - 1) * _perPage;
     final length = _perPage;
     
-    if (url.contains('?')) {
-      url += "&start=$start&length=$length&draw=$page";
+    String url;
+    Map<String, String>? postBody;
+    
+    if (isDataTablesEndpoint) {
+      // DataTables endpoint - use POST with body
+      url = "$serverUrl$baseUrlPart?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}";
+      
+      // Prepare POST body with DataTables parameters
+      // Format dates as YYYY-MM-DD
+      final now = DateTime.now();
+      final startDate = now.subtract(Duration(days: 30));
+      final startDateStr = '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
+      final endDateStr = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      
+      postBody = {
+        'draw': page.toString(),
+        'start': start.toString(),
+        'length': length.toString(),
+        'order[0][column]': '1', // Default order column (date column)
+        'order[0][dir]': 'desc', // Default order direction
+        'starting_date': startDateStr, // Last 30 days
+        'ending_date': endDateStr, // Today
+        'warehouse_id': '0', // All warehouses
+        // Note: all_permission will be added by the API controller if missing
+      };
+      
+      // Add endpoint-specific defaults
+      if (baseUrlPart.contains('sale-data')) {
+        postBody!['sale_status'] = '';
+        postBody!['payment_status'] = '';
+        postBody!['payment_method'] = '';
+        postBody!['sale_type'] = '';
+      } else if (baseUrlPart.contains('purchase-data')) {
+        postBody!['purchase_status'] = '';
+        postBody!['payment_status'] = '';
+      }
+      
+      debugPrint('[MOBILE APP] DataTableScreen: Using POST for DataTables endpoint');
+      debugPrint('[MOBILE APP] DataTableScreen: POST URL = $url');
+      debugPrint('[MOBILE APP] DataTableScreen: POST body = $postBody');
     } else {
-      url += "?start=$start&length=$length&draw=$page";
+      // Regular endpoint - use GET with query parameters
+      url = "$serverUrl$baseUrlPart?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}";
+      
+      if (url.contains('?')) {
+        url += "&start=$start&length=$length&draw=$page";
+      } else {
+        url += "?start=$start&length=$length&draw=$page";
+      }
+      
+      debugPrint('[MOBILE APP] DataTableScreen: Using GET for regular endpoint');
     }
 
     debugPrint('[MOBILE APP] DataTableScreen: Request URL = $url');
@@ -188,27 +240,60 @@ class _DataTableScreenState extends State<DataTableScreen> {
       //   });
       // }
 
-      // Log request
-      if (mounted) {
-        logId = context.read<DebugProvider>().logRequest(
-          method: 'GET',
-          url: url,
+      http.Response response;
+      
+      if (isDataTablesEndpoint) {
+        // Log POST request
+        if (mounted) {
+          logId = context.read<DebugProvider>().logRequest(
+            method: 'POST',
+            url: url,
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Accept': 'application/json',
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            requestBody: postBody.toString(),
+          );
+        }
+
+        debugPrint('[MOBILE APP] DataTableScreen: Making POST request to $url');
+        
+        // Convert postBody to form-urlencoded format
+        final formData = postBody!.entries.map((e) => '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}').join('&');
+        
+        response = await http.post(
+          Uri.parse(url),
           headers: {
             'Authorization': 'Bearer $token',
             'Accept': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: formData,
+        );
+      } else {
+        // Log GET request
+        if (mounted) {
+          logId = context.read<DebugProvider>().logRequest(
+            method: 'GET',
+            url: url,
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Accept': 'application/json',
+            },
+          );
+        }
+
+        debugPrint('[MOBILE APP] DataTableScreen: Making GET request to $url');
+        
+        response = await http.get(
+          Uri.parse(url),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json'
           },
         );
       }
-
-      debugPrint('[MOBILE APP] DataTableScreen: Making GET request to $url');
-      
-      final response = await http.get(
-        Uri.parse(url),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Accept': 'application/json'
-        },
-      );
 
       debugPrint('[MOBILE APP] DataTableScreen: Response status = ${response.statusCode}');
       debugPrint('[MOBILE APP] DataTableScreen: Response body length = ${response.body.length}');
