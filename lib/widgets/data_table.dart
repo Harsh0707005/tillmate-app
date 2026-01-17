@@ -654,25 +654,52 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final row = rows[index];
             final id = row['id'] ?? index;
             
+            // Check if this is a customers screen
+            final isCustomerScreen = widget.apiUrl.toLowerCase().contains('customer');
+            
             // Find reference column or use ID
             String title = "Item #$id";
             String subtitle = "";
             
-            // Try to find a good title (reference_no, name, date)
-            final titleKeys = ['reference_no', 'name', 'date', 'reference'];
-            for (var key in titleKeys) {
-              if (row[key] != null && row[key].toString().isNotEmpty) {
-                title = stripTags(row[key].toString());
-                break;
+            if (isCustomerScreen) {
+              // For customers, prioritize customer_details (contains name) or name field
+              if (row['customer_details'] != null) {
+                // customer_details contains HTML with name, company, email, etc.
+                // Extract just the first line (name) - handle both <br> and <br />
+                final customerDetails = row['customer_details'].toString();
+                // Split by <br> or <br /> (case insensitive)
+                final lines = customerDetails.split(RegExp(r'<br\s*/?>', caseSensitive: false));
+                if (lines.isNotEmpty && lines[0].trim().isNotEmpty) {
+                  title = stripTags(lines[0].trim());
+                } else {
+                  title = stripTags(customerDetails);
+                }
+              } else if (row['name'] != null) {
+                title = stripTags(row['name'].toString());
               }
-            }
+              
+              // For customers, use customer_group as subtitle
+              if (row['customer_group'] != null) {
+                subtitle = stripTags(row['customer_group'].toString());
+              }
+            } else {
+              // For other screens, use existing logic
+              // Try to find a good title (reference_no, name, date)
+              final titleKeys = ['reference_no', 'name', 'date', 'reference'];
+              for (var key in titleKeys) {
+                if (row[key] != null && row[key].toString().isNotEmpty) {
+                  title = stripTags(row[key].toString());
+                  break;
+                }
+              }
 
-            // Try to find a good subtitle
-            final subtitleKeys = ['customer', 'biller', 'supplier', 'category'];
-            for (var key in subtitleKeys) {
-              if (row[key] != null && row[key].toString().isNotEmpty) {
-                subtitle = stripTags(row[key].toString());
-                break;
+              // Try to find a good subtitle
+              final subtitleKeys = ['customer', 'biller', 'supplier', 'category'];
+              for (var key in subtitleKeys) {
+                if (row[key] != null && row[key].toString().isNotEmpty) {
+                  subtitle = stripTags(row[key].toString());
+                  break;
+                }
               }
             }
 
@@ -705,16 +732,17 @@ class _DataTableScreenState extends State<DataTableScreen> {
               }
             }
 
-            return Card(
-              margin: const EdgeInsets.symmetric(
+            return Padding(
+              padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.kDefaultPadding,
                 vertical: AppSpacing.kDefaultPadding * 0.5,
               ),
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ExpansionTile(
+              child: Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ExpansionTile(
                 title: Text(
                   title,
                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -737,7 +765,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                 'assets/images/tillmate_placeholder.png',
                                 width: 56,
                                 height: 56,
-                                fit: BoxFit.contain,
+                                fit: BoxFit.cover,
                               );
                             },
                             loadingBuilder: (context, child, loadingProgress) {
@@ -769,7 +797,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             'assets/images/tillmate_placeholder.png',
                             width: 56,
                             height: 56,
-                            fit: BoxFit.contain,
+                            fit: BoxFit.cover,
                           ),
                   ),
                 ),
@@ -827,7 +855,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
               ),
             ],
             ),
-          );
+              ),
+            );
           },
         );
       },
