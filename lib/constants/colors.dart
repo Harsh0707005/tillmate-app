@@ -182,6 +182,10 @@ class AppColors {
   );
 
   static const Color white = Colors.white;
+  static const Color black = Colors.black;
+  static const Color textPrimary = Color(0xFF030712); // Greyscale-900 (almost black)
+  static const Color textSecondary = Color(0xFF6B7280); // Greyscale-400
+  static const Color textTertiary = Color(0xFF9CA3AF); // Greyscale-300
 
   static List<Color> authGradientColors(BuildContext context) {
     return useThemeMode(

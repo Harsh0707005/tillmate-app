@@ -820,8 +820,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                           fontFamily: getThemeFont(context),
                           color: useThemeMode(
                             context,
-                            light: getThemeColor(context)?.shade900,
-                            dark: getThemeColor(context)?.shade100,
+                            light: AppColors.textPrimary,
+                            dark: AppColors.greyscaleColor[100]!,
                           ),
                         ),
                       ),
@@ -862,8 +862,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 fontFamily: getThemeFont(context),
                 color: useThemeMode(
                   context,
-                  light: getThemeColor(context)?.shade900,
-                  dark: getThemeColor(context)?.shade100,
+                  light: AppColors.textPrimary,
+                  dark: AppColors.greyscaleColor[100]!,
                 ),
               ),
             ),
@@ -878,8 +878,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                     isScrollable: true,
                     labelColor: useThemeMode(
                       context,
-                      light: getThemeColor(context)?.shade900,
-                      dark: getThemeColor(context)?.shade100,
+                      light: AppColors.textPrimary,
+                      dark: AppColors.greyscaleColor[100]!,
                     ),
                     unselectedLabelColor: useThemeMode(
                       context,
@@ -932,8 +932,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 fontFamily: getThemeFont(context),
                 color: useThemeMode(
                   context,
-                  light: getThemeColor(context)?.shade900,
-                  dark: getThemeColor(context)?.shade100,
+                  light: AppColors.textPrimary,
+                  dark: AppColors.greyscaleColor[100]!,
                 ),
               ),
             ),
@@ -981,8 +981,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 fontFamily: getThemeFont(context),
                 color: useThemeMode(
                   context,
-                  light: getThemeColor(context)?.shade900,
-                  dark: getThemeColor(context)?.shade100,
+                  light: AppColors.textPrimary,
+                  dark: AppColors.greyscaleColor[100]!,
                 ),
               ),
             ),

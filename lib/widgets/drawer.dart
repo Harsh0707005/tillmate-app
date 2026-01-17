@@ -125,8 +125,8 @@ class DrawerCard extends StatelessWidget {
                   : FontWeight.w700,
               color: useThemeMode(
                 context,
-                light: getThemeColor(context)!.shade900,
-                dark: getThemeColor(context)!.shade100,
+                light: AppColors.textPrimary, // Black for light mode
+                dark: AppColors.greyscaleColor[100]!, // Light grey for dark mode
               ),
             ),
           ),
@@ -205,11 +205,11 @@ class DrawerCard extends StatelessWidget {
               color: useThemeMode(
                 context,
                 light: type == "sublink" || type == "subsublink"
-                    ? getThemeColor(context)!.shade900.withValues(alpha: 0.7)
-                    : getThemeColor(context)!.shade900,
+                    ? AppColors.textPrimary.withValues(alpha: 0.7)
+                    : AppColors.textPrimary,
                 dark: type == "sublink" || type == "subsublink"
-                    ? getThemeColor(context)!.shade100.withValues(alpha: 0.7)
-                    : getThemeColor(context)!.shade100,
+                    ? AppColors.greyscaleColor[100]!.withValues(alpha: 0.7)
+                    : AppColors.greyscaleColor[100]!,
               ),
             ),
           ),
@@ -245,8 +245,8 @@ class DrawerIcon extends StatelessWidget {
           icon,
           color: useThemeMode(
             context,
-            dark: getThemeColor(context)!.shade100,
-            light: getThemeColor(context)!.shade900,
+            dark: AppColors.greyscaleColor[100]!,
+            light: AppColors.textPrimary,
           ),
           size: AppSpacing.kDefaultPadding * 2,
         );

@@ -763,6 +763,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
               }
             }
 
+            // Apply consistent padding to all row containers (Sales, Purchases, Products, Customers, Suppliers, etc.)
             return Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.kDefaultPadding,

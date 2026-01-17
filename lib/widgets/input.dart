@@ -140,10 +140,10 @@ class _AppInputState extends State<AppInput> {
                   context,
                   light: widget.errorLine != null
                       ? AppColors.roseSwatch
-                      : getThemeColor(context)?.shade900,
+                      : AppColors.textPrimary,
                   dark: widget.errorLine != null
                       ? AppColors.roseSwatch.shade400
-                      : getThemeColor(context)?.shade100,
+                      : AppColors.greyscaleColor[100]!,
                 ),
               ),
               hintText: widget.placeholder ?? "Enter ${widget.hintText}",
@@ -154,10 +154,10 @@ class _AppInputState extends State<AppInput> {
                   context,
                   light: widget.errorLine != null
                       ? AppColors.roseSwatch
-                      : getThemeColor(context)?.shade900.withValues(alpha: 0.6),
+                      : AppColors.textPrimary.withValues(alpha: 0.6),
                   dark: widget.errorLine != null
                       ? AppColors.roseSwatch.shade400
-                      : getThemeColor(context)?.shade100.withValues(alpha: 0.6),
+                      : AppColors.greyscaleColor[100]!.withValues(alpha: 0.6),
                 ),
               ),
               prefixIconColor: useThemeMode(
