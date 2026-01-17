@@ -12,7 +12,7 @@ import 'package:salepro/constants/theme_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeProvider with ChangeNotifier, DiagnosticableTreeMixin {
-  String _themeColor = 'indigo';
+  String _themeColor = 'greyscale';
   String _themeFont = 'jost';
   String _themeAppearence = 'system';
   bool _debugBar = false;

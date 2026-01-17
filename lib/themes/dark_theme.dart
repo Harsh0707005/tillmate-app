@@ -11,19 +11,19 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:salepro/constants/spacing.dart';
 
 ThemeData darkTheme({
-  MaterialColor? color = AppColors.indigoSwatch,
+  MaterialColor? color = AppColors.greyscaleSwatch,
   String? font,
   Color? bg,
 }) {
   return ThemeData(
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: bg,
+    scaffoldBackgroundColor: bg ?? const Color(0xFF111827), // Greyscale-800
     primarySwatch: color,
     primaryColor: color,
     appBarTheme: AppBarTheme(
       elevation: 0,
       foregroundColor: color?.shade100,
-      backgroundColor: bg,
+      backgroundColor: bg ?? const Color(0xFF111827), // Greyscale-800
       titleTextStyle: TextStyle(
         color: color?.shade100,
         fontWeight: FontWeight.w700,
@@ -33,7 +33,7 @@ ThemeData darkTheme({
       centerTitle: false,
     ),
     drawerTheme: DrawerThemeData(
-      backgroundColor: bg?.withValues(alpha: 0.8),
+      backgroundColor: (bg ?? const Color(0xFF111827)).withValues(alpha: 0.8),
     ),
     fontFamily: font ?? GoogleFonts.jost().fontFamily,
     useMaterial3: false,

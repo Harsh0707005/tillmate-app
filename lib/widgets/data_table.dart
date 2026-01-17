@@ -654,8 +654,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final row = rows[index];
             final id = row['id'] ?? index;
             
-            // Check if this is a customers screen
+            // Check if this is a customers or suppliers screen
             final isCustomerScreen = widget.apiUrl.toLowerCase().contains('customer');
+            final isSupplierScreen = widget.apiUrl.toLowerCase().contains('supplier');
             
             // Find reference column or use ID
             String title = "Item #$id";
@@ -682,6 +683,16 @@ class _DataTableScreenState extends State<DataTableScreen> {
               if (row['customer_group'] != null) {
                 subtitle = stripTags(row['customer_group'].toString());
               }
+            } else if (isSupplierScreen) {
+              // For suppliers, use name field
+              if (row['name'] != null) {
+                title = stripTags(row['name'].toString());
+              }
+              
+              // For suppliers, use company_name as subtitle
+              if (row['company_name'] != null && row['company_name'].toString().isNotEmpty) {
+                subtitle = stripTags(row['company_name'].toString());
+              }
             } else {
               // For other screens, use existing logic
               // Try to find a good title (reference_no, name, date)
@@ -703,12 +714,32 @@ class _DataTableScreenState extends State<DataTableScreen> {
               }
             }
 
-            // Extract product image URL
+            // Extract image URL (for products, suppliers, etc.)
             String? imageUrl;
-            // First try the 'image' field
-            if (row['image'] != null) {
+            
+            // For suppliers, handle direct image filename FIRST (stored in images/supplier/)
+            if (isSupplierScreen && row['image'] != null) {
+              final imageValue = row['image'].toString().trim();
+              // If it's just a filename (not HTML), construct the full path
+              if (imageValue.isNotEmpty && 
+                  imageValue != 'null' && 
+                  !imageValue.contains('<') && 
+                  !imageValue.contains('http')) {
+                // Clean server URL (remove trailing slash and /api suffix)
+                String cleanServerUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+                if (cleanServerUrl.endsWith('/api')) {
+                  cleanServerUrl = cleanServerUrl.substring(0, cleanServerUrl.length - 4);
+                }
+                imageUrl = '$cleanServerUrl/images/supplier/$imageValue';
+                debugPrint('[MOBILE APP] Supplier image URL constructed: $imageUrl');
+              }
+            }
+            
+            // For other screens (products, etc.), try the 'image' field
+            if (imageUrl == null && row['image'] != null) {
               imageUrl = extractImageUrl(row['image'].toString(), serverUrl);
             }
+            
             // If no image found, try to get from name field (which might contain image HTML)
             if (imageUrl == null && row['name'] != null) {
               final nameValue = row['name'].toString();
@@ -864,9 +895,23 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   /// Get server URL from SharedPreferences
+  /// Returns the base URL without /api suffix (for image URLs)
   Future<String> _getServerUrl() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+    String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+    // Remove /api suffix if present (for image URLs, we need the base URL)
+    serverUrl = serverUrl.trim();
+    if (serverUrl.endsWith('/api/')) {
+      serverUrl = serverUrl.substring(0, serverUrl.length - 5);
+    } else if (serverUrl.endsWith('/api')) {
+      serverUrl = serverUrl.substring(0, serverUrl.length - 4);
+    }
+    // Remove trailing slash
+    if (serverUrl.endsWith('/')) {
+      serverUrl = serverUrl.substring(0, serverUrl.length - 1);
+    }
+    debugPrint('[MOBILE APP] _getServerUrl: Cleaned server URL = $serverUrl');
+    return serverUrl;
   }
 
   String stripTags(String html) {
@@ -877,8 +922,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
   String? extractImageUrl(String? imageHtml, String serverUrl) {
     if (imageHtml == null || imageHtml.isEmpty) return null;
     
-    // Clean server URL (remove trailing slash)
-    final cleanServerUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    // Clean server URL (remove trailing slash and /api suffix for image URLs)
+    String cleanServerUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    // Remove /api suffix if present (images are served from public directory, not API)
+    if (cleanServerUrl.endsWith('/api')) {
+      cleanServerUrl = cleanServerUrl.substring(0, cleanServerUrl.length - 4);
+    }
     
     // Try to extract from HTML img tag
     // Match src="..." or src='...'

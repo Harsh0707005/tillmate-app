@@ -11,15 +11,15 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:salepro/constants/spacing.dart';
 
 ThemeData lightTheme(
-    {MaterialColor? color = AppColors.indigoSwatch, String? font}) {
+    {MaterialColor? color = AppColors.greyscaleSwatch, String? font}) {
   return ThemeData(
     brightness: Brightness.light,
-    scaffoldBackgroundColor: color?.shade100,
+    scaffoldBackgroundColor: const Color(0xFFF3F4F6), // Greyscale-50
     primarySwatch: color,
     appBarTheme: AppBarTheme(
       elevation: 0,
       foregroundColor: color?.shade900,
-      backgroundColor: color?.shade100,
+      backgroundColor: const Color(0xFFF3F4F6), // Greyscale-50
       titleTextStyle: TextStyle(
         fontWeight: FontWeight.w700,
         fontSize: AppSpacing.kDefaultPadding * 1.2,

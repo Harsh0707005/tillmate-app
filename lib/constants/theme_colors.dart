@@ -19,6 +19,7 @@ final Map<String, MaterialColor> themeColors = {
   'green': AppColors.greenSwatch,
   'orange': AppColors.orangeSwatch,
   'rose': AppColors.roseSwatch,
+  'greyscale': AppColors.greyscaleSwatch,
 };
 
 final Map<String, Map<String, String>> themeLogos = {
@@ -44,6 +45,10 @@ final Map<String, Map<String, String>> themeLogos = {
   },
   'rose': {
     'light': "assets/images/logos/logo-rose.png",
+    'dark': "assets/images/logos/logo-light.png"
+  },
+  'greyscale': {
+    'light': "assets/images/logos/logo-indigo.png",
     'dark': "assets/images/logos/logo-light.png"
   },
 };

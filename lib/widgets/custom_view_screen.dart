@@ -269,6 +269,11 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
 
     // Detect view type from response
     final viewType = viewData!['view_type'] ?? 'default';
+    
+    // Check if this is a dashboard (by URL or view_type)
+    if (widget.apiUrl.toLowerCase().contains('/dashboard') || viewType == 'dashboard') {
+      return _buildDashboardView();
+    }
 
     switch (viewType) {
       case 'statistics':
@@ -1399,6 +1404,1807 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       apiUrl: widget.apiUrl,
       title: widget.title,
       onRefresh: () => fetchData(repeat: true),
+    );
+  }
+
+  Widget _buildDashboardView() {
+    final data = viewData!['data'] as Map<String, dynamic>?;
+    // Fix currency - if it's "1" or numeric, default to "$"
+    final rawCurrency = viewData!['currency'];
+    final currency = (rawCurrency == null || rawCurrency == '1' || rawCurrency.toString().trim().isEmpty) 
+        ? '\$' 
+        : rawCurrency.toString();
+    final decimal = viewData!['decimal'] ?? 2;
+    final salesChannel = viewData!['sales_channel'] as Map<String, dynamic>?;
+    final paymentMethods = viewData!['payment_methods'] as Map<String, dynamic>?;
+    final salesSummary = viewData!['sales_summary'] as Map<String, dynamic>?;
+    final cashflowChart = viewData!['cashflow_chart'] as Map<String, dynamic>?;
+
+    // Log raw dashboard data received from backend
+    print('[DASHBOARD] Raw data received from backend:');
+    print('[DASHBOARD] data: $data');
+    print('[DASHBOARD] currency: $currency');
+    print('[DASHBOARD] decimal: $decimal');
+    if (data != null) {
+      print('[DASHBOARD] todays_sales (raw): ${data['todays_sales']} (type: ${data['todays_sales'].runtimeType})');
+      print('[DASHBOARD] mtd_sales (raw): ${data['mtd_sales']} (type: ${data['mtd_sales'].runtimeType})');
+      print('[DASHBOARD] wallet_balance (raw): ${data['wallet_balance']} (type: ${data['wallet_balance'].runtimeType})');
+      print('[DASHBOARD] expense (raw): ${data['expense']} (type: ${data['expense'].runtimeType})');
+      print('[DASHBOARD] profit (raw): ${data['profit']} (type: ${data['profit'].runtimeType})');
+      print('[DASHBOARD] stock_value (raw): ${data['stock_value']} (type: ${data['stock_value'].runtimeType})');
+    }
+
+    if (data == null) {
+      return const Center(child: Text('No dashboard data available'));
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => fetchData(repeat: true),
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Dashboard Cards Grid (2 columns)
+            _buildDashboardCardsGrid(data, currency, decimal),
+            const SizedBox(height: 20),
+            // Sales Channel Card
+            if (salesChannel != null) _buildSalesChannelCard(salesChannel, currency, decimal),
+            const SizedBox(height: 20),
+            // Payment Methods Card
+            if (paymentMethods != null) _buildPaymentMethodsCard(paymentMethods, currency, decimal),
+            const SizedBox(height: 20),
+            // Sales Summary Card
+            if (salesSummary != null) _buildSalesSummaryCard(salesSummary, currency, decimal),
+            const SizedBox(height: 20),
+            // Cashflow Chart
+            if (cashflowChart != null) _buildCashflowChart(cashflowChart, currency, decimal),
+            const SizedBox(height: 20),
+            // Profit Overview Chart
+            if (viewData!['profit_chart'] != null) _buildProfitChart(viewData!['profit_chart'] as Map<String, dynamic>, currency, decimal),
+            const SizedBox(height: 20),
+            // Top Products Section
+            _buildTopProductsSection(viewData!, currency, decimal),
+            const SizedBox(height: 20),
+            // Stock Status Cards
+            _buildStockStatusCards(viewData!),
+            const SizedBox(height: 20),
+            // Status Cards (Open Purchase Orders, Pending Refunds, Unpaid Invoices, Register Status)
+            _buildStatusCards(viewData!, currency, decimal),
+            const SizedBox(height: 20),
+            // Customer Insights and Top Spenders
+            _buildCustomerSection(viewData!, currency, decimal),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashboardCardsGrid(Map<String, dynamic> data, String currency, int decimal) {
+    // Helper function to safely convert to double
+    double toDouble(dynamic value) {
+      if (value == null) return 0.0;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) return double.tryParse(value) ?? 0.0;
+      return 0.0;
+    }
+
+    // Log each metric before conversion
+    print('[DASHBOARD CARDS] Converting metrics:');
+    final todaysSalesRaw = data['todays_sales'];
+    final todaysSalesConverted = toDouble(todaysSalesRaw);
+    print('[DASHBOARD CARDS] todays_sales: raw=$todaysSalesRaw, converted=$todaysSalesConverted');
+    
+    final mtdSalesRaw = data['mtd_sales'];
+    final mtdSalesConverted = toDouble(mtdSalesRaw);
+    print('[DASHBOARD CARDS] mtd_sales: raw=$mtdSalesRaw, converted=$mtdSalesConverted');
+    
+    final walletBalanceRaw = data['wallet_balance'];
+    final walletBalanceConverted = toDouble(walletBalanceRaw);
+    print('[DASHBOARD CARDS] wallet_balance: raw=$walletBalanceRaw, converted=$walletBalanceConverted');
+    
+    final expenseRaw = data['expense'];
+    final expenseConverted = toDouble(expenseRaw);
+    print('[DASHBOARD CARDS] expense: raw=$expenseRaw, converted=$expenseConverted');
+    
+    final profitRaw = data['profit'];
+    final profitConverted = toDouble(profitRaw);
+    print('[DASHBOARD CARDS] profit: raw=$profitRaw, converted=$profitConverted');
+    
+    final stockValueRaw = data['stock_value'];
+    final stockValueConverted = toDouble(stockValueRaw);
+    print('[DASHBOARD CARDS] stock_value: raw=$stockValueRaw, converted=$stockValueConverted');
+
+    final cards = [
+      {
+        'title': "Today's Sales",
+        'value': todaysSalesConverted,
+        'key': 'todays_sales',
+      },
+      {
+        'title': 'MTD Sales',
+        'value': mtdSalesConverted,
+        'key': 'mtd_sales',
+      },
+      {
+        'title': 'Wallet Balance',
+        'value': walletBalanceConverted,
+        'key': 'wallet_balance',
+      },
+      {
+        'title': 'Total Expenses',
+        'value': expenseConverted,
+        'key': 'expense',
+      },
+      {
+        'title': 'Net Profit',
+        'value': profitConverted,
+        'key': 'profit',
+      },
+      {
+        'title': 'Stock Value',
+        'value': stockValueConverted,
+        'key': 'stock_value',
+        'isCurrency': false, // Stock value is not a currency amount
+      },
+    ];
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 15,
+      children: cards.map((card) {
+        return SizedBox(
+          width: (MediaQuery.of(context).size.width - 30 - 8) / 2, // 2 columns with spacing
+          child: _buildDashboardCard(
+            title: card['title'] as String,
+            value: card['value'] as double,
+            currency: currency,
+            decimal: decimal,
+            isCurrency: card['isCurrency'] as bool? ?? true, // Default to true for currency amounts
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildDashboardCard({
+    required String title,
+    required double value,
+    required String currency,
+    required int decimal,
+    bool isCurrency = true,
+  }) {
+    // Log before formatting
+    print('[DASHBOARD CARD] Building card: $title');
+    print('[DASHBOARD CARD]   - value (double): $value');
+    print('[DASHBOARD CARD]   - currency: $currency');
+    print('[DASHBOARD CARD]   - decimal: $decimal');
+    print('[DASHBOARD CARD]   - isCurrency: $isCurrency');
+    
+    // Format number with or without currency
+    final formattedValue = isCurrency 
+        ? _formatCurrency(value, currency, decimal)
+        : _formatNumber(value, decimal);
+    
+    // Log after formatting
+    print('[DASHBOARD CARD]   - formattedValue: "$formattedValue" (length: ${formattedValue.length})');
+    print('[DASHBOARD CARD]   - formattedValue bytes: ${formattedValue.codeUnits}');
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Title
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF161924),
+              letterSpacing: -0.32,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Value
+          Text(
+            formattedValue,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF0D141D),
+              letterSpacing: -0.4,
+              height: 1.2,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatCurrency(double value, String currency, int decimal) {
+    print('[FORMAT CURRENCY] Input: value=$value, currency="$currency", decimal=$decimal');
+    
+    // Format number with proper decimal places and thousand separators
+    final formatted = value.toStringAsFixed(decimal);
+    print('[FORMAT CURRENCY] After toStringAsFixed: "$formatted"');
+    
+    final parts = formatted.split('.');
+    final integerPart = parts[0];
+    final decimalPart = parts.length > 1 ? parts[1] : '';
+    print('[FORMAT CURRENCY] Parts: integerPart="$integerPart", decimalPart="$decimalPart"');
+    
+    // Add thousand separators
+    String formattedInteger = '';
+    for (int i = integerPart.length - 1; i >= 0; i--) {
+      formattedInteger = integerPart[i] + formattedInteger;
+      if ((integerPart.length - i) % 3 == 0 && i > 0) {
+        formattedInteger = ',' + formattedInteger;
+      }
+    }
+    print('[FORMAT CURRENCY] After thousand separators: "$formattedInteger"');
+    
+    // Combine with currency symbol - always use $ prefix, never append currency
+    String result;
+    if (currency == '\$' || currency == 'USD' || currency.trim().isEmpty) {
+      result = '\$$formattedInteger${decimalPart.isNotEmpty ? '.$decimalPart' : ''}';
+    } else {
+      // For other currencies, prefix with symbol
+      result = '$currency$formattedInteger${decimalPart.isNotEmpty ? '.$decimalPart' : ''}';
+    }
+    
+    print('[FORMAT CURRENCY] Final result: "$result" (length: ${result.length}, bytes: ${result.codeUnits})');
+    return result;
+  }
+
+  String _formatNumber(double value, int decimal) {
+    // Format number without currency symbol
+    final formatted = value.toStringAsFixed(decimal);
+    final parts = formatted.split('.');
+    final integerPart = parts[0];
+    final decimalPart = parts.length > 1 ? parts[1] : '';
+    
+    // Add thousand separators
+    String formattedInteger = '';
+    for (int i = integerPart.length - 1; i >= 0; i--) {
+      formattedInteger = integerPart[i] + formattedInteger;
+      if ((integerPart.length - i) % 3 == 0 && i > 0) {
+        formattedInteger = ',' + formattedInteger;
+      }
+    }
+    
+    return '$formattedInteger${decimalPart.isNotEmpty ? '.$decimalPart' : ''}';
+  }
+
+  // Helper to convert dynamic to double
+  double _toDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
+  Widget _buildSalesChannelCard(Map<String, dynamic> salesChannel, String currency, int decimal) {
+    final retail = _toDouble(salesChannel['retail']);
+    final digital = _toDouble(salesChannel['digital_items']);
+    final oneTime = _toDouble(salesChannel['one_time_payments']);
+    final recurring = _toDouble(salesChannel['recurring_payments']);
+
+    final maxValue = [retail, digital, oneTime, recurring].reduce((a, b) => a > b ? a : b);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'Sales Channel',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'Last 7 days',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _buildChannelItem('Retail', retail, maxValue, currency, decimal),
+          const SizedBox(height: 22),
+          _buildChannelItem('Digital Items', digital, maxValue, currency, decimal),
+          const SizedBox(height: 22),
+          _buildChannelItem('One Time Payments', oneTime, maxValue, currency, decimal),
+          const SizedBox(height: 22),
+          _buildChannelItem('Recurring Payments', recurring, maxValue, currency, decimal),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChannelItem(String label, double value, double maxValue, String currency, int decimal) {
+    final percentage = maxValue > 0 ? (value / maxValue * 100) : 0.0;
+    // Clamp widthFactor to be between 0.0 and 1.0
+    final widthFactor = (percentage / 100).clamp(0.0, 1.0);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF161924),
+              ),
+            ),
+            Text(
+              _formatCurrency(value, currency, decimal),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF161924),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Container(
+          height: 8,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF5F5F5),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: FractionallySizedBox(
+            alignment: Alignment.centerLeft,
+            widthFactor: widthFactor,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  int _paymentMethodsTab = 0; // Tab state: 0 = All, 1 = Retail, 2 = Digital
+  
+  /// Returns the base URL without /api suffix (for image URLs)
+  Future<String> _getServerUrl() async {
+    final prefs = await SharedPreferences.getInstance();
+    String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+    // Remove /api suffix if present (for image URLs, we need the base URL)
+    serverUrl = serverUrl.trim();
+    if (serverUrl.endsWith('/api/')) {
+      serverUrl = serverUrl.substring(0, serverUrl.length - 5);
+    } else if (serverUrl.endsWith('/api')) {
+      serverUrl = serverUrl.substring(0, serverUrl.length - 4);
+    }
+    // Remove trailing slash
+    if (serverUrl.endsWith('/')) {
+      serverUrl = serverUrl.substring(0, serverUrl.length - 1);
+    }
+    return serverUrl;
+  }
+  
+  Widget _buildPaymentMethodsCard(Map<String, dynamic> paymentMethods, String currency, int decimal) {
+    return StatefulBuilder(
+      builder: (context, setState) {
+        // Get data based on selected tab
+        Map<String, dynamic>? selectedData;
+        if (_paymentMethodsTab == 0) {
+          selectedData = paymentMethods['combined'] as Map<String, dynamic>?;
+        } else if (_paymentMethodsTab == 1) {
+          selectedData = paymentMethods['retail'] as Map<String, dynamic>?;
+        } else {
+          selectedData = paymentMethods['digital'] as Map<String, dynamic>?;
+        }
+        
+        // Fallback to combined if specific tab data not available
+        if (selectedData == null) {
+          selectedData = paymentMethods['combined'] as Map<String, dynamic>?;
+        }
+        
+        if (selectedData == null) return const SizedBox.shrink();
+
+        final total = _toDouble(selectedData['total']);
+        final transactions = selectedData['transactions'] ?? 0;
+        final cash = _toDouble(selectedData['cash']);
+        final cards = _toDouble(selectedData['cards']);
+        final qr = _toDouble(selectedData['qr']);
+        final creditIou = _toDouble(selectedData['credit_iou']);
+        final wallet = _toDouble(selectedData['wallet']);
+        final others = _toDouble(selectedData['others']);
+
+        final maxPayment = [cash, cards, qr, creditIou, wallet, others].reduce((a, b) => a > b ? a : b);
+
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'Payment Methods',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF030712),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'Last 7 days',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              // Tab selector
+              _buildTabSelector(
+                tabs: ['All', 'Retail', 'Digital'],
+                selectedIndex: _paymentMethodsTab,
+                onTabChanged: (index) {
+                  setState(() {
+                    _paymentMethodsTab = index;
+                  });
+                },
+              ),
+              const SizedBox(height: 20),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    _formatCurrency(total, currency, decimal),
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF030712),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '$transactions ${transactions == 1 ? 'transaction' : 'transactions'}',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          const SizedBox(height: 24),
+          // Progress bar
+          Container(
+            height: 16,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Row(
+              children: [
+                if (maxPayment > 0) ...[
+                  Expanded(
+                    flex: (cash / maxPayment * 100).round().clamp(0, 100),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF2D71F8),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(4),
+                          bottomLeft: Radius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    flex: (cards / maxPayment * 100).round().clamp(0, 100),
+                    child: Container(color: const Color(0xFF049228)),
+                  ),
+                  Expanded(
+                    flex: (qr / maxPayment * 100).round().clamp(0, 100),
+                    child: Container(color: const Color(0xFFE99F00)),
+                  ),
+                  Expanded(
+                    flex: (wallet / maxPayment * 100).round().clamp(0, 100),
+                    child: Container(color: const Color(0xFFD54033)),
+                  ),
+                  Expanded(
+                    flex: (creditIou / maxPayment * 100).round().clamp(0, 100),
+                    child: Container(color: const Color(0xFFA5DA08)),
+                  ),
+                  Expanded(
+                    flex: (others / maxPayment * 100).round().clamp(0, 100),
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF4A5565),
+                        borderRadius: BorderRadius.only(
+                          topRight: Radius.circular(4),
+                          bottomRight: Radius.circular(4),
+                        ),
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  // Show empty progress bar when no payments
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+              const SizedBox(height: 20),
+              // Payment method items in 2-column grid
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildPaymentMethodItem('Cash', cash, const Color(0xFF2D71F8), currency, decimal),
+                        const SizedBox(height: 16),
+                        _buildPaymentMethodItem('QR', qr, const Color(0xFFE99F00), currency, decimal),
+                        const SizedBox(height: 16),
+                        _buildPaymentMethodItem('Wallet', wallet, const Color(0xFFD54033), currency, decimal),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        _buildPaymentMethodItem('Cards', cards, const Color(0xFF049228), currency, decimal),
+                        const SizedBox(height: 16),
+                        _buildPaymentMethodItem('Credit/IOU', creditIou, const Color(0xFFA5DA08), currency, decimal),
+                        const SizedBox(height: 16),
+                        _buildPaymentMethodItem('Others', others, const Color(0xFF4A5565), currency, decimal),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPaymentMethodItem(String label, double value, Color color, String currency, int decimal) {
+    return Row(
+      children: [
+        Container(
+          width: 2,
+          height: 40,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _formatCurrency(value, currency, decimal),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  int _salesSummaryTab = 2; // Tab state: 0 = Retail, 1 = Digital Items, 2 = Combined
+  
+  Widget _buildTabSelector({
+    required List<String> tabs,
+    required int selectedIndex,
+    required Function(int) onTabChanged,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F5F5),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: tabs.asMap().entries.map((entry) {
+          final index = entry.key;
+          final tab = entry.value;
+          final isSelected = index == selectedIndex;
+          
+          return Expanded(
+            child: GestureDetector(
+              onTap: () => onTabChanged(index),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                decoration: BoxDecoration(
+                  color: isSelected ? Colors.white : Colors.transparent,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  tab,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected ? const Color(0xFF030712) : Colors.grey.shade600,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+  
+  Widget _buildSalesSummaryCard(Map<String, dynamic> salesSummary, String currency, int decimal) {
+    return StatefulBuilder(
+      builder: (context, setState) {
+        // Tab state: 0 = Retail, 1 = Digital Items, 2 = Combined
+        int selectedTab = _salesSummaryTab;
+        
+        // Get data based on selected tab
+        Map<String, dynamic>? summary;
+        if (selectedTab == 0) {
+          summary = salesSummary['retail'] as Map<String, dynamic>?;
+        } else if (selectedTab == 1) {
+          summary = salesSummary['digital'] as Map<String, dynamic>?;
+        } else {
+          summary = salesSummary['combined'] as Map<String, dynamic>?;
+        }
+        
+        // Fallback to combined if specific tab data not available
+        if (summary == null) {
+          summary = salesSummary['combined'] as Map<String, dynamic>?;
+        }
+        
+        if (summary == null) return const SizedBox.shrink();
+
+        final sales = _toDouble(summary['sales']);
+        final transactions = summary['transactions'] ?? 0;
+        final margin = _toDouble(summary['margin']);
+
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Text(
+                    'Sales Summary',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF030712),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'Last 7 days',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              // Tab selector
+              _buildTabSelector(
+                tabs: ['Retail', 'Digital Items', 'Combined'],
+                selectedIndex: selectedTab,
+                onTabChanged: (index) {
+                  setState(() {
+                    _salesSummaryTab = index;
+                    selectedTab = index;
+                  });
+                },
+              ),
+              const SizedBox(height: 20),
+              // Sales Card (Full Width)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Sales',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF161924),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      _formatCurrency(sales, currency, decimal),
+                      style: const TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF030712),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              // Transactions and Margin Row (50-50 width)
+              Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Transactions',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF161924),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            transactions.toString(),
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF030712),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Margin',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF161924),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            _formatCurrency(margin, currency, decimal),
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF030712),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCashflowChart(Map<String, dynamic> cashflowChart, String currency, int decimal) {
+    final dates = cashflowChart['dates'] as List<dynamic>? ?? [];
+    final sales = cashflowChart['sales'] as List<dynamic>? ?? [];
+    final purchases = cashflowChart['purchases'] as List<dynamic>? ?? [];
+    final expenses = cashflowChart['expenses'] as List<dynamic>? ?? [];
+    final maxValue = _toDouble(cashflowChart['max_value']);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Cashflow Chart',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF030712),
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Chart will be implemented with fl_chart
+          SizedBox(
+            height: 237,
+            child: _buildCashflowBarChart(dates, sales, purchases, expenses, maxValue),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCashflowBarChart(List<dynamic> dates, List<dynamic> sales, List<dynamic> purchases, List<dynamic> expenses, double maxValue) {
+    if (dates.isEmpty) {
+      return const Center(child: Text('No data available'));
+    }
+
+    return BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.spaceAround,
+        maxY: maxValue,
+        barTouchData: BarTouchData(enabled: false),
+        titlesData: FlTitlesData(
+          show: true,
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (value, meta) {
+                final index = value.toInt();
+                if (index >= 0 && index < dates.length) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      dates[index].toString(),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFF6A7282),
+                      ),
+                    ),
+                  );
+                }
+                return const Text('');
+              },
+              reservedSize: 30,
+            ),
+          ),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 40,
+              getTitlesWidget: (value, meta) {
+                if (value == 0 || value == maxValue) {
+                  return Text(
+                    _formatCurrency(value, '\$', 0),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Color(0xFF6A7282),
+                    ),
+                  );
+                }
+                return const Text('');
+              },
+            ),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+        ),
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: maxValue / 4,
+          getDrawingHorizontalLine: (value) {
+            return FlLine(
+              color: const Color(0xFFE5E7EB),
+              strokeWidth: 1,
+            );
+          },
+        ),
+        borderData: FlBorderData(show: false),
+        barGroups: List.generate(
+          dates.length,
+          (index) {
+            final salesValue = index < sales.length ? _toDouble(sales[index]) : 0.0;
+            final purchasesValue = index < purchases.length ? _toDouble(purchases[index]) : 0.0;
+            final expensesValue = index < expenses.length ? _toDouble(expenses[index]) : 0.0;
+
+            return BarChartGroupData(
+              x: index,
+              groupVertically: false,
+              barRods: [
+                BarChartRodData(
+                  toY: salesValue,
+                  color: const Color(0xFF2D71F8),
+                  width: 8,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                ),
+                BarChartRodData(
+                  toY: purchasesValue,
+                  color: const Color(0xFF049228),
+                  width: 8,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                ),
+                BarChartRodData(
+                  toY: expensesValue,
+                  color: const Color(0xFFD54033),
+                  width: 8,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfitChart(Map<String, dynamic> profitChart, String currency, int decimal) {
+    final dates = profitChart['dates'] as List<dynamic>? ?? [];
+    final sales = profitChart['sales'] as List<dynamic>? ?? [];
+    final expenses = profitChart['expenses'] as List<dynamic>? ?? [];
+    final profits = profitChart['profits'] as List<dynamic>? ?? [];
+    final maxAbsValue = _toDouble(profitChart['max_abs_value']);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Profit Overview',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF030712),
+            ),
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 237,
+            child: _buildProfitBarChart(dates, sales, expenses, profits, maxAbsValue),
+          ),
+          const SizedBox(height: 16),
+          // Legend
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildLegendItem(const Color(0xFF2D71F8), 'Sales'),
+              const SizedBox(width: 16),
+              _buildLegendItem(const Color(0xFFFF8075), 'Expenses'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfitBarChart(List<dynamic> dates, List<dynamic> sales, List<dynamic> expenses, List<dynamic> profits, double maxAbsValue) {
+    if (dates.isEmpty) {
+      return const Center(child: Text('No data available'));
+    }
+
+    // Calculate center line (zero line) - it's at maxAbsValue / 2
+    final centerY = maxAbsValue / 2;
+
+    return BarChart(
+      BarChartData(
+        alignment: BarChartAlignment.spaceAround,
+        maxY: maxAbsValue,
+        minY: 0,
+        barTouchData: BarTouchData(enabled: false),
+        titlesData: FlTitlesData(
+          show: true,
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              getTitlesWidget: (value, meta) {
+                final index = value.toInt();
+                if (index >= 0 && index < dates.length) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      dates[index].toString(),
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Color(0xFF6A7282),
+                      ),
+                    ),
+                  );
+                }
+                return const Text('');
+              },
+              reservedSize: 30,
+            ),
+          ),
+          leftTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+        ),
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          horizontalInterval: maxAbsValue / 4,
+          getDrawingHorizontalLine: (value) {
+            return FlLine(
+              color: const Color(0xFFE5E7EB),
+              strokeWidth: 1,
+            );
+          },
+        ),
+        borderData: FlBorderData(show: false),
+        barGroups: List.generate(
+          dates.length,
+          (index) {
+            final salesValue = index < sales.length ? _toDouble(sales[index]) : 0.0;
+            final expensesValue = index < expenses.length ? _toDouble(expenses[index]) : 0.0;
+            
+            // Sales bars go up from center, expenses go down from center
+            // Height is proportional to maxAbsValue
+            final salesHeight = (salesValue / maxAbsValue) * centerY;
+            final expensesHeight = (expensesValue / maxAbsValue) * centerY;
+
+            return BarChartGroupData(
+              x: index,
+              groupVertically: false,
+              barRods: [
+                // Sales bar (upward, blue) - from center to center + height
+                BarChartRodData(
+                  fromY: centerY,
+                  toY: centerY + salesHeight,
+                  color: const Color(0xFF2D71F8),
+                  width: 16,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                ),
+                // Expenses bar (downward, red) - from center - height to center
+                BarChartRodData(
+                  fromY: centerY - expensesHeight,
+                  toY: centerY,
+                  color: const Color(0xFFFF8075),
+                  width: 16,
+                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(4)),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLegendItem(Color color, String label) {
+    return Row(
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF030712),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTopProductsSection(Map<String, dynamic> viewData, String currency, int decimal) {
+    final topPhysical = viewData['top_physical_products'] as List<dynamic>? ?? [];
+    final topDigital = viewData['top_digital_products'] as List<dynamic>? ?? [];
+
+    return Column(
+      children: [
+        _buildTopProductsCard(
+          'Top Physical Products',
+          topPhysical,
+          currency,
+          decimal,
+          isPhysical: true,
+        ),
+        const SizedBox(height: 20),
+        _buildTopProductsCard(
+          'Top Digital Products',
+          topDigital,
+          currency,
+          decimal,
+          isPhysical: false,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTopProductsCard(String title, List<dynamic> products, String currency, int decimal, {required bool isPhysical}) {
+    final rankColors = [
+      const Color(0xFFE99F00), // Gold for #1
+      const Color(0xFF2D71F8), // Blue for #2
+      const Color(0xFF6A7282), // Gray for #3-5
+      const Color(0xFF6A7282),
+      const Color(0xFF6A7282),
+    ];
+
+    return FutureBuilder<String>(
+      future: _getServerUrl(),
+      builder: (context, snapshot) {
+        final serverUrl = snapshot.data ?? '';
+        
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF030712),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    'Last 7 days',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              if (products.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Center(
+                    child: Text(
+                      'No ${isPhysical ? 'physical' : 'digital'} products sold in the last 7 days',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                ...products.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final product = entry.value as Map<String, dynamic>;
+                  final rank = index + 1;
+                  final color = rankColors[index < rankColors.length ? index : rankColors.length - 1];
+                  
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(
+                      children: [
+                        // Product image with rank border
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF9FAFB),
+                            borderRadius: BorderRadius.circular(6),
+                            border: Border.all(color: color, width: 1),
+                          ),
+                          child: product['image'] != null && product['image'].toString().isNotEmpty
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Image.network(
+                                    '$serverUrl/images/product/${product['image'].toString()}',
+                                    width: 40,
+                                    height: 40,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Center(
+                                        child: Text(
+                                          product['name']?.toString().substring(0, 2).toUpperCase() ?? 'P',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.grey.shade600,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                )
+                              : Center(
+                                  child: Text(
+                                    product['name']?.toString().substring(0, 2).toUpperCase() ?? 'P',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                        const SizedBox(width: 12),
+                        // Product name and revenue
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                product['name']?.toString() ?? 'Unknown',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF030712),
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                _formatCurrency(_toDouble(product['revenue']), currency, decimal),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        // Rank badge
+                        Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Center(
+                            child: Text(
+                              rank.toString(),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildStockStatusCards(Map<String, dynamic> viewData) {
+    final slowMoving = viewData['slow_moving_count'] ?? 0;
+    final lowStock = viewData['low_stock_count'] ?? 0;
+    final outOfStock = viewData['out_of_stock_count'] ?? 0;
+
+    return Column(
+      children: [
+        // Slow Moving Items - Full Width
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Slow Moving Items',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF161924),
+                ),
+              ),
+              Text(
+                slowMoving.toString(),
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // Low Stock SKUs - Full Width
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Low Stock SKUs',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF161924),
+                ),
+              ),
+              Text(
+                '$lowStock SKUs',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        // Out of Stock SKUs - Full Width
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Out of Stock SKUs',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF161924),
+                ),
+              ),
+              Text(
+                '$outOfStock SKUs',
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatusCards(Map<String, dynamic> viewData, String currency, int decimal) {
+    final openPurchaseOrders = viewData['open_purchase_orders'] ?? 0;
+    final pendingRefunds = viewData['pending_refunds'] ?? 0;
+    final unpaidInvoices = viewData['unpaid_invoices'] ?? 0;
+    final registerStatus = viewData['register_status'] as Map<String, dynamic>?;
+
+    return Column(
+      children: [
+        // First row: Open Purchase Orders and Pending Refunds
+        Row(
+          children: [
+            Expanded(
+              child: _buildStatusCard('Open Purchase Orders', '$openPurchaseOrders Orders'),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: _buildStatusCard('Pending Refunds', '$pendingRefunds Refunds'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        // Second row: Unpaid Invoices and Register Status
+        Row(
+          children: [
+            Expanded(
+              child: _buildStatusCard('Unpaid Invoices', '$unpaidInvoices Invoices'),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: registerStatus != null
+                  ? _buildRegisterStatusCard(registerStatus)
+                  : const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatusCard(String title, String value) {
+    return SizedBox(
+      height: 120,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF161924),
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 8),
+            Flexible(
+              child: Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRegisterStatusCard(Map<String, dynamic> registerStatus) {
+    final isOpen = registerStatus['is_open'] ?? false;
+    final statusText = registerStatus['text'] ?? 'Register Closed';
+    final statusColor = isOpen ? const Color(0xFF049228) : Colors.grey.shade600;
+
+    return SizedBox(
+      height: 120,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Register Status',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF161924),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: statusColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    statusText,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w500,
+                      color: statusColor,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCustomerSection(Map<String, dynamic> viewData, String currency, int decimal) {
+    final customerInsights = viewData['customer_insights'] as Map<String, dynamic>?;
+    final topSpenders = viewData['top_spenders'] as List<dynamic>? ?? [];
+
+    return Column(
+      children: [
+        _buildCustomerInsightsCard(customerInsights, currency, decimal),
+        const SizedBox(height: 20),
+        _buildTopSpendersCard(topSpenders, currency, decimal),
+      ],
+    );
+  }
+
+  Widget _buildCustomerInsightsCard(Map<String, dynamic>? insights, String currency, int decimal) {
+    if (insights == null) return const SizedBox.shrink();
+
+    final totalCustomers = insights['total_customers'] ?? 0;
+    final newCustomers = insights['new_customers'] ?? 0;
+    final returningCustomers = insights['returning_customers'] ?? 0;
+    final outstandingCreditCustomers = insights['outstanding_credit_customers'] ?? 0;
+    final outstandingCreditAmount = _toDouble(insights['outstanding_credit_amount']);
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'Customer Insights',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'Last 7 days',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _buildInsightRow('Total Customers', totalCustomers.toString()),
+          const SizedBox(height: 12),
+          _buildInsightRow('New Customers', newCustomers.toString()),
+          const SizedBox(height: 12),
+          _buildInsightRow('Returning Customers', returningCustomers.toString()),
+          const SizedBox(height: 12),
+          _buildInsightRow('Outstanding Credit', _formatCurrency(outstandingCreditAmount, currency, decimal)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInsightRow(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF030712),
+          ),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF030712),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTopSpendersCard(List<dynamic> topSpenders, String currency, int decimal) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB), width: 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'Top Spenders',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                'Last 7 days',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          if (topSpenders.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Center(
+                child: Text(
+                  'No spending data available',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ),
+            )
+          else
+            ...topSpenders.map((spender) {
+              final spenderData = spender as Map<String, dynamic>;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        spenderData['name']?.toString() ?? 'Unknown',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          color: Color(0xFF030712),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      _formatCurrency(_toDouble(spenderData['total_spent']), currency, decimal),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF030712),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+        ],
+      ),
     );
   }
 }

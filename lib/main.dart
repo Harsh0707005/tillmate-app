@@ -55,7 +55,7 @@ class _SaleProAppState extends State<SaleProApp> {
 
     final String themeAppearance =
         prefs.getString(THEME_APPEARANCE) ?? 'system';
-    final String themeColor = prefs.getString(THEME_COLOR) ?? 'indigo';
+    final String themeColor = prefs.getString(THEME_COLOR) ?? 'greyscale';
     final String themeFont = prefs.getString(THEME_FONT) ?? 'jost';
 
     context.read<ThemeProvider>().changeThemeAppearence(themeAppearance);

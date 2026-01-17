@@ -50,6 +50,19 @@ class AppColors {
     950: Color(0xff020617),
   };
 
+  static const Map<int, Color> greyscaleColor = {
+    50: Color(0xFFF3F4F6),  // Greyscale-50
+    100: Color(0xFFE5E7EB),
+    200: Color(0xFFD1D5DB),
+    300: Color(0xFF9CA3AF),
+    400: Color(0xFF6B7280),
+    500: Color(0xFF4B5563),
+    600: Color(0xFF374151),
+    700: Color(0xFF1F2937),
+    800: Color(0xFF111827),
+    900: Color(0xFF030712),
+  };
+
   static const Map<int, Color> roseColor = {
     50: Color(0xfffff1f2),
     100: Color(0xffffe4e6),
@@ -120,6 +133,7 @@ class AppColors {
     'green': Color.fromARGB(255, 1, 17, 8),
     'orange': Color.fromARGB(255, 15, 4, 1),
     'rose': Color.fromARGB(255, 16, 1, 5),
+    'greyscale': Color(0xFF111827), // Greyscale-800
   };
 
   static const MaterialColor roseSwatch = MaterialColor(
@@ -160,6 +174,11 @@ class AppColors {
   static const MaterialColor slateSwatch = MaterialColor(
     0xff0f172a,
     slateColor,
+  );
+
+  static const MaterialColor greyscaleSwatch = MaterialColor(
+    0xFF4B5563,
+    greyscaleColor,
   );
 
   static const Color white = Colors.white;
