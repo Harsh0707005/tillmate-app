@@ -19,6 +19,7 @@ import 'package:salepro/utils/show_success_snack_bar.dart';
 import 'package:salepro/utils/formula_evaluator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../constants/colors.dart';
 import '../constants/spacing.dart';
@@ -637,61 +638,141 @@ class _DataTableScreenState extends State<DataTableScreen> {
     final rows = jsonData!['rows'] as List;
     final columns = jsonData!['columns'] as List;
 
-    return ListView.builder(
-      controller: controller,
-      physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: rows.length + 1, // extra slot for pagination bar
-      itemBuilder: (context, index) {
-        if (index == rows.length) {
-          return _buildPaginationBar();
-        }
-        final row = rows[index];
-        final id = row['id'] ?? index;
+    return FutureBuilder<String>(
+      future: _getServerUrl(),
+      builder: (context, snapshot) {
+        final serverUrl = snapshot.data ?? '';
         
-        // Find reference column or use ID
-        String title = "Item #$id";
-        String subtitle = "";
-        
-        // Try to find a good title (reference_no, name, date)
-        final titleKeys = ['reference_no', 'name', 'date', 'reference'];
-        for (var key in titleKeys) {
-          if (row[key] != null && row[key].toString().isNotEmpty) {
-            title = stripTags(row[key].toString());
-            break;
-          }
-        }
+        return ListView.builder(
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: rows.length + 1, // extra slot for pagination bar
+          itemBuilder: (context, index) {
+            if (index == rows.length) {
+              return _buildPaginationBar();
+            }
+            final row = rows[index];
+            final id = row['id'] ?? index;
+            
+            // Find reference column or use ID
+            String title = "Item #$id";
+            String subtitle = "";
+            
+            // Try to find a good title (reference_no, name, date)
+            final titleKeys = ['reference_no', 'name', 'date', 'reference'];
+            for (var key in titleKeys) {
+              if (row[key] != null && row[key].toString().isNotEmpty) {
+                title = stripTags(row[key].toString());
+                break;
+              }
+            }
 
-        // Try to find a good subtitle
-        final subtitleKeys = ['customer', 'biller', 'supplier', 'category'];
-        for (var key in subtitleKeys) {
-          if (row[key] != null && row[key].toString().isNotEmpty) {
-            subtitle = stripTags(row[key].toString());
-            break;
-          }
-        }
+            // Try to find a good subtitle
+            final subtitleKeys = ['customer', 'biller', 'supplier', 'category'];
+            for (var key in subtitleKeys) {
+              if (row[key] != null && row[key].toString().isNotEmpty) {
+                subtitle = stripTags(row[key].toString());
+                break;
+              }
+            }
 
-        return Card(
-          margin: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.kDefaultPadding,
-            vertical: AppSpacing.kDefaultPadding * 0.5,
-          ),
-          elevation: 2,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: ExpansionTile(
-            title: Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
-            leading: CircleAvatar(
-              backgroundColor: getThemeColor(context)?.shade100,
-              child: Icon(
-                Icons.receipt_long,
-                color: getThemeColor(context)?.shade900,
+            // Extract product image URL
+            String? imageUrl;
+            // First try the 'image' field
+            if (row['image'] != null) {
+              imageUrl = extractImageUrl(row['image'].toString(), serverUrl);
+            }
+            // If no image found, try to get from name field (which might contain image HTML)
+            if (imageUrl == null && row['name'] != null) {
+              final nameValue = row['name'].toString();
+              if (nameValue.contains('<img')) {
+                imageUrl = extractImageUrl(nameValue, serverUrl);
+              }
+            }
+            
+            // Clean title from name field if it contains HTML
+            if (row['name'] != null) {
+              final nameValue = row['name'].toString();
+              if (nameValue.contains('<')) {
+                // Extract text content from HTML
+                final textMatch = RegExp(r'<span[^>]*>([^<]+)</span>').firstMatch(nameValue);
+                if (textMatch != null) {
+                  title = textMatch.group(1)?.trim() ?? title;
+                } else {
+                  // Fallback: strip all HTML tags
+                  title = stripTags(nameValue);
+                }
+              }
+            }
+
+            return Card(
+              margin: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.kDefaultPadding,
+                vertical: AppSpacing.kDefaultPadding * 0.5,
               ),
-            ),
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ExpansionTile(
+                title: Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
+                leading: Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: imageUrl != null
+                        ? Image.network(
+                            imageUrl,
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Image.asset(
+                                'assets/images/tillmate_placeholder.png',
+                                width: 56,
+                                height: 56,
+                                fit: BoxFit.contain,
+                              );
+                            },
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return Container(
+                                width: 56,
+                                height: 56,
+                                decoration: BoxDecoration(
+                                  color: getThemeColor(context)?.shade100,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Center(
+                                  child: SizedBox(
+                                    width: 24,
+                                    height: 24,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      value: loadingProgress.expectedTotalBytes != null
+                                          ? loadingProgress.cumulativeBytesLoaded /
+                                              loadingProgress.expectedTotalBytes!
+                                          : null,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          )
+                        : Image.asset(
+                            'assets/images/tillmate_placeholder.png',
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.contain,
+                          ),
+                  ),
+                ),
             children: [
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
@@ -745,15 +826,79 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 ),
               ),
             ],
-          ),
+            ),
+          );
+          },
         );
       },
     );
   }
 
+  /// Get server URL from SharedPreferences
+  Future<String> _getServerUrl() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+  }
+
   String stripTags(String html) {
     return html.replaceAll(RegExp(r'<[^>]*>|&[^;]+;'), ' ').trim();
   }
+
+  /// Extract image URL from HTML img tag or return null
+  String? extractImageUrl(String? imageHtml, String serverUrl) {
+    if (imageHtml == null || imageHtml.isEmpty) return null;
+    
+    // Clean server URL (remove trailing slash)
+    final cleanServerUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    
+    // Try to extract from HTML img tag
+    // Match src="..." or src='...'
+    // Use regular string to properly escape quotes
+    final imgTagRegex = RegExp('<img[^>]+src=(["\'])([^"\']+)\\1', caseSensitive: false);
+    final match = imgTagRegex.firstMatch(imageHtml);
+    if (match != null) {
+      String imagePath = match.group(2)!; // group(2) is the URL, group(1) is the quote
+      
+      // If it's already an absolute URL (http/https), return as is
+      if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+        return imagePath;
+      }
+      
+      // Check if it's the placeholder image
+      if (imagePath.contains('zummXD2dvAtI.png')) {
+        return null;
+      }
+      
+      // If it's a relative path starting with /, make it absolute
+      if (imagePath.startsWith('/')) {
+        return '$cleanServerUrl$imagePath';
+      }
+      
+      // Relative path - if it already starts with "images/", use it as is
+      if (imagePath.startsWith('images/')) {
+        return '$cleanServerUrl/$imagePath';
+      }
+      
+      // Otherwise, assume it's just a filename and prepend the product image path
+      return '$cleanServerUrl/images/product/small/$imagePath';
+    }
+    
+    // If not HTML, treat as direct image filename
+    if (!imageHtml.contains('<') && !imageHtml.contains('http')) {
+      // Handle comma-separated images (take first one)
+      String filename = imageHtml.split(',')[0].trim();
+      
+      // Skip placeholder image or empty
+      if (filename == 'zummXD2dvAtI.png' || filename.isEmpty) {
+        return null;
+      }
+      
+      return '$cleanServerUrl/images/product/small/$filename';
+    }
+    
+    return null;
+  }
+
 
   /// Slide-up detail view for a row
   void _showViewBottomSheet(dynamic rowId) {
