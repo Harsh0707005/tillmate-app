@@ -660,6 +660,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final isEmployeeScreen = widget.apiUrl.toLowerCase().contains('employee');
             final isPayrollScreen = widget.apiUrl.toLowerCase().contains('payroll');
             final isCategoryScreen = widget.apiUrl.toLowerCase().contains('categor');
+            final isTransferScreen = widget.apiUrl.toLowerCase().contains('transfer');
+            final isAdjustmentScreen = widget.apiUrl.toLowerCase().contains('adjustment');
             
             // Find reference column or use ID
             String title = "Item #$id";
@@ -741,6 +743,46 @@ class _DataTableScreenState extends State<DataTableScreen> {
               } else if (row['number_of_products'] != null) {
                 // Fallback to product count if no parent
                 subtitle = '${row['number_of_products']} products';
+              }
+            } else if (isTransferScreen) {
+              // For transfers, use reference_no as title
+              if (row['reference_no'] != null) {
+                title = stripTags(row['reference_no'].toString());
+              }
+              
+              // For transfers, show from/to warehouses and status
+              if (row['from_warehouse'] != null && row['to_warehouse'] != null) {
+                subtitle = '${stripTags(row['from_warehouse'].toString())} → ${stripTags(row['to_warehouse'].toString())}';
+              }
+              
+              // Add status if available
+              if (row['status'] != null && row['status'].toString().isNotEmpty) {
+                final status = stripTags(row['status'].toString());
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • $status';
+                } else {
+                  subtitle = status;
+                }
+              }
+            } else if (isAdjustmentScreen) {
+              // For adjustments, use reference_no as title
+              if (row['reference_no'] != null) {
+                title = stripTags(row['reference_no'].toString());
+              }
+              
+              // For adjustments, show warehouse and total qty
+              if (row['warehouse_name'] != null && row['warehouse_name'].toString().isNotEmpty) {
+                subtitle = stripTags(row['warehouse_name'].toString());
+              }
+              
+              // Add total qty if available
+              if (row['total_qty'] != null) {
+                final qty = row['total_qty'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • $qty items';
+                } else {
+                  subtitle = '$qty items';
+                }
               }
             } else {
               // For other screens, use existing logic
