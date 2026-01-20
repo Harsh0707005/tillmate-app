@@ -657,6 +657,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
             // Check if this is a customers or suppliers screen
             final isCustomerScreen = widget.apiUrl.toLowerCase().contains('customer');
             final isSupplierScreen = widget.apiUrl.toLowerCase().contains('supplier');
+            final isEmployeeScreen = widget.apiUrl.toLowerCase().contains('employee');
             
             // Find reference column or use ID
             String title = "Item #$id";
@@ -693,6 +694,19 @@ class _DataTableScreenState extends State<DataTableScreen> {
               if (row['company_name'] != null && row['company_name'].toString().isNotEmpty) {
                 subtitle = stripTags(row['company_name'].toString());
               }
+            } else if (isEmployeeScreen) {
+              // For employees, use name field
+              if (row['name'] != null) {
+                title = stripTags(row['name'].toString());
+              }
+              
+              // For employees, use department_name as subtitle
+              if (row['department_name'] != null && row['department_name'].toString().isNotEmpty) {
+                subtitle = stripTags(row['department_name'].toString());
+              } else if (row['staff_id'] != null && row['staff_id'].toString().isNotEmpty) {
+                // Fallback to staff_id if no department
+                subtitle = 'Staff ID: ${stripTags(row['staff_id'].toString())}';
+              }
             } else {
               // For other screens, use existing logic
               // Try to find a good title (reference_no, name, date)
@@ -714,11 +728,33 @@ class _DataTableScreenState extends State<DataTableScreen> {
               }
             }
 
-            // Extract image URL (for products, suppliers, etc.)
+            // Extract image URL (for products, suppliers, employees, etc.)
             String? imageUrl;
             
+            // For employees, handle direct image URL (API returns full URL)
+            if (isEmployeeScreen && row['image'] != null) {
+              final imageValue = row['image'].toString().trim();
+              // Check if it's already a full URL (API returns full URL for employees)
+              if (imageValue.isNotEmpty && 
+                  imageValue != 'null' && 
+                  (imageValue.startsWith('http://') || imageValue.startsWith('https://'))) {
+                imageUrl = imageValue;
+                debugPrint('[MOBILE APP] Employee image URL from API: $imageUrl');
+              } else if (imageValue.isNotEmpty && 
+                         imageValue != 'null' && 
+                         !imageValue.contains('<')) {
+                // If it's just a filename, construct the full path
+                String cleanServerUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+                if (cleanServerUrl.endsWith('/api')) {
+                  cleanServerUrl = cleanServerUrl.substring(0, cleanServerUrl.length - 4);
+                }
+                imageUrl = '$cleanServerUrl/images/employee/$imageValue';
+                debugPrint('[MOBILE APP] Employee image URL constructed: $imageUrl');
+              }
+            }
+            
             // For suppliers, handle direct image filename FIRST (stored in images/supplier/)
-            if (isSupplierScreen && row['image'] != null) {
+            if (imageUrl == null && isSupplierScreen && row['image'] != null) {
               final imageValue = row['image'].toString().trim();
               // If it's just a filename (not HTML), construct the full path
               if (imageValue.isNotEmpty && 
