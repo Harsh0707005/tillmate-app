@@ -667,6 +667,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final isReturnPurchaseScreen = widget.apiUrl.toLowerCase().contains('return-purchase');
             final isIncomeScreen = widget.apiUrl.toLowerCase().contains('income');
             final isExpenseScreen = widget.apiUrl.toLowerCase().contains('expense');
+            final isMoneyTransferScreen = widget.apiUrl.toLowerCase().contains('money-transfer');
+            final isTaxScreen = widget.apiUrl.toLowerCase().contains('tax');
+            final isAccountScreen = widget.apiUrl.toLowerCase().contains('account');
             
             // Find reference column or use ID
             String title = "Item #$id";
@@ -886,6 +889,54 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   subtitle = '\$$amount';
                 }
               }
+            } else if (isMoneyTransferScreen) {
+              // For money transfers, use reference_no as title
+              if (row['reference_no'] != null) {
+                title = stripTags(row['reference_no'].toString());
+              }
+              
+              // For money transfers, show from/to accounts and amount
+              if (row['from_account_name'] != null && row['to_account_name'] != null) {
+                subtitle = '${stripTags(row['from_account_name'].toString())} → ${stripTags(row['to_account_name'].toString())}';
+              }
+              
+              if (row['amount'] != null) {
+                final amount = row['amount'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • \$$amount';
+                } else {
+                  subtitle = '\$$amount';
+                }
+              }
+            } else if (isTaxScreen) {
+              // For taxes, use name as title
+              if (row['name'] != null) {
+                title = stripTags(row['name'].toString());
+              }
+              
+              // For taxes, show rate
+              if (row['rate'] != null) {
+                subtitle = '${row['rate']}%';
+              }
+            } else if (isAccountScreen) {
+              // For accounts, use name as title
+              if (row['name'] != null) {
+                title = stripTags(row['name'].toString());
+              }
+              
+              // For accounts, show account number and balance
+              if (row['account_no'] != null && row['account_no'].toString().isNotEmpty) {
+                subtitle = 'A/C: ${stripTags(row['account_no'].toString())}';
+              }
+              
+              if (row['total_balance'] != null) {
+                final balance = row['total_balance'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • \$$balance';
+                } else {
+                  subtitle = '\$$balance';
+                }
+              }
             } else {
               // For other screens, use existing logic
               // Try to find a good title (reference_no, name, date)
@@ -1001,13 +1052,17 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: ExpansionTile(
-                title: Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
-                leading: Container(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.kDefaultPadding * 0.5,
+                  ),
+                  child: ExpansionTile(
+                  title: Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
+                  leading: Container(
                   width: 56,
                   height: 56,
                   alignment: Alignment.center,
@@ -1114,6 +1169,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
               ),
             ],
             ),
+              ),
               ),
             );
           },
