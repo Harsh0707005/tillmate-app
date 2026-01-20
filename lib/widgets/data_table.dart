@@ -658,6 +658,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final isCustomerScreen = widget.apiUrl.toLowerCase().contains('customer');
             final isSupplierScreen = widget.apiUrl.toLowerCase().contains('supplier');
             final isEmployeeScreen = widget.apiUrl.toLowerCase().contains('employee');
+            final isPayrollScreen = widget.apiUrl.toLowerCase().contains('payroll');
+            final isCategoryScreen = widget.apiUrl.toLowerCase().contains('categor');
             
             // Find reference column or use ID
             String title = "Item #$id";
@@ -707,6 +709,39 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 // Fallback to staff_id if no department
                 subtitle = 'Staff ID: ${stripTags(row['staff_id'].toString())}';
               }
+            } else if (isPayrollScreen) {
+              // For payroll, use reference_no as title
+              if (row['reference_no'] != null) {
+                title = stripTags(row['reference_no'].toString());
+              }
+              
+              // For payroll, use employee_name as subtitle
+              if (row['employee_name'] != null && row['employee_name'].toString().isNotEmpty) {
+                subtitle = stripTags(row['employee_name'].toString());
+              }
+              
+              // Add amount to subtitle if available
+              if (row['amount'] != null) {
+                final amount = row['amount'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle - \$$amount';
+                } else {
+                  subtitle = '\$$amount';
+                }
+              }
+            } else if (isCategoryScreen) {
+              // For categories, use name as title
+              if (row['name'] != null) {
+                title = stripTags(row['name'].toString());
+              }
+              
+              // For categories, use parent_name as subtitle
+              if (row['parent_name'] != null && row['parent_name'].toString().isNotEmpty) {
+                subtitle = 'Parent: ${stripTags(row['parent_name'].toString())}';
+              } else if (row['number_of_products'] != null) {
+                // Fallback to product count if no parent
+                subtitle = '${row['number_of_products']} products';
+              }
             } else {
               // For other screens, use existing logic
               // Try to find a good title (reference_no, name, date)
@@ -750,6 +785,18 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 }
                 imageUrl = '$cleanServerUrl/images/employee/$imageValue';
                 debugPrint('[MOBILE APP] Employee image URL constructed: $imageUrl');
+              }
+            }
+            
+            // For categories, handle direct image URL (API returns full URL)
+            if (imageUrl == null && isCategoryScreen && row['image'] != null) {
+              final imageValue = row['image'].toString().trim();
+              // Check if it's already a full URL (API returns full URL for categories)
+              if (imageValue.isNotEmpty && 
+                  imageValue != 'null' && 
+                  (imageValue.startsWith('http://') || imageValue.startsWith('https://'))) {
+                imageUrl = imageValue;
+                debugPrint('[MOBILE APP] Category image URL from API: $imageUrl');
               }
             }
             
