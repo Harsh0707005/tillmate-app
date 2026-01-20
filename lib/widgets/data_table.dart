@@ -662,6 +662,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final isCategoryScreen = widget.apiUrl.toLowerCase().contains('categor');
             final isTransferScreen = widget.apiUrl.toLowerCase().contains('transfer');
             final isAdjustmentScreen = widget.apiUrl.toLowerCase().contains('adjustment');
+            final isCouponScreen = widget.apiUrl.toLowerCase().contains('coupon');
+            final isReturnSaleScreen = widget.apiUrl.toLowerCase().contains('return-sale');
+            final isReturnPurchaseScreen = widget.apiUrl.toLowerCase().contains('return-purchase');
+            final isIncomeScreen = widget.apiUrl.toLowerCase().contains('income');
+            final isExpenseScreen = widget.apiUrl.toLowerCase().contains('expense');
             
             // Find reference column or use ID
             String title = "Item #$id";
@@ -782,6 +787,103 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   subtitle = '$subtitle • $qty items';
                 } else {
                   subtitle = '$qty items';
+                }
+              }
+            } else if (isCouponScreen) {
+              // For coupons, use code as title
+              if (row['code'] != null) {
+                title = stripTags(row['code'].toString());
+              }
+              
+              // For coupons, show type and amount
+              if (row['type'] != null && row['amount'] != null) {
+                final type = stripTags(row['type'].toString());
+                final amount = row['amount'].toString();
+                subtitle = '$type - \$$amount';
+              }
+              
+              // Add usage info if available
+              if (row['used'] != null && row['quantity'] != null) {
+                final used = row['used'].toString();
+                final quantity = row['quantity'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • $used/$quantity used';
+                }
+              }
+            } else if (isReturnSaleScreen) {
+              // For sale returns, use reference_no as title
+              if (row['reference_no'] != null) {
+                title = stripTags(row['reference_no'].toString());
+              }
+              
+              // For sale returns, show customer and grand total
+              if (row['customer'] != null && row['customer'].toString().isNotEmpty) {
+                subtitle = stripTags(row['customer'].toString());
+              }
+              
+              if (row['grand_total'] != null) {
+                final total = row['grand_total'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • \$$total';
+                } else {
+                  subtitle = '\$$total';
+                }
+              }
+            } else if (isReturnPurchaseScreen) {
+              // For purchase returns, use reference_no as title
+              if (row['reference_no'] != null) {
+                title = stripTags(row['reference_no'].toString());
+              }
+              
+              // For purchase returns, show supplier and grand total
+              if (row['supplier'] != null && row['supplier'].toString().isNotEmpty) {
+                subtitle = stripTags(row['supplier'].toString());
+              }
+              
+              if (row['grand_total'] != null) {
+                final total = row['grand_total'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • \$$total';
+                } else {
+                  subtitle = '\$$total';
+                }
+              }
+            } else if (isIncomeScreen) {
+              // For income, use reference_no as title
+              if (row['reference_no'] != null) {
+                title = stripTags(row['reference_no'].toString());
+              }
+              
+              // For income, show category and amount
+              if (row['category_name'] != null && row['category_name'].toString().isNotEmpty) {
+                subtitle = stripTags(row['category_name'].toString());
+              }
+              
+              if (row['amount'] != null) {
+                final amount = row['amount'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • \$$amount';
+                } else {
+                  subtitle = '\$$amount';
+                }
+              }
+            } else if (isExpenseScreen) {
+              // For expense, use reference_no as title
+              if (row['reference_no'] != null) {
+                title = stripTags(row['reference_no'].toString());
+              }
+              
+              // For expense, show category and amount
+              if (row['category_name'] != null && row['category_name'].toString().isNotEmpty) {
+                subtitle = stripTags(row['category_name'].toString());
+              }
+              
+              if (row['amount'] != null) {
+                final amount = row['amount'].toString();
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • \$$amount';
+                } else {
+                  subtitle = '\$$amount';
                 }
               }
             } else {
