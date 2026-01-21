@@ -108,6 +108,31 @@ class DrawerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Handle header type (section divider)
+    if (navLink.type == 'header') {
+      return Padding(
+        padding: const EdgeInsets.only(
+          left: AppSpacing.kDefaultPadding,
+          right: AppSpacing.kDefaultPadding,
+          top: AppSpacing.kDefaultPadding * 1.5,
+          bottom: AppSpacing.kDefaultPadding * 0.5,
+        ),
+        child: Text(
+          navLink.title,
+          style: TextStyle(
+            fontSize: AppSpacing.kDefaultPadding * 0.75,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.2,
+            color: useThemeMode(
+              context,
+              light: AppColors.textPrimary.withValues(alpha: 0.5),
+              dark: AppColors.greyscaleColor[100]!.withValues(alpha: 0.5),
+            ),
+          ),
+        ),
+      );
+    }
+    
     switch (navLink.group) {
       case true:
         return ExpansionTile(
@@ -140,7 +165,7 @@ class DrawerCard extends StatelessWidget {
                   iconType: navLink.iconType,
                   icon: navLink.icon,
                 ),
-          children: navLink.links!
+          children: (navLink.links ?? [])
               .map(
                 (link) => DrawerCard(
                   navLink: link,
