@@ -12,6 +12,7 @@ import 'package:salepro/constants/keys.dart';
 import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/screens/auth/login.dart';
 import 'package:salepro/screens/settings/theming.dart';
+import 'package:salepro/screens/wallet_transactions_screen.dart';
 import 'package:salepro/utils/control_loading.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -84,11 +85,88 @@ final icons = {
     'icon': Icons.logout,
     'icon_type': NavLink.materialIcon,
   },
+  "wallet": {
+    'icon': FontAwesomeIcons.wallet,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "eye": {
+    'icon': FontAwesomeIcons.eye,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "list": {
+    'icon': FontAwesomeIcons.list,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "user": {
+    'icon': FontAwesomeIcons.user,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "users": {
+    'icon': FontAwesomeIcons.users,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "box": {
+    'icon': FontAwesomeIcons.box,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "shopping-cart": {
+    'icon': FontAwesomeIcons.cartShopping,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "shopping-bag": {
+    'icon': FontAwesomeIcons.bagShopping,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "exchange": {
+    'icon': FontAwesomeIcons.arrowRightArrowLeft,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "dollar": {
+    'icon': FontAwesomeIcons.dollarSign,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "warehouse": {
+    'icon': FontAwesomeIcons.warehouse,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "truck": {
+    'icon': FontAwesomeIcons.truck,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "sliders": {
+    'icon': FontAwesomeIcons.sliders,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "ticket": {
+    'icon': FontAwesomeIcons.ticket,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "undo": {
+    'icon': FontAwesomeIcons.arrowRotateLeft,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "reply": {
+    'icon': FontAwesomeIcons.reply,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "percent": {
+    'icon': FontAwesomeIcons.percent,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "book": {
+    'icon': FontAwesomeIcons.book,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "category": {
+    'icon': FontAwesomeIcons.layerGroup,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
 };
 
 // Action map for special screens
 final Map<String, Widget?> customScreens = {
   "ThemeSettingsScreen": ThemeSettingsScreen(),
+  "WalletTransactionsScreen": const WalletTransactionsScreen(),
 };
 
 // Action map for methods

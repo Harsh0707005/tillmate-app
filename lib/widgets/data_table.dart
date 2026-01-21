@@ -670,6 +670,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final isMoneyTransferScreen = widget.apiUrl.toLowerCase().contains('money-transfer');
             final isTaxScreen = widget.apiUrl.toLowerCase().contains('tax');
             final isAccountScreen = widget.apiUrl.toLowerCase().contains('account');
+            final isWalletTransactionScreen = widget.apiUrl.toLowerCase().contains('wallet');
             
             // Find reference column or use ID
             String title = "Item #$id";
@@ -935,6 +936,29 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   subtitle = '$subtitle • \$$balance';
                 } else {
                   subtitle = '\$$balance';
+                }
+              }
+            } else if (isWalletTransactionScreen) {
+              // For wallet transactions, use reference as title
+              if (row['reference'] != null) {
+                title = stripTags(row['reference'].toString());
+              }
+              
+              // For wallet transactions, show description and amount
+              if (row['description'] != null && row['description'].toString().isNotEmpty) {
+                subtitle = stripTags(row['description'].toString());
+              }
+              
+              if (row['amount'] != null) {
+                final amount = row['amount'].toString();
+                final status = row['status']?.toString() ?? '';
+                if (subtitle.isNotEmpty) {
+                  subtitle = '$subtitle • \$$amount';
+                } else {
+                  subtitle = '\$$amount';
+                }
+                if (status.isNotEmpty) {
+                  subtitle = '$subtitle • $status';
                 }
               }
             } else {
