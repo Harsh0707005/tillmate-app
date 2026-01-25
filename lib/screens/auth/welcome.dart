@@ -78,13 +78,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       builder: (context, snapshot) {
         return Scaffold(
           body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: AppColors.authGradientColors(context),
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
+            color: Colors.white,
             width: double.infinity,
             height: double.infinity,
             child: Center(
@@ -95,7 +89,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     tag: AppHeroTags.appLogo,
                     child: Image.asset(
                       getAppLogo(context)!,
-                      height: AppSpacing.kDefaultPadding * 4,
+                      height: AppSpacing.kDefaultPadding * 12,
                     ),
                   ),
                 ],

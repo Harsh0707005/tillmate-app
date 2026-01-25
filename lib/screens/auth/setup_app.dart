@@ -109,7 +109,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     tag: AppHeroTags.appLogo,
                     child: Image.asset(
                       getAppLogo(context)!,
-                      height: AppSpacing.kDefaultPadding * 3,
+                      height: AppSpacing.kDefaultPadding * 9,
                     ),
                   ),
                   const SizedBox(
@@ -143,6 +143,8 @@ class _SetupScreenState extends State<SetupScreen> {
                       handleSubmit(context);
                     },
                     title: "Continue",
+                    bgColor: const Color(0xFF406ff0),
+                    textColor: Colors.white,
                   ),
                 ],
               ),

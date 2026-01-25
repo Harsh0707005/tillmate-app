@@ -115,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     tag: AppHeroTags.appLogo,
                     child: Image.asset(
                       getAppLogo(context)!,
-                      height: AppSpacing.kDefaultPadding * 3,
+                      height: AppSpacing.kDefaultPadding * 9,
                     ),
                   ),
                   const SizedBox(
@@ -204,6 +204,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       handleSubmit(context);
                     },
                     title: "Submit",
+                    bgColor: const Color(0xFF406ff0),
+                    textColor: Colors.white,
                   ),
                   if (context
                           .watch<CommonDataProvider>()
