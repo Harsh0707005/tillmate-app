@@ -25,6 +25,7 @@ class NavLink {
   static const String materialIcon = "materialicon";
   static const String fontAwesomeIcon = "fontawesome";
   static const String heroIcon = "heroicon";
+  static const String assetIcon = "asset";
 
   NavLink({
     this.onTap,

@@ -24,8 +24,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 final icons = {
   "dashboard": {
-    'icon': FontAwesomeIcons.gaugeHigh,
-    'icon_type': NavLink.fontAwesomeIcon,
+    'icon': "assets/images/dashboard_icon.png",
+    'icon_type': NavLink.assetIcon,
   },
   "product": {
     'icon': HeroIcons.listBullet,
@@ -169,6 +169,26 @@ final icons = {
   },
   "pos": {
     'icon': FontAwesomeIcons.cashRegister,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "staff_img": {
+    'icon': "assets/images/staff_icon.png",
+    'icon_type': NavLink.assetIcon,
+  },
+  "contacts_img": {
+    'icon': "assets/images/contacts_icon.png",
+    'icon_type': NavLink.assetIcon,
+  },
+  "products_img": {
+    'icon': "assets/images/products_icon.png",
+    'icon_type': NavLink.assetIcon,
+  },
+  "inventory_img": {
+    'icon': "assets/images/inventory_icon.png",
+    'icon_type': NavLink.assetIcon,
+  },
+  "digital_cart": {
+    'icon': FontAwesomeIcons.cartShopping,
     'icon_type': NavLink.fontAwesomeIcon,
   },
 };

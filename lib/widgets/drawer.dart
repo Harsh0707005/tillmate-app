@@ -263,6 +263,22 @@ class DrawerIcon extends StatelessWidget {
           ),
           size: AppSpacing.kDefaultPadding * 2,
         );
+      case NavLink.assetIcon:
+        return Padding(
+          padding: const EdgeInsets.all(
+            AppSpacing.kDefaultPadding * 0.2,
+          ),
+          child: Image.asset(
+            icon,
+            color: useThemeMode(
+              context,
+              dark: AppColors.greyscaleColor[100]!,
+              light: AppColors.textPrimary,
+            ),
+            width: AppSpacing.kDefaultPadding * 1.7,
+            height: AppSpacing.kDefaultPadding * 1.7,
+          ),
+        );
       case NavLink.fontAwesomeIcon:
         return Padding(
           padding: const EdgeInsets.all(
@@ -272,8 +288,8 @@ class DrawerIcon extends StatelessWidget {
             icon,
             color: useThemeMode(
               context,
-              dark: getThemeColor(context)!.shade100,
-              light: getThemeColor(context)!.shade900,
+              dark: AppColors.greyscaleColor[100]!,
+              light: AppColors.textPrimary,
             ),
             size: AppSpacing.kDefaultPadding * 1.7,
           ),
