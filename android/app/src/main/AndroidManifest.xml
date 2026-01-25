@@ -1,8 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="Salepro POS"
+        android:label="Tillmate"
         android:name="${applicationName}"
-        android:icon="@mipmap/indigo">
+        android:icon="@mipmap/ic_launcher">
 
         <service
             android:name="com.solusibejo.flutter_dynamic_icon_plus.FlutterDynamicIconPlusService"
@@ -34,8 +34,8 @@
 
 
         <activity-alias
-            android:label="Salepro POS"
-            android:icon="@mipmap/blue"
+            android:label="Tillmate"
+            android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/blue"
             android:name=".blue"
             android:exported="true"
@@ -55,8 +55,8 @@
         </activity-alias>
 
         <activity-alias
-            android:label="Salepro POS"
-            android:icon="@mipmap/green"
+            android:label="Tillmate"
+            android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/green"
             android:name=".green"
             android:exported="true"
@@ -76,8 +76,8 @@
         </activity-alias>
 
         <activity-alias
-            android:label="Salepro POS"
-            android:icon="@mipmap/indigo"
+            android:label="Tillmate"
+            android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/indigo"
             android:name=".indigo"
             android:exported="true"
@@ -97,8 +97,8 @@
         </activity-alias>
 
         <activity-alias
-            android:label="Salepro POS"
-            android:icon="@mipmap/orange"
+            android:label="Tillmate"
+            android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/orange"
             android:name=".orange"
             android:exported="true"
@@ -118,8 +118,8 @@
         </activity-alias>
 
         <activity-alias
-            android:label="Salepro POS"
-            android:icon="@mipmap/purple"
+            android:label="Tillmate"
+            android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/purple"
             android:name=".purple"
             android:exported="true"
@@ -139,8 +139,8 @@
         </activity-alias>
 
         <activity-alias
-            android:label="Salepro POS"
-            android:icon="@mipmap/rose"
+            android:label="Tillmate"
+            android:icon="@mipmap/ic_launcher"
             android:roundIcon="@mipmap/rose"
             android:name=".rose"
             android:exported="true"
