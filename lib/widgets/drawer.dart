@@ -42,15 +42,16 @@ class AppDrawer extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(
-                height: AppSpacing.kDefaultPadding * 2,
+                height: AppSpacing.kDefaultPadding * 0.5,
               ),
               Padding(
-                padding: const EdgeInsets.all(
-                  AppSpacing.kDefaultPadding,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.kDefaultPadding,
+                  vertical: AppSpacing.kDefaultPadding * 0.5,
                 ),
                 child: Image.asset(
                   getAppLogo(context)!,
-                  height: AppSpacing.kDefaultPadding * 3,
+                  height: AppSpacing.kDefaultPadding * 9,
                 ),
               ),
               Expanded(
