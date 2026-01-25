@@ -15,6 +15,9 @@ import 'package:salepro/screens/settings/theming.dart';
 import 'package:salepro/screens/wallet_transactions_screen.dart';
 import 'package:salepro/screens/summary_report_screen.dart';
 import 'package:salepro/screens/sales_report_screen.dart';
+import 'package:salepro/screens/purchase_report_screen.dart';
+import 'package:salepro/screens/payment_report_screen.dart';
+import 'package:salepro/screens/product_report_screen.dart';
 import 'package:salepro/utils/control_loading.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -171,6 +174,9 @@ final Map<String, Widget?> customScreens = {
   "WalletTransactionsScreen": const WalletTransactionsScreen(),
   "SummaryReportScreen": const SummaryReportScreen(),
   "SalesReportScreen": const SalesReportScreen(),
+  "PurchaseReportScreen": const PurchaseReportScreen(),
+  "PaymentReportScreen": const PaymentReportScreen(),
+  "ProductReportScreen": const ProductReportScreen(),
 };
 
 // Action map for methods
