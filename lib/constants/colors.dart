@@ -51,16 +51,16 @@ class AppColors {
   };
 
   static const Map<int, Color> greyscaleColor = {
-    50: Color(0xFFF3F4F6),  // Greyscale-50
-    100: Color(0xFFE5E7EB),
-    200: Color(0xFFD1D5DB),
-    300: Color(0xFF9CA3AF),
-    400: Color(0xFF6B7280),
-    500: Color(0xFF4B5563),
-    600: Color(0xFF374151),
-    700: Color(0xFF1F2937),
-    800: Color(0xFF111827),
-    900: Color(0xFF030712),
+    50: Color(0xFFF3F4F6),  // Light gray background
+    100: Color(0xFFE5E7EB), // Light gray
+    200: Color(0xFFD1D5DB), // Medium light gray
+    300: Color(0xFF9CA3AF), // Medium gray
+    400: Color(0xFF6B7280), // Dark gray
+    500: Color(0xFF406ff0), // Blue for buttons/interactive elements
+    600: Color(0xFF3461d9), // Darker blue
+    700: Color(0xFF2952c2), // Even darker blue
+    800: Color(0xFF1e43ab), // Very dark blue
+    900: Color(0xFF133494), // Darkest blue
   };
 
   static const Map<int, Color> roseColor = {
@@ -177,7 +177,7 @@ class AppColors {
   );
 
   static const MaterialColor greyscaleSwatch = MaterialColor(
-    0xFF4B5563,
+    0xFF406ff0, // Blue color for buttons and interactive elements
     greyscaleColor,
   );
 

@@ -31,22 +31,10 @@ class AppDrawer extends StatelessWidget {
     return Drawer(
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomCenter,
-            colors: useThemeMode(
-              context,
-              light: [
-                getThemeColor(context)!.shade100,
-                getThemeColor(context)!.shade100.withValues(alpha: 0.8)
-              ],
-              dark: [
-                AppColors.darkBG[getThemeColorKey(context)] ??
-                    Colors.transparent,
-                AppColors.darkBG[getThemeColorKey(context)] ??
-                    Colors.transparent,
-              ],
-            ),
+          color: useThemeMode(
+            context,
+            light: const Color(0xFFF3F4F6),
+            dark: AppColors.darkBG[getThemeColorKey(context)] ?? Colors.transparent,
           ),
         ),
         child: SafeArea(

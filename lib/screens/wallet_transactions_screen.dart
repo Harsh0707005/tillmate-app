@@ -141,7 +141,6 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Wallet Transactions'),
-        backgroundColor: getThemeColor(context),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

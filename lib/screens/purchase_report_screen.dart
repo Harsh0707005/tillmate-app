@@ -176,12 +176,11 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
     return Scaffold(
       appBar: AppBar(
         title: const Text('Purchase Reports'),
-        backgroundColor: getThemeColor(context),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: Colors.white,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
+          indicatorColor: getThemeColor(context),
+          labelColor: getThemeColor(context),
+          unselectedLabelColor: const Color(0xFF6B7280),
           tabs: const [
             Tab(text: 'Daily Purchase'),
             Tab(text: 'Monthly Purchase'),

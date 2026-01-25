@@ -18,13 +18,13 @@ ThemeData lightTheme(
     primarySwatch: color,
     appBarTheme: AppBarTheme(
       elevation: 0,
-      foregroundColor: color?.shade900,
+      foregroundColor: AppColors.textPrimary,
       backgroundColor: const Color(0xFFF3F4F6), // Greyscale-50
       titleTextStyle: TextStyle(
         fontWeight: FontWeight.w700,
         fontSize: AppSpacing.kDefaultPadding * 1.2,
         fontFamily: font,
-        color: color?.shade900,
+        color: AppColors.textPrimary,
       ),
       centerTitle: false,
     ),

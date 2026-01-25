@@ -183,7 +183,6 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Report'),
-        backgroundColor: getThemeColor(context),
       ),
       body: Column(
         children: [

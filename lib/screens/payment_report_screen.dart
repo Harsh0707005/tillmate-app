@@ -106,7 +106,6 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Payment Report'),
-        backgroundColor: getThemeColor(context),
       ),
       body: Column(
         children: [

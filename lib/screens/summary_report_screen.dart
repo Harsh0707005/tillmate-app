@@ -80,7 +80,6 @@ class _SummaryReportScreenState extends State<SummaryReportScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Summary Report'),
-        backgroundColor: getThemeColor(context),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

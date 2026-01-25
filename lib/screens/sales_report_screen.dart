@@ -176,12 +176,11 @@ class _SalesReportScreenState extends State<SalesReportScreen> with SingleTicker
     return Scaffold(
       appBar: AppBar(
         title: const Text('Sales Reports'),
-        backgroundColor: getThemeColor(context),
         bottom: TabBar(
           controller: _tabController,
-          indicatorColor: Colors.white,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
+          indicatorColor: getThemeColor(context),
+          labelColor: getThemeColor(context),
+          unselectedLabelColor: const Color(0xFF6B7280),
           tabs: const [
             Tab(text: 'Daily Sale'),
             Tab(text: 'Monthly Sale'),
