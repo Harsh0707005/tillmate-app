@@ -1,0 +1,600 @@
+/*
+  Author Name: Harsh Master
+  File Name: cash_payment_modal
+*/
+
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:salepro/constants/colors.dart';
+import 'package:salepro/constants/spacing.dart';
+import 'package:salepro/utils/get_theme_color.dart';
+import 'package:salepro/utils/is_dark.dart';
+
+class CashPaymentModal extends StatefulWidget {
+  final double grandTotal;
+  final Function(double cashReceived, double change) onPaymentComplete;
+
+  const CashPaymentModal({
+    super.key,
+    required this.grandTotal,
+    required this.onPaymentComplete,
+  });
+
+  @override
+  State<CashPaymentModal> createState() => _CashPaymentModalState();
+}
+
+class _CashPaymentModalState extends State<CashPaymentModal> {
+  String _cashReceived = '';
+  final TextEditingController _notesController = TextEditingController();
+
+  double get cashReceivedValue {
+    return double.tryParse(_cashReceived) ?? 0.0;
+  }
+
+  double get changeAmount {
+    final received = cashReceivedValue;
+    if (received <= 0) return 0.0;
+    return received - widget.grandTotal;
+  }
+
+  bool get canComplete {
+    return cashReceivedValue >= widget.grandTotal;
+  }
+
+  void _onKeyPress(String key) {
+    setState(() {
+      if (key == 'back') {
+        if (_cashReceived.isNotEmpty) {
+          _cashReceived = _cashReceived.substring(0, _cashReceived.length - 1);
+        }
+      } else if (key == '.') {
+        if (!_cashReceived.contains('.')) {
+          if (_cashReceived.isEmpty) {
+            _cashReceived = '0.';
+          } else {
+            _cashReceived += '.';
+          }
+        }
+      } else {
+        // Limit decimal places to 2
+        if (_cashReceived.contains('.')) {
+          final parts = _cashReceived.split('.');
+          if (parts.length > 1 && parts[1].length >= 2) {
+            return;
+          }
+        }
+        _cashReceived += key;
+      }
+    });
+  }
+
+  void _setExactAmount() {
+    setState(() {
+      _cashReceived = widget.grandTotal.toStringAsFixed(2);
+    });
+  }
+
+  void _addQuickAmount(double amount) {
+    setState(() {
+      final current = cashReceivedValue;
+      _cashReceived = (current + amount).toStringAsFixed(2);
+    });
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = useThemeMode(context, light: false, dark: true);
+    final themeColor = getThemeColor(context);
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Container(
+      height: screenHeight * 0.9,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
+      ),
+      child: Column(
+        children: [
+          // Handle Bar
+          Container(
+            margin: const EdgeInsets.only(top: 12),
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.greyscaleColor[300],
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+
+          // Header
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.greenColor[500]?.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        FontAwesomeIcons.wallet,
+                        size: 18,
+                        color: AppColors.greenColor[500],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Cash Payment',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? Colors.white : AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Enter amount received',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.greyscaleColor[400],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(
+                    Icons.close,
+                    color: isDark ? AppColors.greyscaleColor[300] : AppColors.greyscaleColor[500],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+              child: Column(
+                children: [
+                  // Total Due
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: themeColor?.shade500.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Total Due',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: isDark ? AppColors.greyscaleColor[200] : AppColors.greyscaleColor[600],
+                          ),
+                        ),
+                        Text(
+                          '\$${widget.grandTotal.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: themeColor?.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Cash Received Display
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.greyscaleColor[700]
+                          : AppColors.greyscaleColor[50],
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: isDark
+                            ? AppColors.greyscaleColor[600]!
+                            : AppColors.greyscaleColor[200]!,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Cash Received',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.greyscaleColor[400],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _cashReceived.isEmpty ? '\$0.00' : '\$$_cashReceived',
+                          style: TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? Colors.white : AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  // Quick Amount Buttons
+                  Row(
+                    children: [
+                      _QuickAmountButton(
+                        label: 'Exact',
+                        onTap: _setExactAmount,
+                      ),
+                      const SizedBox(width: 8),
+                      _QuickAmountButton(
+                        label: '+\$5',
+                        onTap: () => _addQuickAmount(5),
+                      ),
+                      const SizedBox(width: 8),
+                      _QuickAmountButton(
+                        label: '+\$10',
+                        onTap: () => _addQuickAmount(10),
+                      ),
+                      const SizedBox(width: 8),
+                      _QuickAmountButton(
+                        label: '+\$20',
+                        onTap: () => _addQuickAmount(20),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Numeric Keypad
+                  _NumericKeypad(
+                    onKeyPress: _onKeyPress,
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Change Display (only show if there's change)
+                  if (changeAmount > 0)
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.greenColor[500]?.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Change',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.greenColor[600],
+                            ),
+                          ),
+                          Text(
+                            '\$${changeAmount.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.greenColor[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  if (changeAmount < 0)
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.roseColor[500]?.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Amount Short',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.roseColor[600],
+                            ),
+                          ),
+                          Text(
+                            '\$${changeAmount.abs().toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.roseColor[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  const SizedBox(height: 20),
+
+                  // Notes Field
+                  TextField(
+                    controller: _notesController,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      hintText: 'Add notes (optional)...',
+                      hintStyle: TextStyle(color: AppColors.greyscaleColor[400]),
+                      filled: true,
+                      fillColor: isDark
+                          ? AppColors.greyscaleColor[700]
+                          : AppColors.greyscaleColor[50],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? AppColors.greyscaleColor[600]!
+                              : AppColors.greyscaleColor[200]!,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? AppColors.greyscaleColor[600]!
+                              : AppColors.greyscaleColor[200]!,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Complete Order Button
+          Container(
+            padding: EdgeInsets.only(
+              left: AppSpacing.kDefaultPadding,
+              right: AppSpacing.kDefaultPadding,
+              top: 16,
+              bottom: MediaQuery.of(context).padding.bottom + 16,
+            ),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: canComplete
+                    ? () => widget.onPaymentComplete(cashReceivedValue, changeAmount)
+                    : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: canComplete
+                      ? AppColors.greenColor[500]
+                      : AppColors.greyscaleColor[300],
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(FontAwesomeIcons.check, size: 18),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Complete Order',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAmountButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+
+  const _QuickAmountButton({
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = useThemeMode(context, light: false, dark: true);
+    final themeColor = getThemeColor(context);
+
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(
+            color: themeColor?.shade500.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: themeColor?.shade500.withValues(alpha: 0.3) ?? Colors.blue.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: themeColor?.shade600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NumericKeypad extends StatelessWidget {
+  final Function(String) onKeyPress;
+
+  const _NumericKeypad({
+    required this.onKeyPress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final keys = [
+      ['1', '2', '3'],
+      ['4', '5', '6'],
+      ['7', '8', '9'],
+      ['00', '0', '.'],
+    ];
+
+    return Column(
+      children: [
+        ...keys.map((row) => Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: row
+                    .map((key) => Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              right: key != row.last ? 8 : 0,
+                            ),
+                            child: _KeypadButton(
+                              label: key,
+                              onTap: () => onKeyPress(key),
+                            ),
+                          ),
+                        ))
+                    .toList(),
+              ),
+            )),
+        // Backspace row
+        Row(
+          children: [
+            Expanded(
+              child: _KeypadButton(
+                label: 'C',
+                onTap: () {
+                  // Clear all
+                  for (int i = 0; i < 20; i++) {
+                    onKeyPress('back');
+                  }
+                },
+                isAction: true,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: _KeypadButton(
+                icon: Icons.backspace_outlined,
+                onTap: () => onKeyPress('back'),
+                isAction: true,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _KeypadButton extends StatelessWidget {
+  final String? label;
+  final IconData? icon;
+  final VoidCallback onTap;
+  final bool isAction;
+
+  const _KeypadButton({
+    this.label,
+    this.icon,
+    required this.onTap,
+    this.isAction = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = useThemeMode(context, light: false, dark: true);
+    final themeColor = getThemeColor(context);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 56,
+        decoration: BoxDecoration(
+          color: isAction
+              ? (isDark ? AppColors.greyscaleColor[600] : AppColors.greyscaleColor[100])
+              : (isDark ? AppColors.greyscaleColor[700] : Colors.white),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark
+                ? AppColors.greyscaleColor[600]!
+                : AppColors.greyscaleColor[200]!,
+          ),
+        ),
+        child: Center(
+          child: icon != null
+              ? Icon(
+                  icon,
+                  size: 22,
+                  color: isDark ? AppColors.greyscaleColor[300] : AppColors.greyscaleColor[600],
+                )
+              : Text(
+                  label ?? '',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white : AppColors.textPrimary,
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+}

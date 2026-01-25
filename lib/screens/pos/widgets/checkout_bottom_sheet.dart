@@ -1,0 +1,766 @@
+/*
+  Author Name: Harsh Master
+  File Name: checkout_bottom_sheet
+*/
+
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:http/http.dart' as http;
+import 'package:salepro/constants/colors.dart';
+import 'package:salepro/constants/spacing.dart';
+import 'package:salepro/screens/pos/widgets/cash_payment_modal.dart';
+import 'package:salepro/screens/pos/widgets/card_payment_modal.dart';
+import 'package:salepro/utils/get_theme_color.dart';
+import 'package:salepro/utils/is_dark.dart';
+
+class CheckoutBottomSheet extends StatefulWidget {
+  final List<Map<String, dynamic>> cart;
+  final double subtotal;
+  final double discount;
+  final double tax;
+  final double grandTotal;
+  final String orderNumber;
+  final Map<String, dynamic>? selectedCustomer;
+  final String? token;
+  final String? setupToken;
+  final String? serverUrl;
+  final int? warehouseId;
+  final Function(bool) onPaymentComplete;
+  final Function(Map<String, dynamic>?) onCustomerSelected;
+
+  const CheckoutBottomSheet({
+    super.key,
+    required this.cart,
+    required this.subtotal,
+    required this.discount,
+    required this.tax,
+    required this.grandTotal,
+    required this.orderNumber,
+    required this.selectedCustomer,
+    required this.token,
+    required this.setupToken,
+    required this.serverUrl,
+    this.warehouseId,
+    required this.onPaymentComplete,
+    required this.onCustomerSelected,
+  });
+
+  @override
+  State<CheckoutBottomSheet> createState() => _CheckoutBottomSheetState();
+}
+
+class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
+  final TextEditingController _customerController = TextEditingController();
+  final TextEditingController _referenceController = TextEditingController();
+
+  String _selectedPaymentMethod = 'cash';
+  bool _isProcessing = false;
+  List<Map<String, dynamic>> _customerSuggestions = [];
+  bool _showCustomerSuggestions = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.selectedCustomer != null) {
+      _customerController.text = widget.selectedCustomer!['name'] ?? '';
+    }
+  }
+
+  Future<void> _searchCustomers(String query) async {
+    if (query.length < 2) {
+      setState(() {
+        _customerSuggestions = [];
+        _showCustomerSuggestions = false;
+      });
+      return;
+    }
+
+    try {
+      final uri = Uri.parse('${widget.serverUrl}/customers').replace(
+        queryParameters: {
+          'token': widget.setupToken ?? '',
+          'search': query,
+          'paginate': 'false',
+        },
+      );
+
+      final response = await http.get(
+        uri,
+        headers: {
+          'Authorization': 'Bearer ${widget.token}',
+          'Accept': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        setState(() {
+          _customerSuggestions = List<Map<String, dynamic>>.from(data['data'] ?? []);
+          _showCustomerSuggestions = _customerSuggestions.isNotEmpty;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error searching customers: $e');
+    }
+  }
+
+  void _selectCustomer(Map<String, dynamic> customer) {
+    setState(() {
+      _customerController.text = customer['name'] ?? '';
+      _showCustomerSuggestions = false;
+    });
+    widget.onCustomerSelected(customer);
+  }
+
+  void _showPaymentModal() {
+    if (_selectedPaymentMethod == 'cash') {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (context) => CashPaymentModal(
+          grandTotal: widget.grandTotal,
+          onPaymentComplete: (cashReceived, change) {
+            Navigator.pop(context);
+            _processPayment(cashReceived: cashReceived);
+          },
+        ),
+      );
+    } else if (_selectedPaymentMethod == 'card') {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (context) => CardPaymentModal(
+          grandTotal: widget.grandTotal,
+          onPaymentComplete: (paymentType) {
+            Navigator.pop(context);
+            _processPayment(cardPaymentType: paymentType);
+          },
+        ),
+      );
+    } else {
+      // Credit or Wallet - process directly
+      _processPayment();
+    }
+  }
+
+  Future<void> _processPayment({
+    double? cashReceived,
+    String? cardPaymentType,
+  }) async {
+    setState(() => _isProcessing = true);
+
+    try {
+      // Get customer_id - use selected customer or default to 1 (Walk-in Customer)
+      final customerId = widget.selectedCustomer?['id'] ?? 1;
+
+      // Get warehouse_id - use provided warehouseId or default to 1
+      final warehouseId = widget.warehouseId ?? 1;
+
+      // Build items array in the format the API expects
+      final items = widget.cart.map((item) {
+        final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+        final quantity = item['quantity'] ?? 1;
+        final itemDiscount = double.tryParse(item['discount']?.toString() ?? '0') ?? 0.0;
+        final itemTax = double.tryParse(item['tax']?.toString() ?? '0') ?? 0.0;
+
+        return {
+          'product_id': item['id'],
+          'qty': quantity,
+          'price': price,
+          'discount': itemDiscount,
+          'tax': itemTax,
+          'code': item['code'] ?? '',
+          'unit': item['unit'] ?? 'pc',
+        };
+      }).toList();
+
+      // Determine paid_amount based on payment method
+      double paidAmount;
+      if (_selectedPaymentMethod == 'credit') {
+        // Credit sale - no payment received
+        paidAmount = 0;
+      } else {
+        paidAmount = cashReceived ?? widget.grandTotal;
+      }
+
+      // Build sale data in the format the API expects
+      final saleData = {
+        'customer_id': customerId,
+        'warehouse_id': warehouseId,
+        'items': items,
+        'payment_method': _selectedPaymentMethod,
+        'paid_amount': paidAmount,
+        'total_amount': widget.grandTotal,
+        'discount': widget.discount,
+        'tax': widget.tax,
+        'note': _referenceController.text.isNotEmpty ? _referenceController.text : null,
+      };
+
+      debugPrint('POS: Sending sale data - $saleData');
+
+      final uri = Uri.parse('${widget.serverUrl}/sales').replace(
+        queryParameters: {
+          'token': widget.setupToken ?? '',
+        },
+      );
+
+      final response = await http.post(
+        uri,
+        headers: {
+          'Authorization': 'Bearer ${widget.token}',
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(saleData),
+      );
+
+      debugPrint('POS: Sale response status - ${response.statusCode}');
+      debugPrint('POS: Sale response body - ${response.body}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final responseData = jsonDecode(response.body);
+        if (responseData['success'] == true) {
+          widget.onPaymentComplete(true);
+        } else {
+          throw Exception(responseData['message'] ?? 'Failed to process payment');
+        }
+      } else {
+        final responseData = jsonDecode(response.body);
+        throw Exception(responseData['message'] ?? 'Failed to process payment');
+      }
+    } catch (e) {
+      debugPrint('Error processing payment: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Payment failed: $e'),
+            backgroundColor: AppColors.roseColor[500],
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isProcessing = false);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _customerController.dispose();
+    _referenceController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = useThemeMode(context, light: false, dark: true);
+    final themeColor = getThemeColor(context);
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Container(
+      height: screenHeight * 0.9,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
+      ),
+      child: Column(
+        children: [
+          // Handle Bar
+          Container(
+            margin: const EdgeInsets.only(top: 12),
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.greyscaleColor[300],
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+
+          // Header
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Checkout',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: isDark ? Colors.white : AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Order #${widget.orderNumber}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.greyscaleColor[400],
+                      ),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(
+                    Icons.close,
+                    color: isDark ? AppColors.greyscaleColor[300] : AppColors.greyscaleColor[500],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const Divider(height: 1),
+
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Customer Name Input
+                  Text(
+                    'Customer',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Stack(
+                    children: [
+                      TextField(
+                        controller: _customerController,
+                        onChanged: _searchCustomers,
+                        decoration: InputDecoration(
+                          hintText: 'Search or add customer...',
+                          hintStyle: TextStyle(color: AppColors.greyscaleColor[400]),
+                          prefixIcon: Icon(
+                            Icons.person_outline,
+                            color: AppColors.greyscaleColor[400],
+                          ),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              Icons.add,
+                              color: themeColor?.shade500,
+                            ),
+                            onPressed: () {
+                              // TODO: Add new customer
+                            },
+                          ),
+                          filled: true,
+                          fillColor: isDark
+                              ? AppColors.greyscaleColor[700]
+                              : AppColors.greyscaleColor[50],
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: isDark
+                                  ? AppColors.greyscaleColor[600]!
+                                  : AppColors.greyscaleColor[200]!,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: isDark
+                                  ? AppColors.greyscaleColor[600]!
+                                  : AppColors.greyscaleColor[200]!,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: themeColor?.shade500 ?? Colors.blue,
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (_showCustomerSuggestions)
+                        Positioned(
+                          top: 56,
+                          left: 0,
+                          right: 0,
+                          child: Container(
+                            constraints: const BoxConstraints(maxHeight: 200),
+                            decoration: BoxDecoration(
+                              color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.1),
+                                  blurRadius: 8,
+                                ),
+                              ],
+                            ),
+                            child: ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: _customerSuggestions.length,
+                              itemBuilder: (context, index) {
+                                final customer = _customerSuggestions[index];
+                                return ListTile(
+                                  title: Text(customer['name'] ?? ''),
+                                  subtitle: Text(customer['phone_number'] ?? customer['email'] ?? ''),
+                                  onTap: () => _selectCustomer(customer),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Reference Number
+                  Text(
+                    'Reference Number (Optional)',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _referenceController,
+                    decoration: InputDecoration(
+                      hintText: 'Enter reference number...',
+                      hintStyle: TextStyle(color: AppColors.greyscaleColor[400]),
+                      prefixIcon: Icon(
+                        FontAwesomeIcons.hashtag,
+                        size: 16,
+                        color: AppColors.greyscaleColor[400],
+                      ),
+                      filled: true,
+                      fillColor: isDark
+                          ? AppColors.greyscaleColor[700]
+                          : AppColors.greyscaleColor[50],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? AppColors.greyscaleColor[600]!
+                              : AppColors.greyscaleColor[200]!,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? AppColors.greyscaleColor[600]!
+                              : AppColors.greyscaleColor[200]!,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(
+                          color: themeColor?.shade500 ?? Colors.blue,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Payment Methods
+                  Text(
+                    'Payment Method',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  GridView.count(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.5,
+                    children: [
+                      _PaymentMethodCard(
+                        icon: FontAwesomeIcons.wallet,
+                        label: 'Cash',
+                        isSelected: _selectedPaymentMethod == 'cash',
+                        onTap: () => setState(() => _selectedPaymentMethod = 'cash'),
+                      ),
+                      _PaymentMethodCard(
+                        icon: FontAwesomeIcons.creditCard,
+                        label: 'Card/QR',
+                        isSelected: _selectedPaymentMethod == 'card',
+                        onTap: () => setState(() => _selectedPaymentMethod = 'card'),
+                      ),
+                      _PaymentMethodCard(
+                        icon: FontAwesomeIcons.clock,
+                        label: 'Credit Sale',
+                        isSelected: _selectedPaymentMethod == 'credit',
+                        onTap: () => setState(() => _selectedPaymentMethod = 'credit'),
+                      ),
+                      _PaymentMethodCard(
+                        icon: FontAwesomeIcons.buildingColumns,
+                        label: 'Wallet',
+                        isSelected: _selectedPaymentMethod == 'wallet',
+                        onTap: () => setState(() => _selectedPaymentMethod = 'wallet'),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // Order Summary
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.greyscaleColor[700]
+                          : AppColors.greyscaleColor[50],
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      children: [
+                        _SummaryRow(
+                          label: 'Subtotal',
+                          value: '\$${widget.subtotal.toStringAsFixed(2)}',
+                          isDark: isDark,
+                        ),
+                        const SizedBox(height: 8),
+                        _SummaryRow(
+                          label: 'Discount',
+                          value: '-\$${widget.discount.toStringAsFixed(2)}',
+                          isDark: isDark,
+                        ),
+                        const SizedBox(height: 8),
+                        _SummaryRow(
+                          label: 'Tax',
+                          value: '\$${widget.tax.toStringAsFixed(2)}',
+                          isDark: isDark,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Grand Total & Process Button
+          Container(
+            padding: EdgeInsets.only(
+              left: AppSpacing.kDefaultPadding,
+              right: AppSpacing.kDefaultPadding,
+              top: 16,
+              bottom: MediaQuery.of(context).padding.bottom + 16,
+            ),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, -4),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  // Grand Total
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'GRAND TOTAL',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1,
+                          color: AppColors.greyscaleColor[400],
+                        ),
+                      ),
+                      Text(
+                        '\$${widget.grandTotal.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: themeColor?.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Process Payment Button
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: _isProcessing ? null : _showPaymentModal,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: themeColor?.shade500,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: _isProcessing
+                          ? const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Process Payment',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentMethodCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _PaymentMethodCard({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = useThemeMode(context, light: false, dark: true);
+    final themeColor = getThemeColor(context);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? themeColor?.shade500.withValues(alpha: 0.1)
+              : isDark
+                  ? AppColors.greyscaleColor[700]
+                  : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected
+                ? themeColor?.shade500 ?? Colors.blue
+                : isDark
+                    ? AppColors.greyscaleColor[600]!
+                    : AppColors.greyscaleColor[200]!,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? themeColor?.shade500.withValues(alpha: 0.15)
+                    : isDark
+                        ? AppColors.greyscaleColor[600]
+                        : AppColors.greyscaleColor[50],
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                size: 20,
+                color: isSelected
+                    ? themeColor?.shade500
+                    : isDark
+                        ? AppColors.greyscaleColor[300]
+                        : AppColors.greyscaleColor[500],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                color: isSelected
+                    ? themeColor?.shade600
+                    : isDark
+                        ? AppColors.greyscaleColor[200]
+                        : AppColors.greyscaleColor[600],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool isDark;
+
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    required this.isDark,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            color: isDark ? AppColors.greyscaleColor[300] : AppColors.greyscaleColor[500],
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: isDark ? AppColors.greyscaleColor[200] : AppColors.greyscaleColor[700],
+          ),
+        ),
+      ],
+    );
+  }
+}

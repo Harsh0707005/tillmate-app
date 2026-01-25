@@ -11,6 +11,7 @@ import 'package:heroicons/heroicons.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/screens/auth/login.dart';
+import 'package:salepro/screens/pos/pos_screen.dart';
 import 'package:salepro/screens/settings/theming.dart';
 import 'package:salepro/screens/wallet_transactions_screen.dart';
 import 'package:salepro/screens/summary_report_screen.dart';
@@ -166,6 +167,10 @@ final icons = {
     'icon': FontAwesomeIcons.layerGroup,
     'icon_type': NavLink.fontAwesomeIcon,
   },
+  "pos": {
+    'icon': FontAwesomeIcons.cashRegister,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
 };
 
 // Action map for special screens
@@ -177,6 +182,7 @@ final Map<String, Widget?> customScreens = {
   "PurchaseReportScreen": const PurchaseReportScreen(),
   "PaymentReportScreen": const PaymentReportScreen(),
   "ProductReportScreen": const ProductReportScreen(),
+  "POSScreen": const POSScreen(),
 };
 
 // Action map for methods
