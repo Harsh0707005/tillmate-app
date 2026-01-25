@@ -101,13 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
       body: AppLoader(
         isSyncing: isSyncing,
         child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: AppColors.authGradientColors(context),
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
+          color: Colors.white,
           width: double.infinity,
           height: double.infinity,
           child: Center(
@@ -133,15 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontSize: AppSpacing.kDefaultPadding * 1.5,
                       fontWeight: FontWeight.w600,
                       fontStyle: FontStyle.italic,
-                      color: useThemeMode(
-                        context,
-                        light: getThemeColor(context)
-                            ?.shade900
-                            .withValues(alpha: 0.7),
-                        dark: getThemeColor(context)
-                            ?.shade50
-                            .withValues(alpha: 0.7),
-                      ),
+                      color: Colors.black87,
                     ),
                   ),
                   const SizedBox(
@@ -192,15 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: TextStyle(
                               fontSize: AppSpacing.kDefaultPadding * 0.8,
                               fontWeight: FontWeight.w600,
-                              color: useThemeMode(
-                                context,
-                                dark: getThemeColor(context)
-                                    ?.shade50
-                                    .withValues(alpha: 0.6),
-                                light: getThemeColor(context)
-                                    ?.shade900
-                                    .withValues(alpha: 0.6),
-                              ),
+                              color: Colors.black54,
                               fontFamily: getThemeFont(context),
                             ),
                             children: [
@@ -208,11 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 text: "Forgot Password?",
                                 style: TextStyle(
                                   height: 1.2,
-                                  color: useThemeMode(
-                                    context,
-                                    dark: getThemeColor(context)?.shade100,
-                                    light: getThemeColor(context)?.shade900,
-                                  ),
+                                  color: Colors.black87,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -255,15 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             style: TextStyle(
                               fontSize: AppSpacing.kDefaultPadding * 0.8,
                               fontWeight: FontWeight.w600,
-                              color: useThemeMode(
-                                context,
-                                dark: getThemeColor(context)
-                                    ?.shade50
-                                    .withValues(alpha: 0.6),
-                                light: getThemeColor(context)
-                                    ?.shade900
-                                    .withValues(alpha: 0.6),
-                              ),
+                              color: Colors.black54,
                               fontFamily: getThemeFont(context),
                             ),
                             text: "Don't have an account? ",
@@ -272,11 +238,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 text: "Register Now",
                                 style: TextStyle(
                                   height: 1.2,
-                                  color: useThemeMode(
-                                    context,
-                                    dark: getThemeColor(context)?.shade100,
-                                    light: getThemeColor(context)?.shade900,
-                                  ),
+                                  color: Colors.black87,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),

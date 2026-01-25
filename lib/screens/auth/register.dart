@@ -200,13 +200,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Scaffold(
       body: AppLoader(
         child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: AppColors.authGradientColors(context),
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
+          color: Colors.white,
           width: double.infinity,
           height: double.infinity,
           child: Center(
@@ -234,15 +228,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       fontSize: AppSpacing.kDefaultPadding * 1.5,
                       fontWeight: FontWeight.w600,
                       fontStyle: FontStyle.italic,
-                      color: useThemeMode(
-                        context,
-                        dark: getThemeColor(context)
-                            ?.shade50
-                            .withValues(alpha: 0.7),
-                        light: getThemeColor(context)
-                            ?.shade900
-                            .withValues(alpha: 0.7),
-                      ),
+                      color: Colors.black87,
                     ),
                   ),
                   const SizedBox(
@@ -465,15 +451,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           style: TextStyle(
                             fontSize: AppSpacing.kDefaultPadding * 0.8,
                             fontWeight: FontWeight.w600,
-                            color: useThemeMode(
-                              context,
-                              dark: getThemeColor(context)
-                                  ?.shade50
-                                  .withValues(alpha: 0.6),
-                              light: getThemeColor(context)
-                                  ?.shade900
-                                  .withValues(alpha: 0.6),
-                            ),
+                            color: Colors.black54,
                             fontFamily: getThemeFont(context),
                           ),
                           text: "Already have an account? ",
@@ -482,11 +460,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               text: "Login Now",
                               style: TextStyle(
                                 height: 1.2,
-                                color: useThemeMode(
-                                  context,
-                                  light: getThemeColor(context)?.shade900,
-                                  dark: getThemeColor(context)?.shade100,
-                                ),
+                                color: Colors.black87,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),

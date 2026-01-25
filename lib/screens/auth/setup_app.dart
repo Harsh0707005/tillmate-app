@@ -34,58 +34,36 @@ class SetupScreen extends StatefulWidget {
 }
 
 class _SetupScreenState extends State<SetupScreen> {
-  late TextEditingController urlController;
-  late TextEditingController keyController;
-  bool useDemo = true;
+  late TextEditingController usernameController;
   Message? message;
 
   @override
   void initState() {
     super.initState();
-    urlController = TextEditingController(
-      text: defaultApiURL.replaceAll("/api", ""),
-    );
-    keyController = TextEditingController(text: "000000");
+    usernameController = TextEditingController();
   }
 
   @override
   void dispose() {
-    urlController.dispose();
-    keyController.dispose();
+    usernameController.dispose();
     super.dispose();
-  }
-
-  Future<void> scanQRCode(BuildContext context) async {
-    String code = await FlutterBarcodeScanner.scanBarcode(
-      "#ff6666",
-      "Cancel",
-      true,
-      ScanMode.QR,
-    );
-
-    List items = code.split('?app_key=');
-    if (items.length > 1) {
-      setState(() {
-        urlController.text = items[0];
-        keyController.text = items[1];
-      });
-
-      await handleSubmit(context);
-    }
   }
 
   Future<void> handleSubmit(BuildContext context) async {
     await Loading.start(context);
 
+    String username = usernameController.text.trim();
+    String installUrl = "https://$username.usetillmate.com";
+
+    // Ensure no trailing slash if user somehow entered it (though less likely with just username)
+    if (installUrl.endsWith('/')) {
+        installUrl = installUrl.substring(0, installUrl.length - 1);
+    }
+
     message = await setup(
       {
-        "install_url": urlController.text.endsWith('/')
-            ? urlController.text.substring(
-                0,
-                urlController.text.length - 1,
-              )
-            : urlController.text,
-        "app_key": keyController.text,
+        "install_url": installUrl,
+        "app_key": "000000",
       },
     );
     setState(() {});
@@ -117,13 +95,7 @@ class _SetupScreenState extends State<SetupScreen> {
     return Scaffold(
       body: AppLoader(
         child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: AppColors.authGradientColors(context),
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
+          color: Colors.white,
           width: double.infinity,
           height: double.infinity,
           child: Center(
@@ -149,66 +121,19 @@ class _SetupScreenState extends State<SetupScreen> {
                       fontSize: AppSpacing.kDefaultPadding * 1.5,
                       fontWeight: FontWeight.w600,
                       fontStyle: FontStyle.italic,
-                      color: useThemeMode(
-                        context,
-                        light: getThemeColor(context)
-                            ?.shade900
-                            .withValues(alpha: 0.7),
-                        dark: getThemeColor(context)
-                            ?.shade50
-                            .withValues(alpha: 0.7),
-                      ),
+                      color: Colors.black87,
                     ),
                   ),
                   const SizedBox(
                     height: AppSpacing.kDefaultPadding * 3.5,
                   ),
                   AppInput(
-                    controller: urlController,
-                    hintText: "Salepro Installation URL",
-                    icon: HeroIcons.server,
+                    controller: usernameController,
+                    hintText: "Username",
+                    icon: HeroIcons.user,
                     fancy: true,
-                    errorLine: message?.errors?['install_url'],
-                    readOnly: useDemo,
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding,
-                  ),
-                  AppInput(
-                    controller: keyController,
-                    hintText: "App Key",
-                    icon: HeroIcons.key,
-                    fancy: true,
-                    errorLine: message?.errors?['app_key'],
-                    readOnly: useDemo,
-                    password: true,
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.kDefaultPadding,
-                    ),
-                    child: AppCheckBox(
-                      hintText: "Use Demo Salepro Details",
-                      value: useDemo,
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() {
-                            useDemo = value;
-                            if (value) {
-                              urlController.text =
-                                  defaultApiURL.replaceAll("/api", "");
-                              keyController.text = "000000";
-                            } else {
-                              urlController.text = "";
-                              keyController.text = "";
-                            }
-                          });
-                        }
-                      },
-                    ),
+                    // If the error relates to install_url, we show it here since we derive URL from username
+                    errorLine: message?.errors?['install_url'], 
                   ),
                   const SizedBox(
                     height: AppSpacing.kDefaultPadding * 3,
@@ -217,53 +142,7 @@ class _SetupScreenState extends State<SetupScreen> {
                     onPressed: () {
                       handleSubmit(context);
                     },
-                    title: "Connect",
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding * 4,
-                  ),
-                  SizedBox(
-                    width: double.infinity,
-                    child: InkWell(
-                      onTap: () => scanQRCode(context),
-                      child: RichText(
-                        textAlign: TextAlign.center,
-                        text: TextSpan(
-                          style: TextStyle(
-                            fontSize: AppSpacing.kDefaultPadding * 0.8,
-                            fontWeight: FontWeight.w600,
-                            color: useThemeMode(
-                              context,
-                              dark: getThemeColor(context)
-                                  ?.shade50
-                                  .withValues(alpha: 0.6),
-                              light: getThemeColor(context)
-                                  ?.shade900
-                                  .withValues(alpha: 0.6),
-                            ),
-                            fontFamily: getThemeFont(context),
-                          ),
-                          text: "Facing Problems? ",
-                          children: [
-                            TextSpan(
-                              text: "Scan QR Code",
-                              style: TextStyle(
-                                height: 1.2,
-                                color: useThemeMode(
-                                  context,
-                                  dark: getThemeColor(context)?.shade100,
-                                  light: getThemeColor(context)?.shade900,
-                                ),
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding,
+                    title: "Continue",
                   ),
                 ],
               ),
