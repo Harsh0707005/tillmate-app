@@ -431,6 +431,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       handleSubmit(context);
                     },
                     title: "Submit",
+                    bgColor: const Color(0xFF406ff0),
+                    textColor: Colors.white,
                   ),
                   const SizedBox(
                     height: AppSpacing.kDefaultPadding * 2,

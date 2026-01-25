@@ -94,6 +94,8 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                     );
                   },
                   title: "Submit",
+                  bgColor: const Color(0xFF406ff0),
+                  textColor: Colors.white,
                 ),
                 const SizedBox(
                   height: AppSpacing.kDefaultPadding * 4,
