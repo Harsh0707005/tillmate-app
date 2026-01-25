@@ -13,6 +13,8 @@ import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/screens/auth/login.dart';
 import 'package:salepro/screens/settings/theming.dart';
 import 'package:salepro/screens/wallet_transactions_screen.dart';
+import 'package:salepro/screens/summary_report_screen.dart';
+import 'package:salepro/screens/sales_report_screen.dart';
 import 'package:salepro/utils/control_loading.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -167,6 +169,8 @@ final icons = {
 final Map<String, Widget?> customScreens = {
   "ThemeSettingsScreen": ThemeSettingsScreen(),
   "WalletTransactionsScreen": const WalletTransactionsScreen(),
+  "SummaryReportScreen": const SummaryReportScreen(),
+  "SalesReportScreen": const SalesReportScreen(),
 };
 
 // Action map for methods
