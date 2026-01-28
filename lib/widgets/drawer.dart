@@ -51,7 +51,7 @@ class AppDrawer extends StatelessWidget {
                 ),
                 child: Image.asset(
                   getAppLogo(context)!,
-                  height: AppSpacing.kDefaultPadding * 9,
+                  height: AppSpacing.kDefaultPadding * 4.5,
                 ),
               ),
               Expanded(

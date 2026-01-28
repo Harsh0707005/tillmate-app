@@ -115,7 +115,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     tag: AppHeroTags.appLogo,
                     child: Image.asset(
                       getAppLogo(context)!,
-                      height: AppSpacing.kDefaultPadding * 9,
+                      height: AppSpacing.kDefaultPadding * 4.5,
                     ),
                   ),
                   const SizedBox(

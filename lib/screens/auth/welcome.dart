@@ -89,7 +89,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                     tag: AppHeroTags.appLogo,
                     child: Image.asset(
                       getAppLogo(context)!,
-                      height: AppSpacing.kDefaultPadding * 12,
+                      height: AppSpacing.kDefaultPadding * 6,
                     ),
                   ),
                 ],
