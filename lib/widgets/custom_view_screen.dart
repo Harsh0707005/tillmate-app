@@ -11,6 +11,7 @@ import 'package:salepro/models/message.dart';
 import 'package:salepro/providers/common_data_provider.dart';
 import 'package:salepro/providers/debug_provider.dart';
 import 'package:salepro/screens/debug_screen.dart';
+import 'package:salepro/screens/pos/pos_screen.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/get_theme_font.dart';
 import 'package:salepro/utils/is_dark.dart';
@@ -212,6 +213,31 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       appBar: AppBar(
         title: Text(viewData?['title'] ?? widget.title),
         actions: [
+          // POS Button
+          GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const POSScreen()),
+              );
+            },
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                'POS',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
           // Debug icon button
           if (viewData?['debug_bar'] == true)
             IconButton(
