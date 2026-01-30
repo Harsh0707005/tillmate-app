@@ -408,6 +408,8 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           AppButton(
             title: isLoading ? "Submitting..." : "Submit",
             onPressed: isLoading ? null : _submit,
+            bgColor: const Color(0xFF2D71F8), // Match the Add Payroll button color
+            textColor: Colors.white,
           ).animate().scale(),
           
           const SizedBox(height: AppSpacing.kDefaultPadding * 2), // Bottom padding for scroll
