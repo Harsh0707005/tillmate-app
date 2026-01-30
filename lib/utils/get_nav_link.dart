@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:salepro/constants/nav_links.dart';
 import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/screens/digital_items/digital_items_screen.dart';
+import 'package:salepro/screens/wholesale/wholesale_screen.dart';
 import 'package:salepro/widgets/dynamic_form_screen.dart';
 import 'package:salepro/widgets/data_table.dart';
 import 'package:salepro/widgets/tabbed_data_table.dart';
@@ -59,7 +60,12 @@ Widget getNavScreen(BuildContext context, NavLink nav) {
     );
   }
 
-  // Case 8: Digital Items
+  // Case 8: Wholesale
+  if (nav.type.toString().toLowerCase() == "wholesale") {
+    return const WholesaleScreen();
+  }
+
+  // Case 9: Digital Items
   if (nav.type.toString().toLowerCase() == "digital_items") {
     return const DigitalItemsScreen();
   }
