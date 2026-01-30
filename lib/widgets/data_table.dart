@@ -14,6 +14,7 @@ import 'package:salepro/models/message.dart';
 import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/providers/common_data_provider.dart';
 import 'package:salepro/providers/debug_provider.dart';
+import 'package:salepro/screens/hrm/add_supplier_screen.dart';
 import 'package:salepro/screens/debug_screen.dart';
 import 'package:salepro/utils/get_nav_link.dart';
 import 'package:salepro/utils/show_success_snack_bar.dart';
@@ -2075,7 +2076,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         child: Expanded(
           child: Column(
             children: [
-              if (widget.apiUrl.toLowerCase().contains('employee') || widget.apiUrl.toLowerCase().contains('payroll') || widget.apiUrl.toLowerCase().contains('customer-data'))
+              if (widget.apiUrl.toLowerCase().contains('employee') || widget.apiUrl.toLowerCase().contains('payroll') || widget.apiUrl.toLowerCase().contains('customer-data') || widget.apiUrl.toLowerCase().contains('supplier-data'))
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
@@ -2288,6 +2289,80 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                  SizedBox(width: 8),
                                  Text(
                                    "Add Customer",
+                                   style: TextStyle(
+                                     fontFamily: 'Public Sans',
+                                     fontSize: 14,
+                                     fontWeight: FontWeight.w500,
+                                     color: Colors.white,
+                                   ),
+                                 ),
+                               ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      
+
+                      // Add Supplier Button
+                      if (widget.apiUrl.toLowerCase().contains('supplier-data'))
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: GestureDetector(
+                          onTap: () {
+                             showModalBottomSheet(
+                               context: context,
+                               isScrollControlled: true,
+                               useSafeArea: true,
+                               backgroundColor: Colors.transparent,
+                               builder: (ctx) => Container(
+                                 height: MediaQuery.of(context).size.height * 0.9,
+                                 decoration: BoxDecoration(
+                                   color: useThemeMode(context,
+                                       light: AppColors.white, dark: AppColors.slateSwatch),
+                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                                 ),
+                                 child: Column(
+                                   children: [
+                                     Container(
+                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
+                                       width: 40,
+                                       height: 5,
+                                       decoration: BoxDecoration(
+                                         color: Colors.grey[300],
+                                         borderRadius: BorderRadius.circular(10),
+                                       ),
+                                     ),
+                                     Expanded(
+                                        child: SingleChildScrollView(
+                                           padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                                           child: const AddSupplierScreen()
+                                       ),
+                                     ),
+                                   ],
+                                 ),
+                               ),
+                             ).then((_) => fetchData(repeat: true));
+                          },
+                          child: Container(
+                            height: 40,
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2D71F8), // Primary-500
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              boxShadow: [
+                                 BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
+                                 BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
+                                 BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
+                              ],
+                            ),
+                            child: Row(
+                               mainAxisSize: MainAxisSize.min,
+                               children: const [
+                                 Icon(Icons.add, color: Colors.white, size: 18),
+                                 SizedBox(width: 8),
+                                 Text(
+                                   "Add Supplier",
                                    style: TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
