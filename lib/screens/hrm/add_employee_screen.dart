@@ -1,0 +1,455 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:http/http.dart' as http;
+import 'package:salepro/constants/colors.dart';
+import 'package:salepro/constants/keys.dart';
+import 'package:salepro/constants/spacing.dart';
+import 'package:salepro/utils/get_theme_color.dart';
+import 'package:salepro/utils/is_dark.dart';
+import 'package:salepro/utils/show_success_snack_bar.dart';
+import 'package:salepro/widgets/button.dart';
+import 'package:salepro/widgets/checkbox.dart';
+import 'package:salepro/widgets/input.dart';
+import 'package:salepro/widgets/select.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class AddEmployeeScreen extends StatefulWidget {
+  const AddEmployeeScreen({super.key});
+
+  @override
+  State<AddEmployeeScreen> createState() => _AddEmployeeScreenState();
+}
+
+class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  bool isLoading = false;
+  bool isInitializing = true;
+
+  // Controllers
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController addressController = TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final TextEditingController countryController = TextEditingController();
+
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController usernameController = TextEditingController();
+  
+  // State variables
+  String? selectedDepartmentId;
+  String? selectedRoleId;
+  String? selectedWarehouseId;
+  String? selectedBillerId;
+  bool hasUser = false;
+  bool isActive = true;
+  
+  // Options
+  List<Map<String, dynamic>> departments = [];
+  List<Map<String, dynamic>> roles = [];
+  List<Map<String, dynamic>> warehouses = [];
+
+  List<Map<String, dynamic>> billers = [];
+  
+  // Form Errors
+  Map<String, List<dynamic>> formErrors = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchDependencies();
+  }
+
+  Future<void> _fetchDependencies() async {
+    List<String> errors = [];
+    
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? "";
+      String token = prefs.getString(AppKeys.loginKey) ?? "";
+      String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
+
+      if (serverUrl.isEmpty) {
+        if (mounted) {
+           showSnackBar("Server URL is missing", context, type: "error");
+           setState(() => isInitializing = false);
+        }
+        return;
+      }
+
+      // Helper to fetch data
+      Future<List<Map<String, dynamic>>> fetchList(String endpoint, String label) async {
+        try {
+          // Check if serverUrl likely already contains /api or not.
+          // The error shows "api/api/...", meaning serverUrl might end in /api or we are appending it twice.
+          // However, the standard seems to be base url + /api/.
+          // Let's check if we are duplicating it.
+          
+          String cleanServerUrl = serverUrl;
+          if (cleanServerUrl.endsWith('/')) {
+             cleanServerUrl = cleanServerUrl.substring(0, cleanServerUrl.length - 1);
+          }
+          
+          String fullUrl = "$cleanServerUrl/api/$endpoint";
+          // If serverUrl already ends with /api, we should not add another /api
+          if (cleanServerUrl.endsWith('/api')) {
+             fullUrl = "$cleanServerUrl/$endpoint";
+          }
+          
+          final uri = Uri.parse("$fullUrl?token=$spToken");
+          debugPrint("Fetching: $uri");
+
+          final response = await http.get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Accept': 'application/json',
+            },
+          );
+
+          debugPrint("Response for $endpoint: ${response.statusCode}");
+
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            debugPrint("Parsed data for $endpoint: $data");
+            if (data is Map && data.containsKey('data')) {
+              final items = List<Map<String, dynamic>>.from(data['data']);
+              debugPrint("Extracted ${items.length} items for $endpoint");
+              return items;
+            } else if (data is List) {
+              return List<Map<String, dynamic>>.from(data);
+            }
+          } else {
+             errors.add("$label: ${response.statusCode}");
+          }
+          debugPrint("Fetch $endpoint failed: ${response.statusCode} ${response.body}");
+        } catch (e, stackTrace) {
+          debugPrint("Fetch $endpoint error: $e");
+          debugPrint("Stack trace: $stackTrace");
+          errors.add("$label: $e");
+        }
+        return [];
+      }
+
+      final results = await Future.wait([
+        fetchList('employees/departments', 'Departments'),
+        fetchList('employees/roles', 'Roles'),
+        fetchList('employees/warehouses', 'Warehouses'),
+        fetchList('employees/billers', 'Billers'),
+      ]);
+
+      if (mounted) {
+        debugPrint("Departments loaded: ${results[0].length} items: ${results[0]}");
+        debugPrint("Roles loaded: ${results[1].length} items");
+        debugPrint("Warehouses loaded: ${results[2].length} items");
+        debugPrint("Billers loaded: ${results[3].length} items");
+        setState(() {
+          departments = results[0];
+          roles = results[1];
+          warehouses = results[2];
+          billers = results[3];
+          isInitializing = false;
+        });
+
+        if (errors.isNotEmpty) {
+           showSnackBar("Some data failed to load:\n${errors.join('\n')}", context, type: "error");
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => isInitializing = false);
+        showSnackBar("Failed to load options: $e", context, type: "error");
+      }
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (selectedDepartmentId == null) {
+      showSnackBar("Please select a department", context, type: "error");
+      return;
+    }
+
+    if (hasUser && (selectedRoleId == null || passwordController.text.isEmpty)) {
+      showSnackBar("Role and Password are required for user account", context, type: "error");
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+      formErrors = {};
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? "";
+      String token = prefs.getString(AppKeys.loginKey) ?? "";
+      String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
+
+      final Map<String, String> body = {
+        'name': nameController.text,
+        'email': emailController.text,
+        'phone_number': phoneController.text,
+        'department_id': selectedDepartmentId!,
+        'address': addressController.text,
+        'city': cityController.text,
+        'country': countryController.text,
+        'is_active': isActive ? '1' : '0',
+      };
+
+      if (hasUser) {
+        body['user'] = '1';
+        body['role_id'] = selectedRoleId!;
+        body['username'] = usernameController.text;
+        body['password'] = passwordController.text;
+        if (selectedWarehouseId != null) body['warehouse_id'] = selectedWarehouseId!;
+        if (selectedBillerId != null) body['biller_id'] = selectedBillerId!;
+      }
+
+      String cleanServerUrl = serverUrl;
+      if (cleanServerUrl.endsWith('/')) {
+         cleanServerUrl = cleanServerUrl.substring(0, cleanServerUrl.length - 1);
+      }
+      
+      String fullUrl = "$cleanServerUrl/api/employees";
+      if (cleanServerUrl.endsWith('/api')) {
+         fullUrl = "$cleanServerUrl/employees";
+      }
+      
+      final uri = Uri.parse("$fullUrl?token=$spToken");
+      debugPrint("Submitting to: $uri");
+      debugPrint("Body: $body");
+
+      final response = await http.post(
+        uri,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: body,
+      );
+      
+      debugPrint("Submit Response: ${response.statusCode}");
+      debugPrint("Submit Body: ${response.body}");
+
+      if (mounted) {
+        setState(() => isLoading = false);
+        
+        if (response.statusCode == 200 || response.statusCode == 201) {
+          final data = jsonDecode(response.body);
+          showSnackBar(data['message'] ?? "Employee added successfully", context, type: "success");
+          Navigator.pop(context); // Close modal
+        } else {
+          try {
+            final error = jsonDecode(response.body);
+            String errorMsg = error['message'] ?? "Failed to add employee";
+            
+            if (error['errors'] != null) {
+              final Map<String, dynamic> errors = error['errors'];
+              setState(() {
+                formErrors = errors.map((key, value) => MapEntry(key, value is List ? value : [value]));
+              });
+              errorMsg = errors.values.first[0];
+            }
+            showSnackBar(errorMsg, context, type: "error");
+          } catch (_) {
+            showSnackBar("Failed to add employee (${response.statusCode})", context, type: "error");
+          }
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => isLoading = false);
+        showSnackBar("Error: $e", context, type: "error");
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (isInitializing) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            "Add Employee",
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: useThemeMode(context, light: AppColors.textPrimary, dark: Colors.white),
+            ),
+          ).animate().fadeIn().slideY(begin: 0.2, end: 0),
+          
+          const SizedBox(height: AppSpacing.kDefaultPadding),
+          
+          SimpleAppInput(
+            controller: nameController,
+            hintText: "Full Name *",
+            prefixIcon: Icons.person,
+            errors: formErrors['name'],
+          ),
+          
+          SimpleAppInput(
+            controller: emailController,
+            hintText: "Email *",
+            prefixIcon: Icons.email,
+            keyboardType: TextInputType.emailAddress,
+            errors: formErrors['email'],
+          ),
+          
+          SimpleAppInput(
+            controller: phoneController,
+            hintText: "Phone Number *",
+            prefixIcon: Icons.phone,
+            keyboardType: TextInputType.phone,
+            errors: formErrors['phone_number'],
+          ),
+
+          AppSelect(
+            hintText: "Department *",
+            value: selectedDepartmentId,
+            items: departments.map((d) => <String, dynamic>{
+              'label': d['name']?.toString() ?? '',
+              'value': d['id']?.toString() ?? '',
+            }).toList(),
+            onChange: (val) => setState(() => selectedDepartmentId = val),
+            fancy: true,
+          ),
+          const SizedBox(height: AppSpacing.kDefaultPadding),
+          
+          SimpleAppInput(
+            controller: addressController,
+            hintText: "Address",
+            prefixIcon: Icons.location_on,
+          ),
+
+          Row(
+            children: [
+              Expanded(
+                child: SimpleAppInput(
+                  controller: cityController,
+                  hintText: "City",
+                  prefixIcon: Icons.location_city,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.kDefaultPadding),
+              Expanded(
+                child: SimpleAppInput(
+                  controller: countryController,
+                  hintText: "Country",
+                  prefixIcon: Icons.flag,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: AppSpacing.kDefaultPadding),
+          
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+            decoration: BoxDecoration(
+              color: useThemeMode(
+                context, 
+                light: Colors.grey[100]!, 
+                dark: Colors.grey[800]!
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              children: [
+                AppCheckBox(
+                  hintText: "Add User",
+                  value: hasUser,
+                  onChanged: (val) => setState(() => hasUser = val ?? false),
+                ),
+                
+                if (hasUser) ...[
+                  const SizedBox(height: AppSpacing.kDefaultPadding),
+                  SimpleAppInput(
+                    controller: usernameController, 
+                    hintText: "Username *",
+                    prefixIcon: Icons.person_outline,
+                    errors: formErrors['username'],
+                  ).animate().fadeIn(),
+                  
+                  SimpleAppInput(
+                    controller: passwordController,
+                    hintText: "Password *",
+                    prefixIcon: Icons.lock,
+                    obscureText: true,
+                    errors: formErrors['password'],
+                  ).animate().fadeIn(),
+                  
+                  AppSelect(
+                    hintText: "Role *",
+                    value: selectedRoleId,
+                    items: roles.map((r) => <String, dynamic>{
+                      'label': r['name']?.toString() ?? '',
+                      'value': r['id']?.toString() ?? '',
+                    }).toList(),
+                    onChange: (val) => setState(() => selectedRoleId = val),
+                    fancy: true,
+                  ).animate().fadeIn(),
+                ]
+              ],
+            ),
+          ).animate().fadeIn(),
+
+          const SizedBox(height: AppSpacing.kDefaultPadding * 2),
+
+          AppButton(
+            title: isLoading ? "Submitting..." : "Submit",
+            onPressed: isLoading ? null : _submit,
+          ).animate().scale(),
+          
+          const SizedBox(height: AppSpacing.kDefaultPadding * 2), // Bottom padding for scroll
+        ],
+      ),
+    );
+  }
+}
+
+// Wrapper widgets to simplify usage inside this file and match style
+class SimpleAppInput extends StatelessWidget {
+  final TextEditingController controller;
+  final String hintText;
+  final IconData? prefixIcon;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final List<dynamic>? errors;
+
+  const SimpleAppInput({
+    super.key,
+    required this.controller,
+    required this.hintText,
+    this.prefixIcon,
+    this.keyboardType,
+    this.obscureText = false,
+    this.errors,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.kDefaultPadding),
+      child: AppInput(
+        controller: controller,
+        hintText: hintText,
+        keyboardType: keyboardType ?? TextInputType.text,
+        fancy: true,
+        password: obscureText,
+        prefix: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
+        errorLine: errors,
+      ),
+    );
+  }
+}
+

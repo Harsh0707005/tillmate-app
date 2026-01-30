@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:countup/countup.dart';
@@ -31,6 +32,7 @@ import '../widgets/app_table_scroller.dart';
 import '../widgets/checkbox.dart';
 import 'dynamic_form_screen.dart';
 import '../widgets/drawer.dart';
+import '../screens/hrm/add_employee_screen.dart';
 import '../widgets/sortable_table.dart';
 import '../widgets/text_button.dart';
 
@@ -61,6 +63,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
   int? _lastPage;
   final ScrollController _scrollController = ScrollController();
   final int _perPage = 10; // API uses 10 per page by default (DataTables length)
+  
+  // Search
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _debounce;
 
   @override
   void initState() {
@@ -116,6 +122,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
   @override
   void dispose() {
+    _searchController.dispose();
+    _debounce?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -201,6 +209,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         'starting_date': startDateStr, // Last 30 days
         'ending_date': endDateStr, // Today
         'warehouse_id': '0', // All warehouses
+        (baseUrlPart.contains('employee-data') ? 'search' : 'search[value]'): _searchController.text,
         // Note: all_permission will be added by the API controller if missing
       };
       
@@ -227,9 +236,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
       url = "$serverUrl$baseUrlPart?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}";
       
       if (url.contains('?')) {
-        url += "&start=$start&length=$length&draw=$page";
+        url += "&start=$start&length=$length&draw=$page&search=${Uri.encodeComponent(_searchController.text)}";
       } else {
-        url += "?start=$start&length=$length&draw=$page";
+        url += "?start=$start&length=$length&draw=$page&search=${Uri.encodeComponent(_searchController.text)}";
       }
       
       debugPrint('[MOBILE APP] DataTableScreen: Using GET for regular endpoint');
@@ -1988,6 +1997,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
           ],
         ),
         actions: [
+          // Custom Add Button for Employee Screen (Web Style)
+
+
           // Debug icon button
           if (jsonData?['debug_bar'] == true)
             IconButton(
@@ -2059,109 +2071,331 @@ class _DataTableScreenState extends State<DataTableScreen> {
         isForm: false,
         includeScrollView: false,
         child: Expanded(
-          child: LiquidPullToRefresh(
-            color: useThemeMode(
-              context,
-              light: getThemeColor(context)?.shade400.withValues(alpha: 0.2),
-              dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
-            ),
-            backgroundColor: useThemeMode(
-              context,
-              light: getThemeColor(context),
-              dark: getThemeColor(context)?.shade100,
-            ),
-            onRefresh: () => fetchData(repeat: true),
-            child: jsonData == null
-                ? Center(
-                    child: CircularProgressIndicator.adaptive(),
-                  )
-                : jsonData!['rows'] == null ||
-                        jsonData!['columns'] == null ||
-                        (jsonData!['rows'] as List).isEmpty
-                    ? SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.kDefaultPadding * 5,
-                        ),
-                        width: getScreenSize(context),
-                        height: getScreenSize(context),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.max,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Lottie.asset(
-                              'assets/animations/no_data.json',
-                              width: AppSpacing.kDefaultPadding * 15,
-                              height: AppSpacing.kDefaultPadding * 15,
-                            ),
-                            Text(
-                              "No Data Found...",
-                              style: TextStyle(
-                                fontSize: AppSpacing.kDefaultPadding * 1.8,
-                                fontWeight: FontWeight.bold,
-                                color: useThemeMode(
-                                  context,
-                                  light: getThemeColor(context)
-                                      ?.shade900
-                                      .withValues(alpha: 0.7),
-                                  dark: getThemeColor(context)?.shade200,
+          child: Column(
+            children: [
+              if (widget.apiUrl.toLowerCase().contains('employee'))
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                  color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                  child: Column(
+                    children: [
+                      // Add Employee Button
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: GestureDetector(
+                          onTap: () {
+                             showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              useSafeArea: true,
+                              backgroundColor: Colors.transparent,
+                              builder: (ctx) => Container(
+                                height: MediaQuery.of(context).size.height * 0.9,
+                                decoration: BoxDecoration(
+                                  color: useThemeMode(context,
+                                      light: AppColors.white, dark: AppColors.slateSwatch),
+                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      margin: const EdgeInsets.only(top: 10, bottom: 5),
+                                      width: 40,
+                                      height: 5,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey[300],
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                          padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                                          child: const AddEmployeeScreen()
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
-                          ],
-                        )
-                            .animate(
-                                onPlay: (controller) => controller.repeat())
-                            .shimmer(delay: 3.seconds, duration: 1800.ms)
-                            .shake(hz: 4, curve: Curves.easeInOutCubic)
-                            .scaleX(begin: 1.0, end: 1.1, duration: 600.ms)
-                            .then(delay: 200.ms)
-                            .scaleX(begin: 1.0, end: 1 / 1.1),
-                      ))
-                        : isListView 
-                          ? _buildListView(_scrollController) 
-                          : Column(
-                              children: [
-                                Expanded(
-                                  child: AppTableScroller(
-                                    controller: _scrollController,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.max,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        SortableTable(
-                                          rows: jsonData!['rows'],
-                                          columns: jsonData!['columns'],
-                                          enabledColumns: enabledColumns,
-                                          dataRowHeight:
-                                              jsonData!['row_height']?.toDouble() ?? 56.0,
-                                          onTap: (rowId) {
-                                            _handleOnTap(rowId);
-                                          },
-                                          onDelete: (apiUrl) async {
-                                            await _showDeleteDialog(context, apiUrl);
-                                          },
-                                        ),
-                                        
-                                        // Totals Section
-                                        if (jsonData!['totals'] != null &&
-                                            (jsonData!['totals'] as List).isNotEmpty)
-                                          _buildTotalsSection(),
-
-                                        SizedBox(
-                                          height: (jsonData!['rows'] != null &&
-                                                  (jsonData!['rows'] as List).length > 20)
-                                              ? AppSpacing.kDefaultPadding * 12
-                                              : AppSpacing.kDefaultPadding * 20,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                _buildPaginationBar(),
+                            ).then((_) => fetchData(repeat: true));
+                          },
+                          child: Container(
+                            height: 40,
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2D71F8), // Primary-500
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              boxShadow: [
+                                 BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
+                                 BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
+                                 BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
                               ],
                             ),
+                            child: Row(
+                               mainAxisSize: MainAxisSize.min,
+                               children: const [
+                                 Icon(Icons.add, color: Colors.white, size: 18),
+                                 SizedBox(width: 8),
+                                 Text(
+                                   "Add Employee",
+                                   style: TextStyle(
+                                     fontFamily: 'Public Sans',
+                                     fontSize: 14,
+                                     fontWeight: FontWeight.w500,
+                                     color: Colors.white,
+                                   ),
+                                 ),
+                               ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 12),
+                      
+                      // Search Bar
+                      Container(
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: Row(
+                          children: [
+                            const SizedBox(width: 12),
+                            Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TextField(
+                                controller: _searchController,
+                                decoration: InputDecoration(
+                                  hintText: "Search by name or ID",
+                                  hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                                style: const TextStyle(fontSize: 14, color: Colors.black87),
+                                onChanged: (value) {
+                                  if (_debounce?.isActive ?? false) _debounce!.cancel();
+                                  _debounce = Timer(const Duration(milliseconds: 500), () {
+                                    fetchData(repeat: true);
+                                  });
+                                },
+                              ),
+                            ),
+                            if (_searchController.text.isNotEmpty)
+                              IconButton(
+                                icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                                onPressed: () {
+                                  _searchController.clear();
+                                  fetchData(repeat: true);
+                                },
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                            const SizedBox(width: 8),
+                          ],
+                        ),
+                      ),
+                      
+                      const SizedBox(height: 12),
+                      
+                      /*
+                      // Export Button
+                      GestureDetector(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return SafeArea(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 20),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      ListTile(
+                                        leading: const Icon(Icons.picture_as_pdf),
+                                        title: const Text('Export as .PDF'),
+                                        onTap: () {
+                                          Navigator.pop(context);
+                                          showSnackBar("Export to PDF functionality not available yet", context);
+                                        },
+                                      ),
+                                      ListTile(
+                                        leading: const Icon(FontAwesomeIcons.fileExcel),
+                                        title: const Text('Export as .XLSX'),
+                                        onTap: () {
+                                          Navigator.pop(context);
+                                          showSnackBar("Export to Excel functionality not available yet", context);
+                                        },
+                                      ),
+                                      ListTile(
+                                        leading: const Icon(FontAwesomeIcons.fileCsv),
+                                        title: const Text('Export as .CSV'),
+                                        onTap: () {
+                                          Navigator.pop(context);
+                                          showSnackBar("Export to CSV functionality not available yet", context);
+                                        },
+                                      ),
+                                      ListTile(
+                                        leading: const Icon(Icons.print),
+                                        title: const Text('Print Employee List'),
+                                        onTap: () {
+                                          Navigator.pop(context);
+                                          showSnackBar("Print functionality not available yet", context);
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                        child: Container(
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: Colors.grey.shade300),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(Icons.output, size: 20, color: Colors.grey.shade700),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    "Export/Print List",
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.grey.shade800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Icon(Icons.keyboard_arrow_down, color: Colors.grey.shade700, size: 20),
+                            ],
+                          ),
+                        ),
+                      ),
+                      */
+                    ],
+                  ),
+                ),
+              Expanded(
+                child: LiquidPullToRefresh(
+                  color: useThemeMode(
+                    context,
+                    light: getThemeColor(context)?.shade400.withValues(alpha: 0.2),
+                    dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+                  ),
+                  backgroundColor: useThemeMode(
+                    context,
+                    light: getThemeColor(context),
+                    dark: getThemeColor(context)?.shade100,
+                  ),
+                  onRefresh: () => fetchData(repeat: true),
+                  child: jsonData == null
+                      ? Center(
+                          child: CircularProgressIndicator.adaptive(),
+                        )
+                      : jsonData!['rows'] == null ||
+                              jsonData!['columns'] == null ||
+                              (jsonData!['rows'] as List).isEmpty
+                          ? SingleChildScrollView(
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.kDefaultPadding * 5,
+                              ),
+                              width: getScreenSize(context),
+                              height: getScreenSize(context),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.max,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Lottie.asset(
+                                    'assets/animations/no_data.json',
+                                    width: AppSpacing.kDefaultPadding * 15,
+                                    height: AppSpacing.kDefaultPadding * 15,
+                                  ),
+                                  Text(
+                                    "No Data Found...",
+                                    style: TextStyle(
+                                      fontSize: AppSpacing.kDefaultPadding * 1.8,
+                                      fontWeight: FontWeight.bold,
+                                      color: useThemeMode(
+                                        context,
+                                        light: getThemeColor(context)
+                                            ?.shade900
+                                            .withValues(alpha: 0.7),
+                                        dark: getThemeColor(context)?.shade200,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              )
+                                  .animate(
+                                      onPlay: (controller) => controller.repeat())
+                                  .shimmer(delay: 3.seconds, duration: 1800.ms)
+                                  .shake(hz: 4, curve: Curves.easeInOutCubic)
+                                  .scaleX(begin: 1.0, end: 1.1, duration: 600.ms)
+                                  .then(delay: 200.ms)
+                                  .scaleX(begin: 1.0, end: 1 / 1.1),
+                            ))
+                              : isListView 
+                                ? _buildListView(_scrollController) 
+                                : Column(
+                                    children: [
+                                      Expanded(
+                                        child: AppTableScroller(
+                                          controller: _scrollController,
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.max,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              SortableTable(
+                                                rows: jsonData!['rows'],
+                                                columns: jsonData!['columns'],
+                                                enabledColumns: enabledColumns,
+                                                dataRowHeight:
+                                                    jsonData!['row_height']?.toDouble() ?? 56.0,
+                                                onTap: (rowId) {
+                                                  _handleOnTap(rowId);
+                                                },
+                                                onDelete: (apiUrl) async {
+                                                  await _showDeleteDialog(context, apiUrl);
+                                                },
+                                              ),
+                                              
+                                              // Totals Section
+                                              if (jsonData!['totals'] != null &&
+                                                  (jsonData!['totals'] as List).isNotEmpty)
+                                                _buildTotalsSection(),
+  
+                                              SizedBox(
+                                                height: (jsonData!['rows'] != null &&
+                                                        (jsonData!['rows'] as List).length > 20)
+                                                    ? AppSpacing.kDefaultPadding * 12
+                                                    : AppSpacing.kDefaultPadding * 20,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      _buildPaginationBar(),
+                                    ],
+                                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ).animate().fade(
@@ -2170,7 +2404,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
             ),
             curve: Curves.easeInExpo,
           ),
-      floatingActionButton: jsonData != null && jsonData!['add_url'] != null
+      floatingActionButton: (jsonData != null && jsonData!['add_url'] != null)
           ? FloatingActionButton(
               backgroundColor: useThemeMode(
                 context,
