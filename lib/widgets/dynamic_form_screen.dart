@@ -127,9 +127,10 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
         } else if (cleanApiUrl.startsWith('api/')) {
           cleanApiUrl = cleanApiUrl.substring(3);
         }
-
+        // Ensure slash between base URL and path (e.g. https://x.com/api + / + products/123)
+        final baseUrl = serverUrl.endsWith('/') ? serverUrl : '$serverUrl/';
         final uri = Uri.parse(
-            "$serverUrl$cleanApiUrl?token=$spToken${widget.apiUrl.toString().split('?').length > 1 ? "&${widget.apiUrl.toString().split('?')[1]}" : ""}");
+            "$baseUrl$cleanApiUrl?token=$spToken${widget.apiUrl.toString().split('?').length > 1 ? "&${widget.apiUrl.toString().split('?')[1]}" : ""}");
 
         // Start timing for debug logging
         final startTime = DateTime.now();
@@ -153,6 +154,11 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
             'Authorization': 'Bearer $token',
             'Accept': 'application/json'
           },
+        ).timeout(
+          const Duration(seconds: 30),
+          onTimeout: () {
+            throw Exception('Request timed out. Please check your connection.');
+          },
         );
 
         // Calculate duration
@@ -174,19 +180,41 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
         await context.read<CommonDataProvider>().checkInternet();
 
         if (response.statusCode == 200) {
-          // CACHE DISABLED - Don't save response to cache
-          // prefs.setString(widget.apiUrl!, response.body);
-
-          setState(() {
-            formSchema = jsonDecode(response.body);
-            _initializeFormData();
-          });
+          try {
+            final decoded = jsonDecode(response.body);
+            if (decoded is Map<String, dynamic> && decoded['fields'] != null) {
+              setState(() {
+                formSchema = decoded;
+                _initializeFormData();
+              });
+            } else {
+              showSnackBar(
+                'Invalid form data from server',
+                context,
+                type: 'error',
+              );
+            }
+          } catch (_) {
+            showSnackBar(
+              'Could not load form. Invalid response.',
+              context,
+              type: 'error',
+            );
+          }
         } else {
-          message = Message.fromJson(jsonDecode(response.body));
-          showSnackBar(message?.message, context, type: "error");
-          context
-              .read<ThemeProvider>()
-              .changeDebugBar(message?.debugBar ?? false);
+          try {
+            message = Message.fromJson(jsonDecode(response.body));
+            showSnackBar(message?.message, context, type: "error");
+            context
+                .read<ThemeProvider>()
+                .changeDebugBar(message?.debugBar ?? false);
+          } catch (_) {
+            showSnackBar(
+              'Server error: ${response.statusCode}',
+              context,
+              type: 'error',
+            );
+          }
         }
       } on SocketException catch (_) {
         await Loading.stop(context);
@@ -1277,9 +1305,9 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
     } else if (cleanSubmitUrl.startsWith('api/')) {
       cleanSubmitUrl = cleanSubmitUrl.substring(3);
     }
-
+    final baseUrl = serverUrl.endsWith('/') ? serverUrl : '$serverUrl/';
     final url =
-        Uri.parse("$serverUrl$cleanSubmitUrl?token=$spToken");
+        Uri.parse("$baseUrl$cleanSubmitUrl?token=$spToken");
     final method = formSchema?['method'] ?? 'POST';
 
     // collect values from controllers and editors

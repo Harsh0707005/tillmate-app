@@ -1663,12 +1663,29 @@ class _DataTableScreenState extends State<DataTableScreen> {
         orElse: () => null,
       );
       if (row != null) {
-        // Build the edit URL: if widget.apiUrl is '/api/sales', make it '/sales/{id}'
+        // Build the edit URL: use resource base (e.g. "products") not list endpoint (e.g. "products/product-data")
         String fallbackBase = widget.apiUrl.split('?')[0];
         if (fallbackBase.startsWith('/api/')) {
           fallbackBase = fallbackBase.substring(4);
         } else if (fallbackBase.startsWith('api/')) {
           fallbackBase = fallbackBase.substring(3);
+        }
+        // Strip leading slash if present
+        if (fallbackBase.startsWith('/')) {
+          fallbackBase = fallbackBase.substring(1);
+        }
+        // For list endpoints like products/product-data, sales/sale-data, use resource base only
+        const dataPathSuffixes = [
+          '/product-data', '/sale-data', '/purchase-data', '/customer-data',
+          '/supplier-data', '/expense-data', '/income-data', '/transfer-data',
+          '/adjustment-data', '/coupon-data', '/return-sale-data', '/return-purchase-data',
+          '/money-transfer-data', '/employee-data', '/payroll-data', '/category-data',
+        ];
+        for (final suffix in dataPathSuffixes) {
+          if (fallbackBase.endsWith(suffix)) {
+            fallbackBase = fallbackBase.substring(0, fallbackBase.length - suffix.length);
+            break;
+          }
         }
         final fallbackApiUrl = '$fallbackBase/$rowId';
 
