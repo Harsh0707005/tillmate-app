@@ -8,6 +8,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/models/digital_item.dart';
 import 'package:salepro/screens/digital_items/widgets/gift_card_modal.dart';
+import 'package:salepro/utils/pos_layout_utils.dart';
 
 class GiftCardGrid extends StatelessWidget {
   final List<GiftCard> giftCards;
@@ -65,25 +66,35 @@ class GiftCardGrid extends StatelessWidget {
       },
       child: RefreshIndicator(
         onRefresh: onRefresh,
-        child: GridView.builder(
-          padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 0.75,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-          ),
-          itemCount: giftCards.length + (isLoadingMore ? 1 : 0),
-          itemBuilder: (context, index) {
-            if (index >= giftCards.length) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        child: Builder(
+          builder: (context) {
+            final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
+            final aspectRatio = POSLayoutUtils.getProductCardAspectRatio(context);
+            final spacing = POSLayoutUtils.getGridSpacing(context);
+            final isCompact = POSLayoutUtils.useCompactProductCard(context);
 
-            final giftCard = giftCards[index];
-            return GiftCardItem(
-              giftCard: giftCard,
-              walletBalance: walletBalance,
-              token: token,
+            return GridView.builder(
+              padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                childAspectRatio: aspectRatio,
+                crossAxisSpacing: spacing,
+                mainAxisSpacing: spacing,
+              ),
+              itemCount: giftCards.length + (isLoadingMore ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index >= giftCards.length) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final giftCard = giftCards[index];
+                return GiftCardItem(
+                  giftCard: giftCard,
+                  walletBalance: walletBalance,
+                  token: token,
+                  isCompact: isCompact,
+                );
+              },
             );
           },
         ),
@@ -96,17 +107,25 @@ class GiftCardItem extends StatelessWidget {
   final GiftCard giftCard;
   final WalletBalance? walletBalance;
   final String? token;
+  final bool isCompact;
 
   const GiftCardItem({
     super.key,
     required this.giftCard,
     this.walletBalance,
     this.token,
+    this.isCompact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Responsive sizing
+    final nameFontSize = isCompact ? 13.0 : 16.0;
+    final countryFontSize = isCompact ? 10.0 : 12.0;
+    final bottomSpacing = isCompact ? 8.0 : 12.0;
+    final borderRadius = isCompact ? 12.0 : 16.0;
 
     return GestureDetector(
       onTap: () => _showGiftCardModal(context),
@@ -118,7 +137,7 @@ class GiftCardItem extends StatelessWidget {
             child: Container(
               width: double.infinity,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(borderRadius),
                 color: isDark
                     ? AppColors.greyscaleColor[700]
                     : AppColors.greyscaleColor[50],
@@ -147,12 +166,12 @@ class GiftCardItem extends StatelessWidget {
                   : _buildPlaceholder(isDark),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: bottomSpacing),
           // Product Name
           Text(
             giftCard.productName ?? 'Gift Card',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: nameFontSize,
               fontWeight: FontWeight.w500,
               color: isDark ? Colors.white : AppColors.textPrimary,
             ),
@@ -160,13 +179,13 @@ class GiftCardItem extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: isCompact ? 2 : 4),
           // Country Code
           if (giftCard.countryCode != null)
             Text(
               giftCard.countryCode!,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: countryFontSize,
                 fontWeight: FontWeight.w500,
                 color: AppColors.greyscaleColor[400],
               ),

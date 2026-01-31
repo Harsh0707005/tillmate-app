@@ -8,6 +8,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
+import 'package:salepro/utils/pos_layout_utils.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 class ProductGrid extends StatelessWidget {
@@ -26,8 +27,6 @@ class ProductGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = useThemeMode(context, light: false, dark: true);
-
     if (products.isEmpty) {
       return Center(
         child: Column(
@@ -51,14 +50,18 @@ class ProductGrid extends StatelessWidget {
       );
     }
 
+    final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
+    final aspectRatio = POSLayoutUtils.getProductCardAspectRatio(context);
+    final spacing = POSLayoutUtils.getGridSpacing(context);
+
     return GridView.builder(
       controller: scrollController,
       padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
-        childAspectRatio: 0.75,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        crossAxisSpacing: spacing,
+        mainAxisSpacing: spacing,
+        childAspectRatio: aspectRatio,
       ),
       itemCount: products.length + (isLoadingMore ? 1 : 0),
       itemBuilder: (context, index) {
@@ -75,6 +78,7 @@ class ProductGrid extends StatelessWidget {
         return ProductCard(
           product: product,
           onTap: () => onProductTap(product),
+          isCompact: POSLayoutUtils.useCompactProductCard(context),
         );
       },
     );
@@ -84,17 +88,26 @@ class ProductGrid extends StatelessWidget {
 class ProductCard extends StatelessWidget {
   final Map<String, dynamic> product;
   final VoidCallback onTap;
+  final bool isCompact;
 
   const ProductCard({
     super.key,
     required this.product,
     required this.onTap,
+    this.isCompact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+
+    // Compact styling for tablets - smaller padding and font sizes
+    final padding = isCompact ? 8.0 : 12.0;
+    final categoryFontSize = isCompact ? 9.0 : 10.0;
+    final nameFontSize = isCompact ? 11.0 : 13.0;
+    final priceFontSize = isCompact ? 12.0 : 14.0;
+    final stockFontSize = isCompact ? 8.0 : 9.0;
 
     final name = product['name'] ?? 'Unknown Product';
     final price = double.tryParse(product['price']?.toString() ?? '0') ?? 0.0;
@@ -175,7 +188,7 @@ class ProductCard extends StatelessWidget {
             Expanded(
               flex: 2,
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(padding),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -183,8 +196,8 @@ class ProductCard extends StatelessWidget {
                     // Category Label
                     if (categoryName.isNotEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isCompact ? 4 : 6,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
@@ -194,7 +207,7 @@ class ProductCard extends StatelessWidget {
                         child: Text(
                           categoryName,
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: categoryFontSize,
                             fontWeight: FontWeight.w500,
                             color: themeColor?.shade600,
                           ),
@@ -208,7 +221,7 @@ class ProductCard extends StatelessWidget {
                       child: Text(
                         name,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: nameFontSize,
                           fontWeight: FontWeight.w500,
                           color: isDark ? Colors.white : AppColors.textPrimary,
                         ),
@@ -224,15 +237,15 @@ class ProductCard extends StatelessWidget {
                         Text(
                           '\$${price.toStringAsFixed(2)}',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: priceFontSize,
                             fontWeight: FontWeight.w700,
                             color: themeColor?.shade600,
                           ),
                         ),
                         // Stock indicator
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isCompact ? 4 : 6,
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
@@ -244,7 +257,7 @@ class ProductCard extends StatelessWidget {
                           child: Text(
                             stock > 0 ? 'In Stock' : 'Out',
                             style: TextStyle(
-                              fontSize: 9,
+                              fontSize: stockFontSize,
                               fontWeight: FontWeight.w500,
                               color: stock > 0
                                   ? AppColors.greenColor[600]

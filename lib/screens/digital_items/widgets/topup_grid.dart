@@ -8,6 +8,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/models/digital_item.dart';
 import 'package:salepro/screens/digital_items/widgets/topup_modal.dart';
+import 'package:salepro/utils/pos_layout_utils.dart';
 
 class TopupGrid extends StatelessWidget {
   final List<TopupProduct> topupProducts;
@@ -50,15 +51,20 @@ class TopupGrid extends StatelessWidget {
       );
     }
 
+    final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
+    final aspectRatio = POSLayoutUtils.getProductCardAspectRatio(context);
+    final spacing = POSLayoutUtils.getGridSpacing(context);
+    final isCompact = POSLayoutUtils.useCompactProductCard(context);
+
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: GridView.builder(
         padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          childAspectRatio: 0.85,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
+          childAspectRatio: aspectRatio,
+          crossAxisSpacing: spacing,
+          mainAxisSpacing: spacing,
         ),
         itemCount: topupProducts.length,
         itemBuilder: (context, index) {
@@ -68,6 +74,7 @@ class TopupGrid extends StatelessWidget {
             walletBalance: walletBalance,
             token: token,
             countries: countries,
+            isCompact: isCompact,
           );
         },
       ),
@@ -80,6 +87,7 @@ class TopupCard extends StatelessWidget {
   final WalletBalance? walletBalance;
   final String? token;
   final List<Country> countries;
+  final bool isCompact;
 
   const TopupCard({
     super.key,
@@ -87,11 +95,20 @@ class TopupCard extends StatelessWidget {
     this.walletBalance,
     this.token,
     this.countries = const [],
+    this.isCompact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Responsive sizing
+    final padding = isCompact ? 10.0 : 16.0;
+    final nameFontSize = isCompact ? 13.0 : 16.0;
+    final countryFontSize = isCompact ? 10.0 : 12.0;
+    final priceFontSize = isCompact ? 13.0 : 16.0;
+    final buttonFontSize = isCompact ? 12.0 : 14.0;
+    final buttonPadding = isCompact ? 6.0 : 8.0;
 
     return Container(
       decoration: BoxDecoration(
@@ -103,7 +120,7 @@ class TopupCard extends StatelessWidget {
         ),
         borderRadius: BorderRadius.circular(8),
       ),
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(padding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -111,29 +128,29 @@ class TopupCard extends StatelessWidget {
           Text(
             topupProduct.productName ?? topupProduct.operatorName ?? 'Topup',
             style: TextStyle(
-              fontSize: 16,
+              fontSize: nameFontSize,
               fontWeight: FontWeight.w500,
               color: isDark ? Colors.white : AppColors.textPrimary,
             ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: isCompact ? 2 : 4),
           // Country
           Text(
             topupProduct.countryName ?? topupProduct.countryCode ?? '',
             style: TextStyle(
-              fontSize: 12,
+              fontSize: countryFontSize,
               fontWeight: FontWeight.w500,
               color: AppColors.greyscaleColor[400],
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: isCompact ? 4 : 8),
           // Price Range
           Text(
             topupProduct.priceRange,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: priceFontSize,
               fontWeight: FontWeight.w600,
               color: isDark ? Colors.white : AppColors.textPrimary,
             ),
@@ -154,12 +171,12 @@ class TopupCard extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 8),
+                padding: EdgeInsets.symmetric(vertical: buttonPadding),
               ),
-              child: const Text(
+              child: Text(
                 'Select',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: buttonFontSize,
                   fontWeight: FontWeight.w500,
                 ),
               ),

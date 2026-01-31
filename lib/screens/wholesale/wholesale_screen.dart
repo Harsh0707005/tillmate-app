@@ -8,6 +8,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/utils/get_theme_color.dart';
+import 'package:salepro/utils/pos_layout_utils.dart';
 import 'package:salepro/widgets/drawer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -326,26 +327,36 @@ class _WholesaleScreenState extends State<WholesaleScreen>
       );
     }
 
+    final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
+    final aspectRatio = POSLayoutUtils.getProductCardAspectRatio(context);
+    final spacing = POSLayoutUtils.getGridSpacing(context);
+    final isCompact = POSLayoutUtils.useCompactProductCard(context);
+
     return RefreshIndicator(
       onRefresh: _loadData,
       child: GridView.builder(
         padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: 16,
-          mainAxisSpacing: 16,
-          childAspectRatio: 0.85,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: crossAxisCount,
+          crossAxisSpacing: spacing,
+          mainAxisSpacing: spacing,
+          childAspectRatio: aspectRatio,
         ),
         itemCount: items.length,
         itemBuilder: (context, index) {
           final item = items[index];
-          return _buildCard(item, isDark, type);
+          return _buildCard(item, isDark, type, isCompact);
         },
       ),
     );
   }
 
-  Widget _buildCard(Map<String, dynamic> item, bool isDark, String type) {
+  Widget _buildCard(Map<String, dynamic> item, bool isDark, String type, bool isCompact) {
+    final nameFontSize = isCompact ? 13.0 : 16.0;
+    final countFontSize = isCompact ? 10.0 : 12.0;
+    final iconSize = isCompact ? 36.0 : 48.0;
+    final padding = isCompact ? 8.0 : 12.0;
+
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(
@@ -393,23 +404,23 @@ class _WholesaleScreenState extends State<WholesaleScreen>
                           item['image'],
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return _buildPlaceholderIcon();
+                            return _buildPlaceholderIcon(size: iconSize);
                           },
                         ),
                       )
-                    : _buildPlaceholderIcon(),
+                    : _buildPlaceholderIcon(size: iconSize),
               ),
             ),
             // Info
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.all(padding),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
                     item['name'] ?? '',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: nameFontSize,
                       fontWeight: FontWeight.w600,
                       color: isDark ? Colors.white : AppColors.textPrimary,
                     ),
@@ -417,11 +428,11 @@ class _WholesaleScreenState extends State<WholesaleScreen>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: isCompact ? 2 : 4),
                   Text(
                     '${item['items_count'] ?? 0} ${(item['items_count'] ?? 0) == 1 ? 'Item' : 'Items'}',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: countFontSize,
                       color: AppColors.greyscaleColor[400],
                     ),
                   ),
@@ -434,11 +445,11 @@ class _WholesaleScreenState extends State<WholesaleScreen>
     );
   }
 
-  Widget _buildPlaceholderIcon() {
+  Widget _buildPlaceholderIcon({double size = 48}) {
     return Center(
       child: Icon(
         Icons.store,
-        size: 48,
+        size: size,
         color: AppColors.greyscaleColor[300],
       ),
     );

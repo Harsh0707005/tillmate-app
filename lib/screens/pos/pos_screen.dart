@@ -20,6 +20,7 @@ import 'package:salepro/screens/pos/widgets/category_tabs.dart';
 import 'package:salepro/screens/pos/widgets/product_search_delegate.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
+import 'package:salepro/utils/pos_layout_utils.dart';
 import 'package:salepro/widgets/drawer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -551,9 +552,12 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     super.dispose();
   }
 
-  Widget _buildDigitalItemsGrid(bool isDark, dynamic themeColor) {
+  Widget _buildDigitalItemsGrid(BuildContext context, bool isDark, dynamic themeColor) {
     final items = _digitalSubTab == 'gift-cards' ? _giftCards : _topupProducts;
-    
+    final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
+    final aspectRatio = POSLayoutUtils.getProductCardAspectRatio(context);
+    final spacing = POSLayoutUtils.getGridSpacing(context);
+
     if (items.isEmpty) {
       return Center(
         child: Column(
@@ -581,24 +585,26 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     
     return GridView.builder(
       padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        childAspectRatio: 0.75,
-        crossAxisSpacing: 12,
-        mainAxisSpacing: 12,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        childAspectRatio: aspectRatio,
+        crossAxisSpacing: spacing,
+        mainAxisSpacing: spacing,
       ),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        return _buildDigitalItemCard(item, isDark, themeColor);
+        return _buildDigitalItemCard(context, item, isDark, themeColor);
       },
     );
   }
   
-  Widget _buildDigitalItemCard(Map<String, dynamic> item, bool isDark, dynamic themeColor) {
+  Widget _buildDigitalItemCard(BuildContext context, Map<String, dynamic> item, bool isDark, dynamic themeColor) {
     final isGiftCard = _digitalSubTab == 'gift-cards';
     final name = item['productName'] ?? item['name'] ?? 'Unknown';
     final imageUrl = item['imageUrl'] ?? item['image'];
+    final isCompact = POSLayoutUtils.useCompactProductCard(context);
+    final imageHeight = isCompact ? 80.0 : 120.0;
     
     return GestureDetector(
       onTap: () {
@@ -624,16 +630,16 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
                 child: Image.network(
                   imageUrl,
-                  height: 120,
+                  height: imageHeight,
                   width: double.infinity,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
-                      height: 120,
+                      height: imageHeight,
                       color: AppColors.greyscaleColor[200],
                       child: Icon(
                         isGiftCard ? Icons.card_giftcard : Icons.phone_android,
-                        size: 48,
+                        size: isCompact ? 32 : 48,
                         color: AppColors.greyscaleColor[400],
                       ),
                     );
@@ -642,7 +648,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
               )
             else
               Container(
-                height: 120,
+                height: imageHeight,
                 decoration: BoxDecoration(
                   color: AppColors.greyscaleColor[200],
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
@@ -650,7 +656,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                 child: Center(
                   child: Icon(
                     isGiftCard ? Icons.card_giftcard : Icons.phone_android,
-                    size: 48,
+                    size: isCompact ? 32 : 48,
                     color: AppColors.greyscaleColor[400],
                   ),
                 ),
@@ -659,7 +665,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             // Details
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(isCompact ? 8 : 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -667,7 +673,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                       name,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        fontSize: 14,
+                        fontSize: isCompact ? 12 : 14,
                         color: isDark ? Colors.white : AppColors.textPrimary,
                       ),
                       maxLines: 2,
@@ -675,7 +681,10 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     ),
                     const Spacer(),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isCompact ? 6 : 8,
+                        vertical: isCompact ? 2 : 4,
+                      ),
                       decoration: BoxDecoration(
                         color: themeColor?.shade500.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
@@ -683,7 +692,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                       child: Text(
                         isGiftCard ? 'Gift Card' : 'Mobile Topup',
                         style: TextStyle(
-                          fontSize: 11,
+                          fontSize: isCompact ? 10 : 11,
                           fontWeight: FontWeight.w500,
                           color: themeColor?.shade500,
                         ),
@@ -805,7 +814,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _activeTab == 'digital'
-                    ? _buildDigitalItemsGrid(isDark, themeColor)
+                    ? _buildDigitalItemsGrid(context, isDark, themeColor)
                     : ProductGrid(
                         products: _products,
                         scrollController: _scrollController,

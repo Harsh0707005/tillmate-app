@@ -8,6 +8,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/utils/get_theme_color.dart';
+import 'package:salepro/utils/pos_layout_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:salepro/api/client.dart';
@@ -306,6 +307,33 @@ class _WholesaleProductsScreenState extends State<WholesaleProductsScreen> {
       );
     }
 
+    final isTablet = POSLayoutUtils.isTablet(context);
+
+    // Use grid layout on tablets for better space utilization
+    if (isTablet) {
+      final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
+      final spacing = POSLayoutUtils.getGridSpacing(context);
+
+      return RefreshIndicator(
+        onRefresh: _loadData,
+        child: GridView.builder(
+          padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: spacing,
+            mainAxisSpacing: spacing,
+            childAspectRatio: 0.85,
+          ),
+          itemCount: _products.length,
+          itemBuilder: (context, index) {
+            final product = _products[index];
+            return _buildProductGridCard(product, isDark);
+          },
+        ),
+      );
+    }
+
+    // Use list layout on phones
     return RefreshIndicator(
       onRefresh: _loadData,
       child: ListView.builder(
@@ -315,6 +343,129 @@ class _WholesaleProductsScreenState extends State<WholesaleProductsScreen> {
           final product = _products[index];
           return _buildProductCard(product, isDark);
         },
+      ),
+    );
+  }
+
+  /// Grid card layout for tablets
+  Widget _buildProductGridCard(Map<String, dynamic> product, bool isDark) {
+    final isCompact = POSLayoutUtils.useCompactProductCard(context);
+    final nameFontSize = isCompact ? 12.0 : 14.0;
+    final priceFontSize = isCompact ? 13.0 : 15.0;
+    final buttonFontSize = isCompact ? 10.0 : 12.0;
+    final padding = isCompact ? 8.0 : 12.0;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Image
+          Expanded(
+            flex: 3,
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.greyscaleColor[100],
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  topRight: Radius.circular(12),
+                ),
+              ),
+              child: product['image'] != null && product['image'].toString().isNotEmpty
+                  ? ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(12),
+                        topRight: Radius.circular(12),
+                      ),
+                      child: Image.network(
+                        product['image'],
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return _buildPlaceholderIcon();
+                        },
+                      ),
+                    )
+                  : _buildPlaceholderIcon(),
+            ),
+          ),
+          // Info
+          Expanded(
+            flex: 2,
+            child: Padding(
+              padding: EdgeInsets.all(padding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product['name'] ?? '',
+                    style: TextStyle(
+                      fontSize: nameFontSize,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const Spacer(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '\$${(product['price'] ?? 0).toString()}',
+                        style: TextStyle(
+                          fontSize: priceFontSize,
+                          fontWeight: FontWeight.w700,
+                          color: getThemeColor(context)!.shade500,
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () async {
+                          await _cartService.addToCart(product);
+                          if (mounted) setState(() {});
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Added to cart'),
+                              duration: Duration(seconds: 1),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isCompact ? 8 : 10,
+                            vertical: isCompact ? 4 : 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: getThemeColor(context)!.shade500,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'Add',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w500,
+                              fontSize: buttonFontSize,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
