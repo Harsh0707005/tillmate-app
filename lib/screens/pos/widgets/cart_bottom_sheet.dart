@@ -38,18 +38,22 @@ class CartBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
-    final screenHeight = MediaQuery.of(context).size.height;
+    final mq = MediaQuery.of(context);
+    final availableHeight = mq.size.height - mq.viewPadding.top - mq.viewInsets.bottom;
+    final maxHeight = (availableHeight * 0.9).clamp(400.0, 900.0);
 
-    return Container(
-      height: screenHeight * 0.85,
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(20),
+          ),
         ),
-      ),
-      child: Column(
-        children: [
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           // Handle Bar
           Container(
             margin: const EdgeInsets.only(top: 12),
@@ -226,6 +230,7 @@ class CartBottomSheet extends StatelessWidget {
             ),
         ],
       ),
+    ),
     );
   }
 

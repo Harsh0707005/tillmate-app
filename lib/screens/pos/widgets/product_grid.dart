@@ -8,7 +8,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
-import 'package:salepro/utils/pos_layout_utils.dart';
+import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 class ProductGrid extends StatelessWidget {
@@ -50,9 +50,9 @@ class ProductGrid extends StatelessWidget {
       );
     }
 
-    final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
-    final aspectRatio = POSLayoutUtils.getProductCardAspectRatio(context);
-    final spacing = POSLayoutUtils.getGridSpacing(context);
+    final crossAxisCount = POSLayoutConfig.getProductGridColumns(context);
+    final aspectRatio = POSLayoutConfig.getProductCardAspectRatio(context);
+    const spacing = POSLayoutConfig.gridSpacing;
 
     return GridView.builder(
       controller: scrollController,
@@ -78,7 +78,7 @@ class ProductGrid extends StatelessWidget {
         return ProductCard(
           product: product,
           onTap: () => onProductTap(product),
-          isCompact: POSLayoutUtils.useCompactProductCard(context),
+          isCompact: POSLayoutConfig.useCompactCards(context),
         );
       },
     );
@@ -97,23 +97,37 @@ class ProductCard extends StatelessWidget {
     this.isCompact = false,
   });
 
+  /// Resolve image URL - API may return full URL or filename.
+  String? _getImageUrl(dynamic imageValue) {
+    if (imageValue == null || imageValue.toString().isEmpty) return null;
+    final str = imageValue.toString();
+    if (str.startsWith('http://') || str.startsWith('https://')) return str;
+    return null; // Filename only - caller would need serverUrl to build full URL
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
 
-    // Compact styling for tablets - smaller padding and font sizes
-    final padding = isCompact ? 8.0 : 12.0;
-    final categoryFontSize = isCompact ? 9.0 : 10.0;
-    final nameFontSize = isCompact ? 11.0 : 13.0;
-    final priceFontSize = isCompact ? 12.0 : 14.0;
-    final stockFontSize = isCompact ? 8.0 : 9.0;
+    // Mobile uses compact; desktop uses larger
+    final isDesktop = MediaQuery.of(context).size.width >= 900;
+    final padding = isCompact ? 8.0 : (isDesktop ? 14.0 : 12.0);
+    final categoryFontSize = isCompact ? 9.0 : (isDesktop ? 11.0 : 10.0);
+    final nameFontSize = isCompact ? 11.0 : (isDesktop ? 14.0 : 13.0);
+    final priceFontSize = isCompact ? 12.0 : (isDesktop ? 16.0 : 14.0);
+    final stockFontSize = isCompact ? 8.0 : (isDesktop ? 10.0 : 9.0);
 
     final name = product['name'] ?? 'Unknown Product';
     final price = double.tryParse(product['price']?.toString() ?? '0') ?? 0.0;
-    final imageUrl = product['image'];
-    final categoryName = product['category']?['name'] ?? '';
+    final imageUrl = _getImageUrl(product['image']) ?? _getImageUrl(product['product_image']) ?? _getImageUrl(product['image_url']);
+    final categoryName = product['category']?['name'] ?? product['category_name']?.toString() ?? '';
     final stock = product['qty'] ?? product['quantity'] ?? 0;
+
+    // Fixed image height for consistent layout (matches web POS 158px)
+    const double imageHeight = 120.0;
+    const double imageHeightCompact = 100.0;
+    final effectiveImageHeight = isCompact ? imageHeightCompact : imageHeight;
 
     return GestureDetector(
       onTap: onTap,
@@ -135,40 +149,38 @@ class ProductCard extends StatelessWidget {
           ],
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Product Image
-            Expanded(
-              flex: 3,
-              child: Container(
+            // Product Image - fixed height (matches web POS layout)
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
+              child: SizedBox(
+                height: effectiveImageHeight,
                 width: double.infinity,
-                decoration: BoxDecoration(
+                child: Container(
                   color: isDark
                       ? AppColors.greyscaleColor[600]
                       : AppColors.greyscaleColor[50],
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12),
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(12),
-                  ),
-                  child: imageUrl != null && imageUrl.isNotEmpty
+                  child: imageUrl != null
                       ? CachedNetworkImage(
                           imageUrl: imageUrl,
                           fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: effectiveImageHeight,
                           placeholder: (context, url) => Center(
                             child: Icon(
                               Icons.image_outlined,
-                              size: 40,
+                              size: isCompact ? 32 : 40,
                               color: AppColors.greyscaleColor[300],
                             ),
                           ),
                           errorWidget: (context, url, error) => Center(
                             child: Icon(
                               Icons.inventory_2_outlined,
-                              size: 40,
+                              size: isCompact ? 32 : 40,
                               color: AppColors.greyscaleColor[300],
                             ),
                           ),
@@ -176,7 +188,7 @@ class ProductCard extends StatelessWidget {
                       : Center(
                           child: Icon(
                             Icons.inventory_2_outlined,
-                            size: 40,
+                            size: isCompact ? 32 : 40,
                             color: AppColors.greyscaleColor[300],
                           ),
                         ),
@@ -184,91 +196,89 @@ class ProductCard extends StatelessWidget {
               ),
             ),
 
-            // Product Info
-            Expanded(
-              flex: 2,
-              child: Padding(
-                padding: EdgeInsets.all(padding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Category Label
-                    if (categoryName.isNotEmpty)
+            // Product Info - always visible (name, price, stock)
+            Padding(
+              padding: EdgeInsets.all(padding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Category Label
+                  if (categoryName.isNotEmpty) ...[
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isCompact ? 4 : 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: themeColor?.shade500.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        categoryName,
+                        style: TextStyle(
+                          fontSize: categoryFontSize,
+                          fontWeight: FontWeight.w500,
+                          color: themeColor?.shade600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    SizedBox(height: isCompact ? 4 : 6),
+                  ],
+
+                  // Product Name
+                  Text(
+                    name,
+                    style: TextStyle(
+                      fontSize: nameFontSize,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: isCompact ? 6 : 8),
+
+                  // Price and Stock row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        '\$${price.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontSize: priceFontSize,
+                          fontWeight: FontWeight.w700,
+                          color: themeColor?.shade600,
+                        ),
+                      ),
                       Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: isCompact ? 4 : 6,
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: themeColor?.shade500.withValues(alpha: 0.1),
+                          color: stock > 0
+                              ? AppColors.greenColor[50]
+                              : AppColors.roseColor[50],
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          categoryName,
+                          stock > 0 ? 'In Stock' : 'Out',
                           style: TextStyle(
-                            fontSize: categoryFontSize,
+                            fontSize: stockFontSize,
                             fontWeight: FontWeight.w500,
-                            color: themeColor?.shade600,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-
-                    // Product Name
-                    Expanded(
-                      child: Text(
-                        name,
-                        style: TextStyle(
-                          fontSize: nameFontSize,
-                          fontWeight: FontWeight.w500,
-                          color: isDark ? Colors.white : AppColors.textPrimary,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-
-                    // Price
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '\$${price.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            fontSize: priceFontSize,
-                            fontWeight: FontWeight.w700,
-                            color: themeColor?.shade600,
-                          ),
-                        ),
-                        // Stock indicator
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isCompact ? 4 : 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
                             color: stock > 0
-                                ? AppColors.greenColor[50]
-                                : AppColors.roseColor[50],
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            stock > 0 ? 'In Stock' : 'Out',
-                            style: TextStyle(
-                              fontSize: stockFontSize,
-                              fontWeight: FontWeight.w500,
-                              color: stock > 0
-                                  ? AppColors.greenColor[600]
-                                  : AppColors.roseColor[600],
-                            ),
+                                ? AppColors.greenColor[600]
+                                : AppColors.roseColor[600],
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],

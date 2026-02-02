@@ -26,26 +26,33 @@ class POSLayoutUtils {
   }
 
   /// Number of product grid columns based on screen width.
-  /// Phone: 2, Tablet: 4, Large tablet: 5-6
+  /// Phone: 2 (full-width cards), Tablet: 3-4, Large tablet: 4-6
   static int getProductGridCrossAxisCount(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     if (width >= kLargeTabletBreakpoint) return 6;
     if (width >= kTabletBreakpoint) return 4;
+    // Mobile: 2 columns for proper card width (matches web POS)
     return 2;
   }
 
-  /// Spacing between grid items. Slightly tighter on tablet for more density.
+  /// Spacing between grid items.
   static double getGridSpacing(BuildContext context) {
-    return isTablet(context) ? 12 : 12;
+    return 12;
   }
 
-  /// Aspect ratio for product cards. Slightly more compact on tablet.
+  /// Aspect ratio for product cards (width/height).
+  /// Mobile: taller cards (0.52) so name, price, category fit - matches web POS layout.
+  /// Tablet/Desktop: slightly wider cards.
   static double getProductCardAspectRatio(BuildContext context) {
-    return isTablet(context) ? 0.72 : 0.75;
+    if (isLargeTablet(context)) return 0.72;
+    if (isTablet(context)) return 0.65;
+    // Mobile: 0.52 = taller cards with room for image + name + price + stock
+    return 0.52;
   }
 
   /// Whether to use compact styling (smaller padding/fonts) for product cards.
+  /// Use compact on mobile/phone for better fit.
   static bool useCompactProductCard(BuildContext context) {
-    return isTablet(context);
+    return !isTablet(context);
   }
 }

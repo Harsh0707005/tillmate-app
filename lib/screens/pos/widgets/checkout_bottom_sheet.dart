@@ -11,6 +11,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/screens/pos/widgets/cash_payment_modal.dart';
 import 'package:salepro/screens/pos/widgets/card_payment_modal.dart';
+import 'package:salepro/screens/pos/widgets/qr_payment_modal.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
 
@@ -26,6 +27,8 @@ class CheckoutBottomSheet extends StatefulWidget {
   final String? setupToken;
   final String? serverUrl;
   final int? warehouseId;
+  final List<String> paymentOptions;
+  final Map<String, dynamic>? powertranzConfig;
   final Function(bool) onPaymentComplete;
   final Function(Map<String, dynamic>?) onCustomerSelected;
 
@@ -40,8 +43,10 @@ class CheckoutBottomSheet extends StatefulWidget {
     required this.selectedCustomer,
     required this.token,
     required this.setupToken,
-    required this.serverUrl,
+    required     this.serverUrl,
     this.warehouseId,
+    this.paymentOptions = const ['cash', 'card', 'credit_sale', 'wallet'],
+    this.powertranzConfig,
     required this.onPaymentComplete,
     required this.onCustomerSelected,
   });
@@ -113,6 +118,94 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     widget.onCustomerSelected(customer);
   }
 
+  Widget _buildPaymentMethodsGrid(bool isDark) {
+    final options = widget.paymentOptions;
+    final hasCash = options.contains('cash');
+    final hasCard = options.contains('card');
+    final hasCredit = options.contains('credit_sale');
+    final hasWallet = options.contains('wallet');
+
+    // Default to cash if nothing enabled
+    if (!hasCash && !hasCard && !hasCredit && !hasWallet) {
+      if (_selectedPaymentMethod != 'cash') {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          setState(() => _selectedPaymentMethod = 'cash');
+        });
+      }
+    } else if (!options.contains(_selectedPaymentMethod)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() {
+          _selectedPaymentMethod = hasCash
+              ? 'cash'
+              : hasCard
+                  ? 'card'
+                  : hasCredit
+                      ? 'credit'
+                      : 'wallet';
+        });
+      });
+    }
+
+    final children = <Widget>[];
+    if (hasCash) {
+      children.add(_PaymentMethodCard(
+        icon: FontAwesomeIcons.wallet,
+        label: 'Cash',
+        isSelected: _selectedPaymentMethod == 'cash',
+        onTap: () => setState(() => _selectedPaymentMethod = 'cash'),
+      ));
+    }
+    if (hasCard) {
+      children.add(_PaymentMethodCard(
+        icon: FontAwesomeIcons.creditCard,
+        label: 'Card/QR',
+        isSelected: _selectedPaymentMethod == 'card',
+        onTap: () => setState(() => _selectedPaymentMethod = 'card'),
+      ));
+    }
+    if (hasCredit) {
+      children.add(_PaymentMethodCard(
+        icon: FontAwesomeIcons.clock,
+        label: 'Credit Sale',
+        isSelected: _selectedPaymentMethod == 'credit',
+        onTap: () => setState(() => _selectedPaymentMethod = 'credit'),
+      ));
+    }
+    if (hasWallet) {
+      children.add(_PaymentMethodCard(
+        icon: FontAwesomeIcons.buildingColumns,
+        label: 'Wallet',
+        isSelected: _selectedPaymentMethod == 'wallet',
+        onTap: () => setState(() => _selectedPaymentMethod = 'wallet'),
+      ));
+    }
+
+    if (children.isEmpty) {
+      children.add(_PaymentMethodCard(
+        icon: FontAwesomeIcons.wallet,
+        label: 'Cash',
+        isSelected: true,
+        onTap: () {},
+      ));
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final aspectRatio = width < 280 ? 1.2 : 1.5;
+        return GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: 2,
+          mainAxisSpacing: 12,
+          crossAxisSpacing: 12,
+          childAspectRatio: aspectRatio,
+          children: children,
+        );
+      },
+    );
+  }
+
   void _showPaymentModal() {
     if (_selectedPaymentMethod == 'cash') {
       showModalBottomSheet(
@@ -134,9 +227,14 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
         backgroundColor: Colors.transparent,
         builder: (context) => CardPaymentModal(
           grandTotal: widget.grandTotal,
+          powertranzConfigured: widget.powertranzConfig?['is_configured'] == true,
           onPaymentComplete: (paymentType) {
             Navigator.pop(context);
-            _processPayment(cardPaymentType: paymentType);
+            if (paymentType == 'qr') {
+              _showQrPaymentModal();
+            } else {
+              _processPayment(cardPaymentType: paymentType);
+            }
           },
         ),
       );
@@ -144,6 +242,38 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
       // Credit or Wallet - process directly
       _processPayment();
     }
+  }
+
+  void _showQrPaymentModal() {
+    final powertranzConfigured = widget.powertranzConfig?['is_configured'] == true;
+    if (!powertranzConfigured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'QR Payment is not available. Please configure Powertranz in General Settings.',
+          ),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => QrPaymentModal(
+        grandTotal: widget.grandTotal,
+        serverUrl: widget.serverUrl,
+        token: widget.token,
+        setupToken: widget.setupToken,
+        onPaymentComplete: () {
+          Navigator.pop(context);
+          _processPayment(cardPaymentType: 'qr');
+        },
+        onCancel: () => Navigator.pop(context),
+      ),
+    );
   }
 
   Future<void> _processPayment({
@@ -164,7 +294,18 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
         final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
         final quantity = item['quantity'] ?? 1;
         final itemDiscount = double.tryParse(item['discount']?.toString() ?? '0') ?? 0.0;
-        final itemTax = double.tryParse(item['tax']?.toString() ?? '0') ?? 0.0;
+
+        // Get tax rate - handle multiple possible field structures
+        double taxRate = 0.0;
+        if (item['tax_rate'] != null) {
+          taxRate = double.tryParse(item['tax_rate'].toString()) ?? 0.0;
+        } else if (item['tax'] is Map && item['tax']['rate'] != null) {
+          taxRate = double.tryParse(item['tax']['rate'].toString()) ?? 0.0;
+        } else if (item['product_tax'] != null) {
+          taxRate = double.tryParse(item['product_tax'].toString()) ?? 0.0;
+        }
+
+        final itemTax = taxRate > 0 ? (price * quantity * (taxRate / 100)) : 0.0;
 
         return {
           'product_id': item['id'],
@@ -172,16 +313,20 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
           'price': price,
           'discount': itemDiscount,
           'tax': itemTax,
+          'tax_rate': taxRate,
           'code': item['code'] ?? '',
           'unit': item['unit'] ?? 'pc',
         };
       }).toList();
 
-      // Determine paid_amount based on payment method
+      // Determine paid_amount and effective payment_method based on payment method
       double paidAmount;
+      String effectivePaymentMethod = _selectedPaymentMethod;
       if (_selectedPaymentMethod == 'credit') {
-        // Credit sale - no payment received
         paidAmount = 0;
+      } else if (cardPaymentType != null) {
+        paidAmount = widget.grandTotal;
+        effectivePaymentMethod = cardPaymentType == 'qr' ? 'qr' : 'card';
       } else {
         paidAmount = cashReceived ?? widget.grandTotal;
       }
@@ -191,7 +336,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
         'customer_id': customerId,
         'warehouse_id': warehouseId,
         'items': items,
-        'payment_method': _selectedPaymentMethod,
+        'payment_method': effectivePaymentMethod,
         'paid_amount': paidAmount,
         'total_amount': widget.grandTotal,
         'discount': widget.discount,
@@ -259,19 +404,23 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
-    final screenHeight = MediaQuery.of(context).size.height;
+    final mq = MediaQuery.of(context);
+    final availableHeight = mq.size.height - mq.viewPadding.top - mq.viewInsets.bottom;
+    final maxHeight = (availableHeight * 0.92).clamp(400.0, 900.0);
 
-    return Container(
-      height: screenHeight * 0.9,
-      decoration: BoxDecoration(
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Container(
+        decoration: BoxDecoration(
         color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(20),
         ),
       ),
-      child: Column(
-        children: [
-          // Handle Bar
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Handle Bar
           Container(
             margin: const EdgeInsets.only(top: 12),
             width: 40,
@@ -320,11 +469,11 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
             ),
           ),
 
-          const Divider(height: 1),
+            const Divider(height: 1),
 
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppSpacing.kDefaultPadding.clamp(8.0, 24.0)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -476,7 +625,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
 
                   const SizedBox(height: 24),
 
-                  // Payment Methods
+                  // Payment Methods - dynamic from pos-setting
                   Text(
                     'Payment Method',
                     style: TextStyle(
@@ -486,40 +635,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.5,
-                    children: [
-                      _PaymentMethodCard(
-                        icon: FontAwesomeIcons.wallet,
-                        label: 'Cash',
-                        isSelected: _selectedPaymentMethod == 'cash',
-                        onTap: () => setState(() => _selectedPaymentMethod = 'cash'),
-                      ),
-                      _PaymentMethodCard(
-                        icon: FontAwesomeIcons.creditCard,
-                        label: 'Card/QR',
-                        isSelected: _selectedPaymentMethod == 'card',
-                        onTap: () => setState(() => _selectedPaymentMethod = 'card'),
-                      ),
-                      _PaymentMethodCard(
-                        icon: FontAwesomeIcons.clock,
-                        label: 'Credit Sale',
-                        isSelected: _selectedPaymentMethod == 'credit',
-                        onTap: () => setState(() => _selectedPaymentMethod = 'credit'),
-                      ),
-                      _PaymentMethodCard(
-                        icon: FontAwesomeIcons.buildingColumns,
-                        label: 'Wallet',
-                        isSelected: _selectedPaymentMethod == 'wallet',
-                        onTap: () => setState(() => _selectedPaymentMethod = 'wallet'),
-                      ),
-                    ],
-                  ),
+                  _buildPaymentMethodsGrid(isDark),
 
                   const SizedBox(height: 24),
 
@@ -643,6 +759,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -710,16 +827,22 @@ class _PaymentMethodCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected
-                    ? themeColor?.shade600
-                    : isDark
-                        ? AppColors.greyscaleColor[200]
-                        : AppColors.greyscaleColor[600],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected
+                      ? themeColor?.shade600
+                      : isDark
+                          ? AppColors.greyscaleColor[200]
+                          : AppColors.greyscaleColor[600],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
               ),
             ),
           ],

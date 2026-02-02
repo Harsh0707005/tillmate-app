@@ -11,9 +11,14 @@ import 'package:salepro/api/client.dart';
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/constants/spacing.dart';
+import 'package:salepro/screens/pos/layouts/pos_desktop_layout.dart';
+import 'package:salepro/screens/pos/layouts/pos_mobile_layout.dart';
+import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
 import 'package:salepro/screens/pos/widgets/cart_bottom_sheet.dart';
+import 'package:salepro/screens/pos/widgets/cash_payment_modal.dart';
 import 'package:salepro/screens/pos/widgets/checkout_bottom_sheet.dart';
 import 'package:salepro/screens/pos/widgets/pos_bottom_bar.dart';
+import 'package:salepro/screens/pos/widgets/qr_payment_modal.dart';
 import 'package:salepro/screens/pos/widgets/pos_menu_drawer.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
@@ -66,6 +71,10 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   Map<String, dynamic> _posSettings = {};
   Map<String, dynamic>? _selectedCustomer;
   String _orderNumber = '';
+
+  // Desktop payment state
+  String _selectedPaymentMethod = 'cash';
+  String _referenceNumber = '';
 
   @override
   void initState() {
@@ -191,6 +200,14 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
         debugPrint('POS: Loaded ${products.length} products');
 
+        // Debug: Log first product's tax-related fields to understand structure
+        if (products.isNotEmpty) {
+          final firstProduct = products.first;
+          debugPrint('POS Product sample: ${firstProduct['name']}');
+          debugPrint('POS Product tax fields: tax=${firstProduct['tax']}, tax_rate=${firstProduct['tax_rate']}, tax_id=${firstProduct['tax_id']}');
+          debugPrint('POS Product all keys: ${firstProduct.keys.toList()}');
+        }
+
         setState(() {
           if (loadMore) {
             _products.addAll(products);
@@ -233,7 +250,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         setState(() {
           _posSettings = data['data'] ?? {};
         });
-        debugPrint('POS: Loaded POS settings');
+        // Debug: Log tax and discount related settings
+        debugPrint('POS Settings: order_tax=${_posSettings['order_tax']}, discount=${_posSettings['discount']}, discount_type=${_posSettings['discount_type']}');
+        debugPrint('POS Settings: All keys - ${_posSettings.keys.toList()}');
       } else {
         debugPrint('POS: ERROR - Failed to load POS settings: ${response.body}');
       }
@@ -368,6 +387,10 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   void _addToCart(Map<String, dynamic> product) {
+    // Debug: Log product data to see tax-related fields
+    debugPrint('POS: Adding product to cart - ${product['name']}');
+    debugPrint('POS: Product tax fields - tax: ${product['tax']}, tax_rate: ${product['tax_rate']}, tax_id: ${product['tax_id']}');
+
     setState(() {
       final existingIndex = _cart.indexWhere((item) => item['id'] == product['id']);
 
@@ -425,21 +448,79 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
   void _calculateTotals() {
     double subtotal = 0.0;
-    double tax = 0.0;
+    double itemTaxTotal = 0.0;
 
     for (final item in _cart) {
       final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
       final quantity = item['quantity'] ?? 1;
-      final itemTax = double.tryParse(item['tax']?.toString() ?? '0') ?? 0.0;
 
-      subtotal += price * quantity;
-      tax += itemTax * quantity;
+      // Calculate item subtotal
+      final itemSubtotal = price * quantity;
+      subtotal += itemSubtotal;
+
+      // Calculate item tax using tax_rate as percentage (like web does)
+      // Web: net_unit_price * quantity * (tax_rate / 100)
+      // Handle multiple possible tax field structures:
+      // 1. tax_rate - direct percentage
+      // 2. tax.rate - nested object with rate
+      // 3. product_tax - alternative field name
+      double taxRate = 0.0;
+
+      // Try direct tax_rate field first
+      if (item['tax_rate'] != null) {
+        taxRate = double.tryParse(item['tax_rate'].toString()) ?? 0.0;
+      }
+      // Try nested tax object with rate
+      else if (item['tax'] is Map && item['tax']['rate'] != null) {
+        taxRate = double.tryParse(item['tax']['rate'].toString()) ?? 0.0;
+      }
+      // Try product_tax field
+      else if (item['product_tax'] != null) {
+        taxRate = double.tryParse(item['product_tax'].toString()) ?? 0.0;
+      }
+
+      if (taxRate > 0) {
+        final itemTax = itemSubtotal * (taxRate / 100);
+        itemTaxTotal += itemTax;
+        debugPrint('POS Calc: ${item['name']} - price: $price, qty: $quantity, taxRate: $taxRate%, itemTax: $itemTax');
+      }
     }
+
+    // Get order-level tax from POS settings (if any)
+    // Web: subtotal * (order_tax / 100)
+    final orderTaxRate = double.tryParse(_posSettings['order_tax']?.toString() ?? '0') ?? 0.0;
+    double orderTax = 0.0;
+    if (orderTaxRate > 0) {
+      orderTax = subtotal * (orderTaxRate / 100);
+    }
+    debugPrint('POS Calc: Order tax rate from settings: $orderTaxRate%, orderTax: $orderTax');
+
+    // Total tax = item-level tax + order-level tax
+    final totalTax = itemTaxTotal + orderTax;
+
+    // Calculate discount
+    // Web supports both "Flat" and "Percentage" discount types
+    double calculatedDiscount = 0.0;
+    final discountValue = double.tryParse(_posSettings['discount']?.toString() ?? '0') ?? 0.0;
+    final discountType = _posSettings['discount_type']?.toString() ?? 'Flat';
+    debugPrint('POS Calc: Discount from settings - value: $discountValue, type: $discountType');
+
+    if (discountValue > 0) {
+      if (discountType == 'Percentage') {
+        calculatedDiscount = subtotal * (discountValue / 100);
+      } else {
+        // Flat discount
+        calculatedDiscount = discountValue;
+      }
+    }
+
+    debugPrint('POS Calc: Final - subtotal: $subtotal, itemTaxTotal: $itemTaxTotal, totalTax: $totalTax, discount: $calculatedDiscount');
 
     setState(() {
       _subtotal = subtotal;
-      _tax = tax;
-      _grandTotal = subtotal + tax - _discount;
+      _tax = totalTax;
+      _discount = calculatedDiscount;
+      _grandTotal = (subtotal + totalTax) - calculatedDiscount;
     });
   }
 
@@ -466,8 +547,16 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   void _showCheckoutBottomSheet() {
-    // Get warehouse_id from POS settings
+    // Get warehouse_id and payment options from POS settings
     final warehouseId = _posSettings['warehouse_id'] ?? 1;
+    final paymentOptionsRaw = _posSettings['payment_options'] ?? _posSettings['payment_options_list'];
+    List<String> paymentOptions = ['cash', 'card', 'credit_sale', 'wallet'];
+    if (paymentOptionsRaw is List) {
+      paymentOptions = paymentOptionsRaw.map((e) => e.toString().toLowerCase().trim()).toList();
+    } else if (paymentOptionsRaw is String && paymentOptionsRaw.isNotEmpty) {
+      paymentOptions = paymentOptionsRaw.split(',').map((e) => e.trim().toLowerCase()).toList();
+    }
+    final powertranzConfig = _posSettings['powertranz_config'] as Map<String, dynamic>?;
 
     showModalBottomSheet(
       context: context,
@@ -485,6 +574,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         setupToken: _setupToken,
         serverUrl: _serverUrl,
         warehouseId: warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
+        paymentOptions: paymentOptions,
+        powertranzConfig: powertranzConfig,
         onPaymentComplete: (success) {
           if (success) {
             _clearCart();
@@ -542,6 +633,187 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         backgroundColor: Colors.orange,
       ),
     );
+  }
+
+  void _onPaymentMethodChanged(String method) {
+    setState(() {
+      _selectedPaymentMethod = method;
+    });
+  }
+
+  void _onReferenceChanged(String reference) {
+    setState(() {
+      _referenceNumber = reference;
+    });
+  }
+
+  /// Handle desktop checkout - directly show payment modals based on selected method
+  void _handleDesktopCheckout() {
+    if (_cart.isEmpty) return;
+
+    // For Card/QR - show QR modal directly
+    if (_selectedPaymentMethod == 'card') {
+      final powertranzConfig = _posSettings['powertranz_config'] as Map<String, dynamic>?;
+      final powertranzConfigured = powertranzConfig?['is_configured'] == true;
+
+      if (!powertranzConfigured) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('QR Payment is not available. Please configure Powertranz in General Settings.'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (context) => QrPaymentModal(
+          grandTotal: _grandTotal,
+          serverUrl: _serverUrl,
+          token: _token,
+          setupToken: _setupToken,
+          onPaymentComplete: () {
+            Navigator.pop(context);
+            _processDesktopPayment(cardPaymentType: 'qr');
+          },
+          onCancel: () => Navigator.pop(context),
+        ),
+      );
+    }
+    // For Cash, Wallet, Credit Sale - show cash payment modal with calculator
+    else {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder: (context) => CashPaymentModal(
+          grandTotal: _grandTotal,
+          onPaymentComplete: (cashReceived, change) {
+            Navigator.pop(context);
+            _processDesktopPayment(cashReceived: cashReceived);
+          },
+        ),
+      );
+    }
+  }
+
+  /// Process payment for desktop mode - hit the sales API
+  Future<void> _processDesktopPayment({
+    double? cashReceived,
+    String? cardPaymentType,
+  }) async {
+    try {
+      // Get customer_id - use selected customer or default to 1 (Walk-in Customer)
+      final customerId = _selectedCustomer?['id'] ?? 1;
+
+      // Get warehouse_id from POS settings
+      final warehouseId = _posSettings['warehouse_id'] ?? 1;
+
+      // Build items array
+      final items = _cart.map((item) {
+        final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+        final quantity = item['quantity'] ?? 1;
+        final itemDiscount = double.tryParse(item['discount']?.toString() ?? '0') ?? 0.0;
+
+        // Get tax rate - handle multiple possible field structures
+        double taxRate = 0.0;
+        if (item['tax_rate'] != null) {
+          taxRate = double.tryParse(item['tax_rate'].toString()) ?? 0.0;
+        } else if (item['tax'] is Map && item['tax']['rate'] != null) {
+          taxRate = double.tryParse(item['tax']['rate'].toString()) ?? 0.0;
+        } else if (item['product_tax'] != null) {
+          taxRate = double.tryParse(item['product_tax'].toString()) ?? 0.0;
+        }
+
+        final itemTax = taxRate > 0 ? (price * quantity * (taxRate / 100)) : 0.0;
+
+        return {
+          'product_id': item['id'],
+          'qty': quantity,
+          'price': price,
+          'discount': itemDiscount,
+          'tax': itemTax,
+          'tax_rate': taxRate,
+          'code': item['code'] ?? '',
+          'unit': item['unit'] ?? 'pc',
+        };
+      }).toList();
+
+      // Determine paid_amount and effective payment_method
+      double paidAmount;
+      String effectivePaymentMethod = _selectedPaymentMethod;
+      if (_selectedPaymentMethod == 'credit') {
+        paidAmount = 0;
+      } else if (cardPaymentType != null) {
+        paidAmount = _grandTotal;
+        effectivePaymentMethod = cardPaymentType == 'qr' ? 'qr' : 'card';
+      } else {
+        paidAmount = cashReceived ?? _grandTotal;
+      }
+
+      // Build sale data
+      final saleData = {
+        'customer_id': customerId,
+        'warehouse_id': warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
+        'items': items,
+        'payment_method': effectivePaymentMethod,
+        'paid_amount': paidAmount,
+        'total_amount': _grandTotal,
+        'discount': _discount,
+        'tax': _tax,
+        'note': _referenceNumber.isNotEmpty ? _referenceNumber : null,
+      };
+
+      debugPrint('POS Desktop: Sending sale data - $saleData');
+
+      final uri = Uri.parse('$_serverUrl/sales').replace(
+        queryParameters: {
+          'token': _setupToken ?? '',
+        },
+      );
+
+      final response = await http.post(
+        uri,
+        headers: _buildHeaders(),
+        body: jsonEncode(saleData),
+      );
+
+      debugPrint('POS Desktop: Sale response status - ${response.statusCode}');
+      debugPrint('POS Desktop: Sale response body - ${response.body}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final responseData = jsonDecode(response.body);
+        if (responseData['success'] == true) {
+          _clearCart();
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Payment completed successfully!'),
+                backgroundColor: Colors.green,
+              ),
+            );
+          }
+        } else {
+          throw Exception(responseData['message'] ?? 'Failed to process payment');
+        }
+      } else {
+        final responseData = jsonDecode(response.body);
+        throw Exception(responseData['message'] ?? 'Failed to process payment');
+      }
+    } catch (e) {
+      debugPrint('Error processing desktop payment: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Payment failed: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -712,125 +984,147 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+    final layoutMode = POSLayoutConfig.getLayoutMode(context);
+
+    // Build digital items grid widget
+    final digitalItemsGrid = _buildDigitalItemsGrid(context, isDark, themeColor);
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.greyscaleColor[800] : AppColors.greyscaleColor[50],
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-        title: Text(
-          'POS',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : AppColors.textPrimary,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              Icons.menu,
-              color: isDark ? Colors.white : AppColors.textPrimary,
-            ),
-            onPressed: _showPOSMenuDrawer,
-          ),
-        ],
-      ),
-      drawer: const AppDrawer(),
-      body: Column(
-        children: [
-          // Search Bar
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-            color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-            child: GestureDetector(
-              onTap: () async {
-                final result = await showSearch(
-                  context: context,
-                  delegate: ProductSearchDelegate(
-                    serverUrl: _serverUrl ?? '',
-                    token: _token,
-                    setupToken: _setupToken,
-                    onProductSelected: _addToCart,
-                  ),
-                );
-                // Product is automatically added by the delegate
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.greyscaleColor[700]
-                      : AppColors.greyscaleColor[50],
-                  border: Border.all(
-                    color: isDark
-                        ? AppColors.greyscaleColor[600]!
-                        : AppColors.greyscaleColor[200]!,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.search,
-                      color: AppColors.greyscaleColor[400],
-                      size: 20,
-                    ),
-                    const SizedBox(width: 12),
-                    Text(
-                      'Search products...',
-                      style: TextStyle(
-                        color: AppColors.greyscaleColor[400],
-                        fontSize: 16,
-                      ),
-                    ),
-                    const Spacer(),
-                    Icon(
-                      FontAwesomeIcons.barcode,
-                      color: themeColor?.shade500,
-                      size: 20,
-                    ),
-                  ],
+      // Prevent keyboard from pushing up the UI in desktop/landscape mode
+      resizeToAvoidBottomInset: layoutMode == POSLayoutMode.mobile,
+      // Show AppBar only on mobile
+      appBar: layoutMode == POSLayoutMode.mobile
+          ? AppBar(
+              elevation: 0,
+              backgroundColor: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+              title: Text(
+                'POS',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
                 ),
               ),
-            ),
-          ),
+              actions: [
+                IconButton(
+                  icon: Icon(
+                    Icons.menu,
+                    color: isDark ? Colors.white : AppColors.textPrimary,
+                  ),
+                  onPressed: _showPOSMenuDrawer,
+                ),
+              ],
+            )
+          : null,
+      drawer: layoutMode == POSLayoutMode.mobile ? const AppDrawer() : null,
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                // Desktop Layout (3 columns)
+                if (layoutMode == POSLayoutMode.desktop) {
+                  // Get payment options from settings for desktop
+                  final paymentOptionsRaw = _posSettings['payment_options'] ?? _posSettings['payment_options_list'];
+                  List<String> paymentOptions = ['cash', 'card', 'credit_sale', 'wallet'];
+                  if (paymentOptionsRaw is List) {
+                    paymentOptions = paymentOptionsRaw.map((e) => e.toString().toLowerCase().trim()).toList();
+                  } else if (paymentOptionsRaw is String && paymentOptionsRaw.isNotEmpty) {
+                    paymentOptions = paymentOptionsRaw.split(',').map((e) => e.trim().toLowerCase()).toList();
+                  }
 
-          // Category Tabs
-          Container(
-            color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-            child: CategoryTabs(
-              tabController: _tabController,
-              categories: _categories,
-              selectedCategory: _selectedCategory,
-              onCategorySelected: _onCategorySelected,
-              activeTab: _activeTab,
-              digitalSubTab: _digitalSubTab,
-              onDigitalSubTabChanged: _onDigitalSubTabChanged,
+                  return POSDesktopLayout(
+                    // Product Column
+                    tabController: _tabController,
+                    categories: _categories,
+                    selectedCategory: _selectedCategory,
+                    onCategorySelected: _onCategorySelected,
+                    activeTab: _activeTab,
+                    digitalSubTab: _digitalSubTab,
+                    onDigitalSubTabChanged: _onDigitalSubTabChanged,
+                    products: _products,
+                    scrollController: _scrollController,
+                    isLoadingMore: _isLoadingMore,
+                    onProductTap: _addToCart,
+                    serverUrl: _serverUrl,
+                    token: _token,
+                    setupToken: _setupToken,
+                    digitalItemsGrid: digitalItemsGrid,
+                    // Cart Column
+                    orderNumber: _orderNumber,
+                    selectedCustomer: _selectedCustomer,
+                    cart: _cart,
+                    subtotal: _subtotal,
+                    discount: _discount,
+                    tax: _tax,
+                    grandTotal: _grandTotal,
+                    onUpdateQuantity: _updateCartItemQuantity,
+                    onRemoveItem: _removeFromCart,
+                    onClearCart: _clearCart,
+                    // Payment Column
+                    paymentOptions: paymentOptions,
+                    onCheckout: _cart.isNotEmpty ? _handleDesktopCheckout : null,
+                    onHold: _holdTransaction,
+                    onCancel: _clearCart,
+                    onCustomerTap: () => _showCustomerSelector(),
+                    onCustomerSelected: (customer) {
+                      setState(() {
+                        _selectedCustomer = customer;
+                      });
+                    },
+                    onPaymentMethodChanged: _onPaymentMethodChanged,
+                    onReferenceChanged: _onReferenceChanged,
+                  );
+                }
+                // Mobile Layout
+                else {
+                  return POSMobileLayout(
+                    // Product Section
+                    tabController: _tabController,
+                    categories: _categories,
+                    selectedCategory: _selectedCategory,
+                    onCategorySelected: _onCategorySelected,
+                    activeTab: _activeTab,
+                    digitalSubTab: _digitalSubTab,
+                    onDigitalSubTabChanged: _onDigitalSubTabChanged,
+                    products: _products,
+                    scrollController: _scrollController,
+                    isLoadingMore: _isLoadingMore,
+                    onProductTap: _addToCart,
+                    serverUrl: _serverUrl,
+                    token: _token,
+                    setupToken: _setupToken,
+                    digitalItemsGrid: digitalItemsGrid,
+                    // Cart Section
+                    cartItemCount: _cart.fold(0, (sum, item) => sum + (item['quantity'] as int? ?? 1)),
+                    grandTotal: _grandTotal,
+                    onCartTap: _showCartBottomSheet,
+                    onHoldTap: _holdTransaction,
+                    onCancelTap: _clearCart,
+                    onCheckoutTap: _cart.isNotEmpty ? _showCheckoutBottomSheet : null,
+                  );
+                }
+              },
             ),
-          ),
+      // Show bottom bar only on mobile
+      bottomNavigationBar: layoutMode == POSLayoutMode.mobile
+          ? POSBottomBar(
+              cartItemCount: _cart.fold(0, (sum, item) => sum + (item['quantity'] as int? ?? 1)),
+              grandTotal: _grandTotal,
+              onCartTap: _showCartBottomSheet,
+              onHoldTap: _holdTransaction,
+              onCancelTap: _clearCart,
+              onCheckoutTap: _cart.isNotEmpty ? _showCheckoutBottomSheet : null,
+            )
+          : null,
+    );
+  }
 
-          // Products/Digital Items Grid
-          Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _activeTab == 'digital'
-                    ? _buildDigitalItemsGrid(context, isDark, themeColor)
-                    : ProductGrid(
-                        products: _products,
-                        scrollController: _scrollController,
-                        isLoadingMore: _isLoadingMore,
-                        onProductTap: _addToCart,
-                      ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: POSBottomBar(
-        cartItemCount: _cart.fold(0, (sum, item) => sum + (item['quantity'] as int? ?? 1)),
-        grandTotal: _grandTotal,
-        onCartTap: _showCartBottomSheet,
-        onHoldTap: _holdTransaction,
-        onCancelTap: _clearCart,
-        onCheckoutTap: _cart.isNotEmpty ? _showCheckoutBottomSheet : null,
+  // Helper method to show customer selector
+  void _showCustomerSelector() {
+    // TODO: Implement customer selector dialog
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Customer selector coming soon'),
       ),
     );
   }

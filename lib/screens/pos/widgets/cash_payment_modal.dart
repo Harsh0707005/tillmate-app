@@ -92,93 +92,108 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
-    final screenHeight = MediaQuery.of(context).size.height;
+    final mq = MediaQuery.of(context);
+    final availableHeight = mq.size.height - mq.viewPadding.top - mq.viewInsets.bottom;
+    final maxHeight = (availableHeight * 0.92).clamp(400.0, 900.0);
 
-    return Container(
-      height: screenHeight * 0.9,
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
-      ),
-      child: Column(
-        children: [
-          // Handle Bar
-          Container(
-            margin: const EdgeInsets.only(top: 12),
-            width: 40,
-            height: 4,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: Container(
             decoration: BoxDecoration(
-              color: AppColors.greyscaleColor[300],
-              borderRadius: BorderRadius.circular(2),
+              color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
             ),
-          ),
-
-          // Header
-          Padding(
-            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.greenColor[500]?.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        FontAwesomeIcons.wallet,
-                        size: 18,
-                        color: AppColors.greenColor[500],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Cash Payment',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Enter amount received',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.greyscaleColor[400],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: Icon(
-                    Icons.close,
-                    color: isDark ? AppColors.greyscaleColor[300] : AppColors.greyscaleColor[500],
+                // Handle Bar
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.greyscaleColor[300],
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-              ],
-            ),
-          ),
 
-          const Divider(height: 1),
+                // Header
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.kDefaultPadding.clamp(8.0, 24.0),
+                    vertical: 8,
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.greenColor[500]?.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                FontAwesomeIcons.wallet,
+                                size: 18,
+                                color: AppColors.greenColor[500],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Cash Payment',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: isDark ? Colors.white : AppColors.textPrimary,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text(
+                                    'Enter amount received',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: AppColors.greyscaleColor[400],
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: Icon(
+                          Icons.close,
+                          color: isDark ? AppColors.greyscaleColor[300] : AppColors.greyscaleColor[500],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
 
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-              child: Column(
-                children: [
-                  // Total Due
-                  Container(
+                const Divider(height: 1),
+
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(AppSpacing.kDefaultPadding.clamp(8.0, 24.0)),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Total Due
+                        Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: themeColor?.shade500.withValues(alpha: 0.1),
@@ -248,37 +263,26 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
 
                   const SizedBox(height: 16),
 
-                  // Quick Amount Buttons
-                  Row(
-                    children: [
-                      _QuickAmountButton(
-                        label: 'Exact',
-                        onTap: _setExactAmount,
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickAmountButton(
-                        label: '+\$5',
-                        onTap: () => _addQuickAmount(5),
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickAmountButton(
-                        label: '+\$10',
-                        onTap: () => _addQuickAmount(10),
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickAmountButton(
-                        label: '+\$20',
-                        onTap: () => _addQuickAmount(20),
-                      ),
-                    ],
-                  ),
+                        // Quick Amount Buttons
+                        Row(
+                          children: [
+                            _QuickAmountButton(label: 'Exact', onTap: _setExactAmount),
+                            const SizedBox(width: 8),
+                            _QuickAmountButton(label: '+\$5', onTap: () => _addQuickAmount(5)),
+                            const SizedBox(width: 8),
+                            _QuickAmountButton(label: '+\$10', onTap: () => _addQuickAmount(10)),
+                            const SizedBox(width: 8),
+                            _QuickAmountButton(label: '+\$20', onTap: () => _addQuickAmount(20)),
+                          ],
+                        ),
 
                   const SizedBox(height: 20),
 
-                  // Numeric Keypad
-                  _NumericKeypad(
-                    onKeyPress: _onKeyPress,
-                  ),
+                        // Numeric Keypad - pass constraints for responsive sizing
+                        _NumericKeypad(
+                          onKeyPress: _onKeyPress,
+                          maxHeight: maxHeight,
+                        ),
 
                   const SizedBox(height: 20),
 
@@ -373,34 +377,36 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                         ),
                       ),
                     ),
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-            ),
-          ),
-
-          // Complete Order Button
-          Container(
-            padding: EdgeInsets.only(
-              left: AppSpacing.kDefaultPadding,
-              right: AppSpacing.kDefaultPadding,
-              top: 16,
-              bottom: MediaQuery.of(context).padding.bottom + 16,
-            ),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 10,
-                  offset: const Offset(0, -4),
                 ),
-              ],
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
+
+                // Complete Order Button
+                Container(
+                  padding: EdgeInsets.only(
+                    left: AppSpacing.kDefaultPadding.clamp(8.0, 24.0),
+                    right: AppSpacing.kDefaultPadding.clamp(8.0, 24.0),
+                    top: 12,
+                    bottom: mq.padding.bottom + 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 10,
+                        offset: const Offset(0, -4),
+                      ),
+                    ],
+                  ),
+                  child: SafeArea(
+                    top: false,
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
                 onPressed: canComplete
                     ? () => widget.onPaymentComplete(cashReceivedValue, changeAmount)
                     : null,
@@ -414,25 +420,29 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(FontAwesomeIcons.check, size: 18),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Complete Order',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(FontAwesomeIcons.check, size: 18),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Complete Order',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -480,13 +490,16 @@ class _QuickAmountButton extends StatelessWidget {
 
 class _NumericKeypad extends StatelessWidget {
   final Function(String) onKeyPress;
+  final double? maxHeight;
 
   const _NumericKeypad({
     required this.onKeyPress,
+    this.maxHeight,
   });
 
   @override
   Widget build(BuildContext context) {
+    final keyHeight = maxHeight != null && maxHeight! < 600 ? 44.0 : 56.0;
     final keys = [
       ['1', '2', '3'],
       ['4', '5', '6'],
@@ -508,6 +521,7 @@ class _NumericKeypad extends StatelessWidget {
                             child: _KeypadButton(
                               label: key,
                               onTap: () => onKeyPress(key),
+                              height: keyHeight,
                             ),
                           ),
                         ))
@@ -520,6 +534,7 @@ class _NumericKeypad extends StatelessWidget {
             Expanded(
               child: _KeypadButton(
                 label: 'C',
+                height: keyHeight,
                 onTap: () {
                   // Clear all
                   for (int i = 0; i < 20; i++) {
@@ -534,6 +549,7 @@ class _NumericKeypad extends StatelessWidget {
               flex: 2,
               child: _KeypadButton(
                 icon: Icons.backspace_outlined,
+                height: keyHeight,
                 onTap: () => onKeyPress('back'),
                 isAction: true,
               ),
@@ -550,12 +566,14 @@ class _KeypadButton extends StatelessWidget {
   final IconData? icon;
   final VoidCallback onTap;
   final bool isAction;
+  final double height;
 
   const _KeypadButton({
     this.label,
     this.icon,
     required this.onTap,
     this.isAction = false,
+    this.height = 56,
   });
 
   @override
@@ -566,7 +584,7 @@ class _KeypadButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 56,
+        height: height,
         decoration: BoxDecoration(
           color: isAction
               ? (isDark ? AppColors.greyscaleColor[600] : AppColors.greyscaleColor[100])

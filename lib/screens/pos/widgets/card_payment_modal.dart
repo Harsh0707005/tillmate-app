@@ -12,11 +12,13 @@ import 'package:salepro/utils/is_dark.dart';
 
 class CardPaymentModal extends StatefulWidget {
   final double grandTotal;
+  final bool powertranzConfigured;
   final Function(String paymentType) onPaymentComplete;
 
   const CardPaymentModal({
     super.key,
     required this.grandTotal,
+    this.powertranzConfigured = true,
     required this.onPaymentComplete,
   });
 
@@ -31,18 +33,22 @@ class _CardPaymentModalState extends State<CardPaymentModal> {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
-    final screenHeight = MediaQuery.of(context).size.height;
+    final mq = MediaQuery.of(context);
+    final availableHeight = mq.size.height - mq.viewPadding.top - mq.viewInsets.bottom;
+    final maxHeight = (availableHeight * 0.75).clamp(350.0, 700.0);
 
-    return Container(
-      height: screenHeight * 0.65,
-      decoration: BoxDecoration(
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight),
+      child: Container(
+        decoration: BoxDecoration(
         color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(20),
         ),
       ),
-      child: Column(
-        children: [
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           // Handle Bar
           Container(
             margin: const EdgeInsets.only(top: 12),
@@ -109,21 +115,23 @@ class _CardPaymentModalState extends State<CardPaymentModal> {
             ),
           ),
 
-          const Divider(height: 1),
+            const Divider(height: 1),
 
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-              child: Column(
-                children: [
+            Flexible(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.all(AppSpacing.kDefaultPadding.clamp(8.0, 24.0)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                   // Payment Options
-                  _PaymentOption(
-                    icon: FontAwesomeIcons.qrcode,
-                    title: 'QR Code',
-                    subtitle: 'Scan to pay via QR',
-                    isSelected: _selectedOption == 'qr',
-                    onTap: () => setState(() => _selectedOption = 'qr'),
-                  ),
+                  if (widget.powertranzConfigured)
+                    _PaymentOption(
+                      icon: FontAwesomeIcons.qrcode,
+                      title: 'QR Code',
+                      subtitle: 'Scan to pay via QR',
+                      isSelected: _selectedOption == 'qr',
+                      onTap: () => setState(() => _selectedOption = 'qr'),
+                    ),
                   const SizedBox(height: 12),
                   _PaymentOption(
                     icon: FontAwesomeIcons.mobileScreen,
@@ -139,13 +147,13 @@ class _CardPaymentModalState extends State<CardPaymentModal> {
                     subtitle: 'Use external card terminal',
                     isSelected: _selectedOption == 'terminal',
                     onTap: () => setState(() => _selectedOption = 'terminal'),
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
 
-          // Grand Total & Confirm Button
+            // Grand Total & Confirm Button
           Container(
             padding: EdgeInsets.only(
               left: AppSpacing.kDefaultPadding,
@@ -210,6 +218,7 @@ class _CardPaymentModalState extends State<CardPaymentModal> {
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           _selectedOption == 'qr'
@@ -220,17 +229,21 @@ class _CardPaymentModalState extends State<CardPaymentModal> {
                           size: 18,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          _selectedOption == 'qr'
-                              ? 'Generate QR Code'
-                              : _selectedOption == 'tap'
-                                  ? 'Start Tap-to-Pay'
-                                  : _selectedOption == 'terminal'
-                                      ? 'Confirm Payment'
-                                      : 'Select Payment Method',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            _selectedOption == 'qr'
+                                ? 'Generate QR Code'
+                                : _selectedOption == 'tap'
+                                    ? 'Start Tap-to-Pay'
+                                    : _selectedOption == 'terminal'
+                                        ? 'Confirm Payment'
+                                        : 'Select Payment Method',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
                           ),
                         ),
                       ],
@@ -239,8 +252,9 @@ class _CardPaymentModalState extends State<CardPaymentModal> {
                 ),
               ],
             ),
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
