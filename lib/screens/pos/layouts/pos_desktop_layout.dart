@@ -30,6 +30,12 @@ class POSDesktopLayout extends StatelessWidget {
   final String? setupToken;
   final Widget? digitalItemsGrid;
 
+  // Category Grid Props
+  final bool isViewingCategoryProducts;
+  final bool isLoadingCategoryProducts;
+  final Function(Map<String, dynamic>) onCategoryCardTap;
+  final VoidCallback? onBackToCategories;
+
   // Cart Column Props
   final String orderNumber;
   final Map<String, dynamic>? selectedCustomer;
@@ -70,6 +76,11 @@ class POSDesktopLayout extends StatelessWidget {
     this.token,
     this.setupToken,
     this.digitalItemsGrid,
+    // Category Grid Props
+    this.isViewingCategoryProducts = false,
+    this.isLoadingCategoryProducts = false,
+    required this.onCategoryCardTap,
+    this.onBackToCategories,
     // Cart Column
     required this.orderNumber,
     required this.selectedCustomer,
@@ -122,6 +133,10 @@ class POSDesktopLayout extends StatelessWidget {
               token: token,
               setupToken: setupToken,
               digitalItemsGrid: digitalItemsGrid,
+              isViewingCategoryProducts: isViewingCategoryProducts,
+              isLoadingCategoryProducts: isLoadingCategoryProducts,
+              onCategoryCardTap: onCategoryCardTap,
+              onBackToCategories: onBackToCategories,
             ),
           ),
 

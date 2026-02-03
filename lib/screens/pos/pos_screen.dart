@@ -60,6 +60,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   bool _hasNextPage = true;
   String _activeTab = 'featured'; // 'featured', 'categories', 'digital'
   String _digitalSubTab = 'gift-cards'; // 'gift-cards', 'topups'
+  bool _isViewingCategoryProducts = false; // true when showing products from a category
+  bool _isLoadingCategoryProducts = false; // true while loading products for a category
 
   // Totals
   double _subtotal = 0.0;
@@ -153,6 +155,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             _categories = List<Map<String, dynamic>>.from(data['data']);
           });
           debugPrint('POS: Loaded ${_categories.length} categories');
+          // Debug: Log first category to see available fields
+          if (_categories.isNotEmpty) {
+            debugPrint('POS: Category sample keys: ${_categories.first.keys.toList()}');
+            debugPrint('POS: Category sample: ${_categories.first}');
+          }
         }
       } else {
         debugPrint('POS: ERROR - Failed to load categories: ${response.body}');
@@ -276,18 +283,22 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           case 0:
             _activeTab = 'featured';
             _selectedCategory = null;
+            _isViewingCategoryProducts = false;
             break;
           case 1:
             _activeTab = 'categories';
+            _selectedCategory = null;
+            _isViewingCategoryProducts = false; // Reset to show category cards
             break;
           case 2:
             _activeTab = 'digital';
+            _isViewingCategoryProducts = false;
             break;
         }
         _currentPage = 1;
         _hasNextPage = true;
       });
-      
+
       // Load appropriate data based on active tab
       if (_activeTab == 'digital') {
         // Load digital items based on current sub-tab
@@ -296,9 +307,10 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         } else {
           _loadTopupProducts();
         }
-      } else {
+      } else if (_activeTab == 'featured') {
         _loadProducts();
       }
+      // For categories tab, we show category cards first (no products to load)
     }
   }
 
@@ -323,6 +335,75 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       _hasNextPage = true;
     });
     _loadProducts();
+  }
+
+  /// Called when a category card is tapped (in category cards grid)
+  void _onCategoryCardTap(Map<String, dynamic> category) {
+    setState(() {
+      _selectedCategory = category;
+      _isViewingCategoryProducts = true;
+      _isLoadingCategoryProducts = true;
+      _products = []; // Clear previous products
+      _currentPage = 1;
+      _hasNextPage = true;
+    });
+    _loadProductsForCategory();
+  }
+
+  /// Load products for a specific category (with loading state management)
+  Future<void> _loadProductsForCategory() async {
+    try {
+      final queryParams = <String, String>{
+        'token': _setupToken ?? '',
+        'paginate': 'true',
+        'per_page': '20',
+        'page': '1',
+      };
+
+      if (_selectedCategory != null) {
+        queryParams['category_id'] = _selectedCategory!['id'].toString();
+      }
+
+      final uri = Uri.parse('$_serverUrl/products').replace(queryParameters: queryParams);
+      debugPrint('POS: Loading category products - $uri');
+
+      final response = await http.get(uri, headers: _buildHeaders());
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final products = List<Map<String, dynamic>>.from(data['data'] ?? []);
+
+        debugPrint('POS: Loaded ${products.length} products for category');
+
+        if (mounted) {
+          setState(() {
+            _products = products;
+            _currentPage = 1;
+            _hasNextPage = products.length >= 20;
+            _isLoadingCategoryProducts = false;
+          });
+        }
+      } else {
+        debugPrint('POS: ERROR - Failed to load category products: ${response.statusCode}');
+        if (mounted) {
+          setState(() => _isLoadingCategoryProducts = false);
+        }
+      }
+    } catch (e) {
+      debugPrint('POS: ERROR - Exception loading category products: $e');
+      if (mounted) {
+        setState(() => _isLoadingCategoryProducts = false);
+      }
+    }
+  }
+
+  /// Called when user taps breadcrumb to go back to categories
+  void _onBackToCategories() {
+    setState(() {
+      _selectedCategory = null;
+      _isViewingCategoryProducts = false;
+      _products = []; // Clear products when going back to categories
+    });
   }
 
   void _onDigitalSubTabChanged(String subTab) {
@@ -1049,6 +1130,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     token: _token,
                     setupToken: _setupToken,
                     digitalItemsGrid: digitalItemsGrid,
+                    // Category Grid Props
+                    isViewingCategoryProducts: _isViewingCategoryProducts,
+                    isLoadingCategoryProducts: _isLoadingCategoryProducts,
+                    onCategoryCardTap: _onCategoryCardTap,
+                    onBackToCategories: _onBackToCategories,
                     // Cart Column
                     orderNumber: _orderNumber,
                     selectedCustomer: _selectedCustomer,
@@ -1094,6 +1180,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     token: _token,
                     setupToken: _setupToken,
                     digitalItemsGrid: digitalItemsGrid,
+                    // Category Grid Props
+                    isViewingCategoryProducts: _isViewingCategoryProducts,
+                    isLoadingCategoryProducts: _isLoadingCategoryProducts,
+                    onCategoryCardTap: _onCategoryCardTap,
+                    onBackToCategories: _onBackToCategories,
                     // Cart Section
                     cartItemCount: _cart.fold(0, (sum, item) => sum + (item['quantity'] as int? ?? 1)),
                     grandTotal: _grandTotal,

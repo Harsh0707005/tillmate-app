@@ -7,7 +7,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
@@ -32,6 +31,12 @@ class POSProductColumn extends StatelessWidget {
   final String? setupToken;
   final Widget? digitalItemsGrid;
 
+  // Category Grid Props
+  final bool isViewingCategoryProducts;
+  final bool isLoadingCategoryProducts;
+  final Function(Map<String, dynamic>) onCategoryCardTap;
+  final VoidCallback? onBackToCategories;
+
   const POSProductColumn({
     Key? key,
     required this.tabController,
@@ -49,6 +54,10 @@ class POSProductColumn extends StatelessWidget {
     this.token,
     this.setupToken,
     this.digitalItemsGrid,
+    this.isViewingCategoryProducts = false,
+    this.isLoadingCategoryProducts = false,
+    required this.onCategoryCardTap,
+    this.onBackToCategories,
   }) : super(key: key);
 
   @override
@@ -85,26 +94,58 @@ class POSProductColumn extends StatelessWidget {
               activeTab: activeTab,
               digitalSubTab: digitalSubTab,
               onDigitalSubTabChanged: onDigitalSubTabChanged,
+              isViewingCategoryProducts: isViewingCategoryProducts,
+              onBackToCategories: onBackToCategories,
             ),
           ),
 
-          // Breadcrumb (if category selected)
-          if (selectedCategory != null && activeTab == 'categories')
-            _buildBreadcrumb(isDark),
-
-          // Products/Digital Items Grid
+          // Grid Content
           Expanded(
-            child: activeTab == 'digital'
-                ? (digitalItemsGrid ?? const SizedBox.shrink())
-                : ProductGrid(
-                    products: products,
-                    scrollController: scrollController,
-                    isLoadingMore: isLoadingMore,
-                    onProductTap: onProductTap,
-                  ),
+            child: _buildGridContent(),
           ),
         ],
       ),
+    );
+  }
+
+  /// Build the appropriate grid content based on active tab and state
+  Widget _buildGridContent() {
+    // Digital Items tab
+    if (activeTab == 'digital') {
+      return digitalItemsGrid ?? const SizedBox.shrink();
+    }
+
+    // Categories tab - show category cards or products
+    if (activeTab == 'categories') {
+      if (isViewingCategoryProducts) {
+        // Show loading indicator while loading category products
+        if (isLoadingCategoryProducts) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+        // Show products from selected category
+        return ProductGrid(
+          products: products,
+          scrollController: scrollController,
+          isLoadingMore: isLoadingMore,
+          onProductTap: onProductTap,
+        );
+      } else {
+        // Show category cards grid
+        return CategoryGrid(
+          categories: categories,
+          onCategoryTap: onCategoryCardTap,
+        );
+      }
+    }
+
+    // Featured tab - show products
+    return ProductGrid(
+      products: products,
+      scrollController: scrollController,
+      isLoadingMore: isLoadingMore,
+      onProductTap: onProductTap,
     );
   }
 
@@ -133,16 +174,6 @@ class POSProductColumn extends StatelessWidget {
               letterSpacing: -0.36,
             ),
           ),
-          // Optional: Add "Manage" link if needed
-          // Text(
-          //   'Manage',
-          //   style: TextStyle(
-          //     fontFamily: 'Geist',
-          //     fontSize: 12,
-          //     color: AppColors.primaryColor,
-          //     letterSpacing: -0.12,
-          //   ),
-          // ),
         ],
       ),
     );
@@ -257,73 +288,6 @@ class POSProductColumn extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBreadcrumb(bool isDark) {
-    return Container(
-      height: 32,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.greyscaleColor[50],
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.greyscaleColor[200]!,
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: () => onCategorySelected(null),
-            child: Text(
-              'All Products',
-              style: TextStyle(
-                fontFamily: 'Geist',
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppColors.greyscaleColor[400],
-                letterSpacing: -0.12,
-                height: 1.5,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Icon(
-            Icons.chevron_right,
-            size: 16,
-            color: AppColors.greyscaleColor[400],
-          ),
-          const SizedBox(width: 8),
-          Container(
-            height: 20,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: AppColors.greyscaleColor[200]!),
-              borderRadius: BorderRadius.circular(4),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0x2C36350F).withOpacity(0.03),
-                  offset: const Offset(0, 1),
-                  blurRadius: 1.5,
-                ),
-              ],
-            ),
-            child: Text(
-              selectedCategory?['name'] ?? '',
-              style: TextStyle(
-                fontFamily: 'Geist',
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: AppColors.greyscaleColor[900],
-                letterSpacing: -0.12,
-                height: 1.5,
               ),
             ),
           ),

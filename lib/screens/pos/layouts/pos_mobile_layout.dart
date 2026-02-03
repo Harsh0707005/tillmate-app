@@ -32,6 +32,12 @@ class POSMobileLayout extends StatelessWidget {
   final String? setupToken;
   final Widget? digitalItemsGrid;
 
+  // Category Grid Props
+  final bool isViewingCategoryProducts;
+  final bool isLoadingCategoryProducts;
+  final Function(Map<String, dynamic>) onCategoryCardTap;
+  final VoidCallback? onBackToCategories;
+
   // Cart Section Props
   final int cartItemCount;
   final double grandTotal;
@@ -58,6 +64,11 @@ class POSMobileLayout extends StatelessWidget {
     this.token,
     this.setupToken,
     this.digitalItemsGrid,
+    // Category Grid Props
+    this.isViewingCategoryProducts = false,
+    this.isLoadingCategoryProducts = false,
+    required this.onCategoryCardTap,
+    this.onBackToCategories,
     // Cart Section
     required this.cartItemCount,
     required this.grandTotal,
@@ -143,21 +154,57 @@ class POSMobileLayout extends StatelessWidget {
             activeTab: activeTab,
             digitalSubTab: digitalSubTab,
             onDigitalSubTabChanged: onDigitalSubTabChanged,
+            isViewingCategoryProducts: isViewingCategoryProducts,
+            onBackToCategories: onBackToCategories,
           ),
         ),
 
-        // Products/Digital Items Grid
+        // Grid Content
         Expanded(
-          child: activeTab == 'digital'
-              ? (digitalItemsGrid ?? const SizedBox.shrink())
-              : ProductGrid(
-                  products: products,
-                  scrollController: scrollController,
-                  isLoadingMore: isLoadingMore,
-                  onProductTap: onProductTap,
-                ),
+          child: _buildGridContent(),
         ),
       ],
+    );
+  }
+
+  /// Build the appropriate grid content based on active tab and state
+  Widget _buildGridContent() {
+    // Digital Items tab
+    if (activeTab == 'digital') {
+      return digitalItemsGrid ?? const SizedBox.shrink();
+    }
+
+    // Categories tab - show category cards or products
+    if (activeTab == 'categories') {
+      if (isViewingCategoryProducts) {
+        // Show loading indicator while loading category products
+        if (isLoadingCategoryProducts) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+        // Show products from selected category
+        return ProductGrid(
+          products: products,
+          scrollController: scrollController,
+          isLoadingMore: isLoadingMore,
+          onProductTap: onProductTap,
+        );
+      } else {
+        // Show category cards grid
+        return CategoryGrid(
+          categories: categories,
+          onCategoryTap: onCategoryCardTap,
+        );
+      }
+    }
+
+    // Featured tab - show products
+    return ProductGrid(
+      products: products,
+      scrollController: scrollController,
+      isLoadingMore: isLoadingMore,
+      onProductTap: onProductTap,
     );
   }
 }

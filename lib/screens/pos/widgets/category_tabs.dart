@@ -17,6 +17,8 @@ class CategoryTabs extends StatelessWidget {
   final String activeTab;
   final String digitalSubTab;
   final Function(String) onDigitalSubTabChanged;
+  final bool isViewingCategoryProducts;
+  final VoidCallback? onBackToCategories;
 
   const CategoryTabs({
     super.key,
@@ -27,12 +29,13 @@ class CategoryTabs extends StatelessWidget {
     required this.activeTab,
     required this.digitalSubTab,
     required this.onDigitalSubTabChanged,
+    this.isViewingCategoryProducts = false,
+    this.onBackToCategories,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
-    final themeColor = getThemeColor(context);
 
     return Column(
       children: [
@@ -83,44 +86,11 @@ class CategoryTabs extends StatelessWidget {
           ),
         ),
 
-        // Category Chips (shown when Categories tab is active)
-        if (activeTab == 'categories' && categories.isNotEmpty)
-          Container(
-            margin: const EdgeInsets.only(top: 12),
-            height: 40,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.kDefaultPadding,
-              ),
-              itemCount: categories.length + 1,
-              itemBuilder: (context, index) {
-                if (index == 0) {
-                  // "All" chip
-                  final isSelected = selectedCategory == null;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: _CategoryChip(
-                      label: 'All',
-                      isSelected: isSelected,
-                      onTap: () => onCategorySelected(null),
-                    ),
-                  );
-                }
-
-                final category = categories[index - 1];
-                final isSelected = selectedCategory?['id'] == category['id'];
-
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _CategoryChip(
-                    label: category['name'] ?? 'Category',
-                    isSelected: isSelected,
-                    onTap: () => onCategorySelected(category),
-                  ),
-                );
-              },
-            ),
+        // Breadcrumb Navigation (shown when viewing products from a category)
+        if (activeTab == 'categories' && isViewingCategoryProducts && selectedCategory != null)
+          _CategoryBreadcrumb(
+            categoryName: selectedCategory!['name'] ?? 'Category',
+            onBackToCategories: onBackToCategories,
           ),
 
         // Digital Items Sub-tabs (shown when Digital Items tab is active)
@@ -153,6 +123,85 @@ class CategoryTabs extends StatelessWidget {
 
         const SizedBox(height: 8),
       ],
+    );
+  }
+}
+
+/// Breadcrumb widget for navigating back to categories
+class _CategoryBreadcrumb extends StatelessWidget {
+  final String categoryName;
+  final VoidCallback? onBackToCategories;
+
+  const _CategoryBreadcrumb({
+    required this.categoryName,
+    this.onBackToCategories,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final themeColor = getThemeColor(context);
+
+    return Container(
+      margin: const EdgeInsets.only(
+        top: 12,
+        left: AppSpacing.kDefaultPadding,
+        right: AppSpacing.kDefaultPadding,
+      ),
+      child: Row(
+        children: [
+          // Back to Categories button
+          GestureDetector(
+            onTap: onBackToCategories,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.arrow_back_ios,
+                  size: 14,
+                  color: themeColor?.shade500,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'CATEGORIES',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: themeColor?.shade500,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Chevron separator
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Icon(
+              Icons.chevron_right,
+              size: 16,
+              color: AppColors.greyscaleColor[400],
+            ),
+          ),
+
+          // Current category badge
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: themeColor?.shade500.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              categoryName,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: themeColor?.shade600,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -193,16 +242,18 @@ class _CategoryChip extends StatelessWidget {
                     : AppColors.greyscaleColor[200]!,
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-            color: isSelected
-                ? Colors.white
-                : isDark
-                    ? AppColors.greyscaleColor[200]
-                    : AppColors.greyscaleColor[600],
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              color: isSelected
+                  ? Colors.white
+                  : isDark
+                      ? AppColors.greyscaleColor[200]
+                      : AppColors.greyscaleColor[600],
+            ),
           ),
         ),
       ),
