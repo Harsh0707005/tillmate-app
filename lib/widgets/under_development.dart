@@ -34,7 +34,7 @@ class UnderDevelopmentScreen extends StatelessWidget {
                 horizontal: AppSpacing.kDefaultPadding,
               ),
               child: Text(
-                'Sorry, this page is on under development...',
+                'Sorry, this page is under development.',
                 style: TextStyle(
                   fontSize: AppSpacing.kDefaultPadding * 2,
                   fontWeight: FontWeight.w700,
