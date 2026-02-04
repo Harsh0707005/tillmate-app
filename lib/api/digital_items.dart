@@ -250,12 +250,18 @@ class DigitalItemsAPI {
         body['customer_id'] = customerId;
       }
 
+      print('[DigitalItemsAPI] purchaseGiftCard - URL: $uri');
       print('[DigitalItemsAPI] purchaseGiftCard - Body: $body');
 
       final response = await http.post(
         uri,
         headers: _buildHeaders(token),
         body: jsonEncode(body),
+      );
+
+      print('[DigitalItemsAPI] purchaseGiftCard - Status: ${response.statusCode}');
+      print(
+        '[DigitalItemsAPI] purchaseGiftCard - Response body: ${response.body.substring(0, response.body.length > 500 ? 500 : response.body.length)}',
       );
 
       final data = jsonDecode(response.body);

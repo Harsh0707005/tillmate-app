@@ -31,12 +31,16 @@ class POSMobileLayout extends StatelessWidget {
   final String? token;
   final String? setupToken;
   final Widget? digitalItemsGrid;
+  final TextEditingController? digitalItemsSearchController;
 
   // Category Grid Props
   final bool isViewingCategoryProducts;
   final bool isLoadingCategoryProducts;
   final Function(Map<String, dynamic>) onCategoryCardTap;
   final VoidCallback? onBackToCategories;
+
+  // Digital Items Search
+  final Function(String)? onDigitalItemsSearchChanged;
 
   // Cart Section Props
   final int cartItemCount;
@@ -64,11 +68,14 @@ class POSMobileLayout extends StatelessWidget {
     this.token,
     this.setupToken,
     this.digitalItemsGrid,
+    this.digitalItemsSearchController,
     // Category Grid Props
     this.isViewingCategoryProducts = false,
     this.isLoadingCategoryProducts = false,
     required this.onCategoryCardTap,
     this.onBackToCategories,
+    // Digital Items Search
+    this.onDigitalItemsSearchChanged,
     // Cart Section
     required this.cartItemCount,
     required this.grandTotal,
@@ -156,6 +163,8 @@ class POSMobileLayout extends StatelessWidget {
             onDigitalSubTabChanged: onDigitalSubTabChanged,
             isViewingCategoryProducts: isViewingCategoryProducts,
             onBackToCategories: onBackToCategories,
+            digitalItemsSearchController: digitalItemsSearchController,
+            onDigitalItemsSearchChanged: onDigitalItemsSearchChanged,
           ),
         ),
 

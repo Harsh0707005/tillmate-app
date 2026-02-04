@@ -37,6 +37,10 @@ class POSProductColumn extends StatelessWidget {
   final Function(Map<String, dynamic>) onCategoryCardTap;
   final VoidCallback? onBackToCategories;
 
+  // Digital Items Search
+  final TextEditingController? digitalItemsSearchController;
+  final Function(String)? onDigitalItemsSearchChanged;
+
   const POSProductColumn({
     Key? key,
     required this.tabController,
@@ -58,6 +62,8 @@ class POSProductColumn extends StatelessWidget {
     this.isLoadingCategoryProducts = false,
     required this.onCategoryCardTap,
     this.onBackToCategories,
+    this.digitalItemsSearchController,
+    this.onDigitalItemsSearchChanged,
   }) : super(key: key);
 
   @override
@@ -96,6 +102,8 @@ class POSProductColumn extends StatelessWidget {
               onDigitalSubTabChanged: onDigitalSubTabChanged,
               isViewingCategoryProducts: isViewingCategoryProducts,
               onBackToCategories: onBackToCategories,
+              digitalItemsSearchController: digitalItemsSearchController,
+              onDigitalItemsSearchChanged: onDigitalItemsSearchChanged,
             ),
           ),
 

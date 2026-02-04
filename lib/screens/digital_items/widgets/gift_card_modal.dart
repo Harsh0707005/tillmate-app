@@ -29,23 +29,13 @@ class GiftCardModal extends StatefulWidget {
 
 class _GiftCardModalState extends State<GiftCardModal> {
   final DigitalItemsAPI _api = DigitalItemsAPI();
-  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _amountController = TextEditingController();
 
   GiftCardVariant? _selectedVariant;
   bool _isSubmitting = false;
   bool _useCustomAmount = false;
-
-  // Customer search state
-  List<Customer> _customerResults = [];
-  bool _isSearchingCustomers = false;
-  bool _showCustomerDropdown = false;
-  Customer? _selectedCustomer;
-  Timer? _searchDebounce;
-  final FocusNode _nameFocusNode = FocusNode();
-  final LayerLink _layerLink = LayerLink();
-  OverlayEntry? _overlayEntry;
+  String? _amountError;
 
   @override
   void initState() {
@@ -61,244 +51,44 @@ class _GiftCardModalState extends State<GiftCardModal> {
       }
     }
 
-    // Setup customer search listener
-    _nameController.addListener(_onNameChanged);
-    _nameFocusNode.addListener(_onFocusChange);
+    // Add listener for amount validation
+    _amountController.addListener(_validateAmount);
   }
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
-    _removeOverlay();
-    _nameController.removeListener(_onNameChanged);
-    _nameFocusNode.removeListener(_onFocusChange);
-    _nameController.dispose();
+    _amountController.removeListener(_validateAmount);
     _emailController.dispose();
     _amountController.dispose();
-    _nameFocusNode.dispose();
     super.dispose();
   }
 
-  void _onFocusChange() {
-    if (!_nameFocusNode.hasFocus) {
-      // Delay to allow tap on dropdown item
-      Future.delayed(const Duration(milliseconds: 200), () {
-        if (mounted && !_nameFocusNode.hasFocus) {
-          _removeOverlay();
-          setState(() {
-            _showCustomerDropdown = false;
-          });
-        }
-      });
-    } else {
-      // Only show dropdown if we have results and no customer is selected
-      if (_customerResults.isNotEmpty && _selectedCustomer == null) {
-        _showOverlay();
-      }
-    }
-  }
+  void _validateAmount() {
+    if (_useCustomAmount && _selectedVariant != null) {
+      final amount = double.tryParse(_amountController.text) ?? 0;
+      final min = _selectedVariant!.minFaceValue ?? 0;
+      final max = _selectedVariant!.maxFaceValue ?? double.infinity;
 
-  void _onNameChanged() {
-    final query = _nameController.text.trim();
-
-    // Clear selected customer when text changes manually
-    if (_selectedCustomer != null && _nameController.text != _selectedCustomer!.name) {
       setState(() {
-        _selectedCustomer = null;
-      });
-    }
-
-    // If a customer is selected and text matches, don't show dropdown
-    if (_selectedCustomer != null && _nameController.text == _selectedCustomer!.name) {
-      _removeOverlay();
-      setState(() {
-        _showCustomerDropdown = false;
-        _customerResults = [];
-      });
-      return;
-    }
-
-    // Debounce search
-    _searchDebounce?.cancel();
-    if (query.length >= 2) {
-      _searchDebounce = Timer(const Duration(milliseconds: 300), () {
-        _searchCustomers(query);
-      });
-    } else {
-      _removeOverlay();
-      setState(() {
-        _customerResults = [];
-        _showCustomerDropdown = false;
-      });
-    }
-  }
-
-  Future<void> _searchCustomers(String query) async {
-    if (!mounted) return;
-
-    setState(() => _isSearchingCustomers = true);
-
-    try {
-      final customers = await _api.searchCustomers(token: widget.token, query: query);
-      if (mounted) {
-        setState(() {
-          _customerResults = customers;
-          _showCustomerDropdown = customers.isNotEmpty;
-          _isSearchingCustomers = false;
-        });
-        if (_showCustomerDropdown) {
-          _showOverlay();
+        if (amount < min) {
+          _amountError = 'Amount must be at least \$${min.toStringAsFixed(2)}';
+        } else if (amount > max) {
+          _amountError = 'Amount must be at most \$${max.toStringAsFixed(2)}';
         } else {
-          _removeOverlay();
+          _amountError = null;
         }
-      }
-    } catch (e) {
-      print('[GiftCardModal] Error searching customers: $e');
-      if (mounted) {
-        setState(() {
-          _isSearchingCustomers = false;
-          _showCustomerDropdown = false;
-        });
-        _removeOverlay();
-      }
+      });
+    } else {
+      setState(() => _amountError = null);
     }
-  }
-
-  void _selectCustomer(Customer customer) {
-    // Remove overlay immediately
-    _removeOverlay();
-    
-    // Unfocus the text field to prevent dropdown from showing again
-    _nameFocusNode.unfocus();
-    
-    setState(() {
-      _selectedCustomer = customer;
-      _nameController.text = customer.name;
-      if (customer.email != null && customer.email!.isNotEmpty) {
-        _emailController.text = customer.email!;
-      }
-      _showCustomerDropdown = false;
-      _customerResults = [];
-      _isSearchingCustomers = false;
-    });
-    
-    // Cancel any pending search
-    _searchDebounce?.cancel();
-  }
-
-  void _showOverlay() {
-    _removeOverlay();
-    _overlayEntry = _createOverlayEntry();
-    Overlay.of(context).insert(_overlayEntry!);
-  }
-
-  void _removeOverlay() {
-    _overlayEntry?.remove();
-    _overlayEntry = null;
-  }
-
-  OverlayEntry _createOverlayEntry() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final renderBox = context.findRenderObject() as RenderBox?;
-    final size = renderBox?.size ?? Size.zero;
-
-    return OverlayEntry(
-      builder: (context) => Positioned(
-        width: size.width - (AppSpacing.kDefaultPadding * 2),
-        child: CompositedTransformFollower(
-          link: _layerLink,
-          showWhenUnlinked: false,
-          offset: const Offset(0, 48),
-          child: Material(
-            elevation: 4,
-            borderRadius: BorderRadius.circular(8),
-            color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
-            child: Container(
-              constraints: const BoxConstraints(maxHeight: 200),
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: isDark
-                      ? AppColors.greyscaleColor[600]!
-                      : AppColors.greyscaleColor[200]!,
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: ListView.builder(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemCount: _customerResults.length,
-                itemBuilder: (context, index) {
-                  final customer = _customerResults[index];
-                  return InkWell(
-                    onTap: () => _selectCustomer(customer),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            customer.name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w500,
-                              color: isDark ? Colors.white : AppColors.textPrimary,
-                            ),
-                          ),
-                          if (customer.phoneNumber != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              customer.phoneNumber!,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.greyscaleColor[400],
-                              ),
-                            ),
-                          ],
-                          if (customer.email != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              customer.email!,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.greyscaleColor[400],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showAddCustomerModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => AddCustomerModal(
-        token: widget.token,
-        onCustomerCreated: (customer) {
-          _selectCustomer(customer);
-        },
-      ),
-    );
   }
 
   bool get _isFormValid {
-    return _nameController.text.isNotEmpty &&
-        _emailController.text.isNotEmpty &&
+    return _emailController.text.isNotEmpty &&
         _emailController.text.contains('@') &&
         _selectedVariant != null &&
-        _getAmount() > 0;
+        _getAmount() > 0 &&
+        _amountError == null;
   }
 
   double _getAmount() {
@@ -313,47 +103,30 @@ class _GiftCardModalState extends State<GiftCardModal> {
     return _selectedVariant?.minFaceValue ?? 0;
   }
 
-  Future<void> _purchaseGiftCard() async {
+  void _addToCart() {
     if (!_isFormValid || _isSubmitting) return;
 
     final amount = _getAmount();
-    final balance = widget.walletBalance?.balance ?? 0;
-
-    if (amount > balance) {
-      showSnackBar('Insufficient wallet balance', context, type: 'error');
-      return;
-    }
-
-    setState(() => _isSubmitting = true);
-
     final variant = _selectedVariant!;
-    final result = await _api.purchaseGiftCard(
-      token: widget.token,
-      skuId: variant.skuId!,
-      skuName: variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
-      amount: amount,
-      recipientName: _nameController.text,
-      recipientEmail: _emailController.text,
-      minValue: variant.minFaceValue ?? variant.faceValue ?? amount,
-      maxValue: variant.maxFaceValue ?? variant.faceValue ?? amount,
-      allowDecimal: variant.minFaceValue != variant.maxFaceValue,
-      currency: variant.currencyCode ?? 'USD',
-      customerId: _selectedCustomer?.id,
-    );
 
-    setState(() => _isSubmitting = false);
+    // Return gift card data to POS screen for cart addition
+    final cartItem = {
+      'type': 'gift_card',
+      'skuId': variant.skuId,
+      'skuName': variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
+      'productName': variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
+      'amount': amount,
+      'recipientEmail': _emailController.text,
+      'minValue': variant.minFaceValue ?? variant.faceValue ?? amount,
+      'maxValue': variant.maxFaceValue ?? variant.faceValue ?? amount,
+      'allowDecimal': variant.minFaceValue != variant.maxFaceValue,
+      'currency': variant.currencyCode ?? 'USD',
+      'salesTax': variant.salesTax ?? 0,
+      'deliveredAmount': variant.formattedDeliveredAmount,
+      'imageUrl': widget.giftCard.imageUrl,
+    };
 
-    if (result.success) {
-      if (mounted) {
-        showSnackBar('Gift card purchased successfully!', context);
-        Navigator.of(context).pop();
-      }
-    } else {
-      if (mounted) {
-        showSnackBar(result.message.isNotEmpty ? result.message : 'Failed to purchase gift card', context,
-            type: 'error');
-      }
-    }
+    Navigator.of(context).pop(cartItem);
   }
 
   @override
@@ -519,6 +292,16 @@ class _GiftCardModalState extends State<GiftCardModal> {
                         keyboardType: TextInputType.number,
                         isDark: isDark,
                       ),
+                      if (_amountError != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          _amountError!,
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
                     ],
                     const SizedBox(height: 24),
                   ],
@@ -530,61 +313,6 @@ class _GiftCardModalState extends State<GiftCardModal> {
                       fontWeight: FontWeight.w500,
                       color: isDark ? Colors.white : AppColors.textPrimary,
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Recipient Name with autocomplete and add button
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: CompositedTransformTarget(
-                          link: _layerLink,
-                          child: _buildTextField(
-                            controller: _nameController,
-                            label: 'Recipient Name',
-                            isDark: isDark,
-                            prefixIcon: Icons.person_outline,
-                            focusNode: _nameFocusNode,
-                            suffixIcon: _isSearchingCustomers
-                                ? SizedBox(
-                                    width: 20,
-                                    height: 20,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        AppColors.greyscaleColor[400]!,
-                                      ),
-                                    ),
-                                  )
-                                : (_selectedCustomer != null
-                                    ? Icon(
-                                        Icons.check_circle,
-                                        color: Colors.green,
-                                        size: 20,
-                                      )
-                                    : null),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // Add Customer Button
-                      GestureDetector(
-                        onTap: _showAddCustomerModal,
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2D71F8),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.add,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                   const SizedBox(height: 12),
                   _buildTextField(
@@ -637,13 +365,13 @@ class _GiftCardModalState extends State<GiftCardModal> {
                       ],
                     ),
                   ),
-                // Purchase Button
+                // Add to Cart Button
                 SizedBox(
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
                     onPressed: _isFormValid && !_isSubmitting
-                        ? _purchaseGiftCard
+                        ? _addToCart
                         : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
@@ -663,9 +391,9 @@ class _GiftCardModalState extends State<GiftCardModal> {
                               valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           )
-                        : Text(
-                            'Pay \$${_getAmount().toStringAsFixed(2)}',
-                            style: const TextStyle(
+                        : const Text(
+                            'Add to Cart',
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                             ),

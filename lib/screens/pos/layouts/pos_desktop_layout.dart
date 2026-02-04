@@ -36,6 +36,10 @@ class POSDesktopLayout extends StatelessWidget {
   final Function(Map<String, dynamic>) onCategoryCardTap;
   final VoidCallback? onBackToCategories;
 
+  // Digital Items Search
+  final TextEditingController? digitalItemsSearchController;
+  final Function(String)? onDigitalItemsSearchChanged;
+
   // Cart Column Props
   final String orderNumber;
   final Map<String, dynamic>? selectedCustomer;
@@ -81,6 +85,9 @@ class POSDesktopLayout extends StatelessWidget {
     this.isLoadingCategoryProducts = false,
     required this.onCategoryCardTap,
     this.onBackToCategories,
+    // Digital Items Search
+    this.digitalItemsSearchController,
+    this.onDigitalItemsSearchChanged,
     // Cart Column
     required this.orderNumber,
     required this.selectedCustomer,
@@ -137,6 +144,8 @@ class POSDesktopLayout extends StatelessWidget {
               isLoadingCategoryProducts: isLoadingCategoryProducts,
               onCategoryCardTap: onCategoryCardTap,
               onBackToCategories: onBackToCategories,
+              digitalItemsSearchController: digitalItemsSearchController,
+              onDigitalItemsSearchChanged: onDigitalItemsSearchChanged,
             ),
           ),
 

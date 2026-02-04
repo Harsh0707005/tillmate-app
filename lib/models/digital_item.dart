@@ -238,6 +238,11 @@ class TopupSku {
   final double? faceValue;
   final String? currencyCode;
   final bool? isFixedDenomination;
+  // Additional pricing details (mirrors web PPN implementation)
+  final double? salesTax;
+  final double? minDeliveredAmount;
+  final double? maxDeliveredAmount;
+  final String? deliveryCurrencyCode;
 
   TopupSku({
     this.skuId,
@@ -246,25 +251,90 @@ class TopupSku {
     this.faceValue,
     this.currencyCode,
     this.isFixedDenomination,
+    this.salesTax,
+    this.minDeliveredAmount,
+    this.maxDeliveredAmount,
+    this.deliveryCurrencyCode,
   });
 
   factory TopupSku.fromJson(Map<String, dynamic> json) {
+    // PPN SKUs usually have nested min/max objects, similar to gift cards:
+    // { min: { faceValueInWalletCurrency, deliveredAmount, deliveryCurrencyCode, ... },
+    //   max: { ... },
+    //   salesTax: number, ... }
+    final Map<String, dynamic>? minObj =
+        json['min'] is Map<String, dynamic> ? json['min'] as Map<String, dynamic> : null;
+    final Map<String, dynamic>? maxObj =
+        json['max'] is Map<String, dynamic> ? json['max'] as Map<String, dynamic> : null;
+
+    double? _parseDouble(dynamic value) {
+      if (value == null) return null;
+      if (value is double) return value;
+      if (value is int) return value.toDouble();
+      if (value is String) return double.tryParse(value);
+      return null;
+    }
+
+    // Prefer explicit minAmount/maxAmount fields if backend provides them,
+    // otherwise fall back to nested min/max.faceValueInWalletCurrency / faceValue.
+    final double? resolvedMinAmount =
+        _parseDouble(json['minAmount'] ?? json['min_amount']) ??
+            _parseDouble(minObj?['faceValueInWalletCurrency']) ??
+            _parseDouble(minObj?['faceValue']);
+
+    final double? resolvedMaxAmount =
+        _parseDouble(json['maxAmount'] ?? json['max_amount']) ??
+            _parseDouble(maxObj?['faceValueInWalletCurrency']) ??
+            _parseDouble(maxObj?['faceValue']);
+
+    // Fixed face value when min == max
+    final double? resolvedFaceValue =
+        _parseDouble(json['faceValue'] ?? json['face_value']) ??
+            ((resolvedMinAmount != null &&
+                    resolvedMaxAmount != null &&
+                    resolvedMinAmount == resolvedMaxAmount)
+                ? resolvedMinAmount
+                : null);
+
+    final String? resolvedCurrencyCode =
+        json['currencyCode'] ??
+        json['currency_code'] ??
+        minObj?['faceValueCurrency'] ??
+        maxObj?['faceValueCurrency'];
+
+    final bool resolvedIsFixedDenomination =
+        (json['isFixedDenomination'] ?? json['is_fixed_denomination']) ==
+                true ||
+            (resolvedMinAmount != null &&
+                resolvedMaxAmount != null &&
+                resolvedMinAmount == resolvedMaxAmount);
+
+    final double? resolvedSalesTax = _parseDouble(
+      minObj?['salesTax'] ?? maxObj?['salesTax'] ?? json['salesTax'],
+    );
+
+    final double? resolvedMinDeliveredAmount =
+        _parseDouble(minObj?['deliveredAmount']);
+    final double? resolvedMaxDeliveredAmount =
+        _parseDouble(maxObj?['deliveredAmount']);
+
+    final String? resolvedDeliveryCurrencyCode =
+        minObj?['deliveryCurrencyCode'] ??
+        maxObj?['deliveryCurrencyCode'] ??
+        json['deliveryCurrencyCode'];
+
     return TopupSku(
       skuId: json['skuId'] ?? json['sku_id'],
-      minAmount: _parseDouble(json['minAmount'] ?? json['min_amount']),
-      maxAmount: _parseDouble(json['maxAmount'] ?? json['max_amount']),
-      faceValue: _parseDouble(json['faceValue'] ?? json['face_value']),
-      currencyCode: json['currencyCode'] ?? json['currency_code'],
-      isFixedDenomination: json['isFixedDenomination'] ?? json['is_fixed_denomination'],
+      minAmount: resolvedMinAmount,
+      maxAmount: resolvedMaxAmount,
+      faceValue: resolvedFaceValue,
+      currencyCode: resolvedCurrencyCode,
+      isFixedDenomination: resolvedIsFixedDenomination,
+      salesTax: resolvedSalesTax,
+      minDeliveredAmount: resolvedMinDeliveredAmount,
+      maxDeliveredAmount: resolvedMaxDeliveredAmount,
+      deliveryCurrencyCode: resolvedDeliveryCurrencyCode,
     );
-  }
-
-  static double? _parseDouble(dynamic value) {
-    if (value == null) return null;
-    if (value is double) return value;
-    if (value is int) return value.toDouble();
-    if (value is String) return double.tryParse(value);
-    return null;
   }
 }
 

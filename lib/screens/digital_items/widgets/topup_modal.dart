@@ -36,11 +36,13 @@ class _TopupModalState extends State<TopupModal> {
   TopupSku? _selectedSku;
   bool _isLoading = true;
   bool _isSubmitting = false;
+  String? _amountError;
 
   @override
   void initState() {
     super.initState();
     _loadSkus();
+    _amountController.addListener(_validateAmount);
   }
 
   Future<void> _loadSkus() async {
@@ -54,14 +56,39 @@ class _TopupModalState extends State<TopupModal> {
       productId: widget.topupProduct.productId!,
     );
 
+    // If API did not return SKUs (or they are unusable), fall back to product-level
+    // min/max pricing that we already enrich on the backend. This ensures we can
+    // still show fixed / range UI similar to web even if SKU lookup fails.
+    TopupSku? fallbackSku;
+    if (skus.isEmpty) {
+      final minPrice = widget.topupProduct.minPrice;
+      final maxPrice = widget.topupProduct.maxPrice;
+      if (minPrice != null || maxPrice != null) {
+        final min = minPrice ?? maxPrice ?? 0;
+        final max = maxPrice ?? minPrice ?? min;
+        final isFixed = min == max && min > 0;
+        fallbackSku = TopupSku(
+          skuId: widget.topupProduct.productId,
+          minAmount: min,
+          maxAmount: max,
+          faceValue: isFixed ? min : null,
+          currencyCode: widget.topupProduct.currencyCode ?? 'USD',
+          isFixedDenomination: isFixed,
+        );
+      }
+    }
+
     setState(() {
-      _skus = skus;
-      if (skus.isNotEmpty) {
-        _selectedSku = skus.first;
+      _skus = fallbackSku != null ? [fallbackSku] : skus;
+      if (_skus.isNotEmpty) {
+        _selectedSku = _skus.first;
         if (_selectedSku?.faceValue != null) {
-          _amountController.text = _selectedSku!.faceValue!.toStringAsFixed(2);
-        } else if (_selectedSku?.minAmount != null) {
-          _amountController.text = _selectedSku!.minAmount!.toStringAsFixed(2);
+          _amountController.text =
+              _selectedSku!.faceValue!.toStringAsFixed(2);
+        } else if (_selectedSku?.minAmount != null &&
+            _selectedSku!.minAmount! > 0) {
+          _amountController.text =
+              _selectedSku!.minAmount!.toStringAsFixed(2);
         }
       }
       _isLoading = false;
@@ -70,10 +97,37 @@ class _TopupModalState extends State<TopupModal> {
 
   @override
   void dispose() {
+    _amountController.removeListener(_validateAmount);
     _mobileController.dispose();
     _emailController.dispose();
     _amountController.dispose();
     super.dispose();
+  }
+
+  void _validateAmount() {
+    if (_selectedSku != null) {
+      final amount = double.tryParse(_amountController.text) ?? 0;
+      final min = _selectedSku!.minAmount ?? 0;
+      final max = _selectedSku!.maxAmount ?? double.infinity;
+
+      // Fixed denomination - no validation needed
+      if (_selectedSku!.isFixedDenomination == true || _selectedSku!.faceValue != null) {
+        setState(() => _amountError = null);
+        return;
+      }
+
+      setState(() {
+        if (amount < min) {
+          _amountError = 'Amount must be at least \$${min.toStringAsFixed(2)}';
+        } else if (amount > max) {
+          _amountError = 'Amount must be at most \$${max.toStringAsFixed(2)}';
+        } else {
+          _amountError = null;
+        }
+      });
+    } else {
+      setState(() => _amountError = null);
+    }
   }
 
   bool get _isFormValid {
@@ -81,7 +135,8 @@ class _TopupModalState extends State<TopupModal> {
         _emailController.text.isNotEmpty &&
         _emailController.text.contains('@') &&
         _selectedSku != null &&
-        _getAmount() > 0;
+        _getAmount() > 0 &&
+        _amountError == null;
   }
 
   double _getAmount() {
@@ -107,52 +162,29 @@ class _TopupModalState extends State<TopupModal> {
     return amount > 0;
   }
 
-  Future<void> _sendTopup() async {
+  void _addToCart() {
     if (!_isFormValid || _isSubmitting) return;
 
     final amount = _getAmount();
-    final balance = widget.walletBalance?.balance ?? 0;
-
-    if (amount > balance) {
-      showSnackBar('Insufficient wallet balance', context, type: 'error');
-      return;
-    }
-
-    if (!_isAmountValid()) {
-      showSnackBar('Invalid amount for this SKU', context, type: 'error');
-      return;
-    }
-
-    setState(() => _isSubmitting = true);
-
     final sku = _selectedSku!;
-    final result = await _api.sendTopup(
-      token: widget.token,
-      skuId: sku.skuId!,
-      productId: widget.topupProduct.productId!,
-      productName: widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
-      mobileNumber: _mobileController.text,
-      email: _emailController.text,
-      amount: amount,
-      countryCode: widget.topupProduct.countryCode,
-      minValue: sku.minAmount,
-      maxValue: sku.maxAmount,
-      currency: sku.currencyCode ?? widget.topupProduct.currencyCode ?? 'USD',
-    );
 
-    setState(() => _isSubmitting = false);
+    // Return topup data to POS screen for cart addition
+    final cartItem = {
+      'type': 'topup',
+      'skuId': sku.skuId,
+      'productId': widget.topupProduct.productId,
+      'productName': widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
+      'operatorName': widget.topupProduct.operatorName,
+      'amount': amount,
+      'mobileNumber': _mobileController.text,
+      'recipientEmail': _emailController.text,
+      'countryCode': widget.topupProduct.countryCode,
+      'minValue': sku.minAmount,
+      'maxValue': sku.maxAmount,
+      'currency': sku.currencyCode ?? widget.topupProduct.currencyCode ?? 'USD',
+    };
 
-    if (result.success) {
-      if (mounted) {
-        showSnackBar('Topup sent successfully!', context);
-        Navigator.of(context).pop();
-      }
-    } else {
-      if (mounted) {
-        showSnackBar(result.message.isNotEmpty ? result.message : 'Failed to send topup', context,
-            type: 'error');
-      }
-    }
+    Navigator.of(context).pop(cartItem);
   }
 
   @override
@@ -334,12 +366,12 @@ class _TopupModalState extends State<TopupModal> {
                       ],
                     ),
                   ),
-                // Send Button
+                // Add to Cart Button
                 SizedBox(
                   width: double.infinity,
                   height: 48,
                   child: ElevatedButton(
-                    onPressed: _isFormValid && !_isSubmitting ? _sendTopup : null,
+                    onPressed: _isFormValid && !_isSubmitting ? _addToCart : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _isFormValid
                           ? const Color(0xFF2D71F8)
@@ -360,9 +392,9 @@ class _TopupModalState extends State<TopupModal> {
                                   AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           )
-                        : Text(
-                            'Send \$${_getAmount().toStringAsFixed(2)}',
-                            style: const TextStyle(
+                        : const Text(
+                            'Add to Cart',
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                             ),
@@ -378,12 +410,130 @@ class _TopupModalState extends State<TopupModal> {
   }
 
   Widget _buildAmountSection(bool isDark) {
-    // Check if we have fixed denominations or range
-    final hasFixedAmounts =
-        _skus.any((sku) => sku.isFixedDenomination == true || sku.faceValue != null);
+    // Determine amount UI mode: fixed (single), fixed options (multiple), or range input
+    final hasFixedAmounts = _skus.any(
+      (sku) => sku.isFixedDenomination == true || sku.faceValue != null,
+    );
+    final isSingleSku = _skus.length == 1 && _selectedSku != null;
+    final TopupSku? sku = _selectedSku;
 
+    // Helper to build Delivered Amount + Sales Tax rows
+    Widget _buildPricingInfo() {
+      final String? deliveredText = () {
+        if (sku == null || sku.minDeliveredAmount == null) return null;
+        final currency =
+            sku.deliveryCurrencyCode ?? sku.currencyCode ?? '';
+        if (sku.maxDeliveredAmount != null &&
+            sku.maxDeliveredAmount != sku.minDeliveredAmount) {
+          return '${sku.minDeliveredAmount!.toStringAsFixed(2)} - ${sku.maxDeliveredAmount!.toStringAsFixed(2)} $currency';
+        }
+        return '${sku.minDeliveredAmount!.toStringAsFixed(2)} $currency';
+      }();
+
+      final double salesTax = sku?.salesTax ?? 0.0;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (deliveredText != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              'Delivered Amount: $deliveredText',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.greyscaleColor[400],
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Text(
+            'Sales Tax: \$${salesTax.toStringAsFixed(2)}',
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.greyscaleColor[400],
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Case 1: Single fixed denomination – lock the amount (cannot edit)
+    final bool isSingleFixed = isSingleSku &&
+        (sku!.isFixedDenomination == true ||
+            sku.faceValue != null ||
+            (sku.minAmount != null &&
+                sku.maxAmount != null &&
+                sku.minAmount == sku.maxAmount));
+
+    if (isSingleFixed) {
+      final double fixedAmount =
+          sku.faceValue ?? sku.minAmount ?? sku.maxAmount ?? 0;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Amount',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: isDark ? Colors.white : AppColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? AppColors.greyscaleColor[700]
+                  : AppColors.greyscaleColor[50],
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isDark
+                    ? AppColors.greyscaleColor[600]!
+                    : AppColors.greyscaleColor[200]!,
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.lock_outline,
+                  size: 20,
+                  color: Colors.grey,
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Fixed Amount',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.grey,
+                      ),
+                    ),
+                    Text(
+                      '\$${fixedAmount.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color:
+                            isDark ? Colors.white : AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          _buildPricingInfo(),
+        ],
+      );
+    }
+
+    // Case 2: Multiple fixed denominations – show selectable buttons
     if (hasFixedAmounts && _skus.length > 1) {
-      // Show fixed amount buttons
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -399,24 +549,31 @@ class _TopupModalState extends State<TopupModal> {
           Wrap(
             spacing: 12,
             runSpacing: 12,
-            children: _skus.map((sku) {
-              final isSelected = _selectedSku?.skuId == sku.skuId;
-              final amount = sku.faceValue ?? sku.minAmount ?? 0;
+            children: _skus.map((skuOption) {
+              final isSelected = _selectedSku?.skuId == skuOption.skuId;
+              final amount =
+                  skuOption.faceValue ?? skuOption.minAmount ?? 0;
 
               return GestureDetector(
                 onTap: () {
                   setState(() {
-                    _selectedSku = sku;
-                    _amountController.text = amount.toStringAsFixed(2);
+                    _selectedSku = skuOption;
+                    _amountController.text =
+                        amount.toStringAsFixed(2);
+                    _validateAmount();
                   });
                 },
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: isSelected
                         ? const Color(0xFFDBE8FE)
-                        : (isDark ? AppColors.greyscaleColor[700] : Colors.white),
+                        : (isDark
+                            ? AppColors.greyscaleColor[700]
+                            : Colors.white),
                     border: Border.all(
                       color: isSelected
                           ? const Color(0xFF2D71F8)
@@ -434,33 +591,44 @@ class _TopupModalState extends State<TopupModal> {
                       fontWeight: FontWeight.w600,
                       color: isSelected
                           ? const Color(0xFF2D71F8)
-                          : (isDark ? Colors.white : AppColors.textPrimary),
+                          : (isDark
+                              ? Colors.white
+                              : AppColors.textPrimary),
                     ),
                   ),
                 ),
               );
             }).toList(),
           ),
+          _buildPricingInfo(),
         ],
       );
-    } else {
-      // Show amount input with range hint
-      String? hint;
-      if (_selectedSku?.minAmount != null && _selectedSku?.maxAmount != null) {
-        hint =
-            '\$${_selectedSku!.minAmount!.toStringAsFixed(0)} - \$${_selectedSku!.maxAmount!.toStringAsFixed(0)}';
-      }
-
-      return _buildInputGroup(
-        label: 'Amount',
-        controller: _amountController,
-        hint: hint ?? 'Enter amount',
-        keyboardType: TextInputType.number,
-        prefixIcon: Icons.attach_money,
-        isDark: isDark,
-        helperText: hint != null ? 'Enter amount between $hint' : null,
-      );
     }
+
+    // Case 3: Range denomination – show amount input with range hint + validation
+    String? hint;
+    if (_selectedSku?.minAmount != null && _selectedSku?.maxAmount != null) {
+      hint =
+          '\$${_selectedSku!.minAmount!.toStringAsFixed(0)} - \$${_selectedSku!.maxAmount!.toStringAsFixed(0)}';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildInputGroup(
+          label: 'Amount',
+          controller: _amountController,
+          hint: hint ?? 'Enter amount',
+          keyboardType: TextInputType.number,
+          prefixIcon: Icons.attach_money,
+          isDark: isDark,
+          helperText:
+              hint != null ? 'Enter amount between $hint' : null,
+          errorText: _amountError,
+        ),
+        _buildPricingInfo(),
+      ],
+    );
   }
 
   Widget _buildInputGroup({
@@ -471,6 +639,7 @@ class _TopupModalState extends State<TopupModal> {
     TextInputType? keyboardType,
     IconData? prefixIcon,
     String? helperText,
+    String? errorText,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -535,6 +704,16 @@ class _TopupModalState extends State<TopupModal> {
             style: TextStyle(
               fontSize: 12,
               color: AppColors.greyscaleColor[400],
+            ),
+          ),
+        ],
+        if (errorText != null) ...[
+          const SizedBox(height: 4),
+          Text(
+            errorText,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.red,
             ),
           ),
         ],

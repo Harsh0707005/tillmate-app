@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
+import 'package:salepro/api/digital_items.dart';
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/screens/pos/widgets/cash_payment_modal.dart';
@@ -283,14 +284,37 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     setState(() => _isProcessing = true);
 
     try {
+      // Separate digital items from regular items
+      final regularItems = widget.cart.where((item) => item['isDigitalItem'] != true).toList();
+      final digitalItems = widget.cart.where((item) => item['isDigitalItem'] == true).toList();
+
+      debugPrint('CheckoutBottomSheet: Cart breakdown - Total: ${widget.cart.length}, Regular: ${regularItems.length}, Digital: ${digitalItems.length}');
+
+      // If only digital items, process them directly without creating a sale
+      if (regularItems.isEmpty && digitalItems.isNotEmpty) {
+        debugPrint('CheckoutBottomSheet: Processing digital-only transaction');
+        await _processDigitalItems(digitalItems);
+        if (mounted) {
+          widget.onPaymentComplete(true);
+        }
+        setState(() => _isProcessing = false);
+        return;
+      }
+
+      // If cart is completely empty (shouldn't happen but handle it)
+      if (regularItems.isEmpty && digitalItems.isEmpty) {
+        debugPrint('CheckoutBottomSheet: ERROR - Cart is empty');
+        throw Exception('Cart is empty');
+      }
+
       // Get customer_id - use selected customer or default to 1 (Walk-in Customer)
       final customerId = widget.selectedCustomer?['id'] ?? 1;
 
       // Get warehouse_id - use provided warehouseId or default to 1
       final warehouseId = widget.warehouseId ?? 1;
 
-      // Build items array in the format the API expects
-      final items = widget.cart.map((item) {
+      // Build items array (only regular items) in the format the API expects
+      final items = regularItems.map((item) {
         final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
         final quantity = item['quantity'] ?? 1;
         final itemDiscount = double.tryParse(item['discount']?.toString() ?? '0') ?? 0.0;
@@ -368,6 +392,10 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
       if (response.statusCode == 200 || response.statusCode == 201) {
         final responseData = jsonDecode(response.body);
         if (responseData['success'] == true) {
+          // Process digital items if any
+          if (digitalItems.isNotEmpty) {
+            await _processDigitalItems(digitalItems);
+          }
           widget.onPaymentComplete(true);
         } else {
           throw Exception(responseData['message'] ?? 'Failed to process payment');
@@ -389,6 +417,64 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     } finally {
       if (mounted) {
         setState(() => _isProcessing = false);
+      }
+    }
+  }
+
+  Future<void> _processDigitalItems(List<Map<String, dynamic>> digitalItems) async {
+    final api = DigitalItemsAPI();
+
+    for (final item in digitalItems) {
+      try {
+        if (item['type'] == 'gift_card') {
+          // Process gift card purchase
+          // Use customer name or default to "Customer"
+          final recipientName = widget.selectedCustomer?['name'] ?? 'Customer';
+
+          final result = await api.purchaseGiftCard(
+            token: widget.setupToken,
+            skuId: item['skuId'],
+            skuName: item['skuName'] ?? item['productName'] ?? 'Gift Card',
+            amount: item['amount'],
+            recipientName: recipientName,
+            recipientEmail: item['recipientEmail'] ?? '',
+            minValue: item['minValue'],
+            maxValue: item['maxValue'],
+            allowDecimal: item['allowDecimal'] ?? false,
+            currency: item['currency'] ?? 'USD',
+            customerId: widget.selectedCustomer?['id'],
+          );
+
+          if (result.success) {
+            debugPrint('Gift card processed successfully: ${item['skuName']}');
+          } else {
+            debugPrint('Gift card processing failed: ${result.message}');
+          }
+        } else if (item['type'] == 'topup') {
+          // Process mobile topup
+          final result = await api.sendTopup(
+            token: widget.setupToken,
+            skuId: item['skuId'],
+            productId: item['productId'],
+            productName: item['productName'] ?? item['operatorName'] ?? 'Topup',
+            amount: item['amount'],
+            mobileNumber: item['mobileNumber'],
+            email: item['recipientEmail'] ?? '',
+            countryCode: item['countryCode'],
+            minValue: item['minValue'],
+            maxValue: item['maxValue'],
+            currency: item['currency'] ?? 'USD',
+          );
+
+          if (result.success) {
+            debugPrint('Mobile topup processed successfully: ${item['productName']}');
+          } else {
+            debugPrint('Mobile topup processing failed: ${result.message}');
+          }
+        }
+      } catch (e) {
+        debugPrint('Error processing digital item: $e');
+        // Continue processing other items even if one fails
       }
     }
   }

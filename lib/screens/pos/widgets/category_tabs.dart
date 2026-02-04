@@ -19,6 +19,8 @@ class CategoryTabs extends StatelessWidget {
   final Function(String) onDigitalSubTabChanged;
   final bool isViewingCategoryProducts;
   final VoidCallback? onBackToCategories;
+  final TextEditingController? digitalItemsSearchController;
+  final Function(String)? onDigitalItemsSearchChanged;
 
   const CategoryTabs({
     super.key,
@@ -31,6 +33,8 @@ class CategoryTabs extends StatelessWidget {
     required this.onDigitalSubTabChanged,
     this.isViewingCategoryProducts = false,
     this.onBackToCategories,
+    this.digitalItemsSearchController,
+    this.onDigitalItemsSearchChanged,
   });
 
   @override
@@ -94,32 +98,86 @@ class CategoryTabs extends StatelessWidget {
           ),
 
         // Digital Items Sub-tabs (shown when Digital Items tab is active)
-        if (activeTab == 'digital')
+        if (activeTab == 'digital') ...[
           Container(
-            margin: const EdgeInsets.only(top: 12),
-            height: 40,
+            margin: const EdgeInsets.only(
+              top: 12,
+              left: AppSpacing.kDefaultPadding,
+              right: AppSpacing.kDefaultPadding,
+            ),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: isDark
+                      ? AppColors.greyscaleColor[700]!
+                      : AppColors.greyscaleColor[200]!,
+                  width: 1,
+                ),
+              ),
+            ),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                const SizedBox(width: AppSpacing.kDefaultPadding),
                 Expanded(
-                  child: _CategoryChip(
+                  child: _UnderlineTab(
                     label: 'Mobile Topups',
                     isSelected: digitalSubTab == 'topups',
                     onTap: () => onDigitalSubTabChanged('topups'),
                   ),
                 ),
-                const SizedBox(width: 8),
                 Expanded(
-                  child: _CategoryChip(
+                  child: _UnderlineTab(
                     label: 'Gift Cards',
                     isSelected: digitalSubTab == 'gift-cards',
                     onTap: () => onDigitalSubTabChanged('gift-cards'),
                   ),
                 ),
-                const SizedBox(width: AppSpacing.kDefaultPadding),
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          // Search bar for digital items
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.kDefaultPadding),
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isDark
+                      ? AppColors.greyscaleColor[600]!
+                      : AppColors.greyscaleColor[200]!,
+                ),
+              ),
+              child: TextField(
+                controller: digitalItemsSearchController,
+                onChanged: onDigitalItemsSearchChanged,
+                decoration: InputDecoration(
+                  hintText: 'Search ${digitalSubTab == 'gift-cards' ? 'gift cards' : 'mobile topups'}...',
+                  hintStyle: TextStyle(
+                    color: AppColors.greyscaleColor[400],
+                    fontSize: 14,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: AppColors.greyscaleColor[400],
+                    size: 20,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                ),
+                style: TextStyle(
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ),
+        ],
 
         const SizedBox(height: 8),
       ],
@@ -254,6 +312,52 @@ class _CategoryChip extends StatelessWidget {
                       ? AppColors.greyscaleColor[200]
                       : AppColors.greyscaleColor[600],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UnderlineTab extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _UnderlineTab({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = useThemeMode(context, light: false, dark: true);
+    final themeColor = getThemeColor(context);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 12),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected
+                  ? themeColor?.shade500 ?? Colors.blue
+                  : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: isSelected
+                ? (isDark ? Colors.white : AppColors.textPrimary)
+                : AppColors.greyscaleColor[500],
           ),
         ),
       ),

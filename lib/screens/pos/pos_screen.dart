@@ -3,6 +3,7 @@
   File Name: pos_screen
 */
 
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -23,6 +24,10 @@ import 'package:salepro/screens/pos/widgets/pos_menu_drawer.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
 import 'package:salepro/screens/pos/widgets/product_search_delegate.dart';
+import 'package:salepro/screens/digital_items/widgets/gift_card_modal.dart';
+import 'package:salepro/screens/digital_items/widgets/topup_modal.dart';
+import 'package:salepro/models/digital_item.dart';
+import 'package:salepro/api/digital_items.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
 import 'package:salepro/utils/pos_layout_utils.dart';
@@ -39,6 +44,7 @@ class POSScreen extends StatefulWidget {
 class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMixin {
   // Controllers
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _digitalItemsSearchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   late TabController _tabController;
 
@@ -59,9 +65,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   int _currentPage = 1;
   bool _hasNextPage = true;
   String _activeTab = 'featured'; // 'featured', 'categories', 'digital'
-  String _digitalSubTab = 'gift-cards'; // 'gift-cards', 'topups'
+  String _digitalSubTab = 'topups'; // 'topups', 'gift-cards'
   bool _isViewingCategoryProducts = false; // true when showing products from a category
   bool _isLoadingCategoryProducts = false; // true while loading products for a category
+  bool _isLoadingDigitalItems = false; // true while loading gift cards/topups
+  String _digitalItemsSearch = ''; // search query for digital items
 
   // Totals
   double _subtotal = 0.0;
@@ -77,6 +85,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   // Desktop payment state
   String _selectedPaymentMethod = 'cash';
   String _referenceNumber = '';
+
+  // Debounce timer for digital items search
+  Timer? _digitalItemsSearchDebounce;
 
   @override
   void initState() {
@@ -301,12 +312,12 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
       // Load appropriate data based on active tab
       if (_activeTab == 'digital') {
-        // Load digital items based on current sub-tab
-        if (_digitalSubTab == 'gift-cards') {
-          _loadGiftCards();
-        } else {
-          _loadTopupProducts();
-        }
+        // Clear search when switching to digital tab
+        _digitalItemsSearchController.clear();
+        _digitalItemsSearch = '';
+        // Load all digital items once
+        _loadGiftCards();
+        _loadTopupProducts();
       } else if (_activeTab == 'featured') {
         _loadProducts();
       }
@@ -409,17 +420,29 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   void _onDigitalSubTabChanged(String subTab) {
     setState(() {
       _digitalSubTab = subTab;
+      // Just clear search when switching tabs (keep data)
+      _digitalItemsSearchController.clear();
+      _digitalItemsSearch = '';
+      _digitalItemsSearchDebounce?.cancel();
     });
-    
-    // Load appropriate digital items
-    if (subTab == 'gift-cards') {
-      _loadGiftCards();
-    } else if (subTab == 'topups') {
-      _loadTopupProducts();
-    }
+  }
+
+  void _onDigitalItemsSearchChanged(String query) {
+    // Cancel previous timer
+    _digitalItemsSearchDebounce?.cancel();
+
+    // Debounce search - wait 300ms for instant frontend filtering
+    _digitalItemsSearchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        setState(() {
+          _digitalItemsSearch = query.trim();
+        });
+      }
+    });
   }
 
   Future<void> _loadGiftCards() async {
+    setState(() => _isLoadingDigitalItems = true);
     try {
       final uri = Uri.parse('$_serverUrl/digital-items/gift-cards').replace(
         queryParameters: {
@@ -440,10 +463,13 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       }
     } catch (e) {
       debugPrint('POS: ERROR - Exception loading gift cards: $e');
+    } finally {
+      if (mounted) setState(() => _isLoadingDigitalItems = false);
     }
   }
 
   Future<void> _loadTopupProducts() async {
+    setState(() => _isLoadingDigitalItems = true);
     try {
       final uri = Uri.parse('$_serverUrl/digital-items/topup-products').replace(
         queryParameters: {
@@ -458,12 +484,14 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         setState(() {
-          _topupProducts = List<Map<String, dynamic>>.from(data['products'] ?? []);
+          _topupProducts = List<Map<String, dynamic>>.from(data['topupProducts'] ?? []);
         });
         debugPrint('POS: Loaded ${_topupProducts.length} topup products');
       }
     } catch (e) {
       debugPrint('POS: ERROR - Exception loading topup products: $e');
+    } finally {
+      if (mounted) setState(() => _isLoadingDigitalItems = false);
     }
   }
 
@@ -510,6 +538,110 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       }
       _calculateTotals();
     });
+  }
+
+  void _addDigitalItemToCart(Map<String, dynamic> digitalItem) {
+    setState(() {
+      // Add digital item to cart with quantity 1
+      // Digital items are not stackable (each purchase is unique)
+      _cart.add({
+        ...digitalItem,
+        'quantity': 1,
+        'isDigitalItem': true,
+        'id': 'digital_${DateTime.now().millisecondsSinceEpoch}', // Unique ID for each digital item
+        'name': digitalItem['productName'] ?? 'Digital Item',
+        'price': digitalItem['amount'],
+        'tax': digitalItem['salesTax'] ?? 0,
+        'tax_rate': 0, // Tax already included in salesTax field
+      });
+      _calculateTotals();
+    });
+
+    // Show feedback
+    final itemType = digitalItem['type'] == 'gift_card' ? 'Gift card' : 'Mobile topup';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('$itemType added to cart'),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.only(
+          bottom: 80,
+          left: AppSpacing.kDefaultPadding,
+          right: AppSpacing.kDefaultPadding,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _processDigitalItems(List<Map<String, dynamic>> digitalItems) async {
+    final api = DigitalItemsAPI();
+
+    for (final item in digitalItems) {
+      try {
+        if (item['type'] == 'gift_card') {
+          // Process gift card purchase
+          // Use customer name or default to "Customer"
+          final recipientName = _selectedCustomer?['name'] ?? 'Customer';
+
+          final result = await api.purchaseGiftCard(
+            token: _setupToken,
+            skuId: item['skuId'],
+            skuName: item['skuName'] ?? item['productName'] ?? 'Gift Card',
+            amount: item['amount'],
+            recipientName: recipientName,
+            recipientEmail: item['recipientEmail'] ?? '',
+            minValue: item['minValue'],
+            maxValue: item['maxValue'],
+            allowDecimal: item['allowDecimal'] ?? false,
+            currency: item['currency'] ?? 'USD',
+            customerId: _selectedCustomer?['id'],
+          );
+
+          if (!result.success) {
+            debugPrint('Failed to purchase gift card: ${result.message}');
+            // Show error but don't fail the entire transaction
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Warning: Gift card purchase failed - ${result.message}'),
+                  backgroundColor: Colors.orange,
+                ),
+              );
+            }
+          }
+        } else if (item['type'] == 'topup') {
+          // Process topup purchase
+          final result = await api.sendTopup(
+            token: _setupToken,
+            skuId: item['skuId'],
+            productId: item['productId'],
+            productName: item['productName'] ?? 'Topup',
+            mobileNumber: item['mobileNumber'] ?? '',
+            email: item['recipientEmail'] ?? '',
+            amount: item['amount'],
+            countryCode: item['countryCode'],
+            minValue: item['minValue'],
+            maxValue: item['maxValue'],
+            currency: item['currency'] ?? 'USD',
+          );
+
+          if (!result.success) {
+            debugPrint('Failed to send topup: ${result.message}');
+            // Show error but don't fail the entire transaction
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Warning: Mobile topup failed - ${result.message}'),
+                  backgroundColor: Colors.orange,
+                ),
+              );
+            }
+          }
+        }
+      } catch (e) {
+        debugPrint('Error processing digital item: $e');
+      }
+    }
   }
 
   void _removeFromCart(int index) {
@@ -787,14 +919,50 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     String? cardPaymentType,
   }) async {
     try {
+      // Separate digital items from regular items
+      final regularItems = _cart.where((item) => item['isDigitalItem'] != true).toList();
+      final digitalItems = _cart.where((item) => item['isDigitalItem'] == true).toList();
+
+      debugPrint('POS Desktop: Cart breakdown - Total: ${_cart.length}, Regular: ${regularItems.length}, Digital: ${digitalItems.length}');
+
+      // If only digital items, process them directly without creating a sale
+      if (regularItems.isEmpty && digitalItems.isNotEmpty) {
+        debugPrint('POS Desktop: Processing digital-only transaction');
+        await _processDigitalItems(digitalItems);
+        _clearCart();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Digital items processed successfully!'),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+        return;
+      }
+
+      // If cart is completely empty (shouldn't happen but handle it)
+      if (regularItems.isEmpty && digitalItems.isEmpty) {
+        debugPrint('POS Desktop: ERROR - Cart is empty');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Cart is empty'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+        return;
+      }
+
       // Get customer_id - use selected customer or default to 1 (Walk-in Customer)
       final customerId = _selectedCustomer?['id'] ?? 1;
 
       // Get warehouse_id from POS settings
       final warehouseId = _posSettings['warehouse_id'] ?? 1;
 
-      // Build items array
-      final items = _cart.map((item) {
+      // Build items array (only regular items)
+      final items = regularItems.map((item) {
         final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
         final quantity = item['quantity'] ?? 1;
         final itemDiscount = double.tryParse(item['discount']?.toString() ?? '0') ?? 0.0;
@@ -868,6 +1036,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (response.statusCode == 200 || response.statusCode == 201) {
         final responseData = jsonDecode(response.body);
         if (responseData['success'] == true) {
+          // Process digital items if any
+          if (digitalItems.isNotEmpty) {
+            await _processDigitalItems(digitalItems);
+          }
+
           _clearCart();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -899,56 +1072,138 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
+    _digitalItemsSearchDebounce?.cancel();
     _searchController.dispose();
+    _digitalItemsSearchController.dispose();
     _scrollController.dispose();
     _tabController.dispose();
     super.dispose();
   }
 
   Widget _buildDigitalItemsGrid(BuildContext context, bool isDark, dynamic themeColor) {
-    final items = _digitalSubTab == 'gift-cards' ? _giftCards : _topupProducts;
-    final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
-    final aspectRatio = POSLayoutUtils.getProductCardAspectRatio(context);
-    final spacing = POSLayoutUtils.getGridSpacing(context);
-
-    if (items.isEmpty) {
+    // Show loading state
+    if (_isLoadingDigitalItems) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.card_giftcard,
-              size: 64,
-              color: AppColors.greyscaleColor[400],
+            CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(themeColor?.shade500 ?? AppColors.indigoSwatch.shade500),
             ),
             const SizedBox(height: 16),
             Text(
-              _digitalSubTab == 'gift-cards' 
-                  ? 'No gift cards available'
-                  : 'No topup products available',
+              _digitalSubTab == 'gift-cards'
+                  ? 'Loading gift cards...'
+                  : 'Loading mobile topups...',
               style: TextStyle(
-                color: AppColors.greyscaleColor[400],
-                fontSize: 16,
+                color: AppColors.greyscaleColor[600],
+                fontSize: 14,
               ),
             ),
           ],
         ),
       );
     }
-    
-    return GridView.builder(
+
+    final allItems = _digitalSubTab == 'gift-cards' ? _giftCards : _topupProducts;
+
+    // No search query: show "Start typing to see results" (don't show all products)
+    if (_digitalItemsSearch.trim().isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.search,
+              size: 64,
+              color: AppColors.greyscaleColor[400],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Start typing to see results',
+              style: TextStyle(
+                color: AppColors.greyscaleColor[600],
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Search for ${_digitalSubTab == 'gift-cards' ? 'gift cards' : 'mobile topups'}',
+              style: TextStyle(
+                color: AppColors.greyscaleColor[400],
+                fontSize: 14,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Filter items based on search query
+    final filteredItems = allItems.where((item) {
+      final query = _digitalItemsSearch.toLowerCase();
+      final name = (item['productName'] ?? item['name'] ?? '').toString().toLowerCase();
+      final country = (item['countryCode'] ?? '').toString().toLowerCase();
+      final countryName = (item['countryName'] ?? '').toString().toLowerCase();
+      final operator = (item['operatorName'] ?? '').toString().toLowerCase();
+      final skuId = (item['skuId'] ?? '').toString().toLowerCase();
+      final productId = (item['productId'] ?? '').toString().toLowerCase();
+      final subCategory = (item['subCategory'] ?? '').toString().toLowerCase();
+      final description = (item['productDescription'] ?? item['description'] ?? '').toString().toLowerCase();
+      return name.contains(query) ||
+          country.contains(query) ||
+          countryName.contains(query) ||
+          operator.contains(query) ||
+          skuId.contains(query) ||
+          productId.contains(query) ||
+          subCategory.contains(query) ||
+          description.contains(query);
+    }).toList();
+
+    // Search query entered but no matches: show "No available"
+    if (filteredItems.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.search_off,
+              size: 64,
+              color: AppColors.greyscaleColor[400],
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'No available',
+              style: TextStyle(
+                color: AppColors.greyscaleColor[600],
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Try a different search term',
+              style: TextStyle(
+                color: AppColors.greyscaleColor[400],
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        childAspectRatio: aspectRatio,
-        crossAxisSpacing: spacing,
-        mainAxisSpacing: spacing,
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: filteredItems.map((item) {
+          return _buildDigitalItemCard(context, item, isDark, themeColor);
+        }).toList(),
       ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return _buildDigitalItemCard(context, item, isDark, themeColor);
-      },
     );
   }
   
@@ -958,11 +1213,51 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     final imageUrl = item['imageUrl'] ?? item['image'];
     final isCompact = POSLayoutUtils.useCompactProductCard(context);
     final imageHeight = isCompact ? 80.0 : 120.0;
-    
-    return GestureDetector(
-      onTap: () {
-        // TODO: Show digital item purchase dialog
-        debugPrint('Digital item tapped: $name');
+    final cardWidth = isCompact ? 140.0 : 180.0;
+    final cardHeight = isCompact ? 180.0 : 220.0;
+
+    return SizedBox(
+      width: cardWidth,
+      height: cardHeight,
+      child: GestureDetector(
+      onTap: () async {
+        if (isGiftCard) {
+          // Show gift card modal
+          final giftCard = GiftCard.fromJson(item);
+          final result = await showModalBottomSheet<Map<String, dynamic>>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => GiftCardModal(
+              giftCard: giftCard,
+              walletBalance: null, // Wallet balance can be loaded within the modal if needed
+              // Use bearer auth token for API headers; setup token is sent via query string
+              token: _token,
+            ),
+          );
+
+          if (result != null) {
+            _addDigitalItemToCart(result);
+          }
+        } else {
+          // Show topup modal
+          final topupProduct = TopupProduct.fromJson(item);
+          final result = await showModalBottomSheet<Map<String, dynamic>>(
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => TopupModal(
+              topupProduct: topupProduct,
+              walletBalance: null, // Wallet balance can be loaded within the modal if needed
+              // Use bearer auth token for API headers; setup token is sent via query string
+              token: _token,
+            ),
+          );
+
+          if (result != null) {
+            _addDigitalItemToCart(result);
+          }
+        }
       },
       child: Container(
         decoration: BoxDecoration(
@@ -1016,8 +1311,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
               ),
             
             // Details
-            Expanded(
-              child: Padding(
+            Padding(
                 padding: EdgeInsets.all(isCompact ? 8 : 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1032,7 +1326,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const Spacer(),
+                    const SizedBox(height: 8),
                     Container(
                       padding: EdgeInsets.symmetric(
                         horizontal: isCompact ? 6 : 8,
@@ -1054,10 +1348,10 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                   ],
                 ),
               ),
-            ),
           ],
         ),
       ),
+    ),
     );
   }
 
@@ -1135,6 +1429,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     isLoadingCategoryProducts: _isLoadingCategoryProducts,
                     onCategoryCardTap: _onCategoryCardTap,
                     onBackToCategories: _onBackToCategories,
+                    // Digital Items Search
+                    digitalItemsSearchController: _digitalItemsSearchController,
+                    onDigitalItemsSearchChanged: (q) => _onDigitalItemsSearchChanged(q),
                     // Cart Column
                     orderNumber: _orderNumber,
                     selectedCustomer: _selectedCustomer,
@@ -1185,6 +1482,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     isLoadingCategoryProducts: _isLoadingCategoryProducts,
                     onCategoryCardTap: _onCategoryCardTap,
                     onBackToCategories: _onBackToCategories,
+                    // Digital Items Search
+                    digitalItemsSearchController: _digitalItemsSearchController,
+                    onDigitalItemsSearchChanged: (q) => _onDigitalItemsSearchChanged(q),
                     // Cart Section
                     cartItemCount: _cart.fold(0, (sum, item) => sum + (item['quantity'] as int? ?? 1)),
                     grandTotal: _grandTotal,
