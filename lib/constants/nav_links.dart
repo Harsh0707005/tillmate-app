@@ -13,7 +13,6 @@ import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/screens/auth/login.dart';
 import 'package:salepro/screens/pos/pos_screen.dart';
 import 'package:salepro/screens/settings/business_settings.dart';
-import 'package:salepro/screens/settings/invoice_pos_settings.dart';
 import 'package:salepro/screens/settings/mail_settings.dart';
 import 'package:salepro/screens/settings/role_permissions.dart';
 import 'package:salepro/screens/settings/theming.dart';
@@ -279,7 +278,10 @@ final Map<String, Widget?> customScreens = {
     url: 'setting/account_setting',
   ),
   "BusinessSettingsScreen": const BusinessSettingsScreen(),
-  "InvoicePosSettingsScreen": const InvoicePosSettingsScreen(),
+  "InvoicePosSettingsScreen": const WebviewScreen(
+    title: 'Invoice & POS Settings',
+    url: 'setting/invoice',
+  ),
   "MailSettingsScreen": const MailSettingsScreen(),
   "RolePermissionsScreen": const RolePermissionsScreen(),
   "ThemeSettingsScreen": ThemeSettingsScreen(),

@@ -79,4 +79,62 @@ class MailSettingsAPI {
       return null;
     }
   }
+
+  /// Save mail settings. Password can be empty when updating (keeps existing).
+  static Future<Map<String, dynamic>> saveMailSettings({
+    required String driver,
+    required String host,
+    required String port,
+    required String fromAddress,
+    required String fromName,
+    required String username,
+    required String encryption,
+    String? password,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString(AppKeys.loginKey);
+      if (token == null) {
+        return {'success': false, 'message': 'Not authenticated'};
+      }
+
+      String apiUrl = prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+      String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+      final body = {
+        'driver': driver,
+        'host': host,
+        'port': port,
+        'from_address': fromAddress,
+        'from_name': fromName,
+        'username': username,
+        'encryption': encryption,
+        if (password != null && password.isNotEmpty) 'password': password,
+      };
+
+      final response = await http.post(
+        Uri.parse('$apiUrl/mail-settings?token=$spToken'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(body),
+      );
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>? ?? {};
+
+      if (response.statusCode == 200 && data['success'] == true) {
+        return {'success': true, 'message': data['message']?.toString() ?? 'Saved'};
+      }
+
+      final msg = data['message']?.toString() ??
+          data['errors']?.toString() ??
+          'Failed to save (${response.statusCode})';
+      return {'success': false, 'message': msg};
+    } catch (e) {
+      print('[MailSettingsAPI] Save error: $e');
+      return {'success': false, 'message': 'Error: $e'};
+    }
+  }
 }

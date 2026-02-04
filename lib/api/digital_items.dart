@@ -281,18 +281,21 @@ class DigitalItemsAPI {
     }
   }
 
-  /// Fetch topup products
+  /// Fetch topup products (paginated, search hits API)
   Future<List<TopupProduct>> getTopupProducts({
     String? token,
     String? search,
     String? countryCode,
+    int page = 1,
+    int limit = 20,
   }) async {
     try {
-      // Use the dedicated topups API endpoint
       final uri = await _buildUri('digital-items/topups', queryParams: {
         if (search != null && search.isNotEmpty) 'search': search,
         if (countryCode != null && countryCode.isNotEmpty)
           'countryCode': countryCode,
+        'page': page.toString(),
+        'limit': limit.toString(),
       });
 
       print('[DigitalItemsAPI] getTopupProducts - URL: $uri');
@@ -314,8 +317,12 @@ class DigitalItemsAPI {
         if (data is Map && data['topupProducts'] != null) {
           topupsJson = data['topupProducts'] as List;
           print('[DigitalItemsAPI] getTopupProducts - Found topupProducts key, count: ${topupsJson.length}');
+        } else if (data is Map && data['products'] != null) {
+          topupsJson = data['products'] as List;
+          print('[DigitalItemsAPI] getTopupProducts - Found products key, count: ${topupsJson.length}');
         } else if (data is Map && data['data'] != null) {
-          topupsJson = data['data'] as List;
+          final d = data['data'];
+          topupsJson = d is List ? d : [];
           print('[DigitalItemsAPI] getTopupProducts - Found data key, count: ${topupsJson.length}');
         } else if (data is List) {
           topupsJson = data;

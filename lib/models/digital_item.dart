@@ -184,8 +184,8 @@ class TopupProduct implements Mappable {
       productName: json['productName'] ?? json['product_name'],
       countryCode: json['countryCode'] ?? json['country_code'],
       countryName: json['countryName'] ?? json['country_name'],
-      minPrice: _parseDouble(json['minPrice'] ?? json['min_price']),
-      maxPrice: _parseDouble(json['maxPrice'] ?? json['max_price']),
+      minPrice: _parseDouble(json['minPrice'] ?? json['min_price'] ?? json['minAmount'] ?? json['min_amount']),
+      maxPrice: _parseDouble(json['maxPrice'] ?? json['max_price'] ?? json['maxAmount'] ?? json['max_amount']),
       currencyCode: json['currencyCode'] ?? json['currency_code'],
       operatorName: json['operatorName'] ?? json['operator_name'],
     );

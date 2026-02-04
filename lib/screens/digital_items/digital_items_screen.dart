@@ -3,6 +3,8 @@
   File Name: digital_items_screen
 */
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:salepro/api/digital_items.dart';
 import 'package:salepro/constants/colors.dart';
@@ -35,6 +37,10 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
   WalletBalance? _walletBalance;
 
   // State
+  static const bool _showGiftCardTab = false; // Set true to show Gift Cards tab
+  static const int _searchDebounceMs = 1500;
+  static const int _topupPageSize = 20;
+  Timer? _searchDebounce;
   bool _isLoading = true;
   bool _isLoadingMore = false;
   String? _selectedCountryCode;
@@ -45,7 +51,11 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+      length: _showGiftCardTab ? 2 : 1,
+      vsync: this,
+      initialIndex: _showGiftCardTab ? 0 : 0,
+    );
     _tabController.addListener(_onTabChanged);
     _loadToken();
   }
@@ -91,7 +101,8 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
     print('[DigitalItemsScreen] _loadData - Tab: ${_tabController.index}, Page: $_currentPage');
     setState(() => _isLoading = true);
 
-    if (_tabController.index == 0) {
+    final isGiftCardsTab = _showGiftCardTab && _tabController.index == 0;
+    if (isGiftCardsTab) {
       // Gift Cards tab
       print('[DigitalItemsScreen] Loading gift cards...');
       final giftCards = await _api.getGiftCards(
@@ -107,12 +118,14 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
         _isLoading = false;
       });
     } else {
-      // Topups tab
-      print('[DigitalItemsScreen] Loading topups...');
+      // Topups tab - paginated (20 per page), search hits API
+      print('[DigitalItemsScreen] Loading topups (page 1, limit $_topupPageSize)...');
       final topups = await _api.getTopupProducts(
         token: _token,
-        search: _searchController.text,
-        countryCode: _selectedCountryCode ?? 'JM', // Default to Jamaica
+        search: _searchController.text.trim().isNotEmpty ? _searchController.text.trim() : null,
+        countryCode: _selectedCountryCode,
+        page: 1,
+        limit: _topupPageSize,
       );
       print('[DigitalItemsScreen] Topups loaded: ${topups.length}');
       setState(() {
@@ -142,12 +155,11 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
     });
   }
 
-  void _onSearch(String value) {
-    setState(() {
-      _currentPage = 1;
-      _hasNextPage = true;
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: _searchDebounceMs), () {
+      if (mounted) _loadData();
     });
-    _loadData();
   }
 
   void _onCountryChanged(String? countryCode) {
@@ -161,6 +173,7 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _tabController.dispose();
     _searchController.dispose();
     super.dispose();
@@ -243,10 +256,14 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
-                  tabs: const [
-                    Tab(text: 'Gift Cards'),
-                    Tab(text: 'Topups'),
-                  ],
+                  tabs: _showGiftCardTab
+                      ? const [
+                          Tab(text: 'Gift Cards'),
+                          Tab(text: 'Topups'),
+                        ]
+                      : const [
+                          Tab(text: 'Topups'),
+                        ],
                 ),
               ),
               const SizedBox(height: 8),
@@ -262,10 +279,10 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
             padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
             child: Column(
               children: [
-                // Search Input
+                // Search Input (debounced 1.5s, hits API)
                 TextField(
                   controller: _searchController,
-                  onSubmitted: _onSearch,
+                  onChanged: _onSearchChanged,
                   decoration: InputDecoration(
                     hintText: 'Search...',
                     prefixIcon: Icon(
@@ -384,26 +401,37 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                 ? const Center(child: CircularProgressIndicator())
                 : TabBarView(
                     controller: _tabController,
-                    children: [
-                      // Gift Cards Tab
-                      GiftCardGrid(
-                        giftCards: _giftCards,
-                        isLoadingMore: _isLoadingMore,
-                        hasNextPage: _hasNextPage,
-                        onLoadMore: _loadMoreGiftCards,
-                        onRefresh: _loadData,
-                        walletBalance: _walletBalance,
-                        token: _token,
-                      ),
-                      // Topups Tab
-                      TopupGrid(
-                        topupProducts: _topupProducts,
-                        onRefresh: _loadData,
-                        walletBalance: _walletBalance,
-                        token: _token,
-                        countries: _countries,
-                      ),
-                    ],
+                    children: _showGiftCardTab
+                        ? [
+                            // Gift Cards Tab
+                            GiftCardGrid(
+                              giftCards: _giftCards,
+                              isLoadingMore: _isLoadingMore,
+                              hasNextPage: _hasNextPage,
+                              onLoadMore: _loadMoreGiftCards,
+                              onRefresh: _loadData,
+                              walletBalance: _walletBalance,
+                              token: _token,
+                            ),
+                            // Topups Tab
+                            TopupGrid(
+                              topupProducts: _topupProducts,
+                              onRefresh: _loadData,
+                              walletBalance: _walletBalance,
+                              token: _token,
+                              countries: _countries,
+                            ),
+                          ]
+                        : [
+                            // Topups Tab only (Gift Cards hidden)
+                            TopupGrid(
+                              topupProducts: _topupProducts,
+                              onRefresh: _loadData,
+                              walletBalance: _walletBalance,
+                              token: _token,
+                              countries: _countries,
+                            ),
+                          ],
                   ),
           ),
         ],

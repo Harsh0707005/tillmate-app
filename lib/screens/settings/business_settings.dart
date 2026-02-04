@@ -231,7 +231,7 @@ class _StoreInformationsTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'List of store locations and contacts. Add or edit locations on the web.',
+                  'List of store locations and contacts.',
                   style: TextStyle(
                     color: _kTextMuted,
                     fontSize: 14,
@@ -252,7 +252,7 @@ class _StoreInformationsTab extends StatelessWidget {
                 border: Border.all(color: _kBorderLight),
               ),
               child: Text(
-                'No store locations yet. Add locations in Business Settings on the web.',
+                'No store locations yet.',
                 style: TextStyle(color: _kTextSecondary, fontSize: 14),
               ),
             )
@@ -470,19 +470,6 @@ class _FinancialSettingsTab extends StatelessWidget {
             children: taxes.map((t) => _TaxCard(tax: t)).toList(),
           ),
           const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(_kRadiusCard),
-              border: Border.all(color: _kBorderLight),
-            ),
-            child: Text(
-              'To add or edit currencies and taxes, use Business Settings on the web.',
-              style: TextStyle(color: _kTextSecondary, fontSize: 14),
-            ),
-          ),
         ],
       ),
     );

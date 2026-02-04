@@ -120,7 +120,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'View roles and their permissions. Add, edit or set permissions on the web.',
+                            'View roles and their permissions.',
                             style: TextStyle(
                               color: _kTextMuted,
                               fontSize: 14,
@@ -139,7 +139,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                                 border: Border.all(color: _kBorderLight),
                               ),
                               child: Text(
-                                'No roles found. Create roles and set permissions on the web.',
+                                'No roles found.',
                                 style: TextStyle(color: _kTextSecondary, fontSize: 14),
                               ),
                             )
@@ -148,20 +148,6 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                                   padding: const EdgeInsets.only(bottom: 12),
                                   child: _RoleCard(role: r),
                                 )),
-                          const SizedBox(height: 16),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(_kRadiusCard),
-                              border: Border.all(color: _kBorderLight),
-                            ),
-                            child: Text(
-                              'To add roles, edit names or set permissions, use Role Permissions on the web.',
-                              style: TextStyle(color: _kTextSecondary, fontSize: 14),
-                            ),
-                          ),
                         ],
                       ),
                     ),

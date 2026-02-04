@@ -801,14 +801,6 @@ class SubscriptionsTab extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          Center(
-            child: Text(
-              "Subscription management is available on the web. Upgrade or manage your plan at your store settings.",
-              textAlign: TextAlign.center,
-              style: TextStyle(color: _kTextSecondary, fontSize: 14, height: 1.5),
-            ),
-          ),
         ],
       ),
     );
@@ -937,7 +929,7 @@ class IntegrationsTab extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                "Powertranz is a payment gateway that enables QR and card payments at the point of sale. Configure your Merchant ID, password, and hosted page settings in Account Settings on the web to enable QR payment in the app.",
+                "Powertranz is a payment gateway that enables QR and card payments at the point of sale. Configure your Merchant ID, password, and hosted page settings in Account Settings to enable QR payment in the app.",
                 style: TextStyle(color: _kTextSecondary, fontSize: 14, height: 1.5),
               ),
               const SizedBox(height: 24),

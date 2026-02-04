@@ -100,7 +100,7 @@ class _InvoicePosSettingsScreenState extends State<InvoicePosSettingsScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Configure invoice templates and POS defaults. Add or edit on the web.',
+                        'Configure invoice templates and POS defaults.',
                         style: TextStyle(
                           color: _kTextMuted,
                           fontSize: 16,
@@ -116,8 +116,7 @@ class _InvoicePosSettingsScreenState extends State<InvoicePosSettingsScreen> {
                       const SizedBox(height: 12),
                       _data == null || _data!.invoiceSettings.isEmpty
                           ? _EmptyCard(
-                              message:
-                                  'No invoice templates yet. Create and manage templates in Invoice & POS Settings on the web.',
+                              message: 'No invoice templates yet.',
                             )
                           : Wrap(
                               spacing: 12,
@@ -134,20 +133,6 @@ class _InvoicePosSettingsScreenState extends State<InvoicePosSettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       _data != null ? _PosSettingCard(pos: _data!.posSetting) : const SizedBox(),
-                      const SizedBox(height: 16),
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(_kRadiusCard),
-                          border: Border.all(color: _kBorderLight),
-                        ),
-                        child: Text(
-                          'To change default customer, warehouse, biller, payment options or invoice size, use Invoice & POS Settings on the web.',
-                          style: TextStyle(color: _kTextSecondary, fontSize: 14),
-                        ),
-                      ),
                     ],
                   ),
                 ),
