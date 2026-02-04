@@ -18,6 +18,7 @@ dependencies:
   heroicons: ^0.11.0
   font_awesome_flutter: ^10.8.0
   file_picker: ^8.3.7
+  image_picker: ^1.0.7
   quill_html_editor_v2: ^2.2.10
   intl: ^0.20.2
   http: ^1.2.2

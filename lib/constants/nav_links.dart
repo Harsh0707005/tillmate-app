@@ -12,6 +12,7 @@ import 'package:salepro/constants/keys.dart';
 import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/screens/auth/login.dart';
 import 'package:salepro/screens/pos/pos_screen.dart';
+import 'package:salepro/screens/settings/account_settings.dart';
 import 'package:salepro/screens/settings/theming.dart';
 import 'package:salepro/screens/wallet_transactions_screen.dart';
 import 'package:salepro/screens/summary_report_screen.dart';
@@ -195,6 +196,7 @@ final icons = {
 
 // Action map for special screens
 final Map<String, Widget?> customScreens = {
+  "AccountSettingsScreen": const AccountSettingsScreen(),
   "ThemeSettingsScreen": ThemeSettingsScreen(),
   "WalletTransactionsScreen": const WalletTransactionsScreen(),
   "SummaryReportScreen": const SummaryReportScreen(),
