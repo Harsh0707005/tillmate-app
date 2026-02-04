@@ -12,7 +12,6 @@ import 'package:salepro/constants/keys.dart';
 import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/screens/auth/login.dart';
 import 'package:salepro/screens/pos/pos_screen.dart';
-import 'package:salepro/screens/settings/account_settings.dart';
 import 'package:salepro/screens/settings/business_settings.dart';
 import 'package:salepro/screens/settings/invoice_pos_settings.dart';
 import 'package:salepro/screens/settings/mail_settings.dart';
@@ -20,6 +19,7 @@ import 'package:salepro/screens/settings/role_permissions.dart';
 import 'package:salepro/screens/settings/theming.dart';
 import 'package:salepro/screens/help_center/help_center_screen.dart';
 import 'package:salepro/screens/hrm/departments_screen.dart';
+import 'package:salepro/screens/wallet_webview_screen.dart';
 import 'package:salepro/screens/wallet_transactions_screen.dart';
 import 'package:salepro/screens/summary_report_screen.dart';
 import 'package:salepro/screens/sales_report_screen.dart';
@@ -27,6 +27,7 @@ import 'package:salepro/screens/purchase_report_screen.dart';
 import 'package:salepro/screens/payment_report_screen.dart';
 import 'package:salepro/screens/product_report_screen.dart';
 import 'package:salepro/utils/control_loading.dart';
+import 'package:salepro/widgets/webview_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final icons = {
@@ -273,18 +274,42 @@ final icons = {
 
 // Action map for special screens
 final Map<String, Widget?> customScreens = {
-  "AccountSettingsScreen": const AccountSettingsScreen(),
+  "AccountSettingsScreen": const WebviewScreen(
+    title: 'Account Settings',
+    url: 'setting/account_setting',
+  ),
   "BusinessSettingsScreen": const BusinessSettingsScreen(),
   "InvoicePosSettingsScreen": const InvoicePosSettingsScreen(),
   "MailSettingsScreen": const MailSettingsScreen(),
   "RolePermissionsScreen": const RolePermissionsScreen(),
   "ThemeSettingsScreen": ThemeSettingsScreen(),
+  "WalletOverviewScreen": const WalletWebviewScreen(),
   "WalletTransactionsScreen": const WalletTransactionsScreen(),
   "SummaryReportScreen": const SummaryReportScreen(),
   "SalesReportScreen": const SalesReportScreen(),
   "PurchaseReportScreen": const PurchaseReportScreen(),
   "PaymentReportScreen": const PaymentReportScreen(),
   "ProductReportScreen": const ProductReportScreen(),
+  "CustomerReportScreen": const WebviewScreen(
+    title: 'Customer Report',
+    url: 'report/customer_report',
+  ),
+  "SupplierReportScreen": const WebviewScreen(
+    title: 'Supplier Report',
+    url: 'report/supplier',
+  ),
+  "LocationStockReportScreen": const WebviewScreen(
+    title: 'Location & Stock',
+    url: 'report/warehouse_stock',
+  ),
+  "StaffPerformanceReportScreen": const WebviewScreen(
+    title: 'Staff Performance',
+    url: 'report/user_report',
+  ),
+  "DailyObjectivesReportScreen": const WebviewScreen(
+    title: 'Daily Objectives',
+    url: 'report/daily-sale-objective',
+  ),
   "POSScreen": const POSScreen(),
   "HelpCenterScreen": const HelpCenterScreen(),
   "DepartmentsScreen": const DepartmentsScreen(),

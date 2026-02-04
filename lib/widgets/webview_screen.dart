@@ -62,7 +62,7 @@ class _WebviewScreenState extends State<WebviewScreen> {
       )
       ..loadRequest(
           Uri.parse(
-            '$serverUrl/webview/auth?redirect=${widget.url}',
+            '$serverUrl/webview/auth?redirect=${Uri.encodeComponent(widget.url)}',
           ),
           headers: {
             'Authorization': 'Bearer $token',

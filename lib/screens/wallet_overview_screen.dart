@@ -1,7 +1,7 @@
 /*
   Wallet Overview Screen
   Matches web UI: summary cards, funding summary with progress bar,
-  status cards, recent transactions, Add Balance & Fund My Business buttons
+  status cards, recent transactions, Add Balance button
 */
 
 import 'package:flutter/material.dart';
@@ -9,8 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/providers/common_data_provider.dart';
 import 'package:salepro/screens/wallet_transactions_screen.dart';
-import 'package:salepro/widgets/wallet/add_balance_bottom_sheet.dart';
-import 'package:salepro/widgets/wallet/fund_my_business_bottom_sheet.dart';
+import 'package:salepro/widgets/webview_screen.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,26 +82,39 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
     }
   }
 
-  Future<void> _openAddBalance() async {
+  void _openAddBalance() {
     if (!context.mounted) return;
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => const AddBalanceBottomSheet(),
-    );
-    // Refresh data after modal closes
-    _fetchData();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const WebviewScreen(
+          title: 'Add Balance',
+          url: 'wallet',
+        ),
+      ),
+    ).then((_) => _fetchData());
   }
 
-  Future<void> _openFundMyBusiness() async {
+  void _openFundMyBusiness() {
     if (!context.mounted) return;
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => const FundMyBusinessBottomSheet(),
-    );
+    final tenantId = _data?['tenant_id']?.toString() ?? '';
+    if (tenantId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to open Fund My Business. Please try again.'),
+        ),
+      );
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WebviewScreen(
+          title: 'Fund My Business',
+          url: 'wallet/fund/$tenantId',
+        ),
+      ),
+    ).then((_) => _fetchData());
   }
 
   void _openWalletTransactions() {
