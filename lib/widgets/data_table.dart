@@ -42,6 +42,8 @@ import '../widgets/app_table_scroller.dart';
 import '../widgets/checkbox.dart';
 import 'dynamic_form_screen.dart';
 import '../widgets/drawer.dart';
+import '../widgets/pos_menu_button.dart';
+import '../widgets/profile_menu_button.dart';
 import '../screens/hrm/add_employee_screen.dart';
 import '../screens/hrm/add_payroll_screen.dart';
 import '../screens/hrm/add_customer_screen.dart';
@@ -2059,32 +2061,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeInOut,
                 ),
-          IconButton(
-            icon: Icon(isListView ? Icons.table_chart : Icons.list),
-            onPressed: () {
-              setState(() {
-                isListView = !isListView;
-              });
-            },
-            tooltip: isListView ? "Switch to Table View" : "Switch to List View",
-          ).animate().slideX(
-                begin: 1.0,
-                end: 0.0,
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeInOut,
-              ),
-          IconButton(
-            icon: const Icon(FontAwesomeIcons.eye),
-            onPressed: () {
-              _showModal(context);
-            },
-            tooltip: "Enable or Disable Table Column",
-          ).animate().slideX(
-                begin: 1.0,
-                end: 0.0,
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeInOut,
-              ),
           if (jsonData?['import_url'] != null)
             IconButton(
               icon: const Icon(FontAwesomeIcons.fileImport),
@@ -2105,6 +2081,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeInOut,
                 ),
+          const PosMenuButton(),
+          const ProfileMenuButton(),
         ],
       ),
       drawer: const AppDrawer(),

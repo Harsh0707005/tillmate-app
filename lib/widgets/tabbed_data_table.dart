@@ -24,6 +24,8 @@ import '../utils/is_dark.dart';
 import '../widgets/app_loader.dart';
 import 'dynamic_form_screen.dart';
 import '../widgets/drawer.dart';
+import '../widgets/pos_menu_button.dart';
+import '../widgets/profile_menu_button.dart';
 import '../widgets/sortable_table.dart';
 
 class TabbedDataTableScreen extends StatefulWidget {
@@ -546,20 +548,6 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeInOut,
                 ),
-          IconButton(
-            icon: Icon(isListView ? Icons.table_chart : Icons.list),
-            onPressed: () {
-              setState(() {
-                isListView = !isListView;
-              });
-            },
-            tooltip: isListView ? "Switch to Table View" : "Switch to List View",
-          ).animate().slideX(
-                begin: 1.0,
-                end: 0.0,
-                duration: const Duration(milliseconds: 500),
-                curve: Curves.easeInOut,
-              ),
           if (jsonData?['tabs'][_activeIndex]['import_url'] != null)
             IconButton(
               icon: const Icon(FontAwesomeIcons.fileImport),
@@ -580,6 +568,7 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeInOut,
                 ),
+          const ProfileMenuButton(),
         ],
       ),
       drawer: const AppDrawer(),

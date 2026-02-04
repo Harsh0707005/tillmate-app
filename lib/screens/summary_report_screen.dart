@@ -9,6 +9,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salepro/constants/keys.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 class SummaryReportScreen extends StatefulWidget {
   const SummaryReportScreen({super.key});
@@ -80,6 +82,7 @@ class _SummaryReportScreenState extends State<SummaryReportScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Summary Report'),
+        actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

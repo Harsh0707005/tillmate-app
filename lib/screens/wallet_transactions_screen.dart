@@ -12,6 +12,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salepro/constants/keys.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 class WalletTransactionsScreen extends StatefulWidget {
   const WalletTransactionsScreen({super.key});
@@ -141,6 +143,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Wallet Transactions'),
+        actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())

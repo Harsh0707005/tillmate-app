@@ -6,6 +6,8 @@
 import 'package:flutter/material.dart';
 import 'package:salepro/api/role_permissions.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
 const Color _kBorderLight = Color(0xFFE5E7EB);
@@ -55,6 +57,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
       appBar: AppBar(
         title: const Text('Role Permissions'),
         elevation: 0,
+        actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       drawer: const AppDrawer(),
       body: _loading

@@ -15,6 +15,8 @@ import 'package:salepro/screens/digital_items/widgets/gift_card_grid.dart';
 import 'package:salepro/screens/digital_items/widgets/topup_grid.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DigitalItemsScreen extends StatefulWidget {
@@ -187,6 +189,7 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
       appBar: AppBar(
         title: const Text('Digital Items'),
         elevation: 0,
+        actions: const [PosMenuButton(), ProfileMenuButton()],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(100),
           child: Column(

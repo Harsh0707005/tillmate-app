@@ -10,6 +10,8 @@ import 'package:salepro/screens/help_center/help_center_create_ticket_screen.dar
 import 'package:salepro/screens/help_center/help_center_search_screen.dart';
 import 'package:salepro/screens/help_center/help_center_tickets_screen.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2563EB);
 const Color _kBorderLight = Color(0xFFE5E7EB);
@@ -58,6 +60,8 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
               ),
             ),
           ),
+          const PosMenuButton(),
+          const ProfileMenuButton(),
         ],
       ),
       drawer: const AppDrawer(),

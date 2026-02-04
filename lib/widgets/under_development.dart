@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/utils/get_app_logo.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 class UnderDevelopmentScreen extends StatelessWidget {
   const UnderDevelopmentScreen({super.key});
@@ -10,7 +12,9 @@ class UnderDevelopmentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: const [PosMenuButton(), ProfileMenuButton()],
+      ),
       drawer: const AppDrawer(),
       body: Container(
         width: double.infinity,

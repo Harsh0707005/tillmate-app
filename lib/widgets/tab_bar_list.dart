@@ -341,17 +341,6 @@ class _TabBarListScreenState extends State<TabBarListScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    IconButton(
-                      icon: const Icon(
-                        FontAwesomeIcons.eye,
-                      ),
-                      onPressed: () {
-                        _showModal(
-                          context,
-                        );
-                      },
-                      tooltip: "Enable or Disable Table Column",
-                    ),
                     if (widget.importPage != null)
                       IconButton(
                         icon: const Icon(

@@ -13,6 +13,8 @@ import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/providers/account_settings_provider.dart';
 import 'package:salepro/providers/common_data_provider.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 // Design tokens to match web account settings (Geist, #2D71F8, etc.)
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
@@ -85,6 +87,7 @@ class _AccountSettingsScaffoldState extends State<_AccountSettingsScaffold>
       appBar: AppBar(
         title: const Text("Account Settings"),
         elevation: 0,
+        actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       drawer: const AppDrawer(),
       body: Column(

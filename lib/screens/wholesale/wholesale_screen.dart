@@ -10,6 +10,8 @@ import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/pos_layout_utils.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:salepro/api/client.dart';
@@ -155,6 +157,7 @@ class _WholesaleScreenState extends State<WholesaleScreen>
       appBar: AppBar(
         title: const Text('Wholesale'),
         elevation: 0,
+        actions: const [PosMenuButton(), ProfileMenuButton()],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(100),
           child: Column(

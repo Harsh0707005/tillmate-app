@@ -5,6 +5,8 @@ import 'package:salepro/api/client.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/providers/common_data_provider.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -74,6 +76,7 @@ class _WebviewScreenState extends State<WebviewScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        actions: const [PosMenuButton(), ProfileMenuButton()],
         title: Row(
           mainAxisSize: MainAxisSize.max,
           children: [

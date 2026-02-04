@@ -16,6 +16,8 @@ import 'package:salepro/providers/theme_provider.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/show_success_snack_bar.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 class ThemeSettingsScreen extends StatelessWidget {
   const ThemeSettingsScreen({super.key});
@@ -25,6 +27,7 @@ class ThemeSettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Theme Settings"),
+        actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       drawer: const AppDrawer(),
       body: Container(

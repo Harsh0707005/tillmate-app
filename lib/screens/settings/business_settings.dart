@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:salepro/api/business_settings.dart';
 import 'package:salepro/models/warehouse.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 // Design tokens to match web
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
@@ -76,6 +78,7 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen>
       appBar: AppBar(
         title: const Text('Business Settings'),
         elevation: 0,
+        actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       drawer: const AppDrawer(),
       body: Column(

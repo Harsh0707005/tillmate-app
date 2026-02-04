@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:salepro/api/departments.dart';
 import 'package:salepro/utils/show_success_snack_bar.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 const Color _kTextPrimary = Color(0xFF030712);
 const Color _kTextMuted = Color(0xFF6A7282);
@@ -71,6 +73,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
       appBar: AppBar(
         title: const Text('Departments'),
         elevation: 0,
+        actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       drawer: const AppDrawer(),
       body: RefreshIndicator(

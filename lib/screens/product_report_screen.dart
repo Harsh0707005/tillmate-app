@@ -9,6 +9,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salepro/constants/keys.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 import 'package:intl/intl.dart';
 
 class ProductReportScreen extends StatefulWidget {
@@ -183,6 +185,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Report'),
+        actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       body: Column(
         children: [

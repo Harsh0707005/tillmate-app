@@ -9,6 +9,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:salepro/constants/keys.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 
 class PurchaseReportScreen extends StatefulWidget {
   const PurchaseReportScreen({super.key});
@@ -176,6 +178,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
     return Scaffold(
       appBar: AppBar(
         title: const Text('Purchase Reports'),
+        actions: const [PosMenuButton(), ProfileMenuButton()],
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: getThemeColor(context),

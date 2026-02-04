@@ -32,6 +32,8 @@ import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
 import 'package:salepro/utils/pos_layout_utils.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class POSScreen extends StatefulWidget {
@@ -1388,6 +1390,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                   ),
                   onPressed: _showPOSMenuDrawer,
                 ),
+                const PosMenuButton(),
+                const ProfileMenuButton(),
               ],
             )
           : null,

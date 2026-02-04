@@ -25,6 +25,8 @@ import 'package:salepro/widgets/app_table_scroller.dart';
 import 'package:salepro/widgets/checkbox.dart';
 import 'package:salepro/widgets/dynamic_form_screen.dart';
 import 'package:salepro/widgets/drawer.dart';
+import 'package:salepro/widgets/pos_menu_button.dart';
+import 'package:salepro/widgets/profile_menu_button.dart';
 import 'package:salepro/widgets/sortable_table.dart';
 import 'package:salepro/widgets/text_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -301,15 +303,6 @@ class _ListScreenState extends State<ListScreen> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  IconButton(
-                    icon: const Icon(
-                      FontAwesomeIcons.eye,
-                    ),
-                    onPressed: () {
-                      _showModal(context);
-                    },
-                    tooltip: "Enable or Disable Table Column",
-                  ),
                   if (widget.importPage != null)
                     IconButton(
                       icon: const Icon(
@@ -327,6 +320,8 @@ class _ListScreenState extends State<ListScreen> {
                   const SizedBox(
                     width: AppSpacing.kDefaultPadding,
                   ),
+                  const PosMenuButton(),
+                  const ProfileMenuButton(),
                 ],
               ),
             ),
