@@ -19,6 +19,7 @@ import 'package:salepro/screens/settings/mail_settings.dart';
 import 'package:salepro/screens/settings/role_permissions.dart';
 import 'package:salepro/screens/settings/theming.dart';
 import 'package:salepro/screens/help_center/help_center_screen.dart';
+import 'package:salepro/screens/hrm/departments_screen.dart';
 import 'package:salepro/screens/wallet_transactions_screen.dart';
 import 'package:salepro/screens/summary_report_screen.dart';
 import 'package:salepro/screens/sales_report_screen.dart';
@@ -215,6 +216,7 @@ final Map<String, Widget?> customScreens = {
   "ProductReportScreen": const ProductReportScreen(),
   "POSScreen": const POSScreen(),
   "HelpCenterScreen": const HelpCenterScreen(),
+  "DepartmentsScreen": const DepartmentsScreen(),
 };
 
 // Action map for methods
