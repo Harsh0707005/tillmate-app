@@ -80,9 +80,10 @@ class _LoginScreenState extends State<LoginScreen> {
       await context.read<CommonDataProvider>().getData();
 
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (ctx) => const CustomViewScreen(
-            apiUrl: '/dashboard',
+MaterialPageRoute(
+            settings: const RouteSettings(name: '/dashboard'),
+            builder: (ctx) => const CustomViewScreen(
+              apiUrl: '/dashboard',
             title: 'Dashboard',
           ),
         ),

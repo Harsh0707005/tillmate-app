@@ -179,6 +179,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         Navigator.of(context).push(
           MaterialPageRoute(
+            settings: const RouteSettings(name: '/dashboard'),
             builder: (ctx) => const CustomViewScreen(
               apiUrl: '/dashboard',
               title: 'Dashboard',

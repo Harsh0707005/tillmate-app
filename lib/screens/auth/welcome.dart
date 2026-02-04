@@ -48,11 +48,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           String? apiUrl = prefs.getString(AppKeys.saleproInstallURL);
           String? spToken = prefs.getString(AppKeys.saleproSetupToken);
 
-          if (apiUrl != null && spToken != null) {
+              if (apiUrl != null && spToken != null) {
             if (Provider.of<CommonDataProvider>(context, listen: false).user !=
                 null) {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
+                  settings: const RouteSettings(name: '/dashboard'),
                   builder: (ctx) => CustomViewScreen(
                     apiUrl: '/dashboard',
                     title: 'Dashboard',

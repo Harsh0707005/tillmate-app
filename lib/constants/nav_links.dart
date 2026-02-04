@@ -198,6 +198,77 @@ final icons = {
     'icon': FontAwesomeIcons.cartShopping,
     'icon_type': NavLink.fontAwesomeIcon,
   },
+  "gift": {
+    'icon': HeroIcons.gift,
+    'icon_type': NavLink.heroIcon,
+  },
+  "money": {
+    'icon': HeroIcons.currencyDollar,
+    'icon_type': NavLink.heroIcon,
+  },
+  // Dripicons equivalents (web uses dripicons-store, dripicons-cart)
+  "dripicons-store": {
+    'icon': FontAwesomeIcons.store,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  "dripicons-cart": {
+    'icon': FontAwesomeIcons.cartShopping,
+    'icon_type': NavLink.fontAwesomeIcon,
+  },
+  // Custom SVG icons - place your .svg files in assets/icons/
+  // Use these keys in the backend drawer config (HomeController) for icon: 'dashboard_svg', etc.
+  "dashboard_svg": {
+    'icon': 'assets/icons/dashboard.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "staff_svg": {
+    'icon': 'assets/icons/staff.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "contacts_svg": {
+    'icon': 'assets/icons/contacts.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "products_svg": {
+    'icon': 'assets/icons/products.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "inventory_svg": {
+    'icon': 'assets/icons/inventory.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "sales_svg": {
+    'icon': 'assets/icons/sales.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "digital_wallet_svg": {
+    'icon': 'assets/icons/digital_wallet.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "purchases_svg": {
+    'icon': 'assets/icons/purchases.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "transactions_svg": {
+    'icon': 'assets/icons/transactions.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "finance_svg": {
+    'icon': 'assets/icons/finance.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "reports_svg": {
+    'icon': 'assets/icons/reports.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "settings_svg": {
+    'icon': 'assets/icons/settings.svg',
+    'icon_type': NavLink.svgIcon,
+  },
+  "help_svg": {
+    'icon': 'assets/icons/help.svg',
+    'icon_type': NavLink.svgIcon,
+  },
 };
 
 // Action map for special screens

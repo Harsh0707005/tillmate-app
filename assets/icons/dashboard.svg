@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M3.95833 5.29167H1.95833C1.22167 5.29167 0.625 4.695 0.625 3.95833V1.95833C0.625 1.22167 1.22167 0.625 1.95833 0.625H3.95833C4.695 0.625 5.29167 1.22167 5.29167 1.95833V3.95833C5.29167 4.695 4.695 5.29167 3.95833 5.29167Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M11.2917 5.29167H9.29167C8.555 5.29167 7.95833 4.695 7.95833 3.95833V1.95833C7.95833 1.22167 8.555 0.625 9.29167 0.625H11.2917C12.0283 0.625 12.625 1.22167 12.625 1.95833V3.95833C12.625 4.695 12.0283 5.29167 11.2917 5.29167Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M3.95833 12.6237H1.95833C1.22167 12.6237 0.625 12.027 0.625 11.2904V9.29036C0.625 8.5537 1.22167 7.95703 1.95833 7.95703H3.95833C4.695 7.95703 5.29167 8.5537 5.29167 9.29036V11.2904C5.29167 12.027 4.695 12.6237 3.95833 12.6237Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M11.9583 8.99349H8.625" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M8.625 11.5911H11.9583" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
