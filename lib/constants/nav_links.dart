@@ -15,6 +15,7 @@ import 'package:salepro/screens/pos/pos_screen.dart';
 import 'package:salepro/screens/settings/account_settings.dart';
 import 'package:salepro/screens/settings/business_settings.dart';
 import 'package:salepro/screens/settings/invoice_pos_settings.dart';
+import 'package:salepro/screens/settings/mail_settings.dart';
 import 'package:salepro/screens/settings/theming.dart';
 import 'package:salepro/screens/wallet_transactions_screen.dart';
 import 'package:salepro/screens/summary_report_screen.dart';
@@ -201,6 +202,7 @@ final Map<String, Widget?> customScreens = {
   "AccountSettingsScreen": const AccountSettingsScreen(),
   "BusinessSettingsScreen": const BusinessSettingsScreen(),
   "InvoicePosSettingsScreen": const InvoicePosSettingsScreen(),
+  "MailSettingsScreen": const MailSettingsScreen(),
   "ThemeSettingsScreen": ThemeSettingsScreen(),
   "WalletTransactionsScreen": const WalletTransactionsScreen(),
   "SummaryReportScreen": const SummaryReportScreen(),
