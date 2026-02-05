@@ -27,11 +27,14 @@ class POSPaymentColumn extends StatefulWidget {
   final Function(Map<String, dynamic>?)? onCustomerSelected;
   final Function(String)? onPaymentMethodChanged;
   final Function(String)? onReferenceChanged;
+  /// When parent clears for new order, pass empty to reset the reference input.
+  final String? initialReference;
 
   const POSPaymentColumn({
     Key? key,
     required this.grandTotal,
     this.selectedCustomer,
+    this.initialReference,
     this.paymentOptions = const ['cash', 'card', 'credit_sale', 'wallet'],
     this.serverUrl,
     this.token,
@@ -66,6 +69,9 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
     _initPaymentMethod();
     if (widget.selectedCustomer != null) {
       _customerController.text = widget.selectedCustomer!['name'] ?? '';
+    }
+    if (widget.initialReference != null) {
+      _referenceController.text = widget.initialReference!;
     }
     _customerFocusNode.addListener(_onCustomerFocusChange);
   }
@@ -173,6 +179,9 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
     if (widget.selectedCustomer != oldWidget.selectedCustomer) {
       _customerController.text = widget.selectedCustomer?['name'] ?? '';
     }
+    if (widget.initialReference != oldWidget.initialReference) {
+      _referenceController.text = widget.initialReference ?? '';
+    }
   }
 
   void _onCustomerSearchChanged(BuildContext context, String query, bool isDark) {
@@ -240,6 +249,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   void _selectCustomer(Map<String, dynamic> customer) {
     setState(() => _customerController.text = customer['name'] ?? '');
     _hideDropdown();
+    _customerFocusNode.unfocus();
     widget.onCustomerSelected?.call(customer);
   }
 

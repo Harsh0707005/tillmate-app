@@ -5,7 +5,12 @@
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
 import 'package:flutter_barcode_scanner_plus/flutter_barcode_scanner_plus.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
@@ -22,6 +27,7 @@ import 'package:salepro/screens/pos/widgets/checkout_bottom_sheet.dart';
 import 'package:salepro/screens/pos/widgets/pos_bottom_bar.dart';
 import 'package:salepro/screens/pos/widgets/qr_payment_modal.dart';
 import 'package:salepro/screens/pos/widgets/pos_menu_drawer.dart';
+import 'package:salepro/screens/pos/widgets/sale_success_modal.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
 import 'package:salepro/screens/pos/widgets/product_search_delegate.dart';
@@ -804,9 +810,203 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   void _clearCart() {
     setState(() {
       _cart.clear();
+      _selectedCustomer = null;
+      _referenceNumber = '';
       _calculateTotals();
       _generateOrderNumber();
     });
+    debugPrint('POS: Cart cleared - fresh state ready');
+  }
+
+  void _showSaleSuccessModal({
+    String? saleId,
+    required String paymentMethod,
+    required double paidAmount,
+    required DateTime paymentTime,
+  }) {
+    // Capture cart data at the time of payment completion
+    final capturedCart = List<Map<String, dynamic>>.from(_cart);
+    final capturedDiscount = _discount;
+    final capturedTax = _tax;
+    final capturedGrandTotal = _grandTotal;
+    final capturedOrderNumber = _orderNumber;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => SaleSuccessModal(
+        orderNumber: capturedOrderNumber,
+        onPrintReceipt: () {
+          Navigator.pop(context); // Close success modal
+          _openPrintReceipt(
+            orderNumber: capturedOrderNumber,
+            paymentMethod: paymentMethod,
+            paidAmount: paidAmount,
+            paymentTime: paymentTime,
+            items: capturedCart,
+            discount: capturedDiscount,
+            tax: capturedTax,
+            grandTotal: capturedGrandTotal,
+          );
+        },
+        onNewOrder: () {
+          Navigator.pop(context); // Close success modal
+          _clearCart();
+        },
+      ),
+    );
+  }
+
+  Future<void> _openPrintReceipt({
+    required String orderNumber,
+    required String paymentMethod,
+    required double paidAmount,
+    required DateTime paymentTime,
+    required List<Map<String, dynamic>> items,
+    required double discount,
+    required double tax,
+    required double grandTotal,
+  }) async {
+    try {
+      if (!mounted) return;
+
+      debugPrint('POS: Building receipt PDF...');
+
+      final pdfBytes = await _buildReceiptPdf(
+        orderNumber: orderNumber,
+        paymentMethod: paymentMethod,
+        paidAmount: paidAmount,
+        paymentTime: paymentTime,
+        items: items,
+        discount: discount,
+        tax: tax,
+        grandTotal: grandTotal,
+      );
+
+      debugPrint('POS: PDF built, opening print dialog...');
+
+      if (!mounted) return;
+
+      await Printing.layoutPdf(
+        onLayout: (_) async => pdfBytes,
+        name: 'Receipt_$orderNumber',
+      );
+
+      debugPrint('POS: Print dialog completed');
+
+      // Clear cart after printing completes
+      if (mounted) {
+        _clearCart();
+        debugPrint('POS: Cart cleared after printing');
+      }
+    } catch (e, stackTrace) {
+      debugPrint('POS: Error printing receipt: $e');
+      debugPrint('POS: Stack trace: $stackTrace');
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to print receipt: $e'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+    }
+  }
+
+  Future<Uint8List> _buildReceiptPdf({
+    required String orderNumber,
+    required String paymentMethod,
+    required double paidAmount,
+    required DateTime paymentTime,
+    required List<Map<String, dynamic>> items,
+    required double discount,
+    required double tax,
+    required double grandTotal,
+  }) async {
+    final pdf = pw.Document();
+    final subtotal = items.fold<double>(0, (sum, item) {
+      final p = (double.tryParse(item['price']?.toString() ?? '0') ?? 0);
+      final q = (item['quantity'] is int) ? (item['quantity'] as int) : (int.tryParse(item['quantity']?.toString() ?? '1') ?? 1);
+      return sum + (p * q);
+    });
+    final change = (paidAmount - grandTotal).clamp(0.0, double.infinity);
+    final dateStr = DateFormat('MMM dd, yyyy · hh:mm a').format(paymentTime);
+    final payMethodLabel = _formatPaymentMethodForPdf(paymentMethod);
+
+    pdf.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat(8 * PdfPageFormat.cm, 25 * PdfPageFormat.cm, marginAll: 0.4 * PdfPageFormat.cm),
+        build: (pw.Context context) {
+          return pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              pw.Center(child: pw.Text('RECEIPT', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold))),
+              pw.SizedBox(height: 4),
+              pw.Center(child: pw.Text('Order #$orderNumber', style: const pw.TextStyle(fontSize: 12))),
+              pw.Center(child: pw.Text(dateStr, style: const pw.TextStyle(fontSize: 10))),
+              pw.Divider(),
+              ...items.map((item) {
+                final name = (item['productName'] ?? item['name'] ?? 'Item').toString();
+                final qty = (item['quantity'] is int) ? (item['quantity'] as int) : (int.tryParse(item['quantity']?.toString() ?? '1') ?? 1);
+                final price = (double.tryParse(item['price']?.toString() ?? '0') ?? 0);
+                final total = price * qty;
+                return pw.Padding(
+                  padding: const pw.EdgeInsets.only(bottom: 6),
+                  child: pw.Row(
+                    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                    children: [
+                      pw.Expanded(child: pw.Text(name.length > 28 ? '${name.substring(0, 28)}...' : name, style: const pw.TextStyle(fontSize: 10))),
+                      pw.Text('$qty × \$${price.toStringAsFixed(2)}', style: const pw.TextStyle(fontSize: 9)),
+                      pw.Text('\$${total.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                    ],
+                  ),
+                );
+              }),
+              pw.Divider(),
+              _pdfRow('Subtotal', subtotal),
+              if (discount > 0) _pdfRow('Discount', -discount),
+              if (tax > 0) _pdfRow('Tax', tax),
+              pw.Divider(),
+              _pdfRow('Total', grandTotal, bold: true),
+              pw.SizedBox(height: 8),
+              _pdfRow('Paid', paidAmount),
+              pw.Text('Method: $payMethodLabel', style: const pw.TextStyle(fontSize: 10)),
+              if (change > 0) _pdfRow('Change', change),
+              pw.SizedBox(height: 12),
+              pw.Center(child: pw.Text('Thank you!', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold))),
+            ],
+          );
+        },
+      ),
+    );
+    return pdf.save();
+  }
+
+  String _formatPaymentMethodForPdf(String method) {
+    switch (method.toLowerCase()) {
+      case 'cash': return 'Cash';
+      case 'card': return 'Credit Card';
+      case 'qr': return 'Card/QR';
+      case 'credit':
+      case 'credit_sale': return 'Credit Sale';
+      case 'wallet': return 'Wallet';
+      default: return method;
+    }
+  }
+
+  pw.Widget _pdfRow(String label, double value, {bool bold = false}) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.only(bottom: 4),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(label, style: pw.TextStyle(fontSize: 10, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+          pw.Text('\$${value.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: 10, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+        ],
+      ),
+    );
   }
 
   void _calculateTotals() {
@@ -939,15 +1139,14 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         warehouseId: warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
         paymentOptions: paymentOptions,
         powertranzConfig: powertranzConfig,
-        onPaymentComplete: (success) {
+        onPaymentComplete: (success, {saleId, paymentMethod, paidAmount, paymentTime}) {
           if (success) {
-            _clearCart();
-            Navigator.pop(context);
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Payment completed successfully!'),
-                backgroundColor: Colors.green,
-              ),
+            Navigator.pop(context); // Close checkout bottom sheet
+            _showSaleSuccessModal(
+              saleId: saleId,
+              paymentMethod: paymentMethod ?? 'cash',
+              paidAmount: paidAmount ?? _grandTotal,
+              paymentTime: paymentTime ?? DateTime.now(),
             );
           }
         },
@@ -1068,6 +1267,57 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     double? cashReceived,
     String? cardPaymentType,
   }) async {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => PopScope(
+        canPop: false,
+        child: Center(
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+              margin: const EdgeInsets.symmetric(horizontal: 48),
+              decoration: BoxDecoration(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.greyscaleColor[800]
+                    : Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: CircularProgressIndicator(strokeWidth: 3),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Processing sale...',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     try {
       // Separate digital items from regular items
       final regularItems = _cart.where((item) => item['isDigitalItem'] != true).toList();
@@ -1079,8 +1329,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (regularItems.isEmpty && digitalItems.isNotEmpty) {
         debugPrint('POS Desktop: Processing digital-only transaction');
         await _processDigitalItems(digitalItems);
-        _clearCart();
         if (mounted) {
+          Navigator.of(context).pop(); // Dismiss loading dialog
+          _clearCart();
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Digital items processed successfully!'),
@@ -1095,6 +1346,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (regularItems.isEmpty && digitalItems.isEmpty) {
         debugPrint('POS Desktop: ERROR - Cart is empty');
         if (mounted) {
+          Navigator.of(context).pop(); // Dismiss loading dialog
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Cart is empty'),
@@ -1191,13 +1443,19 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             await _processDigitalItems(digitalItems);
           }
 
-          _clearCart();
+          // Extract sale ID from response (API returns data.sale_id)
+          final saleId = responseData['data']?['sale_id']?.toString() ??
+                         responseData['sale_id']?.toString() ??
+                         responseData['data']?['id']?.toString() ??
+                         responseData['id']?.toString();
+
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Payment completed successfully!'),
-                backgroundColor: Colors.green,
-              ),
+            Navigator.of(context).pop(); // Dismiss loading dialog first
+            _showSaleSuccessModal(
+              saleId: saleId,
+              paymentMethod: effectivePaymentMethod,
+              paidAmount: paidAmount,
+              paymentTime: DateTime.now(),
             );
           }
         } else {
@@ -1210,6 +1468,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     } catch (e) {
       debugPrint('Error processing desktop payment: $e');
       if (mounted) {
+        Navigator.of(context).pop(); // Dismiss loading dialog on error
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Payment failed: $e'),
@@ -1631,6 +1890,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     },
                     onPaymentMethodChanged: _onPaymentMethodChanged,
                     onReferenceChanged: _onReferenceChanged,
+                    initialReference: _referenceNumber,
                     ),
                   );
                 }

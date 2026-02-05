@@ -30,7 +30,7 @@ class CheckoutBottomSheet extends StatefulWidget {
   final int? warehouseId;
   final List<String> paymentOptions;
   final Map<String, dynamic>? powertranzConfig;
-  final Function(bool) onPaymentComplete;
+  final Function(bool, {String? saleId, String? paymentMethod, double? paidAmount, DateTime? paymentTime}) onPaymentComplete;
   final Function(Map<String, dynamic>?) onCustomerSelected;
 
   const CheckoutBottomSheet({
@@ -111,6 +111,9 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
   }
 
   void _selectCustomer(Map<String, dynamic> customer) {
+    // Hide keyboard
+    FocusScope.of(context).unfocus();
+
     setState(() {
       _customerController.text = customer['name'] ?? '';
       _showCustomerSuggestions = false;
@@ -294,7 +297,12 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
         debugPrint('CheckoutBottomSheet: Processing digital-only transaction');
         await _processDigitalItems(digitalItems);
         if (mounted) {
-          widget.onPaymentComplete(true);
+          widget.onPaymentComplete(
+            true,
+            paymentMethod: _selectedPaymentMethod,
+            paidAmount: cashReceived ?? widget.grandTotal,
+            paymentTime: DateTime.now(),
+          );
         }
         setState(() => _isProcessing = false);
         return;
@@ -395,7 +403,20 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
           if (digitalItems.isNotEmpty) {
             await _processDigitalItems(digitalItems);
           }
-          widget.onPaymentComplete(true);
+
+          // Extract sale ID from response (API returns data.sale_id)
+          final saleId = responseData['data']?['sale_id']?.toString() ??
+                         responseData['sale_id']?.toString() ??
+                         responseData['data']?['id']?.toString() ??
+                         responseData['id']?.toString();
+
+          widget.onPaymentComplete(
+            true,
+            saleId: saleId,
+            paymentMethod: effectivePaymentMethod,
+            paidAmount: paidAmount,
+            paymentTime: DateTime.now(),
+          );
         } else {
           throw Exception(responseData['message'] ?? 'Failed to process payment');
         }
@@ -497,16 +518,18 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Container(
         decoration: BoxDecoration(
-        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
+          color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(20),
+          ),
         ),
-      ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
           children: [
-            // Handle Bar
-          Container(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Handle Bar
+                Container(
             margin: const EdgeInsets.only(top: 12),
             width: 40,
             height: 4,
@@ -634,7 +657,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.1),
+                                  color: Colors.black.withOpacity(0.1),
                                   blurRadius: 8,
                                 ),
                               ],
@@ -772,7 +795,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
               color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
+                  color: Colors.black.withOpacity(0.1),
                   blurRadius: 10,
                   offset: const Offset(0, -4),
                 ),
@@ -843,8 +866,40 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
             ),
           ),
         ],
+            ),
+            if (_isProcessing)
+              Positioned.fill(
+                child: Container(
+                  color: (isDark ? Colors.black : Colors.white).withOpacity(0.85),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 3,
+                            color: themeColor?.shade500 ?? Colors.blue,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Processing sale...',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? Colors.white : AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
-    ),
     );
   }
 }
@@ -873,7 +928,7 @@ class _PaymentMethodCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
           color: isSelected
-              ? themeColor?.shade500.withValues(alpha: 0.1)
+              ? (themeColor?.shade500 ?? Colors.blue).withOpacity(0.1)
               : isDark
                   ? AppColors.greyscaleColor[700]
                   : Colors.white,
@@ -895,7 +950,7 @@ class _PaymentMethodCard extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? themeColor?.shade500.withValues(alpha: 0.15)
+                    ? (themeColor?.shade500 ?? Colors.blue).withOpacity(0.15)
                     : isDark
                         ? AppColors.greyscaleColor[600]
                         : AppColors.greyscaleColor[50],

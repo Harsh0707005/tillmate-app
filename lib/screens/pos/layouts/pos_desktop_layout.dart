@@ -63,6 +63,7 @@ class POSDesktopLayout extends StatelessWidget {
   final Function(Map<String, dynamic>?)? onCustomerSelected;
   final Function(String)? onPaymentMethodChanged;
   final Function(String)? onReferenceChanged;
+  final String? initialReference;
 
   const POSDesktopLayout({
     Key? key,
@@ -112,6 +113,7 @@ class POSDesktopLayout extends StatelessWidget {
     this.onCustomerSelected,
     this.onPaymentMethodChanged,
     this.onReferenceChanged,
+    this.initialReference,
   }) : super(key: key);
 
   @override
@@ -188,6 +190,7 @@ class POSDesktopLayout extends StatelessWidget {
             child: POSPaymentColumn(
               grandTotal: grandTotal,
               selectedCustomer: selectedCustomer,
+              initialReference: initialReference,
               paymentOptions: paymentOptions,
               serverUrl: serverUrl,
               token: token,
