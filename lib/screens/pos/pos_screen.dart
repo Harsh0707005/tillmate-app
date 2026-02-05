@@ -6,6 +6,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_barcode_scanner_plus/flutter_barcode_scanner_plus.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:salepro/api/client.dart';
@@ -643,6 +644,107 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         }
       } catch (e) {
         debugPrint('Error processing digital item: $e');
+      }
+    }
+  }
+
+  /// Scan barcode and search for product
+  Future<void> _scanBarcode() async {
+    try {
+      String barcodeScanRes = await FlutterBarcodeScanner.scanBarcode(
+        '#ff6666', // scanning line color
+        'Cancel', // cancel button text
+        true, // show flash icon
+        ScanMode.BARCODE, // scan mode
+      );
+
+      debugPrint('POS: Barcode scanned - $barcodeScanRes');
+
+      // Check if scan was cancelled
+      if (barcodeScanRes == '-1' || barcodeScanRes.isEmpty) {
+        debugPrint('POS: Barcode scan cancelled');
+        return;
+      }
+
+      // Search for product by code
+      await _searchProductByCode(barcodeScanRes);
+    } catch (e) {
+      debugPrint('POS: Error scanning barcode - $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to scan barcode: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  /// Search for a product by barcode and add to cart
+  Future<void> _searchProductByCode(String code) async {
+    try {
+      final uri = Uri.parse('$_serverUrl/products').replace(
+        queryParameters: {
+          'token': _setupToken ?? '',
+          'search': code,
+          'paginate': 'false',
+        },
+      );
+
+      debugPrint('POS: Searching for product by code - $uri');
+
+      final response = await http.get(uri, headers: _buildHeaders());
+
+      debugPrint('POS: Product search response status - ${response.statusCode}');
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final products = List<Map<String, dynamic>>.from(data['data'] ?? []);
+
+        if (products.isEmpty) {
+          debugPrint('POS: No product found with code - $code');
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('No product found with barcode: $code'),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
+          return;
+        }
+
+        // Find exact match by code
+        final product = products.firstWhere(
+          (p) => p['code']?.toString().toLowerCase() == code.toLowerCase(),
+          orElse: () => products.first, // Fallback to first result if no exact match
+        );
+
+        debugPrint('POS: Found product - ${product['name']} (${product['code']})');
+
+        // Add product to cart
+        _addToCart(product);
+      } else {
+        debugPrint('POS: ERROR - Failed to search product: ${response.statusCode}');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Failed to search for product'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('POS: ERROR - Exception searching product by code: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
       }
     }
   }
@@ -1450,6 +1552,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     token: _token,
                     setupToken: _setupToken,
                     digitalItemsGrid: digitalItemsGrid,
+                    onScan: _scanBarcode,
                     // Category Grid Props
                     isViewingCategoryProducts: _isViewingCategoryProducts,
                     isLoadingCategoryProducts: _isLoadingCategoryProducts,
@@ -1505,6 +1608,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     token: _token,
                     setupToken: _setupToken,
                     digitalItemsGrid: digitalItemsGrid,
+                    onScan: _scanBarcode,
                     // Category Grid Props
                     isViewingCategoryProducts: _isViewingCategoryProducts,
                     isLoadingCategoryProducts: _isLoadingCategoryProducts,

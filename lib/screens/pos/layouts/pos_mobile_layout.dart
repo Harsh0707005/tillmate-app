@@ -32,6 +32,7 @@ class POSMobileLayout extends StatelessWidget {
   final String? setupToken;
   final Widget? digitalItemsGrid;
   final TextEditingController? digitalItemsSearchController;
+  final VoidCallback? onScan;
 
   // Category Grid Props
   final bool isViewingCategoryProducts;
@@ -69,6 +70,7 @@ class POSMobileLayout extends StatelessWidget {
     this.setupToken,
     this.digitalItemsGrid,
     this.digitalItemsSearchController,
+    this.onScan,
     // Category Grid Props
     this.isViewingCategoryProducts = false,
     this.isLoadingCategoryProducts = false,
@@ -139,10 +141,13 @@ class POSMobileLayout extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  Icon(
-                    FontAwesomeIcons.barcode,
-                    color: themeColor?.shade500,
-                    size: 20,
+                  GestureDetector(
+                    onTap: onScan,
+                    child: Icon(
+                      FontAwesomeIcons.barcode,
+                      color: themeColor?.shade500,
+                      size: 20,
+                    ),
                   ),
                 ],
               ),

@@ -30,6 +30,7 @@ class POSProductColumn extends StatelessWidget {
   final String? token;
   final String? setupToken;
   final Widget? digitalItemsGrid;
+  final VoidCallback? onScan;
 
   // Category Grid Props
   final bool isViewingCategoryProducts;
@@ -58,6 +59,7 @@ class POSProductColumn extends StatelessWidget {
     this.token,
     this.setupToken,
     this.digitalItemsGrid,
+    this.onScan,
     this.isViewingCategoryProducts = false,
     this.isLoadingCategoryProducts = false,
     required this.onCategoryCardTap,
@@ -193,46 +195,49 @@ class POSProductColumn extends StatelessWidget {
       child: Row(
         children: [
           // Scan Button
-          Container(
-            height: 32,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
-              border: Border.all(
-                color: isDark
-                    ? AppColors.greyscaleColor[600]!
-                    : AppColors.greyscaleColor[200]!,
-              ),
-              borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.white.withOpacity(0.3),
-                  offset: const Offset(0, 1.5),
-                  blurRadius: 0.5,
-                  spreadRadius: 0,
+          GestureDetector(
+            onTap: onScan,
+            child: Container(
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+                border: Border.all(
+                  color: isDark
+                      ? AppColors.greyscaleColor[600]!
+                      : AppColors.greyscaleColor[200]!,
                 ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  FontAwesomeIcons.barcode,
-                  size: 14,
-                  color: isDark ? Colors.white : AppColors.greyscaleColor[900],
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Scan',
-                  style: TextStyle(
-                    fontFamily: 'Public Sans',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: isDark ? Colors.white : AppColors.greyscaleColor[900],
-                    letterSpacing: -0.14,
+                borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.white.withOpacity(0.3),
+                    offset: const Offset(0, 1.5),
+                    blurRadius: 0.5,
+                    spreadRadius: 0,
                   ),
-                ),
-              ],
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    FontAwesomeIcons.barcode,
+                    size: 14,
+                    color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Scan',
+                    style: TextStyle(
+                      fontFamily: 'Public Sans',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                      letterSpacing: -0.14,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
 
