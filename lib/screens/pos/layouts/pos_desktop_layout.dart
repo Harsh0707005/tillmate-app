@@ -45,6 +45,7 @@ class POSDesktopLayout extends StatelessWidget {
   final String orderNumber;
   final Map<String, dynamic>? selectedCustomer;
   final List<Map<String, dynamic>> cart;
+  final bool isSearchingByBarcode;
   final double subtotal;
   final double discount;
   final double tax;
@@ -94,6 +95,7 @@ class POSDesktopLayout extends StatelessWidget {
     required this.orderNumber,
     required this.selectedCustomer,
     required this.cart,
+    this.isSearchingByBarcode = false,
     required this.subtotal,
     required this.discount,
     required this.tax,
@@ -166,6 +168,7 @@ class POSDesktopLayout extends StatelessWidget {
               orderNumber: orderNumber,
               selectedCustomer: selectedCustomer,
               cart: cart,
+              isSearchingByBarcode: isSearchingByBarcode,
               subtotal: subtotal,
               discount: discount,
               tax: tax,

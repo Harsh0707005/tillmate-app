@@ -8,6 +8,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
+import 'package:salepro/utils/html_utils.dart';
 import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -16,6 +17,7 @@ class ProductGrid extends StatelessWidget {
   final ScrollController scrollController;
   final bool isLoadingMore;
   final Function(Map<String, dynamic>) onProductTap;
+  final String? serverUrl;
 
   const ProductGrid({
     super.key,
@@ -23,6 +25,7 @@ class ProductGrid extends StatelessWidget {
     required this.scrollController,
     required this.isLoadingMore,
     required this.onProductTap,
+    this.serverUrl,
   });
 
   @override
@@ -79,6 +82,7 @@ class ProductGrid extends StatelessWidget {
           product: product,
           onTap: () => onProductTap(product),
           isCompact: POSLayoutConfig.useCompactCards(context),
+          serverUrl: serverUrl,
         );
       },
     );
@@ -293,21 +297,15 @@ class ProductCard extends StatelessWidget {
   final Map<String, dynamic> product;
   final VoidCallback onTap;
   final bool isCompact;
+  final String? serverUrl;
 
   const ProductCard({
     super.key,
     required this.product,
     required this.onTap,
     this.isCompact = false,
+    this.serverUrl,
   });
-
-  /// Resolve image URL - API may return full URL or filename.
-  String? _getImageUrl(dynamic imageValue) {
-    if (imageValue == null || imageValue.toString().isEmpty) return null;
-    final str = imageValue.toString();
-    if (str.startsWith('http://') || str.startsWith('https://')) return str;
-    return null; // Filename only - caller would need serverUrl to build full URL
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -322,10 +320,19 @@ class ProductCard extends StatelessWidget {
     final priceFontSize = isCompact ? 12.0 : (isDesktop ? 16.0 : 14.0);
     final stockFontSize = isCompact ? 8.0 : (isDesktop ? 10.0 : 9.0);
 
-    final name = product['name'] ?? 'Unknown Product';
+    // Strip HTML from product name
+    final name = stripHtml(product['name']).isNotEmpty
+        ? stripHtml(product['name'])
+        : 'Unknown Product';
     final price = double.tryParse(product['price']?.toString() ?? '0') ?? 0.0;
-    final imageUrl = _getImageUrl(product['image']) ?? _getImageUrl(product['product_image']) ?? _getImageUrl(product['image_url']);
-    final categoryName = product['category']?['name'] ?? product['category_name']?.toString() ?? '';
+
+    // Get image URL - API already returns full URL in 'image' field
+    final String? imageUrl = product['image']?.toString();
+
+    // Debug: Log image data
+    debugPrint('POS Card: Product = $name, imageUrl = $imageUrl');
+
+    final categoryName = stripHtml(product['category']?['name']) ?? stripHtml(product['category_name']?.toString()) ?? '';
     final stock = product['qty'] ?? product['quantity'] ?? 0;
 
     // Fixed image height for consistent layout (matches web POS 158px)
@@ -368,26 +375,55 @@ class ProductCard extends StatelessWidget {
                   color: isDark
                       ? AppColors.greyscaleColor[600]
                       : AppColors.greyscaleColor[50],
-                  child: imageUrl != null
+                  child: imageUrl != null && imageUrl.isNotEmpty
                       ? CachedNetworkImage(
                           imageUrl: imageUrl,
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: effectiveImageHeight,
                           placeholder: (context, url) => Center(
-                            child: Icon(
-                              Icons.image_outlined,
-                              size: isCompact ? 32 : 40,
-                              color: AppColors.greyscaleColor[300],
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.image_outlined,
+                                  size: isCompact ? 32 : 40,
+                                  color: AppColors.greyscaleColor[300],
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Loading...',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.greyscaleColor[400],
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          errorWidget: (context, url, error) => Center(
-                            child: Icon(
-                              Icons.inventory_2_outlined,
-                              size: isCompact ? 32 : 40,
-                              color: AppColors.greyscaleColor[300],
-                            ),
-                          ),
+                          errorWidget: (context, url, error) {
+                            debugPrint('POS Card: Image error for $url - $error');
+                            return Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.broken_image_outlined,
+                                    size: isCompact ? 32 : 40,
+                                    color: AppColors.greyscaleColor[300],
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'No image',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: AppColors.greyscaleColor[400],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
                         )
                       : Center(
                           child: Icon(

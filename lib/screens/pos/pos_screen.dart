@@ -73,6 +73,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   bool _isViewingCategoryProducts = false; // true when showing products from a category
   bool _isLoadingCategoryProducts = false; // true while loading products for a category
   bool _isLoadingDigitalItems = false; // true while loading gift cards/topups
+  bool _isSearchingByBarcode = false; // true while finding product after scan
   String _digitalItemsSearch = ''; // search query for digital items
 
   // Totals
@@ -499,10 +500,38 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     }
   }
 
+  /// Strip HTML tags from a string
+  String _stripHtml(String? htmlString) {
+    if (htmlString == null || htmlString.isEmpty) return '';
+
+    // Remove HTML tags
+    String stripped = htmlString.replaceAll(RegExp(r'<[^>]*>'), '');
+
+    // Decode common HTML entities
+    stripped = stripped
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .replaceAll('<br>', '\n')
+        .replaceAll('<br/>', '\n')
+        .replaceAll('<br />', '\n');
+
+    return stripped.trim();
+  }
+
   void _addToCart(Map<String, dynamic> product) {
-    // Debug: Log product data to see tax-related fields
-    debugPrint('POS: Adding product to cart - ${product['name']}');
+    // Clean product name from HTML
+    final cleanName = _stripHtml(product['name']?.toString());
+
+    // Debug: Log product data
+    debugPrint('POS: Adding product to cart - $cleanName');
+    debugPrint('POS: Original name: ${product['name']}');
+    debugPrint('POS: Image URL: ${product['image']}');
     debugPrint('POS: Product tax fields - tax: ${product['tax']}, tax_rate: ${product['tax_rate']}, tax_id: ${product['tax_id']}');
+    debugPrint('POS: Full product data: $product');
 
     setState(() {
       final existingIndex = _cart.indexWhere((item) => item['id'] == product['id']);
@@ -510,18 +539,21 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (existingIndex >= 0) {
         _cart[existingIndex]['quantity'] = (_cart[existingIndex]['quantity'] ?? 1) + 1;
       } else {
-        _cart.add({
+        // Create a cleaned copy of the product
+        final cleanProduct = {
           ...product,
+          'name': cleanName,  // Use cleaned name
           'quantity': 1,
-        });
+        };
+        _cart.add(cleanProduct);
       }
       _calculateTotals();
     });
 
-    // Show feedback
+    // Show feedback with cleaned name
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('${product['name']} added to cart'),
+        content: Text('$cleanName added to cart'),
         duration: const Duration(seconds: 1),
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.only(
@@ -666,9 +698,15 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         return;
       }
 
-      // Search for product by code
-      await _searchProductByCode(barcodeScanRes);
+      // Show loading overlay while finding product
+      if (mounted) setState(() => _isSearchingByBarcode = true);
+      try {
+        await _searchProductByCode(barcodeScanRes);
+      } finally {
+        if (mounted) setState(() => _isSearchingByBarcode = false);
+      }
     } catch (e) {
+      if (mounted) setState(() => _isSearchingByBarcode = false);
       debugPrint('POS: Error scanning barcode - $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -681,14 +719,17 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     }
   }
 
-  /// Search for a product by barcode and add to cart
+  /// Search for a product by barcode and add to cart.
+  /// Uses paginate=true so the API returns POS format with full image URL (same as product list).
   Future<void> _searchProductByCode(String code) async {
     try {
       final uri = Uri.parse('$_serverUrl/products').replace(
         queryParameters: {
           'token': _setupToken ?? '',
           'search': code,
-          'paginate': 'false',
+          'paginate': 'true',
+          'per_page': '20',
+          'page': '1',
         },
       );
 
@@ -701,6 +742,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final products = List<Map<String, dynamic>>.from(data['data'] ?? []);
+
+        debugPrint('POS: Search returned ${products.length} products');
 
         if (products.isEmpty) {
           debugPrint('POS: No product found with code - $code');
@@ -722,6 +765,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         );
 
         debugPrint('POS: Found product - ${product['name']} (${product['code']})');
+        debugPrint('POS: Product image from search - ${product['image']}');
+        debugPrint('POS: Product keys from search - ${product.keys.toList()}');
 
         // Add product to cart
         _addToCart(product);
@@ -1565,6 +1610,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     orderNumber: _orderNumber,
                     selectedCustomer: _selectedCustomer,
                     cart: _cart,
+                    isSearchingByBarcode: _isSearchingByBarcode,
                     subtotal: _subtotal,
                     discount: _discount,
                     tax: _tax,

@@ -140,6 +140,7 @@ class POSProductColumn extends StatelessWidget {
           scrollController: scrollController,
           isLoadingMore: isLoadingMore,
           onProductTap: onProductTap,
+          serverUrl: serverUrl,
         );
       } else {
         // Show category cards grid
@@ -156,6 +157,7 @@ class POSProductColumn extends StatelessWidget {
       scrollController: scrollController,
       isLoadingMore: isLoadingMore,
       onProductTap: onProductTap,
+      serverUrl: serverUrl,
     );
   }
 

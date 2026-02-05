@@ -5,14 +5,19 @@
 */
 
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
 import 'package:salepro/utils/is_dark.dart';
+
+/// Bluish color matching the Complete Sale button for loading indicator
+const _kCompleteSaleBlue = Color(0xFF2D71F8);
 
 class POSCartColumn extends StatelessWidget {
   final String orderNumber;
   final Map<String, dynamic>? selectedCustomer;
   final List<Map<String, dynamic>> cart;
+  final bool isSearchingByBarcode;
   final double subtotal;
   final double discount;
   final double tax;
@@ -27,6 +32,7 @@ class POSCartColumn extends StatelessWidget {
     required this.orderNumber,
     required this.selectedCustomer,
     required this.cart,
+    this.isSearchingByBarcode = false,
     required this.subtotal,
     required this.discount,
     required this.tax,
@@ -56,11 +62,46 @@ class POSCartColumn extends StatelessWidget {
           // Header with Order Number and Customer
           _buildHeader(context, isDark),
 
-          // Cart Items List
+          // Cart Items List (with optional barcode-search loading overlay)
           Expanded(
-            child: cart.isEmpty
-                ? _buildEmptyCart(isDark)
-                : _buildCartList(isDark),
+            child: Stack(
+              children: [
+                if (cart.isEmpty)
+                  _buildEmptyCart(isDark)
+                else
+                  _buildCartList(isDark),
+                if (isSearchingByBarcode)
+                  Positioned.fill(
+                    child: Container(
+                      color: isDark
+                          ? AppColors.greyscaleColor[800]!.withOpacity(0.92)
+                          : Colors.white.withOpacity(0.92),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(
+                              color: _kCompleteSaleBlue,
+                              strokeWidth: 2.5,
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Finding product...',
+                              style: TextStyle(
+                                color: isDark
+                                    ? Colors.white
+                                    : AppColors.greyscaleColor[900],
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
 
           // Cart Summary
@@ -100,15 +141,22 @@ class POSCartColumn extends StatelessWidget {
                 ),
               ),
               if (cart.isNotEmpty)
-                GestureDetector(
-                  onTap: onClearCart,
-                  child: Text(
-                    'Clear',
-                    style: TextStyle(
-                      fontFamily: 'Geist',
-                      fontSize: 12,
-                      color: Colors.red[400],
-                      letterSpacing: -0.12,
+                Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onClearCart,
+                    borderRadius: BorderRadius.circular(6),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      child: Text(
+                        'Clear',
+                        style: TextStyle(
+                          fontFamily: 'Geist',
+                          fontSize: 12,
+                          color: Colors.red[400],
+                          letterSpacing: -0.12,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -174,7 +222,10 @@ class POSCartColumn extends StatelessWidget {
     final name = item['name'] ?? 'Unknown Product';
     final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
     final quantity = item['quantity'] ?? 1;
-    final imageUrl = item['image'];
+    final imageUrl = item['image']?.toString();
+
+    // Debug: Log cart item image
+    debugPrint('Cart Item: $name, imageUrl = $imageUrl');
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -202,15 +253,26 @@ class POSCartColumn extends StatelessWidget {
                     : AppColors.greyscaleColor[200]!,
               ),
             ),
-            child: imageUrl != null
+            child: imageUrl != null && imageUrl.isNotEmpty
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(7),
-                    child: Image.network(
-                      imageUrl,
+                    child: CachedNetworkImage(
+                      imageUrl: imageUrl,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
+                      placeholder: (context, url) => Center(
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.greyscaleColor[400],
+                          ),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) {
+                        debugPrint('Cart Item: Image error for $url - $error');
                         return Icon(
-                          Icons.image_outlined,
+                          Icons.broken_image_outlined,
                           color: AppColors.greyscaleColor[400],
                           size: 24,
                         );

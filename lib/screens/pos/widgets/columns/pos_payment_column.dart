@@ -272,7 +272,9 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   @override
   void dispose() {
     _customerSearchDebounce?.cancel();
-    _hideDropdown();
+    // Only remove overlay; do not call _hideDropdown() - it uses setState which is invalid during dispose
+    _dropdownOverlay?.remove();
+    _dropdownOverlay = null;
     _customerFocusNode.removeListener(_onCustomerFocusChange);
     _customerFocusNode.dispose();
     _customerController.dispose();
