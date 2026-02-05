@@ -29,10 +29,10 @@ class POSLayoutConfig {
   static const double cartColumnMinWidth = 300.0;
   static const double paymentColumnMinWidth = 320.0;
   
-  // Flex ratios for responsive columns
-  static const int productColumnFlex = 2;
-  static const int cartColumnFlex = 2;
-  static const int paymentColumnFlex = 1;
+  // Flex ratios for responsive columns (35%:40%:25%)
+  static const int productColumnFlex = 7;
+  static const int cartColumnFlex = 8;
+  static const int paymentColumnFlex = 5;
   
   // Grid configuration - Always 2 columns as per design requirements
   static const int mobileProductGridColumns = 2;

@@ -114,52 +114,6 @@ class POSCartColumn extends StatelessWidget {
                 ),
             ],
           ),
-
-          const SizedBox(height: 12),
-
-          // Customer Selector
-          GestureDetector(
-            onTap: onCustomerTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
-                border: Border.all(
-                  color: isDark
-                      ? AppColors.greyscaleColor[600]!
-                      : AppColors.greyscaleColor[200]!,
-                ),
-                borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.person_outline,
-                    size: 16,
-                    color: AppColors.greyscaleColor[400],
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      selectedCustomer?['name'] ?? 'Walk-in Customer',
-                      style: TextStyle(
-                        fontFamily: 'Geist',
-                        fontSize: 14,
-                        fontWeight: FontWeight.w400,
-                        color: isDark ? Colors.white : AppColors.greyscaleColor[900],
-                        letterSpacing: -0.14,
-                      ),
-                    ),
-                  ),
-                  Icon(
-                    Icons.keyboard_arrow_down,
-                    size: 20,
-                    color: AppColors.greyscaleColor[400],
-                  ),
-                ],
-              ),
-            ),
-          ),
         ],
       ),
     );

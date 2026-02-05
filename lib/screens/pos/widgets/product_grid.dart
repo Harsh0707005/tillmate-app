@@ -440,7 +440,7 @@ class ProductCard extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                       color: isDark ? Colors.white : AppColors.textPrimary,
                     ),
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   SizedBox(height: isCompact ? 6 : 8),

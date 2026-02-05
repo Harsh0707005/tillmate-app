@@ -83,11 +83,10 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     }
 
     try {
-      final uri = Uri.parse('${widget.serverUrl}/customers').replace(
+      final uri = Uri.parse('${widget.serverUrl}/customers/search').replace(
         queryParameters: {
           'token': widget.setupToken ?? '',
           'search': query,
-          'paginate': 'false',
         },
       );
 

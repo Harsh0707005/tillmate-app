@@ -4,6 +4,7 @@
   Description: Right column widget for POS screen showing payment methods, customer input and actions
 */
 
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -51,8 +52,13 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   String _selectedPaymentMethod = 'cash';
   final TextEditingController _customerController = TextEditingController();
   final TextEditingController _referenceController = TextEditingController();
+  final FocusNode _customerFocusNode = FocusNode();
+  final LayerLink _customerDropdownLink = LayerLink();
+  OverlayEntry? _dropdownOverlay;
+  Timer? _customerSearchDebounce;
   List<Map<String, dynamic>> _customerSuggestions = [];
   bool _showCustomerSuggestions = false;
+  bool _isSearchingCustomers = false;
 
   @override
   void initState() {
@@ -61,6 +67,186 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
     if (widget.selectedCustomer != null) {
       _customerController.text = widget.selectedCustomer!['name'] ?? '';
     }
+    _customerFocusNode.addListener(_onCustomerFocusChange);
+  }
+
+  void _onCustomerFocusChange() {
+    if (!_customerFocusNode.hasFocus && mounted) {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (mounted) _hideDropdown();
+      });
+    }
+  }
+
+  void _hideDropdown() {
+    _dropdownOverlay?.remove();
+    _dropdownOverlay = null;
+    if (mounted) setState(() {
+      _showCustomerSuggestions = false;
+      _isSearchingCustomers = false;
+    });
+  }
+
+  void _showDropdown(BuildContext context, bool isDark, {bool isLoading = false}) {
+    _dropdownOverlay?.remove();
+    final minWidth = _getCustomerInputWidth(context);
+    _dropdownOverlay = OverlayEntry(
+      builder: (context) => CompositedTransformFollower(
+        link: _customerDropdownLink,
+        showWhenUnlinked: false,
+        offset: const Offset(0, 52),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: Material(
+            elevation: 24,
+            borderRadius: BorderRadius.circular(8),
+            child: IntrinsicWidth(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: minWidth,
+                  maxHeight: 200,
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: isDark
+                          ? AppColors.greyscaleColor[600]!
+                          : AppColors.greyscaleColor[200]!,
+                    ),
+                  ),
+                  child: isLoading
+                    ? SizedBox(
+                        width: minWidth,
+                        height: 56,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        ),
+                      )
+                    : SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: _customerSuggestions.map((customer) {
+                          return ListTile(
+                            dense: true,
+                            title: Text(
+                              customer['name'] ?? '',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                              ),
+                            ),
+                            subtitle: (customer['phone_number'] ?? customer['email'] ?? '').toString().isNotEmpty
+                                ? Text(
+                                    (customer['phone_number'] ?? customer['email'] ?? '').toString(),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.greyscaleColor[400],
+                                    ),
+                                  )
+                                : null,
+                            onTap: () => _selectCustomer(customer),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    Overlay.of(context).insert(_dropdownOverlay!);
+  }
+
+  double _getCustomerInputWidth(BuildContext context) {
+    return MediaQuery.of(context).size.width * 0.25;
+  }
+
+  @override
+  void didUpdateWidget(POSPaymentColumn oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedCustomer != oldWidget.selectedCustomer) {
+      _customerController.text = widget.selectedCustomer?['name'] ?? '';
+    }
+  }
+
+  void _onCustomerSearchChanged(BuildContext context, String query, bool isDark) {
+    _customerSearchDebounce?.cancel();
+    if (query.trim().isEmpty) {
+      _hideDropdown();
+      return;
+    }
+    _customerSearchDebounce = Timer(const Duration(milliseconds: 500), () {
+      _searchCustomers(context, query, isDark);
+    });
+  }
+
+  Future<void> _searchCustomers(BuildContext context, String query, bool isDark) async {
+    if (widget.serverUrl == null || widget.setupToken == null) return;
+    if (query.trim().isEmpty) {
+      _hideDropdown();
+      return;
+    }
+
+    if (mounted) {
+      setState(() => _isSearchingCustomers = true);
+      _showDropdown(context, isDark, isLoading: true);
+    }
+
+    try {
+      final uri = Uri.parse('${widget.serverUrl}/customers/search').replace(
+        queryParameters: {
+          'token': widget.setupToken ?? '',
+          'search': query.trim(),
+        },
+      );
+
+      final response = await http.get(
+        uri,
+        headers: {
+          'Authorization': 'Bearer ${widget.token}',
+          'Accept': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200 && mounted) {
+        final data = jsonDecode(response.body);
+        final suggestions = List<Map<String, dynamic>>.from(data['data'] ?? []);
+        setState(() {
+          _customerSuggestions = suggestions;
+          _isSearchingCustomers = false;
+        });
+        if (mounted) {
+          if (suggestions.isNotEmpty) {
+            _showDropdown(context, isDark, isLoading: false);
+          } else {
+            _hideDropdown();
+          }
+        }
+      } else if (mounted) {
+        _hideDropdown();
+      }
+    } catch (e) {
+      debugPrint('Error searching customers: $e');
+      if (mounted) _hideDropdown();
+    }
+  }
+
+  void _selectCustomer(Map<String, dynamic> customer) {
+    setState(() => _customerController.text = customer['name'] ?? '');
+    _hideDropdown();
+    widget.onCustomerSelected?.call(customer);
+  }
+
+  void _clearCustomer() {
+    setState(() => _customerController.clear());
+    _hideDropdown();
+    widget.onCustomerSelected?.call(null);
   }
 
   void _initPaymentMethod() {
@@ -76,60 +262,6 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
     }
   }
 
-  @override
-  void didUpdateWidget(POSPaymentColumn oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.selectedCustomer != oldWidget.selectedCustomer) {
-      _customerController.text = widget.selectedCustomer?['name'] ?? '';
-    }
-  }
-
-  Future<void> _searchCustomers(String query) async {
-    if (query.length < 2) {
-      setState(() {
-        _customerSuggestions = [];
-        _showCustomerSuggestions = false;
-      });
-      return;
-    }
-
-    try {
-      final uri = Uri.parse('${widget.serverUrl}/customers').replace(
-        queryParameters: {
-          'token': widget.setupToken ?? '',
-          'search': query,
-          'paginate': 'false',
-        },
-      );
-
-      final response = await http.get(
-        uri,
-        headers: {
-          'Authorization': 'Bearer ${widget.token}',
-          'Accept': 'application/json',
-        },
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        setState(() {
-          _customerSuggestions = List<Map<String, dynamic>>.from(data['data'] ?? []);
-          _showCustomerSuggestions = _customerSuggestions.isNotEmpty;
-        });
-      }
-    } catch (e) {
-      debugPrint('Error searching customers: $e');
-    }
-  }
-
-  void _selectCustomer(Map<String, dynamic> customer) {
-    setState(() {
-      _customerController.text = customer['name'] ?? '';
-      _showCustomerSuggestions = false;
-    });
-    widget.onCustomerSelected?.call(customer);
-  }
-
   void _setPaymentMethod(String method) {
     setState(() {
       _selectedPaymentMethod = method;
@@ -139,6 +271,10 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
 
   @override
   void dispose() {
+    _customerSearchDebounce?.cancel();
+    _hideDropdown();
+    _customerFocusNode.removeListener(_onCustomerFocusChange);
+    _customerFocusNode.dispose();
     _customerController.dispose();
     _referenceController.dispose();
     super.dispose();
@@ -171,10 +307,10 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Customer Input
+                  // Customer Input with Autocomplete
                   _buildSectionTitle('Customer', isDark),
                   const SizedBox(height: 8),
-                  _buildCustomerInput(isDark, themeColor),
+                  _buildCustomerInput(context, isDark, themeColor),
 
                   const SizedBox(height: 20),
 
@@ -244,20 +380,20 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
     );
   }
 
-  Widget _buildCustomerInput(bool isDark, dynamic themeColor) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        TextField(
-          controller: _customerController,
-          onChanged: _searchCustomers,
+  Widget _buildCustomerInput(BuildContext context, bool isDark, dynamic themeColor) {
+    return CompositedTransformTarget(
+      link: _customerDropdownLink,
+      child: TextField(
+        controller: _customerController,
+        focusNode: _customerFocusNode,
+        onChanged: (q) => _onCustomerSearchChanged(context, q, isDark),
           style: TextStyle(
             fontFamily: 'Geist',
             fontSize: 14,
             color: isDark ? Colors.white : AppColors.greyscaleColor[900],
           ),
           decoration: InputDecoration(
-            hintText: 'Search customer...',
+            hintText: 'Enter customer name...',
             hintStyle: TextStyle(
               color: AppColors.greyscaleColor[400],
               fontSize: 14,
@@ -267,14 +403,15 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
               size: 20,
               color: AppColors.greyscaleColor[400],
             ),
-            suffixIcon: IconButton(
-              icon: Icon(
-                Icons.add,
-                size: 20,
-                color: themeColor?.shade500,
-              ),
-              onPressed: () {
-                // TODO: Add new customer dialog
+            suffixIcon: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _customerController,
+              builder: (context, value, child) {
+                return value.text.isNotEmpty
+                    ? IconButton(
+                        icon: Icon(Icons.clear, size: 18, color: AppColors.greyscaleColor[400]),
+                        onPressed: _clearCustomer,
+                      )
+                    : const SizedBox.shrink();
               },
             ),
             filled: true,
@@ -305,53 +442,6 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
         ),
-        if (_showCustomerSuggestions)
-          Positioned(
-            top: 52,
-            left: 0,
-            right: 0,
-            child: Container(
-              constraints: const BoxConstraints(maxHeight: 180),
-              decoration: BoxDecoration(
-                color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.15),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: ListView.builder(
-                shrinkWrap: true,
-                padding: EdgeInsets.zero,
-                itemCount: _customerSuggestions.length,
-                itemBuilder: (context, index) {
-                  final customer = _customerSuggestions[index];
-                  return ListTile(
-                    dense: true,
-                    title: Text(
-                      customer['name'] ?? '',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: isDark ? Colors.white : AppColors.greyscaleColor[900],
-                      ),
-                    ),
-                    subtitle: Text(
-                      customer['phone_number'] ?? customer['email'] ?? '',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.greyscaleColor[400],
-                      ),
-                    ),
-                    onTap: () => _selectCustomer(customer),
-                  );
-                },
-              ),
-            ),
-          ),
-      ],
     );
   }
 

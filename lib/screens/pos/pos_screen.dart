@@ -31,6 +31,7 @@ import 'package:salepro/api/digital_items.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
 import 'package:salepro/utils/pos_layout_utils.dart';
+import 'package:salepro/widgets/custom_view_screen.dart';
 import 'package:salepro/widgets/drawer.dart';
 import 'package:salepro/widgets/pos_menu_button.dart';
 import 'package:salepro/widgets/profile_menu_button.dart';
@@ -1370,19 +1371,38 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       backgroundColor: isDark ? AppColors.greyscaleColor[800] : AppColors.greyscaleColor[50],
       // Prevent keyboard from pushing up the UI in desktop/landscape mode
       resizeToAvoidBottomInset: layoutMode == POSLayoutMode.mobile,
-      // Show AppBar only on mobile
-      appBar: layoutMode == POSLayoutMode.mobile
-          ? AppBar(
-              elevation: 0,
-              backgroundColor: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-              title: Text(
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back,
+            color: isDark ? Colors.white : AppColors.textPrimary,
+          ),
+          onPressed: () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                settings: const RouteSettings(name: '/dashboard'),
+                builder: (ctx) => const CustomViewScreen(
+                  apiUrl: '/dashboard',
+                  title: 'Dashboard',
+                ),
+              ),
+            );
+          },
+        ),
+        title: layoutMode == POSLayoutMode.mobile
+            ? Text(
                 'POS',
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: isDark ? Colors.white : AppColors.textPrimary,
                 ),
-              ),
-              actions: [
+              )
+            : null,
+        automaticallyImplyLeading: false,
+        actions: layoutMode == POSLayoutMode.mobile
+            ? [
                 IconButton(
                   icon: Icon(
                     Icons.menu,
@@ -1392,15 +1412,16 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                 ),
                 const PosMenuButton(),
                 const ProfileMenuButton(),
-              ],
-            )
-          : null,
+              ]
+            : null,
+      ),
       drawer: layoutMode == POSLayoutMode.mobile ? const AppDrawer() : null,
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : LayoutBuilder(
               builder: (context, constraints) {
-                // Desktop Layout (3 columns)
+                // Desktop Layout (3 columns) - wrap in SafeArea to avoid content
+                // appearing behind Android status bar and bottom navigation
                 if (layoutMode == POSLayoutMode.desktop) {
                   // Get payment options from settings for desktop
                   final paymentOptionsRaw = _posSettings['payment_options'] ?? _posSettings['payment_options_list'];
@@ -1411,7 +1432,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     paymentOptions = paymentOptionsRaw.split(',').map((e) => e.trim().toLowerCase()).toList();
                   }
 
-                  return POSDesktopLayout(
+                  return SafeArea(
+                    child: POSDesktopLayout(
                     // Product Column
                     tabController: _tabController,
                     categories: _categories,
@@ -1460,11 +1482,13 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     },
                     onPaymentMethodChanged: _onPaymentMethodChanged,
                     onReferenceChanged: _onReferenceChanged,
+                    ),
                   );
                 }
-                // Mobile Layout
+                // Mobile Layout - SafeArea prevents content behind status bar & nav
                 else {
-                  return POSMobileLayout(
+                  return SafeArea(
+                    child: POSMobileLayout(
                     // Product Section
                     tabController: _tabController,
                     categories: _categories,
@@ -1496,6 +1520,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     onHoldTap: _holdTransaction,
                     onCancelTap: _clearCart,
                     onCheckoutTap: _cart.isNotEmpty ? _showCheckoutBottomSheet : null,
+                    ),
                   );
                 }
               },

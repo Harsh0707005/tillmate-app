@@ -117,7 +117,12 @@ class POSDesktopLayout extends StatelessWidget {
 
     return Container(
       color: isDark ? AppColors.greyscaleColor[900] : AppColors.greyscaleColor[50],
-      padding: EdgeInsets.all(context.posContainerPadding),
+      padding: EdgeInsets.fromLTRB(
+        context.posContainerPadding,
+        20,
+        context.posContainerPadding,
+        20,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
