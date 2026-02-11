@@ -31,6 +31,7 @@ dependencies:
   cached_network_image: ^3.4.1
   countup: ^0.1.4
   flutter_barcode_scanner_plus: ^3.0.8
+  mobile_scanner: ^6.0.2
   jumping_dot: ^0.0.7
   data_table_2: ^2.5.15
   flutter_html: ^3.0.0-beta.2

@@ -11,7 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:flutter_barcode_scanner_plus/flutter_barcode_scanner_plus.dart';
+import 'package:salepro/screens/pos/widgets/barcode_scanner_popup.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:salepro/api/client.dart';
@@ -691,17 +691,15 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   /// Scan barcode and search for product
   Future<void> _scanBarcode() async {
     try {
-      String barcodeScanRes = await FlutterBarcodeScanner.scanBarcode(
-        '#ff6666', // scanning line color
-        'Cancel', // cancel button text
-        true, // show flash icon
-        ScanMode.BARCODE, // scan mode
+      final barcodeScanRes = await showDialog<String>(
+        context: context,
+        builder: (_) => const BarcodeScannerPopup(),
       );
 
       debugPrint('POS: Barcode scanned - $barcodeScanRes');
 
       // Check if scan was cancelled
-      if (barcodeScanRes == '-1' || barcodeScanRes.isEmpty) {
+      if (barcodeScanRes == null || barcodeScanRes.isEmpty) {
         debugPrint('POS: Barcode scan cancelled');
         return;
       }
