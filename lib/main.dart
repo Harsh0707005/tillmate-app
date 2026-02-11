@@ -6,6 +6,7 @@
 */
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:salepro/constants/theme_appearence.dart';
 import 'package:salepro/constants/colors.dart';
@@ -23,6 +24,12 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Disable edge-to-edge so system bars don't overlap content
+  SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.manual,
+    overlays: SystemUiOverlay.values,
+  );
 
   runApp(
     MultiProvider(

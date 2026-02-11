@@ -11,6 +11,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
+import 'package:salepro/screens/pos/widgets/add_customer_bottom_sheet.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
 
@@ -393,68 +394,117 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   }
 
   Widget _buildCustomerInput(BuildContext context, bool isDark, dynamic themeColor) {
-    return CompositedTransformTarget(
-      link: _customerDropdownLink,
-      child: TextField(
-        controller: _customerController,
-        focusNode: _customerFocusNode,
-        onChanged: (q) => _onCustomerSearchChanged(context, q, isDark),
-          style: TextStyle(
-            fontFamily: 'Geist',
-            fontSize: 14,
-            color: isDark ? Colors.white : AppColors.greyscaleColor[900],
-          ),
-          decoration: InputDecoration(
-            hintText: 'Enter customer name...',
-            hintStyle: TextStyle(
-              color: AppColors.greyscaleColor[400],
-              fontSize: 14,
-            ),
-            prefixIcon: Icon(
-              Icons.person_outline,
-              size: 20,
-              color: AppColors.greyscaleColor[400],
-            ),
-            suffixIcon: ValueListenableBuilder<TextEditingValue>(
-              valueListenable: _customerController,
-              builder: (context, value, child) {
-                return value.text.isNotEmpty
-                    ? IconButton(
-                        icon: Icon(Icons.clear, size: 18, color: AppColors.greyscaleColor[400]),
-                        onPressed: _clearCustomer,
-                      )
-                    : const SizedBox.shrink();
-              },
-            ),
-            filled: true,
-            fillColor: isDark ? AppColors.greyscaleColor[700] : Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
-              borderSide: BorderSide(
-                color: isDark
-                    ? AppColors.greyscaleColor[600]!
-                    : AppColors.greyscaleColor[200]!,
+    return Row(
+      children: [
+        Expanded(
+          child: CompositedTransformTarget(
+            link: _customerDropdownLink,
+            child: TextField(
+              controller: _customerController,
+              focusNode: _customerFocusNode,
+              onChanged: (q) => _onCustomerSearchChanged(context, q, isDark),
+              style: TextStyle(
+                fontFamily: 'Geist',
+                fontSize: 14,
+                color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+              ),
+              decoration: InputDecoration(
+                hintText: 'Enter customer name...',
+                hintStyle: TextStyle(
+                  color: AppColors.greyscaleColor[400],
+                  fontSize: 14,
+                ),
+                prefixIcon: Icon(
+                  Icons.person_outline,
+                  size: 20,
+                  color: AppColors.greyscaleColor[400],
+                ),
+                suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                  valueListenable: _customerController,
+                  builder: (context, value, child) {
+                    return value.text.isNotEmpty
+                        ? IconButton(
+                            icon: Icon(Icons.clear, size: 18, color: AppColors.greyscaleColor[400]),
+                            onPressed: _clearCustomer,
+                          )
+                        : const SizedBox.shrink();
+                  },
+                ),
+                filled: true,
+                fillColor: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
+                  borderSide: BorderSide(
+                    color: isDark
+                        ? AppColors.greyscaleColor[600]!
+                        : AppColors.greyscaleColor[200]!,
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
+                  borderSide: BorderSide(
+                    color: isDark
+                        ? AppColors.greyscaleColor[600]!
+                        : AppColors.greyscaleColor[200]!,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
+                  borderSide: BorderSide(
+                    color: themeColor?.shade500 ?? const Color(0xFF2D71F8),
+                    width: 2,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               ),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
-              borderSide: BorderSide(
-                color: isDark
-                    ? AppColors.greyscaleColor[600]!
-                    : AppColors.greyscaleColor[200]!,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
-              borderSide: BorderSide(
-                color: themeColor?.shade500 ?? const Color(0xFF2D71F8),
-                width: 2,
-              ),
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
         ),
+        const SizedBox(width: 8),
+        _buildAddCustomerButton(isDark),
+      ],
     );
+  }
+
+  Widget _buildAddCustomerButton(bool isDark) {
+    return SizedBox(
+      width: 44,
+      height: 44,
+      child: OutlinedButton(
+        onPressed: _showAddCustomerSheet,
+        style: OutlinedButton.styleFrom(
+          padding: EdgeInsets.zero,
+          side: BorderSide(
+            color: isDark ? AppColors.greyscaleColor[600]! : AppColors.greyscaleColor[200]!,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
+          ),
+          backgroundColor: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+        ),
+        child: Icon(
+          Icons.person_add_outlined,
+          size: 20,
+          color: const Color(0xFF2D71F8),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showAddCustomerSheet() async {
+    final result = await showModalBottomSheet<Map<String, dynamic>>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => AddCustomerBottomSheet(
+        serverUrl: widget.serverUrl,
+        token: widget.token,
+        setupToken: widget.setupToken,
+      ),
+    );
+    if (result != null && mounted) {
+      _selectCustomer(result);
+    }
   }
 
   Widget _buildReferenceInput(bool isDark, dynamic themeColor) {

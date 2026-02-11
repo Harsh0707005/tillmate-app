@@ -328,8 +328,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         // Clear search when switching to digital tab
         _digitalItemsSearchController.clear();
         _digitalItemsSearch = '';
-        // Load all digital items once
-        _loadGiftCards();
+        // Load digital items (gift cards hidden)
+        // _loadGiftCards();
         _loadTopupProducts();
       } else if (_activeTab == 'featured') {
         _loadProducts();
@@ -1590,9 +1590,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             ),
             const SizedBox(height: 16),
             Text(
-              _digitalSubTab == 'gift-cards'
-                  ? 'Loading gift cards...'
-                  : 'Loading mobile topups...',
+              'Loading mobile topups...',
               style: TextStyle(
                 color: AppColors.greyscaleColor[600],
                 fontSize: 14,
@@ -1603,7 +1601,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       );
     }
 
-    final allItems = _digitalSubTab == 'gift-cards' ? _giftCards : _topupProducts;
+    final allItems = _topupProducts;
 
     // No search query: show "Start typing to see results" (don't show all products)
     if (_digitalItemsSearch.trim().isEmpty) {
@@ -1627,7 +1625,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             ),
             const SizedBox(height: 8),
             Text(
-              'Search for ${_digitalSubTab == 'gift-cards' ? 'gift cards' : 'mobile topups'}',
+              'Search for mobile topups',
               style: TextStyle(
                 color: AppColors.greyscaleColor[400],
                 fontSize: 14,
@@ -1706,7 +1704,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
   
   Widget _buildDigitalItemCard(BuildContext context, Map<String, dynamic> item, bool isDark, dynamic themeColor) {
-    final isGiftCard = _digitalSubTab == 'gift-cards';
+    // Gift cards hidden — only topups shown
+    const isGiftCard = false;
     final name = item['productName'] ?? item['name'] ?? 'Unknown';
     final imageUrl = item['imageUrl'] ?? item['image'];
     final isCompact = POSLayoutUtils.useCompactProductCard(context);

@@ -125,13 +125,14 @@ class CategoryTabs extends StatelessWidget {
                     onTap: () => onDigitalSubTabChanged('topups'),
                   ),
                 ),
-                Expanded(
-                  child: _UnderlineTab(
-                    label: 'Gift Cards',
-                    isSelected: digitalSubTab == 'gift-cards',
-                    onTap: () => onDigitalSubTabChanged('gift-cards'),
-                  ),
-                ),
+                // Gift Cards tab hidden
+                // Expanded(
+                //   child: _UnderlineTab(
+                //     label: 'Gift Cards',
+                //     isSelected: digitalSubTab == 'gift-cards',
+                //     onTap: () => onDigitalSubTabChanged('gift-cards'),
+                //   ),
+                // ),
               ],
             ),
           ),
@@ -154,7 +155,7 @@ class CategoryTabs extends StatelessWidget {
                 controller: digitalItemsSearchController,
                 onChanged: onDigitalItemsSearchChanged,
                 decoration: InputDecoration(
-                  hintText: 'Search ${digitalSubTab == 'gift-cards' ? 'gift cards' : 'mobile topups'}...',
+                  hintText: 'Search mobile topups...',
                   hintStyle: TextStyle(
                     color: AppColors.greyscaleColor[400],
                     fontSize: 14,
