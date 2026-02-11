@@ -10,7 +10,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
-import 'package:salepro/screens/pos/widgets/product_search_delegate.dart';
+import 'package:salepro/screens/pos/widgets/pos_inline_search.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
 
@@ -200,7 +200,7 @@ class POSProductColumn extends StatelessWidget {
           GestureDetector(
             onTap: onScan,
             child: Container(
-              height: 32,
+              height: 42,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
@@ -245,65 +245,15 @@ class POSProductColumn extends StatelessWidget {
 
           const SizedBox(width: 8),
 
-          // Search Input
+          // Inline Search Input with autocomplete dropdown
           Expanded(
-            child: GestureDetector(
-              onTap: () async {
-                if (serverUrl != null && token != null && setupToken != null) {
-                  await showSearch(
-                    context: context,
-                    delegate: ProductSearchDelegate(
-                      serverUrl: serverUrl!,
-                      token: token,
-                      setupToken: setupToken,
-                      onProductSelected: onProductTap,
-                    ),
-                  );
-                }
-              },
-              child: Container(
-                height: 32,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                decoration: BoxDecoration(
-                  color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
-                  border: Border.all(
-                    color: isDark
-                        ? AppColors.greyscaleColor[600]!
-                        : AppColors.greyscaleColor[200]!,
-                  ),
-                  borderRadius: BorderRadius.circular(POSLayoutConfig.inputBorderRadius),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0x16191924).withOpacity(0.03),
-                      offset: const Offset(0, 1),
-                      blurRadius: 1.5,
-                      spreadRadius: 0.1,
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.search,
-                      size: 16,
-                      color: AppColors.greyscaleColor[400],
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Search products...',
-                        style: TextStyle(
-                          fontFamily: 'Geist',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.greyscaleColor[400],
-                          letterSpacing: -0.14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            child: POSInlineSearch(
+              serverUrl: serverUrl,
+              token: token,
+              setupToken: setupToken,
+              onProductSelected: onProductTap,
+              isDark: isDark,
+              height: 42,
             ),
           ),
         ],

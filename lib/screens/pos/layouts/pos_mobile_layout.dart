@@ -10,7 +10,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
-import 'package:salepro/screens/pos/widgets/product_search_delegate.dart';
+import 'package:salepro/screens/pos/widgets/pos_inline_search.dart';
 import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/is_dark.dart';
 
@@ -98,60 +98,45 @@ class POSMobileLayout extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
           color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-          child: GestureDetector(
-            onTap: () async {
-              if (serverUrl != null && token != null && setupToken != null) {
-                await showSearch(
-                  context: context,
-                  delegate: ProductSearchDelegate(
-                    serverUrl: serverUrl!,
-                    token: token,
-                    setupToken: setupToken,
-                    onProductSelected: onProductTap,
-                  ),
-                );
-              }
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? AppColors.greyscaleColor[700]
-                    : AppColors.greyscaleColor[50],
-                border: Border.all(
-                  color: isDark
-                      ? AppColors.greyscaleColor[600]!
-                      : AppColors.greyscaleColor[200]!,
+          child: Row(
+            children: [
+              // Inline search with autocomplete dropdown
+              Expanded(
+                child: POSInlineSearch(
+                  serverUrl: serverUrl,
+                  token: token,
+                  setupToken: setupToken,
+                  onProductSelected: onProductTap,
+                  isDark: isDark,
+                  height: 54,
                 ),
-                borderRadius: BorderRadius.circular(12),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.search,
-                    color: AppColors.greyscaleColor[400],
-                    size: 20,
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Search products...',
-                    style: TextStyle(
-                      color: AppColors.greyscaleColor[400],
-                      fontSize: 16,
+              const SizedBox(width: 12),
+              // Scan button
+              GestureDetector(
+                onTap: onScan,
+                child: Container(
+                  height: 54,
+                  width: 54,
+                  decoration: BoxDecoration(
+                    color: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+                    border: Border.all(
+                      color: isDark
+                          ? AppColors.greyscaleColor[600]!
+                          : AppColors.greyscaleColor[200]!,
                     ),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  const Spacer(),
-                  GestureDetector(
-                    onTap: onScan,
+                  child: Center(
                     child: Icon(
                       FontAwesomeIcons.barcode,
                       color: themeColor?.shade500,
                       size: 20,
                     ),
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         ),
 

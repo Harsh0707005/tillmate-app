@@ -30,7 +30,6 @@ import 'package:salepro/screens/pos/widgets/pos_menu_drawer.dart';
 import 'package:salepro/screens/pos/widgets/sale_success_modal.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
-import 'package:salepro/screens/pos/widgets/product_search_delegate.dart';
 import 'package:salepro/screens/digital_items/widgets/gift_card_modal.dart';
 import 'package:salepro/screens/digital_items/widgets/topup_modal.dart';
 import 'package:salepro/models/digital_item.dart';
