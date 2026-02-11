@@ -558,19 +558,20 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       _calculateTotals();
     });
 
-    // Show feedback with cleaned name
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$cleanName added to cart'),
-        duration: const Duration(seconds: 1),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(
-          bottom: 80,
-          left: AppSpacing.kDefaultPadding,
-          right: AppSpacing.kDefaultPadding,
-        ),
+    // Show compact top-right toast
+    _showCartToast('$cleanName added to cart');
+  }
+
+  void _showCartToast(String message) {
+    final overlay = Overlay.of(context);
+    late OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => _CartToast(
+        message: message,
+        onDismiss: () => entry.remove(),
       ),
     );
+    overlay.insert(entry);
   }
 
   void _updateCartItemQuantity(int index, int quantity) {
@@ -601,20 +602,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       _calculateTotals();
     });
 
-    // Show feedback
+    // Show compact top-right toast
     final itemType = digitalItem['type'] == 'gift_card' ? 'Gift card' : 'Mobile topup';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$itemType added to cart'),
-        duration: const Duration(seconds: 1),
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.only(
-          bottom: 80,
-          left: AppSpacing.kDefaultPadding,
-          right: AppSpacing.kDefaultPadding,
-        ),
-      ),
-    );
+    _showCartToast('$itemType added to cart');
   }
 
   Future<void> _processDigitalItems(List<Map<String, dynamic>> digitalItems) async {
@@ -2185,6 +2175,107 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Customer selector coming soon'),
+      ),
+    );
+  }
+}
+
+/// Compact top-right toast for cart actions
+class _CartToast extends StatefulWidget {
+  final String message;
+  final VoidCallback onDismiss;
+
+  const _CartToast({required this.message, required this.onDismiss});
+
+  @override
+  State<_CartToast> createState() => _CartToastState();
+}
+
+class _CartToastState extends State<_CartToast>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _opacity;
+  late Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+    );
+    _opacity = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+    );
+    _slide = Tween<Offset>(
+      begin: const Offset(0.3, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    _controller.forward();
+    Future.delayed(const Duration(milliseconds: 1200), _dismiss);
+  }
+
+  void _dismiss() {
+    if (!mounted) return;
+    _controller.reverse().then((_) {
+      if (mounted) widget.onDismiss();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: MediaQuery.of(context).padding.top + 12,
+      right: 16,
+      child: SlideTransition(
+        position: _slide,
+        child: FadeTransition(
+          opacity: _opacity,
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    widget.message,
+                    style: const TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
