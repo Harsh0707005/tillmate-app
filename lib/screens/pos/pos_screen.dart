@@ -11,13 +11,17 @@ import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:provider/provider.dart';
 import 'package:salepro/screens/pos/widgets/barcode_scanner_popup.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
+import 'package:salepro/providers/common_data_provider.dart';
 import 'package:salepro/api/client.dart';
+import 'package:salepro/api/business_settings.dart';
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/constants/spacing.dart';
+import 'package:salepro/screens/auth/login.dart';
 import 'package:salepro/screens/pos/layouts/pos_desktop_layout.dart';
 import 'package:salepro/screens/pos/layouts/pos_mobile_layout.dart';
 import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
@@ -95,6 +99,12 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   Map<String, dynamic>? _selectedCustomer;
   String _orderNumber = '';
 
+  // POS Header Selections
+  int? _selectedWarehouseId;
+  int? _selectedCashierId;
+  int? _selectedCurrencyId;
+  List<BusinessCurrency> _currencies = [];
+
   // Desktop payment state
   String _selectedPaymentMethod = 'cash';
   String _referenceNumber = '';
@@ -152,6 +162,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       _loadCategories(),
       _loadProducts(),
       _loadPOSSettings(),
+      _loadCurrencies(),
     ]);
 
     setState(() => _isLoading = false);
@@ -280,6 +291,12 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         final data = jsonDecode(response.body);
         setState(() {
           _posSettings = data['data'] ?? {};
+          // Initialize warehouse from POS settings
+          if (_posSettings['warehouse_id'] != null) {
+            _selectedWarehouseId = _posSettings['warehouse_id'] is int
+                ? _posSettings['warehouse_id']
+                : int.tryParse(_posSettings['warehouse_id'].toString());
+          }
         });
         // Debug: Log tax and discount related settings
         debugPrint('POS Settings: order_tax=${_posSettings['order_tax']}, discount=${_posSettings['discount']}, discount_type=${_posSettings['discount_type']}');
@@ -289,6 +306,26 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       }
     } catch (e) {
       debugPrint('POS: ERROR - Exception loading POS settings: $e');
+    }
+  }
+
+  Future<void> _loadCurrencies() async {
+    try {
+      final response = await BusinessSettingsAPI.getBusinessSettings();
+      if (response != null) {
+        setState(() {
+          _currencies = response.currencies;
+          // Initialize selected currency from default or first available
+          if (_selectedCurrencyId == null) {
+            _selectedCurrencyId = response.defaultCurrencyId ??
+                (_currencies.isNotEmpty ? _currencies.first.id : null);
+          }
+        });
+        debugPrint('POS: Loaded ${_currencies.length} currencies');
+        debugPrint('POS: Default currency ID - ${response.defaultCurrencyId}');
+      }
+    } catch (e) {
+      debugPrint('POS: ERROR - Exception loading currencies: $e');
     }
   }
 
@@ -1239,8 +1276,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   void _showCheckoutBottomSheet() {
-    // Get warehouse_id and payment options from POS settings
-    final warehouseId = _posSettings['warehouse_id'] ?? 1;
+    // Get warehouse_id from selected warehouse or POS settings
+    final warehouseId = _selectedWarehouseId ?? _posSettings['warehouse_id'] ?? 1;
     final paymentOptionsRaw = _posSettings['payment_options'] ?? _posSettings['payment_options_list'];
     List<String> paymentOptions = ['cash', 'card', 'credit_sale', 'wallet'];
     if (paymentOptionsRaw is List) {
@@ -1300,7 +1337,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   void _showRegisterDetailsModal() {
-    final warehouseId = _posSettings['warehouse_id'] ?? 1;
+    final warehouseId = _selectedWarehouseId ?? _posSettings['warehouse_id'] ?? 1;
     showDialog(
       context: context,
       builder: (context) => CashRegisterDetailsModal(
@@ -1313,7 +1350,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   void _showTodaySaleProfitModal() {
-    final warehouseId = _posSettings['warehouse_id'] ?? 1;
+    final warehouseId = _selectedWarehouseId ?? _posSettings['warehouse_id'] ?? 1;
     showDialog(
       context: context,
       builder: (context) => TodaySaleProfitModal(
@@ -1576,8 +1613,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       // Get customer_id - use selected customer or default to 1 (Walk-in Customer)
       final customerId = _selectedCustomer?['id'] ?? 1;
 
-      // Get warehouse_id from POS settings
-      final warehouseId = _posSettings['warehouse_id'] ?? 1;
+      // Get warehouse_id from selected warehouse or POS settings
+      final warehouseId = _selectedWarehouseId ?? _posSettings['warehouse_id'] ?? 1;
 
       // Build items array (only regular items)
       final items = regularItems.map((item) {
@@ -1985,6 +2022,14 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     final themeColor = getThemeColor(context);
     final layoutMode = POSLayoutConfig.getLayoutMode(context);
 
+    // Access commonData for warehouses and current user
+    final commonData = Provider.of<CommonDataProvider>(context, listen: false);
+
+    // Initialize cashier to current logged-in user
+    if (_selectedCashierId == null && commonData.user != null) {
+      _selectedCashierId = commonData.user!.id;
+    }
+
     // Build digital items grid widget
     final digitalItemsGrid = _buildDigitalItemsGrid(context, isDark, themeColor);
 
@@ -2034,7 +2079,147 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                 const PosMenuButton(),
                 const ProfileMenuButton(),
               ]
-            : null,
+            : [
+                // Desktop: Warehouse, Cashier, Currency dropdowns + Exit button
+                _buildAppBarDropdown(
+                  context: context,
+                  isDark: isDark,
+                  label: 'Warehouse',
+                  value: _selectedWarehouseId,
+                  items: commonData.wareHouses.map((w) {
+                    return DropdownMenuItem<int>(
+                      value: w.id,
+                      child: Text(w.name, style: TextStyle(fontSize: 13)),
+                    );
+                  }).toList(),
+                  onChanged: (id) => setState(() => _selectedWarehouseId = id),
+                ),
+                const SizedBox(width: 12),
+                // Cashier (current logged-in user) with logout menu
+                Container(
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  child: PopupMenuButton<String>(
+                    onSelected: (value) {
+                      if (value == 'logout') {
+                        _performLogout();
+                      }
+                    },
+                    offset: const Offset(0, 40),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: isDark ? AppColors.greyscaleColor[700] : AppColors.greyscaleColor[50],
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.greyscaleColor[600]!
+                              : AppColors.greyscaleColor[200]!,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.person_outline,
+                            size: 16,
+                            color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            commonData.user?.name ?? 'Cashier',
+                            style: TextStyle(
+                              fontFamily: 'Geist',
+                              fontSize: 13,
+                              color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            Icons.arrow_drop_down,
+                            size: 20,
+                            color: AppColors.greyscaleColor[400],
+                          ),
+                        ],
+                      ),
+                    ),
+                    itemBuilder: (context) => [
+                      const PopupMenuItem<String>(
+                        value: 'logout',
+                        child: Row(
+                          children: [
+                            Icon(Icons.logout, size: 18),
+                            SizedBox(width: 8),
+                            Text(
+                              'Logout',
+                              style: TextStyle(
+                                fontFamily: 'Geist',
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Currency Dropdown
+                _buildAppBarDropdown(
+                  context: context,
+                  isDark: isDark,
+                  label: 'Currency',
+                  value: _selectedCurrencyId,
+                  items: _currencies.map((c) {
+                    return DropdownMenuItem<int>(
+                      value: c.id,
+                      child: Text('${c.code} - ${c.name}', style: TextStyle(fontSize: 13)),
+                    );
+                  }).toList(),
+                  onChanged: (id) => setState(() => _selectedCurrencyId = id),
+                ),
+                const SizedBox(width: 12),
+                // Exit POS Button
+                Container(
+                  margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          settings: const RouteSettings(name: '/dashboard'),
+                          builder: (ctx) => const CustomViewScreen(
+                            apiUrl: '/dashboard',
+                            title: 'Dashboard',
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.exit_to_app, size: 14),
+                        SizedBox(width: 6),
+                        Text(
+                          'Exit POS Mode',
+                          style: TextStyle(
+                            fontFamily: 'Geist',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
       ),
       drawer: layoutMode == POSLayoutMode.mobile ? const AppDrawer() : null,
       body: _isLoading
@@ -2175,6 +2360,67 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Customer selector coming soon'),
+      ),
+    );
+  }
+
+  Future<void> _performLogout() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(AppKeys.loginKey);
+    if (mounted) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => const LoginScreen(),
+        ),
+      );
+    }
+  }
+
+  Widget _buildAppBarDropdown<T>({
+    required BuildContext context,
+    required bool isDark,
+    required String label,
+    required T? value,
+    required List<DropdownMenuItem<T>> items,
+    required Function(T?) onChanged,
+  }) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.greyscaleColor[700] : AppColors.greyscaleColor[50],
+        border: Border.all(
+          color: isDark
+              ? AppColors.greyscaleColor[600]!
+              : AppColors.greyscaleColor[200]!,
+        ),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: items.any((item) => item.value == value) ? value : null,
+          hint: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'Geist',
+              fontSize: 13,
+              color: AppColors.greyscaleColor[400],
+            ),
+          ),
+          icon: Icon(
+            Icons.arrow_drop_down,
+            size: 20,
+            color: AppColors.greyscaleColor[400],
+          ),
+          dropdownColor: isDark ? AppColors.greyscaleColor[700] : Colors.white,
+          items: items,
+          onChanged: onChanged,
+          style: TextStyle(
+            fontFamily: 'Geist',
+            fontSize: 13,
+            color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+          ),
+        ),
       ),
     );
   }
