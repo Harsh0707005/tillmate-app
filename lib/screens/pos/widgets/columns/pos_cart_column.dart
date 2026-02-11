@@ -13,7 +13,7 @@ import 'package:salepro/utils/is_dark.dart';
 /// Bluish color matching the Complete Sale button for loading indicator
 const _kCompleteSaleBlue = Color(0xFF2D71F8);
 
-class POSCartColumn extends StatelessWidget {
+class POSCartColumn extends StatefulWidget {
   final String orderNumber;
   final Map<String, dynamic>? selectedCustomer;
   final List<Map<String, dynamic>> cart;
@@ -26,6 +26,12 @@ class POSCartColumn extends StatelessWidget {
   final Function(int index) onRemoveItem;
   final VoidCallback onClearCart;
   final VoidCallback? onCustomerTap;
+
+  // Quick Action Callbacks
+  final VoidCallback? onRecentTransactions;
+  final VoidCallback? onPrintLastReceipt;
+  final VoidCallback? onRegisterDetails;
+  final VoidCallback? onTodaySales;
 
   const POSCartColumn({
     Key? key,
@@ -41,7 +47,19 @@ class POSCartColumn extends StatelessWidget {
     required this.onRemoveItem,
     required this.onClearCart,
     this.onCustomerTap,
+    this.onRecentTransactions,
+    this.onPrintLastReceipt,
+    this.onRegisterDetails,
+    this.onTodaySales,
   }) : super(key: key);
+
+  @override
+  State<POSCartColumn> createState() => _POSCartColumnState();
+}
+
+class _POSCartColumnState extends State<POSCartColumn> {
+  bool _actionCardsExpanded = false;
+  bool _hasAutoCollapsed = false;
 
   @override
   Widget build(BuildContext context) {
@@ -66,11 +84,11 @@ class POSCartColumn extends StatelessWidget {
           Expanded(
             child: Stack(
               children: [
-                if (cart.isEmpty)
+                if (widget.cart.isEmpty)
                   _buildEmptyCart(isDark)
                 else
                   _buildCartList(isDark),
-                if (isSearchingByBarcode)
+                if (widget.isSearchingByBarcode)
                   Positioned.fill(
                     child: Container(
                       color: isDark
@@ -104,7 +122,7 @@ class POSCartColumn extends StatelessWidget {
             ),
           ),
 
-          // Cart Summary
+          // Cart Summary + Quick Action Cards
           _buildCartSummary(isDark),
         ],
       ),
@@ -131,7 +149,7 @@ class POSCartColumn extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Order #$orderNumber',
+                'Order #${widget.orderNumber}',
                 style: TextStyle(
                   fontFamily: 'Geist',
                   fontSize: 18,
@@ -140,11 +158,11 @@ class POSCartColumn extends StatelessWidget {
                   letterSpacing: -0.36,
                 ),
               ),
-              if (cart.isNotEmpty)
+              if (widget.cart.isNotEmpty)
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: onClearCart,
+                    onTap: widget.onClearCart,
                     borderRadius: BorderRadius.circular(6),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -204,10 +222,10 @@ class POSCartColumn extends StatelessWidget {
   Widget _buildCartList(bool isDark) {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
-      itemCount: cart.length,
+      itemCount: widget.cart.length,
       separatorBuilder: (context, index) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
-        final item = cart[index];
+        final item = widget.cart[index];
         return _buildCartItem(context, item, index, isDark);
       },
     );
@@ -329,9 +347,9 @@ class POSCartColumn extends StatelessWidget {
                 icon: Icons.remove,
                 onTap: () {
                   if (quantity > 1) {
-                    onUpdateQuantity(index, quantity - 1);
+                    widget.onUpdateQuantity(index, quantity - 1);
                   } else {
-                    onRemoveItem(index);
+                    widget.onRemoveItem(index);
                   }
                 },
                 isDark: isDark,
@@ -351,7 +369,7 @@ class POSCartColumn extends StatelessWidget {
               ),
               _buildQuantityButton(
                 icon: Icons.add,
-                onTap: () => onUpdateQuantity(index, quantity + 1),
+                onTap: () => widget.onUpdateQuantity(index, quantity + 1),
                 isDark: isDark,
               ),
             ],
@@ -361,7 +379,7 @@ class POSCartColumn extends StatelessWidget {
 
           // Delete Button
           GestureDetector(
-            onTap: () => onRemoveItem(index),
+            onTap: () => widget.onRemoveItem(index),
             child: Container(
               width: 32,
               height: 32,
@@ -423,11 +441,11 @@ class POSCartColumn extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _buildSummaryRow('Subtotal', subtotal, isDark, isRegular: true),
+          _buildSummaryRow('Subtotal', widget.subtotal, isDark, isRegular: true),
           const SizedBox(height: 12),
-          _buildSummaryRow('Discount', discount, isDark, isRegular: true),
+          _buildSummaryRow('Discount', widget.discount, isDark, isRegular: true),
           const SizedBox(height: 12),
-          _buildSummaryRow('Tax', tax, isDark, isRegular: true),
+          _buildSummaryRow('Tax', widget.tax, isDark, isRegular: true),
           const SizedBox(height: 16),
           Container(
             height: 1,
@@ -436,8 +454,132 @@ class POSCartColumn extends StatelessWidget {
                 : AppColors.greyscaleColor[200],
           ),
           const SizedBox(height: 16),
-          _buildSummaryRow('Grand Total', grandTotal, isDark, isTotal: true),
+          _buildSummaryRow('Grand Total', widget.grandTotal, isDark, isTotal: true),
+
+          // Quick Action Cards
+          const SizedBox(height: 16),
+          _buildQuickActionCards(isDark),
         ],
+      ),
+    );
+  }
+
+  Widget _buildQuickActionCards(bool isDark) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isSmallScreen = screenHeight < 750;
+
+    // Auto-collapse on first build for small screens only
+    if (isSmallScreen && !_hasAutoCollapsed) {
+      _hasAutoCollapsed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _actionCardsExpanded = false);
+      });
+    }
+
+    return Column(
+      children: [
+        // Toggle button (only on small screens)
+        if (isSmallScreen)
+          GestureDetector(
+            onTap: () => setState(() => _actionCardsExpanded = !_actionCardsExpanded),
+            child: Container(
+              width: 30,
+              height: 30,
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: const BoxDecoration(
+                color: Color(0xFF2D71F8),
+                shape: BoxShape.circle,
+              ),
+              child: AnimatedRotation(
+                turns: _actionCardsExpanded ? 0.5 : 0,
+                duration: const Duration(milliseconds: 300),
+                child: const Icon(
+                  Icons.keyboard_arrow_up,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ),
+          ),
+
+        // Action cards grid
+        AnimatedCrossFade(
+          firstChild: _buildActionCardsGrid(isDark),
+          secondChild: const SizedBox.shrink(),
+          crossFadeState: (!isSmallScreen || _actionCardsExpanded)
+              ? CrossFadeState.showFirst
+              : CrossFadeState.showSecond,
+          duration: const Duration(milliseconds: 200),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionCardsGrid(bool isDark) {
+    final actions = [
+      (Icons.receipt_long, 'Transactions', widget.onRecentTransactions),
+      (Icons.print, 'Last Receipt', widget.onPrintLastReceipt),
+      (Icons.point_of_sale, 'Register', widget.onRegisterDetails),
+      (Icons.trending_up, "Today's Sale", widget.onTodaySales),
+    ];
+
+    return Row(
+      children: actions.asMap().entries.map((entry) {
+        final i = entry.key;
+        final action = entry.value;
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(left: i > 0 ? 8 : 0),
+            child: _buildActionCard(action.$1, action.$2, action.$3, isDark),
+          ),
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildActionCard(IconData icon, String title, VoidCallback? onTap, bool isDark) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+        decoration: BoxDecoration(
+          color: isDark
+              ? const Color(0xFF1E3A5F)
+              : const Color(0xFFDBE8FE),
+          border: Border.all(
+            color: isDark
+                ? const Color(0xFF2D71F8).withOpacity(0.4)
+                : const Color(0xFF92C0FE),
+          ),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: const Color(0xFF2D71F8),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              title,
+              style: TextStyle(
+                fontFamily: 'Geist',
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: isDark
+                    ? const Color(0xFF93B4F8)
+                    : const Color(0xFF2D71F8),
+                letterSpacing: -0.1,
+                height: 1.2,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ],
+        ),
       ),
     );
   }

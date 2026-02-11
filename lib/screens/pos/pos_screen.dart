@@ -27,6 +27,9 @@ import 'package:salepro/screens/pos/widgets/checkout_bottom_sheet.dart';
 import 'package:salepro/screens/pos/widgets/pos_bottom_bar.dart';
 import 'package:salepro/screens/pos/widgets/qr_payment_modal.dart';
 import 'package:salepro/screens/pos/widgets/pos_menu_drawer.dart';
+import 'package:salepro/screens/pos/widgets/recent_transactions_modal.dart';
+import 'package:salepro/screens/pos/widgets/cash_register_details_modal.dart';
+import 'package:salepro/screens/pos/widgets/today_sale_profit_modal.dart';
 import 'package:salepro/screens/pos/widgets/sale_success_modal.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
@@ -1158,6 +1161,93 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     );
   }
 
+  void _showRecentTransactionsModal() {
+    showDialog(
+      context: context,
+      builder: (context) => RecentTransactionsModal(
+        serverUrl: _serverUrl,
+        token: _token,
+        setupToken: _setupToken,
+      ),
+    );
+  }
+
+  void _showRegisterDetailsModal() {
+    final warehouseId = _posSettings['warehouse_id'] ?? 1;
+    showDialog(
+      context: context,
+      builder: (context) => CashRegisterDetailsModal(
+        serverUrl: _serverUrl,
+        token: _token,
+        setupToken: _setupToken,
+        warehouseId: warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
+      ),
+    );
+  }
+
+  void _showTodaySaleProfitModal() {
+    final warehouseId = _posSettings['warehouse_id'] ?? 1;
+    showDialog(
+      context: context,
+      builder: (context) => TodaySaleProfitModal(
+        serverUrl: _serverUrl,
+        token: _token,
+        setupToken: _setupToken,
+        warehouseId: warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
+      ),
+    );
+  }
+
+  void _printLastReceipt() async {
+    try {
+      final uri = Uri.parse('$_serverUrl/sales/print-last-receipt').replace(
+        queryParameters: {'token': _setupToken ?? ''},
+      );
+      final response = await http.get(uri, headers: _buildHeaders());
+      if (response.statusCode == 200 && mounted) {
+        final data = jsonDecode(response.body);
+        // If the API returns PDF data or sale data, trigger print
+        if (data['sale'] != null) {
+          final sale = data['sale'];
+          final items = List<Map<String, dynamic>>.from(data['items'] ?? sale['items'] ?? []);
+          final grandTotal = double.tryParse(sale['grand_total']?.toString() ?? '0') ?? 0;
+          final discount = double.tryParse(sale['total_discount']?.toString() ?? '0') ?? 0;
+          final tax = double.tryParse(sale['total_tax']?.toString() ?? '0') ?? 0;
+          final paymentMethod = sale['payment_method']?.toString() ?? 'cash';
+          final paidAmount = double.tryParse(sale['paid_amount']?.toString() ?? '0') ?? grandTotal;
+          final orderNumber = sale['reference_no']?.toString() ?? '';
+          final createdAt = DateTime.tryParse(sale['created_at']?.toString() ?? '') ?? DateTime.now();
+
+          await _openPrintReceipt(
+            orderNumber: orderNumber,
+            paymentMethod: paymentMethod,
+            paidAmount: paidAmount,
+            paymentTime: createdAt,
+            items: items,
+            discount: discount,
+            tax: tax,
+            grandTotal: grandTotal,
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('No recent receipt found')),
+          );
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No recent receipt found'), backgroundColor: Colors.orange),
+        );
+      }
+    } catch (e) {
+      debugPrint('Error printing last receipt: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to print last receipt: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
   void _showPOSMenuDrawer() {
     showModalBottomSheet(
       context: context,
@@ -1166,19 +1256,19 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       builder: (context) => POSMenuDrawer(
         onRecentTransactions: () {
           Navigator.pop(context);
-          // TODO: Show recent transactions
+          _showRecentTransactionsModal();
         },
         onPrintLastReceipt: () {
           Navigator.pop(context);
-          // TODO: Print last receipt
+          _printLastReceipt();
         },
         onRegisterDetails: () {
           Navigator.pop(context);
-          // TODO: Show register details
+          _showRegisterDetailsModal();
         },
         onTodaySales: () {
           Navigator.pop(context);
-          // TODO: Show today's sales
+          _showTodaySaleProfitModal();
         },
       ),
     );
@@ -1876,6 +1966,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     onUpdateQuantity: _updateCartItemQuantity,
                     onRemoveItem: _removeFromCart,
                     onClearCart: _clearCart,
+                    // Quick Actions
+                    onRecentTransactions: _showRecentTransactionsModal,
+                    onPrintLastReceipt: _printLastReceipt,
+                    onRegisterDetails: _showRegisterDetailsModal,
+                    onTodaySales: _showTodaySaleProfitModal,
                     // Payment Column
                     paymentOptions: paymentOptions,
                     onCheckout: _cart.isNotEmpty ? _handleDesktopCheckout : null,

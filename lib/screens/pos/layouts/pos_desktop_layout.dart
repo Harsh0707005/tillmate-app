@@ -65,6 +65,12 @@ class POSDesktopLayout extends StatelessWidget {
   final Function(String)? onReferenceChanged;
   final String? initialReference;
 
+  // Quick Action Callbacks
+  final VoidCallback? onRecentTransactions;
+  final VoidCallback? onPrintLastReceipt;
+  final VoidCallback? onRegisterDetails;
+  final VoidCallback? onTodaySales;
+
   const POSDesktopLayout({
     Key? key,
     // Product Column
@@ -114,6 +120,11 @@ class POSDesktopLayout extends StatelessWidget {
     this.onPaymentMethodChanged,
     this.onReferenceChanged,
     this.initialReference,
+    // Quick Actions
+    this.onRecentTransactions,
+    this.onPrintLastReceipt,
+    this.onRegisterDetails,
+    this.onTodaySales,
   }) : super(key: key);
 
   @override
@@ -179,6 +190,10 @@ class POSDesktopLayout extends StatelessWidget {
               onRemoveItem: onRemoveItem,
               onClearCart: onClearCart,
               onCustomerTap: onCustomerTap,
+              onRecentTransactions: onRecentTransactions,
+              onPrintLastReceipt: onPrintLastReceipt,
+              onRegisterDetails: onRegisterDetails,
+              onTodaySales: onTodaySales,
             ),
           ),
 
