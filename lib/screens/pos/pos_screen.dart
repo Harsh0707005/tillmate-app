@@ -870,7 +870,12 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     try {
       if (!mounted) return;
 
-      debugPrint('POS: Building receipt PDF...');
+      // Paper size picker (temporarily disabled — default 58mm)
+      // final paperWidthMm = await _showPaperSizePicker();
+      // if (paperWidthMm == null || !mounted) return; // Cancelled
+      const paperWidthMm = 58.0;
+
+      debugPrint('POS: Building receipt PDF (paper: ${paperWidthMm}mm)...');
 
       final pdfBytes = await _buildReceiptPdf(
         orderNumber: orderNumber,
@@ -881,15 +886,25 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         discount: discount,
         tax: tax,
         grandTotal: grandTotal,
+        paperWidthMm: paperWidthMm,
       );
 
       debugPrint('POS: PDF built, opening print dialog...');
 
       if (!mounted) return;
 
+      // Calculate the same page height used in _buildReceiptPdf
+      final scale = paperWidthMm / 80.0;
+      final estimatedHeight = (12 + items.length * 3 + 10) * PdfPageFormat.mm * scale;
+      final receiptFormat = PdfPageFormat(
+        paperWidthMm * PdfPageFormat.mm,
+        estimatedHeight.clamp(80 * PdfPageFormat.mm, 300 * PdfPageFormat.mm),
+      );
+
       await Printing.layoutPdf(
         onLayout: (_) async => pdfBytes,
         name: 'Receipt_$orderNumber',
+        format: receiptFormat,
       );
 
       debugPrint('POS: Print dialog completed');
@@ -915,6 +930,110 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     }
   }
 
+  /// Shows a dialog to pick thermal receipt paper size (58mm, 76mm, 80mm)
+  Future<double?> _showPaperSizePicker() async {
+    return showDialog<double>(
+      context: context,
+      builder: (dialogContext) {
+        final isDark = useThemeMode(dialogContext, light: false, dark: true);
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 320),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+                  child: Text(
+                    'Select Paper Size',
+                    style: TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+                  child: Text(
+                    'Choose the width matching your thermal printer',
+                    style: TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: 13,
+                      color: AppColors.greyscaleColor[400],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                _paperSizeOption(dialogContext, isDark, '58mm', 58, 'Small (58mm)'),
+                _paperSizeOption(dialogContext, isDark, '76mm', 76, 'Medium (76mm)'),
+                _paperSizeOption(dialogContext, isDark, '80mm', 80, 'Standard (80mm)'),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _paperSizeOption(BuildContext ctx, bool isDark, String label, double widthMm, String subtitle) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => Navigator.pop(ctx, widthMm),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              border: Border.all(
+                color: isDark
+                    ? AppColors.greyscaleColor[600]!
+                    : AppColors.greyscaleColor[200]!,
+              ),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.receipt_long,
+                  size: 20,
+                  color: isDark ? Colors.white70 : AppColors.greyscaleColor[600],
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: isDark ? Colors.white : AppColors.greyscaleColor[800],
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: AppColors.greyscaleColor[400],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Future<Uint8List> _buildReceiptPdf({
     required String orderNumber,
     required String paymentMethod,
@@ -924,6 +1043,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     required double discount,
     required double tax,
     required double grandTotal,
+    double paperWidthMm = 80,
   }) async {
     final pdf = pw.Document();
     final subtotal = items.fold<double>(0, (sum, item) {
@@ -935,47 +1055,66 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     final dateStr = DateFormat('MMM dd, yyyy · hh:mm a').format(paymentTime);
     final payMethodLabel = _formatPaymentMethodForPdf(paymentMethod);
 
+    // Scale fonts based on paper width (80mm = base size)
+    final scale = paperWidthMm / 80.0;
+    final titleSize = 16.0 * scale;
+    final headerSize = 11.0 * scale;
+    final bodySize = 9.0 * scale;
+    final smallSize = 8.0 * scale;
+    final margin = 0.3 * PdfPageFormat.cm * scale;
+    final nameMaxChars = paperWidthMm <= 58 ? 20 : 28;
+
+    // Estimate receipt height: header + items + footer
+    final estimatedHeight = (12 + items.length * 3 + 10) * PdfPageFormat.mm * scale;
+
+    final pageFormat = PdfPageFormat(
+      paperWidthMm * PdfPageFormat.mm,
+      estimatedHeight.clamp(80 * PdfPageFormat.mm, 300 * PdfPageFormat.mm),
+      marginAll: margin,
+    );
+
     pdf.addPage(
       pw.Page(
-        pageFormat: PdfPageFormat(8 * PdfPageFormat.cm, 25 * PdfPageFormat.cm, marginAll: 0.4 * PdfPageFormat.cm),
+        pageFormat: pageFormat,
         build: (pw.Context context) {
           return pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Center(child: pw.Text('RECEIPT', style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold))),
-              pw.SizedBox(height: 4),
-              pw.Center(child: pw.Text('Order #$orderNumber', style: const pw.TextStyle(fontSize: 12))),
-              pw.Center(child: pw.Text(dateStr, style: const pw.TextStyle(fontSize: 10))),
+              pw.Center(child: pw.Text('RECEIPT', style: pw.TextStyle(fontSize: titleSize, fontWeight: pw.FontWeight.bold))),
+              pw.SizedBox(height: 3 * scale),
+              pw.Center(child: pw.Text('Order #$orderNumber', style: pw.TextStyle(fontSize: headerSize))),
+              pw.Center(child: pw.Text(dateStr, style: pw.TextStyle(fontSize: smallSize))),
               pw.Divider(),
               ...items.map((item) {
                 final name = (item['productName'] ?? item['name'] ?? 'Item').toString();
                 final qty = (item['quantity'] is int) ? (item['quantity'] as int) : (int.tryParse(item['quantity']?.toString() ?? '1') ?? 1);
                 final price = (double.tryParse(item['price']?.toString() ?? '0') ?? 0);
                 final total = price * qty;
+                final truncatedName = name.length > nameMaxChars ? '${name.substring(0, nameMaxChars)}...' : name;
                 return pw.Padding(
-                  padding: const pw.EdgeInsets.only(bottom: 6),
+                  padding: pw.EdgeInsets.only(bottom: 4 * scale),
                   child: pw.Row(
                     mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                     children: [
-                      pw.Expanded(child: pw.Text(name.length > 28 ? '${name.substring(0, 28)}...' : name, style: const pw.TextStyle(fontSize: 10))),
-                      pw.Text('$qty × \$${price.toStringAsFixed(2)}', style: const pw.TextStyle(fontSize: 9)),
-                      pw.Text('\$${total.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
+                      pw.Expanded(child: pw.Text(truncatedName, style: pw.TextStyle(fontSize: bodySize))),
+                      pw.Text('$qty × \$${price.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: smallSize)),
+                      pw.Text(' \$${total.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: bodySize, fontWeight: pw.FontWeight.bold)),
                     ],
                   ),
                 );
               }),
               pw.Divider(),
-              _pdfRow('Subtotal', subtotal),
-              if (discount > 0) _pdfRow('Discount', -discount),
-              if (tax > 0) _pdfRow('Tax', tax),
+              _pdfRow('Subtotal', subtotal, fontSize: bodySize),
+              if (discount > 0) _pdfRow('Discount', -discount, fontSize: bodySize),
+              if (tax > 0) _pdfRow('Tax', tax, fontSize: bodySize),
               pw.Divider(),
-              _pdfRow('Total', grandTotal, bold: true),
-              pw.SizedBox(height: 8),
-              _pdfRow('Paid', paidAmount),
-              pw.Text('Method: $payMethodLabel', style: const pw.TextStyle(fontSize: 10)),
-              if (change > 0) _pdfRow('Change', change),
-              pw.SizedBox(height: 12),
-              pw.Center(child: pw.Text('Thank you!', style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold))),
+              _pdfRow('Total', grandTotal, bold: true, fontSize: bodySize),
+              pw.SizedBox(height: 6 * scale),
+              _pdfRow('Paid', paidAmount, fontSize: bodySize),
+              pw.Text('Method: $payMethodLabel', style: pw.TextStyle(fontSize: bodySize)),
+              if (change > 0) _pdfRow('Change', change, fontSize: bodySize),
+              pw.SizedBox(height: 10 * scale),
+              pw.Center(child: pw.Text('Thank you!', style: pw.TextStyle(fontSize: headerSize, fontWeight: pw.FontWeight.bold))),
             ],
           );
         },
@@ -996,14 +1135,14 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     }
   }
 
-  pw.Widget _pdfRow(String label, double value, {bool bold = false}) {
+  pw.Widget _pdfRow(String label, double value, {bool bold = false, double fontSize = 10}) {
     return pw.Padding(
       padding: const pw.EdgeInsets.only(bottom: 4),
       child: pw.Row(
         mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
         children: [
-          pw.Text(label, style: pw.TextStyle(fontSize: 10, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
-          pw.Text('\$${value.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: 10, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+          pw.Text(label, style: pw.TextStyle(fontSize: fontSize, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
+          pw.Text('\$${value.toStringAsFixed(2)}', style: pw.TextStyle(fontSize: fontSize, fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal)),
         ],
       ),
     );
