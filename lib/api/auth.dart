@@ -21,16 +21,45 @@ Future<Message> setup(Map<String, dynamic> config) async {
   
   final url = Uri.parse("${config['install_url']}/api/check");
   print('[MOBILE APP] setup: Request URL = $url');
-  
-  final response = await http.post(
-    url,
-    body: config,
-    headers: {'Accept': 'application/json'},
-  );
-  
+
+  http.Response response;
+  try {
+    response = await http.post(
+      url,
+      body: config,
+      headers: {'Accept': 'application/json'},
+    );
+  } on HandshakeException catch (e) {
+    print('[MOBILE APP] setup: HandshakeException (SSL/certificate error) - $e');
+    return Message.fromJson(
+      {
+        'success': false,
+        'message':
+            'Cannot connect securely: the server\'s SSL certificate has expired. Please ask the server administrator to renew the certificate for ${config['install_url']}.',
+      },
+    );
+  } on SocketException catch (e) {
+    print('[MOBILE APP] setup: SocketException (network error) - $e');
+    return Message.fromJson(
+      {
+        'success': false,
+        'message': 'Cannot reach server. Check the installation URL and your internet connection.',
+      },
+    );
+  } catch (e, st) {
+    print('[MOBILE APP] setup: Request failed - $e');
+    print('[MOBILE APP] setup: Stack trace - $st');
+    return Message.fromJson(
+      {
+        'success': false,
+        'message': 'Connection failed: ${e.toString().split('\n').first}',
+      },
+    );
+  }
+
   print('[MOBILE APP] setup: Response status = ${response.statusCode}');
   print('[MOBILE APP] setup: Response body = ${response.body}');
-  
+
   if (response.statusCode == 200) {
     try {
       final body = jsonDecode(response.body);
