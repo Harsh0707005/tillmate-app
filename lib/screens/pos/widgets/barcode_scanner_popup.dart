@@ -32,6 +32,7 @@ class _BarcodeScannerPopupState extends State<BarcodeScannerPopup>
   bool _hasScanned = false;
   late AnimationController _animController;
   late Animation<double> _scanLineAnimation;
+  Orientation? _lastOrientation;
 
   @override
   void initState() {
@@ -43,6 +44,28 @@ class _BarcodeScannerPopupState extends State<BarcodeScannerPopup>
     _scanLineAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final currentOrientation = MediaQuery.of(context).orientation;
+
+    // If orientation changed, restart the camera
+    if (_lastOrientation != null && _lastOrientation != currentOrientation) {
+      _restartCamera();
+    }
+    _lastOrientation = currentOrientation;
+  }
+
+  Future<void> _restartCamera() async {
+    try {
+      await _controller.stop();
+      await Future.delayed(const Duration(milliseconds: 100));
+      await _controller.start();
+    } catch (e) {
+      debugPrint('Error restarting camera: $e');
+    }
   }
 
   @override
