@@ -87,6 +87,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   bool _isLoadingDigitalItems = false; // true while loading gift cards/topups
   bool _isSearchingByBarcode = false; // true while finding product after scan
   String _digitalItemsSearch = ''; // search query for digital items
+  final ValueNotifier<bool> _scanLoadingNotifier = ValueNotifier<bool>(false);
 
   // Totals
   double _subtotal = 0.0;
@@ -715,31 +716,50 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     }
   }
 
+  /// Handle barcode detection from scanner
+  Future<void> _handleBarcodeDetected(String barcode) async {
+    debugPrint('POS: Barcode detected - $barcode');
+
+    if (barcode.isEmpty) {
+      debugPrint('POS: Empty barcode');
+      return;
+    }
+
+    // Show loading overlay while finding product
+    _scanLoadingNotifier.value = true;
+    try {
+      await _searchProductByCode(barcode);
+    } finally {
+      _scanLoadingNotifier.value = false;
+    }
+  }
+
   /// Scan barcode and search for product
   Future<void> _scanBarcode() async {
     try {
-      final barcodeScanRes = await showDialog<String>(
-        context: context,
-        builder: (_) => const BarcodeScannerPopup(),
-      );
-
-      debugPrint('POS: Barcode scanned - $barcodeScanRes');
-
-      // Check if scan was cancelled
-      if (barcodeScanRes == null || barcodeScanRes.isEmpty) {
-        debugPrint('POS: Barcode scan cancelled');
-        return;
-      }
-
-      // Show loading overlay while finding product
-      if (mounted) setState(() => _isSearchingByBarcode = true);
-      try {
-        await _searchProductByCode(barcodeScanRes);
-      } finally {
-        if (mounted) setState(() => _isSearchingByBarcode = false);
+      if (mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (dialogContext) => ValueListenableBuilder<bool>(
+            valueListenable: _scanLoadingNotifier,
+            builder: (context, isLoading, child) {
+              return WillPopScope(
+                onWillPop: () async {
+                  // Only allow closing if not loading
+                  return !isLoading;
+                },
+                child: BarcodeScannerPopup(
+                  onBarcodeDetected: _handleBarcodeDetected,
+                  isLoading: isLoading,
+                ),
+              );
+            },
+          ),
+        );
       }
     } catch (e) {
-      if (mounted) setState(() => _isSearchingByBarcode = false);
+      _scanLoadingNotifier.value = false;
       debugPrint('POS: Error scanning barcode - $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1739,6 +1759,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     _digitalItemsSearchController.dispose();
     _scrollController.dispose();
     _tabController.dispose();
+    _scanLoadingNotifier.dispose();
     super.dispose();
   }
 
@@ -2489,7 +2510,7 @@ class _CartToastState extends State<_CartToast>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                color: const Color(0xFF2D71F8),
+                color: const Color(0xFF10B981),
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: [
                   BoxShadow(

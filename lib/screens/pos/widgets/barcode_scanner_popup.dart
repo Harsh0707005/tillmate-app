@@ -10,7 +10,14 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/utils/is_dark.dart';
 
 class BarcodeScannerPopup extends StatefulWidget {
-  const BarcodeScannerPopup({super.key});
+  final Function(String)? onBarcodeDetected;
+  final bool isLoading;
+
+  const BarcodeScannerPopup({
+    super.key,
+    this.onBarcodeDetected,
+    this.isLoading = false,
+  });
 
   @override
   State<BarcodeScannerPopup> createState() => _BarcodeScannerPopupState();
@@ -46,12 +53,27 @@ class _BarcodeScannerPopupState extends State<BarcodeScannerPopup>
   }
 
   void _onDetect(BarcodeCapture capture) {
-    if (_hasScanned) return;
+    // Don't scan if already scanning or processing a barcode
+    if (_hasScanned || widget.isLoading) return;
+
     final barcode = capture.barcodes.firstOrNull;
     if (barcode == null || barcode.rawValue == null) return;
 
     _hasScanned = true;
-    Navigator.pop(context, barcode.rawValue);
+
+    // Call the callback if provided, otherwise close dialog (for backward compatibility)
+    if (widget.onBarcodeDetected != null) {
+      widget.onBarcodeDetected!(barcode.rawValue!);
+      // Reset the flag after 2 seconds to prevent misscanning
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) {
+          setState(() => _hasScanned = false);
+        }
+      });
+    } else {
+      // Original behavior: close dialog
+      Navigator.pop(context, barcode.rawValue);
+    }
   }
 
   @override
@@ -61,148 +83,194 @@ class _BarcodeScannerPopupState extends State<BarcodeScannerPopup>
     final cameraHeight = isLandscape ? 180.0 : 200.0;
 
     return Dialog(
+      alignment: Alignment.topLeft,
       backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.fromLTRB(16, 80, 0, 16),
       child: Container(
-        constraints: BoxConstraints(maxWidth: isLandscape ? 500 : 400),
+        constraints: BoxConstraints(
+          maxWidth: isLandscape ? 450 : 320,
+        ),
         decoration: BoxDecoration(
           color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
           children: [
-            // Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 4, 12),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.qr_code_scanner,
-                    size: 22,
-                    color: isDark ? Colors.white : AppColors.greyscaleColor[900],
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Scan Barcode',
-                    style: TextStyle(
-                      fontFamily: 'Geist',
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: isDark
-                          ? Colors.white
-                          : AppColors.greyscaleColor[900],
-                    ),
-                  ),
-                  const Spacer(),
-                  // Camera switch (front/rear)
-                  IconButton(
-                    icon: Icon(
-                      Icons.flip_camera_android,
-                      color: AppColors.greyscaleColor[400],
-                      size: 22,
-                    ),
-                    tooltip: 'Flip camera',
-                    onPressed: () => _controller.switchCamera(),
-                  ),
-                  // Flash toggle
-                  ValueListenableBuilder<MobileScannerState>(
-                    valueListenable: _controller,
-                    builder: (context, state, child) {
-                      final torchOn = state.torchState == TorchState.on;
-                      return IconButton(
-                        icon: Icon(
-                          torchOn ? Icons.flash_on : Icons.flash_off,
-                          color: torchOn
-                              ? Colors.amber
-                              : AppColors.greyscaleColor[400],
-                          size: 22,
-                        ),
-                        onPressed: () => _controller.toggleTorch(),
-                      );
-                    },
-                  ),
-                  // Close button
-                  IconButton(
-                    icon: Icon(
-                      Icons.close,
-                      color: AppColors.greyscaleColor[400],
-                      size: 22,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
-            ),
-
-            // Camera strip
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox(
-                  height: cameraHeight,
-                  width: double.infinity,
-                  child: Stack(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 4, 12),
+                  child: Row(
                     children: [
-                      // Camera preview with landscape rotation correction
-                      SizedBox.expand(
-                        child: ValueListenableBuilder<MobileScannerState>(
-                          valueListenable: _controller,
-                          builder: (context, state, child) {
-                            final camSize = state.size;
-                            // Check if camera feed is portrait while device is landscape
-                            final feedIsPortrait = camSize.height > camSize.width;
-                            final needsRotation = isLandscape && feedIsPortrait;
-
-                            Widget scanner = child!;
-                            if (needsRotation) {
-                              scanner = LayoutBuilder(
-                                builder: (context, constraints) {
-                                  // After rotating 90°, the width and height swap.
-                                  // Scale up so the rotated feed covers the container.
-                                  final scaleX = constraints.maxWidth / constraints.maxHeight;
-                                  final scaleY = constraints.maxHeight / constraints.maxWidth;
-                                  final scale = scaleX > scaleY ? scaleX : scaleY;
-                                  return Transform.scale(
-                                    scale: scale,
-                                    child: Transform.rotate(
-                                      angle: -1.5708, // -90° in radians (π/2)
-                                      child: child,
-                                    ),
-                                  );
-                                },
-                              );
-                            }
-                            return scanner;
-                          },
-                          child: MobileScanner(
-                            controller: _controller,
-                            onDetect: _onDetect,
-                            fit: BoxFit.cover,
-                          ),
+                      Icon(
+                        Icons.qr_code_scanner,
+                        size: 22,
+                        color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Scan Barcode',
+                        style: TextStyle(
+                          fontFamily: 'Geist',
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: isDark
+                              ? Colors.white
+                              : AppColors.greyscaleColor[900],
                         ),
                       ),
-
-                      // Scanning overlay with corner markers
-                      _ScanOverlay(animation: _scanLineAnimation),
+                      const Spacer(),
+                      // Camera switch (front/rear)
+                      IconButton(
+                        icon: Icon(
+                          Icons.flip_camera_android,
+                          color: AppColors.greyscaleColor[400],
+                          size: 22,
+                        ),
+                        tooltip: 'Flip camera',
+                        onPressed: () => _controller.switchCamera(),
+                      ),
+                      // Flash toggle
+                      ValueListenableBuilder<MobileScannerState>(
+                        valueListenable: _controller,
+                        builder: (context, state, child) {
+                          final torchOn = state.torchState == TorchState.on;
+                          return IconButton(
+                            icon: Icon(
+                              torchOn ? Icons.flash_on : Icons.flash_off,
+                              color: torchOn
+                                  ? Colors.amber
+                                  : AppColors.greyscaleColor[400],
+                              size: 22,
+                            ),
+                            onPressed: () => _controller.toggleTorch(),
+                          );
+                        },
+                      ),
+                      // Close button
+                      IconButton(
+                        icon: Icon(
+                          Icons.close,
+                          color: AppColors.greyscaleColor[400],
+                          size: 22,
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                      ),
                     ],
                   ),
                 ),
-              ),
-            ),
 
-            // Hint text
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(
-                'Point camera at a barcode',
-                style: TextStyle(
-                  fontFamily: 'Geist',
-                  fontSize: 13,
-                  color: AppColors.greyscaleColor[400],
+                // Camera strip
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: SizedBox(
+                      height: cameraHeight,
+                      width: double.infinity,
+                      child: Stack(
+                        children: [
+                          // Camera preview with landscape rotation correction
+                          SizedBox.expand(
+                            child: ValueListenableBuilder<MobileScannerState>(
+                              valueListenable: _controller,
+                              builder: (context, state, child) {
+                                final camSize = state.size;
+                                // Check if camera feed is portrait while device is landscape
+                                final feedIsPortrait = camSize.height > camSize.width;
+                                final needsRotation = isLandscape && feedIsPortrait;
+
+                                Widget scanner = child!;
+                                if (needsRotation) {
+                                  scanner = LayoutBuilder(
+                                    builder: (context, constraints) {
+                                      // After rotating 90°, the width and height swap.
+                                      // Scale up so the rotated feed covers the container.
+                                      final scaleX = constraints.maxWidth / constraints.maxHeight;
+                                      final scaleY = constraints.maxHeight / constraints.maxWidth;
+                                      final scale = scaleX > scaleY ? scaleX : scaleY;
+                                      return Transform.scale(
+                                        scale: scale,
+                                        child: Transform.rotate(
+                                          angle: -1.5708, // -90° in radians (π/2)
+                                          child: child,
+                                        ),
+                                      );
+                                    },
+                                  );
+                                }
+                                return scanner;
+                              },
+                              child: MobileScanner(
+                                controller: _controller,
+                                onDetect: _onDetect,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
+
+                          // Scanning overlay with corner markers
+                          _ScanOverlay(animation: _scanLineAnimation),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Hint text
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: Text(
+                    'Point camera at a barcode',
+                    style: TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: 13,
+                      color: AppColors.greyscaleColor[400],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            // Loading overlay
+            if (widget.isLoading)
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.4),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SizedBox(
+                          width: 40,
+                          height: 40,
+                          child: CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              isDark ? Colors.white : AppColors.greyscaleColor[900]!,
+                            ),
+                            strokeWidth: 3,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'Finding product...',
+                          style: TextStyle(
+                            fontFamily: 'Geist',
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),
