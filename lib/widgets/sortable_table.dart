@@ -25,6 +25,7 @@ import 'package:salepro/widgets/dynamic_form_screen.dart';
 import 'package:salepro/widgets/html_widget.dart';
 import 'package:salepro/widgets/tabbed_data_table.dart';
 import 'package:salepro/widgets/text_button.dart';
+import 'package:salepro/screens/pos/widgets/sale_items_modal.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SortableTable extends StatefulWidget {
@@ -279,6 +280,24 @@ class _SortableTableState extends State<SortableTable> {
                   );
                 } else if (action['type'] == 'custom') {
                   await callCustomApi({'api_url': apiUrl});
+                } else if (action['type'] == 'sale_items') {
+                  // Extract sale ID from the row data or API URL
+                  int? saleId;
+                  if (row is Map<String, dynamic> && row['id'] != null) {
+                    saleId = int.tryParse(row['id'].toString());
+                  }
+                  if (saleId != null) {
+                    final prefs = await SharedPreferences.getInstance();
+                    showDialog(
+                      context: context,
+                      builder: (ctx) => SaleItemsModal(
+                        saleId: saleId,
+                        serverUrl: prefs.getString(AppKeys.saleproInstallURL),
+                        token: prefs.getString(AppKeys.loginKey),
+                        setupToken: prefs.getString(AppKeys.saleproSetupToken),
+                      ),
+                    );
+                  }
                 } else if (action['type'] == 'delete') {
                   if (widget.onDelete != null) {
                     await widget.onDelete!(apiUrl);

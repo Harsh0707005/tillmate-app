@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/utils/is_dark.dart';
 import 'package:intl/intl.dart';
+import 'package:salepro/screens/pos/widgets/sale_items_modal.dart';
 
 class RecentTransactionsModal extends StatefulWidget {
   final String? serverUrl;
@@ -222,11 +223,29 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
     final grandTotal = double.tryParse(item['grand_total']?.toString() ?? '0') ?? 0;
     final createdAt = item['created_at']?.toString();
     final date = _formatDate(createdAt);
+    final saleId = item['id'];
 
     return InkWell(
-      onTap: isHeld && widget.onHeldTransactionSelected != null
-          ? () => widget.onHeldTransactionSelected!(item)
-          : null,
+      onTap: () {
+        if (isHeld && widget.onHeldTransactionSelected != null) {
+          // For held transactions, use the existing callback
+          widget.onHeldTransactionSelected!(item);
+        } else if (!isHeld && saleId != null) {
+          // For completed sales, show the items modal
+          debugPrint('[RecentTransactionsModal] Opening sale details for ID: $saleId (${saleId.runtimeType})');
+          debugPrint('[RecentTransactionsModal] Item data: $item');
+
+          showDialog(
+            context: context,
+            builder: (ctx) => SaleItemsModal(
+              saleId: int.tryParse(saleId.toString()),
+              serverUrl: widget.serverUrl,
+              token: widget.token,
+              setupToken: widget.setupToken,
+            ),
+          );
+        }
+      },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         child: Row(
@@ -285,14 +304,12 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
                       color: Color(0xFF2D71F8),
                     ),
                   ),
-                  if (isHeld) ...[
-                    const SizedBox(width: 8),
-                    Icon(
-                      Icons.arrow_forward_ios,
-                      size: 14,
-                      color: AppColors.greyscaleColor[400],
-                    ),
-                  ],
+                  const SizedBox(width: 8),
+                  Icon(
+                    Icons.arrow_forward_ios,
+                    size: 14,
+                    color: AppColors.greyscaleColor[400],
+                  ),
                 ],
               ),
             ),
