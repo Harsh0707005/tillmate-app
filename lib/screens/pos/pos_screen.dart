@@ -99,6 +99,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   Map<String, dynamic> _posSettings = {};
   Map<String, dynamic>? _selectedCustomer;
   String _orderNumber = '';
+  int? _restoredHeldSaleId; // Track restored held transaction to delete on completion
 
   // POS Header Selections
   int? _selectedWarehouseId;
@@ -612,6 +613,18 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     overlay.insert(entry);
   }
 
+  void _showErrorToast(String message) {
+    final overlay = Overlay.of(context);
+    late OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (context) => _ErrorToast(
+        message: message,
+        onDismiss: () => entry.remove(),
+      ),
+    );
+    overlay.insert(entry);
+  }
+
   void _updateCartItemQuantity(int index, int quantity) {
     setState(() {
       if (quantity <= 0) {
@@ -859,10 +872,40 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       _cart.clear();
       _selectedCustomer = null;
       _referenceNumber = '';
+      _restoredHeldSaleId = null; // Clear held sale ID when cart is cleared
       _calculateTotals();
       _generateOrderNumber();
     });
     debugPrint('POS: Cart cleared - fresh state ready');
+  }
+
+  Future<void> _deleteHeldTransactionIfRestored() async {
+    if (_restoredHeldSaleId == null) return;
+
+    try {
+      final deleteUri = Uri.parse('$_serverUrl/sales/$_restoredHeldSaleId').replace(
+        queryParameters: {'token': _setupToken ?? ''},
+      );
+
+      debugPrint('Deleting restored held transaction: $_restoredHeldSaleId');
+
+      final response = await http.delete(deleteUri, headers: _buildHeaders());
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body);
+        if (responseData['success'] == true) {
+          debugPrint('Held transaction deleted successfully');
+        }
+      }
+    } catch (e) {
+      debugPrint('Error deleting held transaction: $e');
+      // Don't show error to user - it's a background cleanup
+    } finally {
+      // Clear the ID regardless of success/failure
+      setState(() {
+        _restoredHeldSaleId = null;
+      });
+    }
   }
 
   void _showSaleSuccessModal({
@@ -1325,9 +1368,13 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         warehouseId: warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
         paymentOptions: paymentOptions,
         powertranzConfig: powertranzConfig,
-        onPaymentComplete: (success, {saleId, paymentMethod, paidAmount, paymentTime}) {
+        onPaymentComplete: (success, {saleId, paymentMethod, paidAmount, paymentTime}) async {
           if (success) {
             Navigator.pop(context); // Close checkout bottom sheet
+
+            // Delete held transaction if this was a restored order
+            await _deleteHeldTransactionIfRestored();
+
             _showSaleSuccessModal(
               saleId: saleId,
               paymentMethod: paymentMethod ?? 'cash',
@@ -1352,6 +1399,10 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         serverUrl: _serverUrl,
         token: _token,
         setupToken: _setupToken,
+        onHeldTransactionSelected: (heldSale) {
+          // Restore the held transaction
+          _restoreHeldTransaction(heldSale);
+        },
       ),
     );
   }
@@ -1458,16 +1509,258 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     );
   }
 
-  void _holdTransaction() {
+  Future<void> _holdTransaction() async {
     if (_cart.isEmpty) return;
 
-    // TODO: Implement hold transaction logic
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Transaction held'),
-        backgroundColor: Colors.orange,
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(),
       ),
     );
+
+    try {
+      // Separate digital items from regular items (same pattern as desktop checkout)
+      final regularItems = _cart.where((item) =>
+        item['type'] != 'digital_item' && item['digital_item_id'] == null
+      ).toList();
+
+      final digitalItems = _cart.where((item) =>
+        item['type'] == 'digital_item' || item['digital_item_id'] != null
+      ).toList();
+
+      // Build items array (reuse exact pattern from desktop checkout at line 1640-1667)
+      final items = regularItems.map((item) {
+        final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+        final quantity = item['quantity'] ?? 1;
+        final itemDiscount = double.tryParse(item['discount']?.toString() ?? '0') ?? 0.0;
+
+        // Get tax rate - handle multiple possible field structures
+        double taxRate = 0.0;
+        if (item['tax_rate'] != null) {
+          taxRate = double.tryParse(item['tax_rate'].toString()) ?? 0.0;
+        } else if (item['tax'] is Map && item['tax']['rate'] != null) {
+          taxRate = double.tryParse(item['tax']['rate'].toString()) ?? 0.0;
+        } else if (item['product_tax'] != null) {
+          taxRate = double.tryParse(item['product_tax'].toString()) ?? 0.0;
+        }
+
+        final itemTax = taxRate > 0 ? (price * quantity * (taxRate / 100)) : 0.0;
+
+        return {
+          'product_id': item['id'],
+          'qty': quantity,
+          'price': price,
+          'discount': itemDiscount,
+          'tax': itemTax,
+          'tax_rate': taxRate,
+          'code': item['code'] ?? '',
+          'unit': item['unit'] ?? 'pc',
+          'name': item['name'] ?? '', // Include name for easier restore
+          'image': item['image'], // Include image for easier restore
+        };
+      }).toList();
+
+      final customerId = _selectedCustomer?['id'] ?? 1;
+      final warehouseId = _selectedWarehouseId ?? _posSettings['warehouse_id'] ?? 1;
+
+      // Build held transaction data
+      final heldData = {
+        'customer_id': customerId,
+        'warehouse_id': warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
+        'items': items,
+        'payment_method': _selectedPaymentMethod,
+        'paid_amount': 0, // No payment for held transactions
+        'total_amount': _grandTotal,
+        'discount': _discount,
+        'tax': _tax,
+        'note': _referenceNumber.isNotEmpty
+            ? 'REF: $_referenceNumber'
+            : null,
+        'sale_status': 3, // Status 3 = Draft/Held
+      };
+
+      // Add digital items to note if any (for edge case handling)
+      if (digitalItems.isNotEmpty) {
+        final currentNote = heldData['note']?.toString() ?? '';
+        heldData['note'] = currentNote.isEmpty
+            ? 'DIGITAL_ITEMS: ${digitalItems.length}'
+            : '$currentNote | DIGITAL_ITEMS: ${digitalItems.length}';
+      }
+
+      debugPrint('Holding transaction: $heldData');
+
+      final uri = Uri.parse('$_serverUrl/sales').replace(
+        queryParameters: {'token': _setupToken ?? ''},
+      );
+
+      final response = await http.post(
+        uri,
+        headers: _buildHeaders(),
+        body: jsonEncode(heldData),
+      );
+
+      debugPrint('Hold response: ${response.statusCode} - ${response.body}');
+
+      if (mounted) Navigator.of(context).pop(); // Dismiss loading
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final responseData = jsonDecode(response.body);
+        if (responseData['success'] == true) {
+          // Save customer name for reference before clearing
+          final customerName = _selectedCustomer?['name'] ?? 'Walk-in Customer';
+
+          // Clear cart after successful hold
+          _clearCart();
+
+          if (mounted) {
+            _showCartToast('Transaction held for $customerName');
+          }
+        } else {
+          throw Exception(responseData['message'] ?? 'Failed to hold transaction');
+        }
+      } else {
+        final responseData = jsonDecode(response.body);
+        throw Exception(responseData['message'] ?? 'Failed to hold transaction');
+      }
+    } catch (e) {
+      debugPrint('Error holding transaction: $e');
+      if (mounted) {
+        Navigator.of(context).pop(); // Dismiss loading if still showing
+        _showErrorToast('Failed to hold transaction');
+      }
+    }
+  }
+
+  Future<void> _restoreHeldTransaction(Map<String, dynamic> heldSale) async {
+    // Show loading indicator
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(
+        child: CircularProgressIndicator(),
+      ),
+    );
+
+    try {
+      // Fetch full sale details to get line items
+      final saleId = heldSale['id'];
+      final uri = Uri.parse('$_serverUrl/sales/$saleId').replace(
+        queryParameters: {
+          'token': _setupToken ?? '',
+        },
+      );
+
+      final response = await http.get(uri, headers: _buildHeaders());
+
+      if (response.statusCode != 200) {
+        throw Exception('Failed to fetch held transaction details');
+      }
+
+      final data = jsonDecode(response.body);
+
+      // Handle the new API response structure
+      final responseData = data['data'] ?? data;
+      final saleData = responseData['sale'] ?? responseData;
+      final saleItems = List<Map<String, dynamic>>.from(
+        responseData['items'] ?? saleData['items'] ?? []
+      );
+
+      if (saleItems.isEmpty) {
+        throw Exception('No items found in held transaction');
+      }
+
+      debugPrint('Restoring held transaction - saleItems: $saleItems');
+
+      // Clear current cart first
+      setState(() {
+        _cart.clear();
+      });
+
+      // Restore items to cart
+      for (var saleItem in saleItems) {
+        debugPrint('Processing saleItem: $saleItem');
+
+        // Get quantity - handle different field names
+        final quantity = saleItem['qty'] ?? saleItem['quantity'] ?? 1;
+        debugPrint('Quantity from saleItem: $quantity (from qty: ${saleItem['qty']}, quantity: ${saleItem['quantity']})');
+
+        // Get image - handle different field names
+        final image = saleItem['product_image'] ?? saleItem['image'];
+        debugPrint('Image from saleItem: $image (from product_image: ${saleItem['product_image']}, image: ${saleItem['image']})');
+
+        // Build cart item from sale item
+        final cartItem = {
+          'id': saleItem['product_id'],
+          'name': saleItem['product_name'] ?? saleItem['name'] ?? 'Product',
+          'code': saleItem['product_code'] ?? saleItem['code'] ?? '',
+          'price': double.tryParse(saleItem['net_unit_price']?.toString() ??
+                                    saleItem['price']?.toString() ?? '0') ?? 0.0,
+          'quantity': quantity,
+          'image': image,
+          'unit': saleItem['unit_name'] ?? saleItem['unit'] ?? 'pc',
+          'tax_rate': double.tryParse(saleItem['tax_rate']?.toString() ?? '0') ?? 0.0,
+          'discount': double.tryParse(saleItem['discount_value']?.toString() ??
+                                       saleItem['discount']?.toString() ?? '0') ?? 0.0,
+        };
+
+        debugPrint('Built cartItem with image: ${cartItem['image']}');
+
+        setState(() {
+          _cart.add(cartItem);
+        });
+      }
+
+      // Restore customer if not walk-in
+      if (heldSale['customer_id'] != null && heldSale['customer_id'] != 1) {
+        setState(() {
+          _selectedCustomer = {
+            'id': heldSale['customer_id'],
+            'name': heldSale['name'] ?? heldSale['customer_name'] ?? 'Customer',
+          };
+        });
+      } else {
+        setState(() {
+          _selectedCustomer = null;
+        });
+      }
+
+      // Restore reference number from note (if exists)
+      final note = heldSale['note']?.toString() ?? '';
+      if (note.startsWith('REF: ')) {
+        setState(() {
+          _referenceNumber = note.substring(5).split('|').first.trim();
+        });
+      } else {
+        setState(() {
+          _referenceNumber = '';
+        });
+      }
+
+      // Recalculate totals
+      _calculateTotals();
+
+      // Store the held sale ID to delete when sale is completed
+      setState(() {
+        _restoredHeldSaleId = saleId;
+      });
+
+      if (mounted) {
+        Navigator.of(context).pop(); // Dismiss loading
+        Navigator.of(context).pop(); // Close modal
+
+        final customerName = _selectedCustomer?['name'] ?? 'Walk-in Customer';
+        _showCartToast('Order restored for $customerName');
+      }
+    } catch (e) {
+      debugPrint('Error restoring transaction: $e');
+      if (mounted) {
+        Navigator.of(context).pop(); // Dismiss loading
+        _showErrorToast('Failed to restore order');
+      }
+    }
   }
 
   void _onPaymentMethodChanged(String method) {
@@ -1715,6 +2008,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           if (digitalItems.isNotEmpty) {
             await _processDigitalItems(digitalItems);
           }
+
+          // Delete held transaction if this was a restored order
+          await _deleteHeldTransactionIfRestored();
 
           // Extract sale ID from response (API returns data.sale_id)
           final saleId = responseData['data']?['sale_id']?.toString() ??
@@ -2525,6 +2821,106 @@ class _CartToastState extends State<_CartToast>
                 children: [
                   const Icon(
                     Icons.check_circle_outline,
+                    color: Colors.white,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    widget.message,
+                    style: const TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorToast extends StatefulWidget {
+  final String message;
+  final VoidCallback onDismiss;
+
+  const _ErrorToast({required this.message, required this.onDismiss});
+
+  @override
+  State<_ErrorToast> createState() => _ErrorToastState();
+}
+
+class _ErrorToastState extends State<_ErrorToast>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _opacity;
+  late Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+    );
+    _opacity = Tween<double>(begin: 0, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+    );
+    _slide = Tween<Offset>(
+      begin: const Offset(0.3, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
+
+    _controller.forward();
+    Future.delayed(const Duration(milliseconds: 1200), _dismiss);
+  }
+
+  void _dismiss() {
+    if (!mounted) return;
+    _controller.reverse().then((_) {
+      if (mounted) widget.onDismiss();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      top: MediaQuery.of(context).padding.top + 12,
+      right: 16,
+      child: SlideTransition(
+        position: _slide,
+        child: FadeTransition(
+          opacity: _opacity,
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEF4444),
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
                     color: Colors.white,
                     size: 16,
                   ),

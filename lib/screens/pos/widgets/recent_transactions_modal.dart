@@ -15,12 +15,14 @@ class RecentTransactionsModal extends StatefulWidget {
   final String? serverUrl;
   final String? token;
   final String? setupToken;
+  final Function(Map<String, dynamic>)? onHeldTransactionSelected;
 
   const RecentTransactionsModal({
     Key? key,
     this.serverUrl,
     this.token,
     this.setupToken,
+    this.onHeldTransactionSelected,
   }) : super(key: key);
 
   @override
@@ -209,65 +211,93 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
       separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final draft = _drafts[index];
-        return _buildTransactionRow(draft, isDark);
+        return _buildTransactionRow(draft, isDark, isHeld: true);
       },
     );
   }
 
-  Widget _buildTransactionRow(Map<String, dynamic> item, bool isDark) {
+  Widget _buildTransactionRow(Map<String, dynamic> item, bool isDark, {bool isHeld = false}) {
     final refNo = item['reference_no'] ?? '';
     final customer = item['name'] ?? item['customer_name'] ?? 'Walk-in Customer';
     final grandTotal = double.tryParse(item['grand_total']?.toString() ?? '0') ?? 0;
-    final date = _formatDate(item['created_at']?.toString());
+    final createdAt = item['created_at']?.toString();
+    final date = _formatDate(createdAt);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 3,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  refNo,
-                  style: TextStyle(
-                    fontFamily: 'Geist',
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+    return InkWell(
+      onTap: isHeld && widget.onHeldTransactionSelected != null
+          ? () => widget.onHeldTransactionSelected!(item)
+          : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Row(
+          children: [
+            // Customer name and reference - flex: 3
+            Expanded(
+              flex: 3,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Show customer name prominently for held transactions
+                  Text(
+                    customer,
+                    style: TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : AppColors.greyscaleColor[900],
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  customer,
-                  style: TextStyle(fontSize: 12, color: AppColors.greyscaleColor[400]),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(
-              date,
-              style: TextStyle(fontSize: 11, color: AppColors.greyscaleColor[400]),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Text(
-              '\$${grandTotal.toStringAsFixed(2)}',
-              style: TextStyle(
-                fontFamily: 'Geist',
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF2D71F8),
+                  const SizedBox(height: 2),
+                  Text(
+                    refNo,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.greyscaleColor[400],
+                    ),
+                  ),
+                ],
               ),
-              textAlign: TextAlign.right,
             ),
-          ),
-        ],
+            // Date/time - flex: 2
+            Expanded(
+              flex: 2,
+              child: Text(
+                date,
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.greyscaleColor[400],
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            // Amount and arrow - flex: 1
+            Expanded(
+              flex: 1,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    '\$${grandTotal.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontFamily: 'Geist',
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF2D71F8),
+                    ),
+                  ),
+                  if (isHeld) ...[
+                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.arrow_forward_ios,
+                      size: 14,
+                      color: AppColors.greyscaleColor[400],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

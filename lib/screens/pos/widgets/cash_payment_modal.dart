@@ -188,13 +188,16 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
 
                 Flexible(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.all(AppSpacing.kDefaultPadding.clamp(8.0, 24.0)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.kDefaultPadding.clamp(8.0, 24.0),
+                      vertical: 12,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         // Total Due
                         Container(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: themeColor?.shade500.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
@@ -205,7 +208,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                         Text(
                           'Total Due',
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13,
                             fontWeight: FontWeight.w500,
                             color: isDark ? AppColors.greyscaleColor[200] : AppColors.greyscaleColor[600],
                           ),
@@ -213,7 +216,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                         Text(
                           '\$${widget.grandTotal.toStringAsFixed(2)}',
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 20,
                             fontWeight: FontWeight.w700,
                             color: themeColor?.shade600,
                           ),
@@ -222,11 +225,11 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                     ),
                   ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
                   // Cash Received Display
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                     decoration: BoxDecoration(
                       color: isDark
                           ? AppColors.greyscaleColor[700]
@@ -243,16 +246,16 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                         Text(
                           'Cash Received',
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: 11,
                             fontWeight: FontWeight.w500,
                             color: AppColors.greyscaleColor[400],
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         Text(
                           _cashReceived.isEmpty ? '\$0.00' : '\$$_cashReceived',
                           style: TextStyle(
-                            fontSize: 36,
+                            fontSize: 28,
                             fontWeight: FontWeight.w700,
                             color: isDark ? Colors.white : AppColors.textPrimary,
                           ),
@@ -261,22 +264,22 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                     ),
                   ),
 
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
 
                         // Quick Amount Buttons
                         Row(
                           children: [
                             _QuickAmountButton(label: 'Exact', onTap: _setExactAmount),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _QuickAmountButton(label: '+\$5', onTap: () => _addQuickAmount(5)),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _QuickAmountButton(label: '+\$10', onTap: () => _addQuickAmount(10)),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 6),
                             _QuickAmountButton(label: '+\$20', onTap: () => _addQuickAmount(20)),
                           ],
                         ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
                         // Numeric Keypad - pass constraints for responsive sizing
                         _NumericKeypad(
@@ -284,7 +287,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                           maxHeight: maxHeight,
                         ),
 
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 12),
 
                   // Change Display (only show if there's change)
                   if (changeAmount > 0)
@@ -465,7 +468,7 @@ class _QuickAmountButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
             color: themeColor?.shade500.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
@@ -476,7 +479,7 @@ class _QuickAmountButton extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
               color: themeColor?.shade600,
             ),
@@ -499,7 +502,7 @@ class _NumericKeypad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final keyHeight = maxHeight != null && maxHeight! < 600 ? 44.0 : 56.0;
+    final keyHeight = maxHeight != null && maxHeight! < 600 ? 36.0 : 44.0;
     final keys = [
       ['1', '2', '3'],
       ['4', '5', '6'],
@@ -510,7 +513,7 @@ class _NumericKeypad extends StatelessWidget {
     return Column(
       children: [
         ...keys.map((row) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 6),
               child: Row(
                 children: row
                     .map((key) => Expanded(

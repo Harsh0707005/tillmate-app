@@ -209,8 +209,6 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
           // Payment breakdown
           _subRow('Cash', _fmt(_saleData?['cash_payment']), isDark),
           _subRow('Card', _fmt(_saleData?['credit_card_payment']), isDark),
-          _subRow('Cheque', _fmt(_saleData?['cheque_payment']), isDark),
-          _subRow('Deposit', _fmt(_saleData?['deposit_payment']), isDark),
           _divider(isDark),
           _row('Sale Return', _fmt(_saleData?['total_sale_return']), isDark),
           _divider(isDark),
