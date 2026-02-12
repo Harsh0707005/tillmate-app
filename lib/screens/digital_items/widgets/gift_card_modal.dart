@@ -10,6 +10,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/models/digital_item.dart';
 import 'package:salepro/utils/show_success_snack_bar.dart';
+import 'package:salepro/utils/currency_converter.dart';
 
 class GiftCardModal extends StatefulWidget {
   final GiftCard giftCard;
@@ -36,6 +37,9 @@ class _GiftCardModalState extends State<GiftCardModal> {
   bool _isSubmitting = false;
   bool _useCustomAmount = false;
   String? _amountError;
+  double? _convertedJmdAmount;
+  double? _jmdRate;
+  bool _isConvertingCurrency = false;
 
   @override
   void initState() {
@@ -53,6 +57,9 @@ class _GiftCardModalState extends State<GiftCardModal> {
 
     // Add listener for amount validation
     _amountController.addListener(_validateAmount);
+
+    // Convert initial amount to JMD
+    _convertAmountToJmd();
   }
 
   @override
@@ -81,6 +88,42 @@ class _GiftCardModalState extends State<GiftCardModal> {
     } else {
       setState(() => _amountError = null);
     }
+
+    // Convert to JMD when amount changes
+    _convertAmountToJmd();
+  }
+
+  Future<void> _convertAmountToJmd() async {
+    final usdAmount = _getAmount();
+    if (usdAmount <= 0) {
+      setState(() {
+        _convertedJmdAmount = null;
+        _jmdRate = null;
+      });
+      return;
+    }
+
+    setState(() => _isConvertingCurrency = true);
+
+    try {
+      final conversion = await CurrencyConverter.convertUsdToJmd(usdAmount);
+      if (mounted) {
+        setState(() {
+          _convertedJmdAmount = conversion.jmdAmount;
+          _jmdRate = conversion.jmdRate;
+          _isConvertingCurrency = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('[GiftCardModal] Error converting to JMD: $e');
+      if (mounted) {
+        setState(() {
+          _convertedJmdAmount = null;
+          _jmdRate = null;
+          _isConvertingCurrency = false;
+        });
+      }
+    }
   }
 
   bool get _isFormValid {
@@ -103,30 +146,56 @@ class _GiftCardModalState extends State<GiftCardModal> {
     return _selectedVariant?.minFaceValue ?? 0;
   }
 
-  void _addToCart() {
+  Future<void> _addToCart() async {
     if (!_isFormValid || _isSubmitting) return;
 
-    final amount = _getAmount();
+    setState(() => _isSubmitting = true);
+
+    final usdAmount = _getAmount();
     final variant = _selectedVariant!;
 
-    // Return gift card data to POS screen for cart addition
-    final cartItem = {
-      'type': 'gift_card',
-      'skuId': variant.skuId,
-      'skuName': variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
-      'productName': variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
-      'amount': amount,
-      'recipientEmail': _emailController.text,
-      'minValue': variant.minFaceValue ?? variant.faceValue ?? amount,
-      'maxValue': variant.maxFaceValue ?? variant.faceValue ?? amount,
-      'allowDecimal': variant.minFaceValue != variant.maxFaceValue,
-      'currency': variant.currencyCode ?? 'USD',
-      'salesTax': variant.salesTax ?? 0,
-      'deliveredAmount': variant.formattedDeliveredAmount,
-      'imageUrl': widget.giftCard.imageUrl,
-    };
+    try {
+      // Convert USD to JMD using exchange rate API
+      final conversion = await CurrencyConverter.convertUsdToJmd(usdAmount);
 
-    Navigator.of(context).pop(cartItem);
+      // Return gift card data to POS screen for cart addition
+      final cartItem = {
+        'type': 'gift_card',
+        'skuId': variant.skuId,
+        'skuName': variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
+        'productName': variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
+        'amount': conversion.jmdAmount,  // JMD amount for display in cart
+        'originalUsdAmount': conversion.usdAmount,  // Original USD amount
+        'jmdRate': conversion.jmdRate,  // Exchange rate used
+        'isFallbackRate': conversion.isFallback,  // Whether fallback rate was used
+        'recipientEmail': _emailController.text,
+        'minValue': variant.minFaceValue ?? variant.faceValue ?? usdAmount,
+        'maxValue': variant.maxFaceValue ?? variant.faceValue ?? usdAmount,
+        'allowDecimal': variant.minFaceValue != variant.maxFaceValue,
+        'currency': 'USD',  // Original currency is always USD
+        'displayCurrency': 'JMD',  // Display currency for cart
+        'salesTax': variant.salesTax ?? 0,
+        'deliveredAmount': variant.formattedDeliveredAmount,
+        'imageUrl': widget.giftCard.imageUrl,
+      };
+
+      if (!mounted) return;
+      Navigator.of(context).pop(cartItem);
+    } catch (e) {
+      debugPrint('[GiftCardModal] Error converting currency: $e');
+
+      if (!mounted) return;
+
+      // Show error and allow retry
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error converting currency: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+      setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -273,6 +342,8 @@ class _GiftCardModalState extends State<GiftCardModal> {
                                 }
                               }
                             });
+                            // Trigger conversion after toggling custom amount
+                            _convertAmountToJmd();
                           },
                         ),
                         Text(
@@ -322,6 +393,68 @@ class _GiftCardModalState extends State<GiftCardModal> {
                     isDark: isDark,
                     prefixIcon: Icons.email_outlined,
                   ),
+                  // Delivered Amount Display
+                  if (_convertedJmdAmount != null) ...[
+                    const SizedBox(height: 24),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.greyscaleColor[700]
+                            : AppColors.greyscaleColor[50],
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.greyscaleColor[600]!
+                              : AppColors.greyscaleColor[200]!,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'Delivered Amount: ',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.greyscaleColor[400],
+                                ),
+                              ),
+                              if (_isConvertingCurrency)
+                                const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              else
+                                Expanded(
+                                  child: Text(
+                                    '\$${_convertedJmdAmount!.toStringAsFixed(2)} JMD',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF2D71F8),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          if (_jmdRate != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              'Exchange Rate: 1 USD = ${_jmdRate!.toStringAsFixed(2)} JMD',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.greyscaleColor[400],
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -449,6 +582,8 @@ class _GiftCardModalState extends State<GiftCardModal> {
                 }
               }
             });
+            // Trigger conversion after variant selection
+            _convertAmountToJmd();
           },
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),

@@ -9,6 +9,7 @@ import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/models/digital_item.dart';
 import 'package:salepro/utils/show_success_snack_bar.dart';
+import 'package:salepro/utils/currency_converter.dart';
 
 class TopupModal extends StatefulWidget {
   final TopupProduct topupProduct;
@@ -37,6 +38,9 @@ class _TopupModalState extends State<TopupModal> {
   bool _isLoading = true;
   bool _isSubmitting = false;
   String? _amountError;
+  double? _convertedJmdAmount;
+  double? _jmdRate;
+  bool _isConvertingCurrency = false;
 
   @override
   void initState() {
@@ -93,6 +97,9 @@ class _TopupModalState extends State<TopupModal> {
       }
       _isLoading = false;
     });
+
+    // Convert initial amount to JMD
+    _convertAmountToJmd();
   }
 
   @override
@@ -113,6 +120,7 @@ class _TopupModalState extends State<TopupModal> {
       // Fixed denomination - no validation needed
       if (_selectedSku!.isFixedDenomination == true || _selectedSku!.faceValue != null) {
         setState(() => _amountError = null);
+        _convertAmountToJmd();
         return;
       }
 
@@ -125,8 +133,44 @@ class _TopupModalState extends State<TopupModal> {
           _amountError = null;
         }
       });
+
+      // Convert to JMD when amount changes
+      _convertAmountToJmd();
     } else {
       setState(() => _amountError = null);
+    }
+  }
+
+  Future<void> _convertAmountToJmd() async {
+    final usdAmount = _getAmount();
+    if (usdAmount <= 0) {
+      setState(() {
+        _convertedJmdAmount = null;
+        _jmdRate = null;
+      });
+      return;
+    }
+
+    setState(() => _isConvertingCurrency = true);
+
+    try {
+      final conversion = await CurrencyConverter.convertUsdToJmd(usdAmount);
+      if (mounted) {
+        setState(() {
+          _convertedJmdAmount = conversion.jmdAmount;
+          _jmdRate = conversion.jmdRate;
+          _isConvertingCurrency = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('[TopupModal] Error converting to JMD: $e');
+      if (mounted) {
+        setState(() {
+          _convertedJmdAmount = null;
+          _jmdRate = null;
+          _isConvertingCurrency = false;
+        });
+      }
     }
   }
 
@@ -162,29 +206,55 @@ class _TopupModalState extends State<TopupModal> {
     return amount > 0;
   }
 
-  void _addToCart() {
+  Future<void> _addToCart() async {
     if (!_isFormValid || _isSubmitting) return;
 
-    final amount = _getAmount();
+    setState(() => _isSubmitting = true);
+
+    final usdAmount = _getAmount();
     final sku = _selectedSku!;
 
-    // Return topup data to POS screen for cart addition
-    final cartItem = {
-      'type': 'topup',
-      'skuId': sku.skuId,
-      'productId': widget.topupProduct.productId,
-      'productName': widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
-      'operatorName': widget.topupProduct.operatorName,
-      'amount': amount,
-      'mobileNumber': _mobileController.text,
-      'recipientEmail': _emailController.text,
-      'countryCode': widget.topupProduct.countryCode,
-      'minValue': sku.minAmount,
-      'maxValue': sku.maxAmount,
-      'currency': sku.currencyCode ?? widget.topupProduct.currencyCode ?? 'USD',
-    };
+    try {
+      // Convert USD to JMD using exchange rate API
+      final conversion = await CurrencyConverter.convertUsdToJmd(usdAmount);
 
-    Navigator.of(context).pop(cartItem);
+      // Return topup data to POS screen for cart addition
+      final cartItem = {
+        'type': 'topup',
+        'skuId': sku.skuId,
+        'productId': widget.topupProduct.productId,
+        'productName': widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
+        'operatorName': widget.topupProduct.operatorName,
+        'amount': conversion.jmdAmount,  // JMD amount for display in cart
+        'originalUsdAmount': conversion.usdAmount,  // Original USD amount
+        'jmdRate': conversion.jmdRate,  // Exchange rate used
+        'isFallbackRate': conversion.isFallback,  // Whether fallback rate was used
+        'mobileNumber': _mobileController.text,
+        'recipientEmail': _emailController.text,
+        'countryCode': widget.topupProduct.countryCode,
+        'minValue': sku.minAmount,
+        'maxValue': sku.maxAmount,
+        'currency': 'USD',  // Original currency is always USD
+        'displayCurrency': 'JMD',  // Display currency for cart
+      };
+
+      if (!mounted) return;
+      Navigator.of(context).pop(cartItem);
+    } catch (e) {
+      debugPrint('[TopupModal] Error converting currency: $e');
+
+      if (!mounted) return;
+
+      // Show error and allow retry
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error converting currency: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+
+      setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -422,31 +492,53 @@ class _TopupModalState extends State<TopupModal> {
 
     // Helper to build Delivered Amount + Sales Tax rows
     Widget _buildPricingInfo() {
-      final String? deliveredText = () {
-        if (sku == null || sku.minDeliveredAmount == null) return null;
-        final currency =
-            sku.deliveryCurrencyCode ?? sku.currencyCode ?? '';
-        if (sku.maxDeliveredAmount != null &&
-            sku.maxDeliveredAmount != sku.minDeliveredAmount) {
-          return '${sku.minDeliveredAmount!.toStringAsFixed(2)} - ${sku.maxDeliveredAmount!.toStringAsFixed(2)} $currency';
-        }
-        return '${sku.minDeliveredAmount!.toStringAsFixed(2)} $currency';
-      }();
-
       final double salesTax = sku?.salesTax ?? 0.0;
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (deliveredText != null) ...[
+          // Show converted JMD amount
+          if (_convertedJmdAmount != null) ...[
             const SizedBox(height: 8),
-            Text(
-              'Delivered Amount: $deliveredText',
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.greyscaleColor[400],
-              ),
+            Row(
+              children: [
+                Text(
+                  'Delivered Amount: ',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.greyscaleColor[400],
+                  ),
+                ),
+                if (_isConvertingCurrency)
+                  const SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(strokeWidth: 1.5),
+                  )
+                else
+                  Expanded(
+                    child: Text(
+                      '\$${_convertedJmdAmount!.toStringAsFixed(2)} JMD',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF2D71F8),
+                      ),
+                    ),
+                  ),
+              ],
             ),
+            if (_jmdRate != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Exchange Rate: 1 USD = ${_jmdRate!.toStringAsFixed(2)} JMD',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.greyscaleColor[400],
+                  fontStyle: FontStyle.italic,
+                ),
+              ),
+            ],
           ],
           const SizedBox(height: 8),
           Text(

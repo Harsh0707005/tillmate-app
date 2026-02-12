@@ -640,21 +640,38 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     setState(() {
       // Add digital item to cart with quantity 1
       // Digital items are not stackable (each purchase is unique)
+      // amount = JMD amount (for display)
+      // originalUsdAmount = USD amount (for API)
+      final jmdAmount = digitalItem['amount'] ?? 0;
+      final usdAmount = digitalItem['originalUsdAmount'] ?? jmdAmount;
+      final jmdRate = digitalItem['jmdRate'] ?? 157.49;
+      final isFallbackRate = digitalItem['isFallbackRate'] ?? true;
+
       _cart.add({
         ...digitalItem,
         'quantity': 1,
         'isDigitalItem': true,
         'id': 'digital_${DateTime.now().millisecondsSinceEpoch}', // Unique ID for each digital item
         'name': digitalItem['productName'] ?? 'Digital Item',
-        'price': digitalItem['amount'],
+        'price': jmdAmount, // Display JMD amount in cart
+        'originalUsdAmount': usdAmount, // Store USD amount for API
+        'jmdRate': jmdRate, // Store exchange rate used
+        'isFallbackRate': isFallbackRate, // Track if fallback was used
         'tax': digitalItem['salesTax'] ?? 0,
         'tax_rate': 0, // Tax already included in salesTax field
       });
       _calculateTotals();
     });
 
-    // Show compact top-right toast
+    // Show compact top-right toast with exchange rate info
     final itemType = digitalItem['type'] == 'gift_card' ? 'Gift card' : 'Mobile topup';
+    final usdAmount = digitalItem['originalUsdAmount'] ?? digitalItem['amount'];
+    final jmdAmount = digitalItem['amount'];
+    final jmdRate = digitalItem['jmdRate'] ?? 157.49;
+    final rateInfo = digitalItem['isFallbackRate'] == true ? '(fallback rate)' : '';
+
+    debugPrint('[$itemType] Added to cart: \$${usdAmount.toStringAsFixed(2)} USD = \$${jmdAmount.toStringAsFixed(2)} JMD @ ${jmdRate.toStringAsFixed(2)} $rateInfo');
+
     _showCartToast('$itemType added to cart');
   }
 
@@ -668,17 +685,22 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           // Use customer name or default to "Customer"
           final recipientName = _selectedCustomer?['name'] ?? 'Customer';
 
+          // Use original USD amount for API, not the JMD display amount
+          final usdAmount = item['originalUsdAmount'] ?? item['amount'];
+
+          debugPrint('[GiftCard] Processing: \$${usdAmount.toStringAsFixed(2)} USD (displayed as \$${item['amount'].toStringAsFixed(2)} JMD)');
+
           final result = await api.purchaseGiftCard(
             token: _setupToken,
             skuId: item['skuId'],
             skuName: item['skuName'] ?? item['productName'] ?? 'Gift Card',
-            amount: item['amount'],
+            amount: usdAmount, // Send USD amount to API
             recipientName: recipientName,
             recipientEmail: item['recipientEmail'] ?? '',
             minValue: item['minValue'],
             maxValue: item['maxValue'],
             allowDecimal: item['allowDecimal'] ?? false,
-            currency: item['currency'] ?? 'USD',
+            currency: 'USD', // Always USD for PPN
             customerId: _selectedCustomer?['id'],
           );
 
@@ -696,6 +718,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           }
         } else if (item['type'] == 'topup') {
           // Process topup purchase
+          // Use original USD amount for API, not the JMD display amount
+          final usdAmount = item['originalUsdAmount'] ?? item['amount'];
+
+          debugPrint('[Topup] Processing: \$${usdAmount.toStringAsFixed(2)} USD (displayed as \$${item['amount'].toStringAsFixed(2)} JMD)');
+
           final result = await api.sendTopup(
             token: _setupToken,
             skuId: item['skuId'],
@@ -703,11 +730,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             productName: item['productName'] ?? 'Topup',
             mobileNumber: item['mobileNumber'] ?? '',
             email: item['recipientEmail'] ?? '',
-            amount: item['amount'],
+            amount: usdAmount, // Send USD amount to API
             countryCode: item['countryCode'],
             minValue: item['minValue'],
             maxValue: item['maxValue'],
-            currency: item['currency'] ?? 'USD',
+            currency: 'USD', // Always USD for PPN
           );
 
           if (!result.success) {
