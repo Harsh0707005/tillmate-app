@@ -262,15 +262,22 @@ class _TopupModalState extends State<TopupModal> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    return SafeArea(
-      top: false,
-      child: Container(
-        height: screenHeight * 0.85,
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        ),
-        child: Column(
+    return Container(
+      constraints: BoxConstraints(maxWidth: 480, maxHeight: screenHeight * 0.85),
+      height: screenHeight * 0.85,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           // Header
           Container(
@@ -477,7 +484,6 @@ class _TopupModalState extends State<TopupModal> {
             ),
           ),
         ],
-      ),
       ),
     );
   }

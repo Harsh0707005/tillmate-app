@@ -38,28 +38,22 @@ class _CardPaymentModalState extends State<CardPaymentModal> {
     final maxHeight = (availableHeight * 0.75).clamp(350.0, 700.0);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
+      constraints: BoxConstraints(maxWidth: 420, maxHeight: maxHeight),
       child: Container(
         decoration: BoxDecoration(
-        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
+          color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
-      ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-          // Handle Bar
-          Container(
-            margin: const EdgeInsets.only(top: 12),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.greyscaleColor[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
           // Header
           Padding(
             padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),

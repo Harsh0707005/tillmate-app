@@ -492,14 +492,17 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   }
 
   Future<void> _showAddCustomerSheet() async {
-    final result = await showModalBottomSheet<Map<String, dynamic>>(
+    final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => AddCustomerBottomSheet(
-        serverUrl: widget.serverUrl,
-        token: widget.token,
-        setupToken: widget.setupToken,
+      barrierColor: Colors.black54,
+      builder: (_) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: AddCustomerBottomSheet(
+          serverUrl: widget.serverUrl,
+          token: widget.token,
+          setupToken: widget.setupToken,
+        ),
       ),
     );
     if (result != null && mounted) {

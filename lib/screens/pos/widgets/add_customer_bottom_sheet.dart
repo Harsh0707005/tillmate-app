@@ -154,31 +154,29 @@ class _AddCustomerBottomSheetState extends State<AddCustomerBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final viewInsets = MediaQuery.of(context).viewInsets;
 
-    return SafeArea(
-      top: false,
-      child: Container(
-        padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + bottomInset),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-          // Drag handle
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(
-              color: AppColors.greyscaleColor[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
+    return Container(
+      constraints: BoxConstraints(
+        maxWidth: 420,
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + viewInsets.bottom),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
-
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           // Header
           Row(
             children: [
@@ -282,8 +280,7 @@ class _AddCustomerBottomSheetState extends State<AddCustomerBottomSheet> {
               ],
             ),
           ),
-            ],
-          ),
+          ],
         ),
       ),
     );

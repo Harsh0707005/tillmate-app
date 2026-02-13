@@ -211,34 +211,40 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
 
   void _showPaymentModal() {
     if (_selectedPaymentMethod == 'cash') {
-      showModalBottomSheet(
+      showDialog(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => CashPaymentModal(
-          grandTotal: widget.grandTotal,
-          onPaymentComplete: (cashReceived, change) {
-            Navigator.pop(context);
-            _processPayment(cashReceived: cashReceived);
-          },
+        barrierColor: Colors.black54,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: CashPaymentModal(
+            grandTotal: widget.grandTotal,
+            onPaymentComplete: (cashReceived, change) {
+              Navigator.pop(context);
+              _processPayment(cashReceived: cashReceived);
+            },
+          ),
         ),
       );
     } else if (_selectedPaymentMethod == 'card') {
-      showModalBottomSheet(
+      showDialog(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => CardPaymentModal(
-          grandTotal: widget.grandTotal,
-          powertranzConfigured: widget.powertranzConfig?['is_configured'] == true,
-          onPaymentComplete: (paymentType) {
-            Navigator.pop(context);
-            if (paymentType == 'qr') {
-              _showQrPaymentModal();
-            } else {
-              _processPayment(cardPaymentType: paymentType);
-            }
-          },
+        barrierColor: Colors.black54,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: CardPaymentModal(
+            grandTotal: widget.grandTotal,
+            powertranzConfigured: widget.powertranzConfig?['is_configured'] == true,
+            onPaymentComplete: (paymentType) {
+              Navigator.pop(context);
+              if (paymentType == 'qr') {
+                _showQrPaymentModal();
+              } else {
+                _processPayment(cardPaymentType: paymentType);
+              }
+            },
+          ),
         ),
       );
     } else {
@@ -261,20 +267,23 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
       return;
     }
 
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => QrPaymentModal(
-        grandTotal: widget.grandTotal,
-        serverUrl: widget.serverUrl,
-        token: widget.token,
-        setupToken: widget.setupToken,
-        onPaymentComplete: () {
-          Navigator.pop(context);
-          _processPayment(cardPaymentType: 'qr');
-        },
-        onCancel: () => Navigator.pop(context),
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: QrPaymentModal(
+          grandTotal: widget.grandTotal,
+          serverUrl: widget.serverUrl,
+          token: widget.token,
+          setupToken: widget.setupToken,
+          onPaymentComplete: () {
+            Navigator.pop(context);
+            _processPayment(cardPaymentType: 'qr');
+          },
+          onCancel: () => Navigator.pop(context),
+        ),
       ),
     );
   }
@@ -515,31 +524,25 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     final maxHeight = (availableHeight * 0.92).clamp(400.0, 900.0);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
+      constraints: BoxConstraints(maxWidth: 480, maxHeight: maxHeight),
       child: Container(
         decoration: BoxDecoration(
           color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(20),
-          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
         child: Stack(
           children: [
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Handle Bar
-                Container(
-            margin: const EdgeInsets.only(top: 12),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.greyscaleColor[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
-          // Header
+                // Header
           Padding(
             padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
             child: Row(

@@ -237,24 +237,22 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
     final maxHeight = (availableHeight * 0.9).clamp(400.0, 900.0);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: maxHeight),
+      constraints: BoxConstraints(maxWidth: 440, maxHeight: maxHeight),
       child: Container(
         decoration: BoxDecoration(
           color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.greyscaleColor[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
               child: Row(

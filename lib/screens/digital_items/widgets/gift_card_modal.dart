@@ -204,10 +204,18 @@ class _GiftCardModalState extends State<GiftCardModal> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Container(
+      constraints: BoxConstraints(maxWidth: 480, maxHeight: screenHeight * 0.9),
       height: screenHeight * 0.9,
       decoration: BoxDecoration(
         color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -852,11 +860,19 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
+      constraints: BoxConstraints(maxWidth: 420, maxHeight: screenHeight * 0.75),
       height: screenHeight * 0.75,
       padding: EdgeInsets.only(bottom: bottomPadding),
       decoration: BoxDecoration(
         color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         children: [

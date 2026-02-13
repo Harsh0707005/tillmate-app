@@ -29,27 +29,22 @@ class POSMenuDrawer extends StatelessWidget {
     final isDark = useThemeMode(context, light: false, dark: true);
 
     return Container(
+      constraints: const BoxConstraints(maxWidth: 400),
       decoration: BoxDecoration(
         color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Handle Bar
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.greyscaleColor[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-
             // Header
             Padding(
               padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),

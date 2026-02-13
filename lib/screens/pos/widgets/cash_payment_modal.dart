@@ -103,9 +103,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
           child: Container(
             decoration: BoxDecoration(
               color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(20),
-              ),
+              borderRadius: BorderRadius.circular(20),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

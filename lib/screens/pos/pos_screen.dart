@@ -1377,44 +1377,47 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     }
     final powertranzConfig = _posSettings['powertranz_config'] as Map<String, dynamic>?;
 
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => CheckoutBottomSheet(
-        cart: _cart,
-        subtotal: _subtotal,
-        discount: _discount,
-        tax: _tax,
-        grandTotal: _grandTotal,
-        orderNumber: _orderNumber,
-        selectedCustomer: _selectedCustomer,
-        token: _token,
-        setupToken: _setupToken,
-        serverUrl: _serverUrl,
-        warehouseId: warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
-        paymentOptions: paymentOptions,
-        powertranzConfig: powertranzConfig,
-        onPaymentComplete: (success, {saleId, paymentMethod, paidAmount, paymentTime}) async {
-          if (success) {
-            Navigator.pop(context); // Close checkout bottom sheet
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: CheckoutBottomSheet(
+          cart: _cart,
+          subtotal: _subtotal,
+          discount: _discount,
+          tax: _tax,
+          grandTotal: _grandTotal,
+          orderNumber: _orderNumber,
+          selectedCustomer: _selectedCustomer,
+          token: _token,
+          setupToken: _setupToken,
+          serverUrl: _serverUrl,
+          warehouseId: warehouseId is int ? warehouseId : int.tryParse(warehouseId.toString()) ?? 1,
+          paymentOptions: paymentOptions,
+          powertranzConfig: powertranzConfig,
+          onPaymentComplete: (success, {saleId, paymentMethod, paidAmount, paymentTime}) async {
+            if (success) {
+              Navigator.pop(context); // Close checkout modal
 
-            // Delete held transaction if this was a restored order
-            await _deleteHeldTransactionIfRestored();
+              // Delete held transaction if this was a restored order
+              await _deleteHeldTransactionIfRestored();
 
-            _showSaleSuccessModal(
-              saleId: saleId,
-              paymentMethod: paymentMethod ?? 'cash',
-              paidAmount: paidAmount ?? _grandTotal,
-              paymentTime: paymentTime ?? DateTime.now(),
-            );
-          }
-        },
-        onCustomerSelected: (customer) {
-          setState(() {
-            _selectedCustomer = customer;
-          });
-        },
+              _showSaleSuccessModal(
+                saleId: saleId,
+                paymentMethod: paymentMethod ?? 'cash',
+                paidAmount: paidAmount ?? _grandTotal,
+                paymentTime: paymentTime ?? DateTime.now(),
+              );
+            }
+          },
+          onCustomerSelected: (customer) {
+            setState(() {
+              _selectedCustomer = customer;
+            });
+          },
+        ),
       ),
     );
   }
@@ -1511,27 +1514,30 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   void _showPOSMenuDrawer() {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => POSMenuDrawer(
-        onRecentTransactions: () {
-          Navigator.pop(context);
-          _showRecentTransactionsModal();
-        },
-        onPrintLastReceipt: () {
-          Navigator.pop(context);
-          _printLastReceipt();
-        },
-        onRegisterDetails: () {
-          Navigator.pop(context);
-          _showRegisterDetailsModal();
-        },
-        onTodaySales: () {
-          Navigator.pop(context);
-          _showTodaySaleProfitModal();
-        },
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: POSMenuDrawer(
+          onRecentTransactions: () {
+            Navigator.pop(context);
+            _showRecentTransactionsModal();
+          },
+          onPrintLastReceipt: () {
+            Navigator.pop(context);
+            _printLastReceipt();
+          },
+          onRegisterDetails: () {
+            Navigator.pop(context);
+            _showRegisterDetailsModal();
+          },
+          onTodaySales: () {
+            Navigator.pop(context);
+            _showTodaySaleProfitModal();
+          },
+        ),
       ),
     );
   }
@@ -1821,35 +1827,41 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         return;
       }
 
-      showModalBottomSheet(
+      showDialog(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => QrPaymentModal(
-          grandTotal: _grandTotal,
-          serverUrl: _serverUrl,
-          token: _token,
-          setupToken: _setupToken,
-          onPaymentComplete: () {
-            Navigator.pop(context);
-            _processDesktopPayment(cardPaymentType: 'qr');
-          },
-          onCancel: () => Navigator.pop(context),
+        barrierColor: Colors.black54,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: QrPaymentModal(
+            grandTotal: _grandTotal,
+            serverUrl: _serverUrl,
+            token: _token,
+            setupToken: _setupToken,
+            onPaymentComplete: () {
+              Navigator.pop(context);
+              _processDesktopPayment(cardPaymentType: 'qr');
+            },
+            onCancel: () => Navigator.pop(context),
+          ),
         ),
       );
     }
     // For Cash, Wallet, Credit Sale - show cash payment modal with calculator
     else {
-      showModalBottomSheet(
+      showDialog(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => CashPaymentModal(
-          grandTotal: _grandTotal,
-          onPaymentComplete: (cashReceived, change) {
-            Navigator.pop(context);
-            _processDesktopPayment(cashReceived: cashReceived);
-          },
+        barrierColor: Colors.black54,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: CashPaymentModal(
+            grandTotal: _grandTotal,
+            onPaymentComplete: (cashReceived, change) {
+              Navigator.pop(context);
+              _processDesktopPayment(cashReceived: cashReceived);
+            },
+          ),
         ),
       );
     }
@@ -2229,15 +2241,17 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         if (isGiftCard) {
           // Show gift card modal
           final giftCard = GiftCard.fromJson(item);
-          final result = await showModalBottomSheet<Map<String, dynamic>>(
+          final result = await showDialog<Map<String, dynamic>>(
             context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (context) => GiftCardModal(
-              giftCard: giftCard,
-              walletBalance: null, // Wallet balance can be loaded within the modal if needed
-              // Use bearer auth token for API headers; setup token is sent via query string
-              token: _token,
+            barrierColor: Colors.black54,
+            builder: (context) => Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+              child: GiftCardModal(
+                giftCard: giftCard,
+                walletBalance: null,
+                token: _token,
+              ),
             ),
           );
 
@@ -2247,15 +2261,17 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         } else {
           // Show topup modal
           final topupProduct = TopupProduct.fromJson(item);
-          final result = await showModalBottomSheet<Map<String, dynamic>>(
+          final result = await showDialog<Map<String, dynamic>>(
             context: context,
-            isScrollControlled: true,
-            backgroundColor: Colors.transparent,
-            builder: (context) => TopupModal(
-              topupProduct: topupProduct,
-              walletBalance: null, // Wallet balance can be loaded within the modal if needed
-              // Use bearer auth token for API headers; setup token is sent via query string
-              token: _token,
+            barrierColor: Colors.black54,
+            builder: (context) => Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+              child: TopupModal(
+                topupProduct: topupProduct,
+                walletBalance: null,
+                token: _token,
+              ),
             ),
           );
 
