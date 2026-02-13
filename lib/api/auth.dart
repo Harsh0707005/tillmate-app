@@ -136,6 +136,21 @@ Future<Message> register(Map<String, dynamic> userData) async {
   }
 }
 
+Future<Message> forgotPassword(String email) async {
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
+  String apiUrl = prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+  String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
+
+  final response = await http.post(
+    Uri.parse("$apiUrl/forgot-password?token=$spToken"),
+    body: {'email': email},
+    headers: {'Accept': 'application/json'},
+  );
+
+  final body = jsonDecode(response.body);
+  return Message.fromJson(body);
+}
+
 Future<Message> login(Map<String, dynamic> userData) async {
   print('[MOBILE APP] login: Starting login request');
   final SharedPreferences prefs = await SharedPreferences.getInstance();

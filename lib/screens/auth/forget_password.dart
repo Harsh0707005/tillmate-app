@@ -7,14 +7,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:salepro/constants/colors.dart';
+import 'package:salepro/api/auth.dart';
 import 'package:salepro/constants/hero_tags.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/screens/auth/login.dart';
 import 'package:salepro/utils/get_app_logo.dart';
-import 'package:salepro/utils/get_theme_color.dart';
 import 'package:salepro/utils/get_theme_font.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:salepro/utils/control_loading.dart';
+import 'package:salepro/utils/show_success_snack_bar.dart';
 import 'package:salepro/widgets/button.dart';
 import 'package:salepro/widgets/input.dart';
 
@@ -38,6 +38,27 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
   void dispose() {
     emailController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleSubmit(BuildContext context) async {
+    final email = emailController.text.trim();
+    if (email.isEmpty) {
+      showSnackBar('Please enter your email address', context, type: 'error');
+      return;
+    }
+    await Loading.start(context);
+    final message = await forgotPassword(email);
+    await Loading.stop(context);
+    if (message.success == true) {
+      showSnackBar(message.message ?? 'Password reset link sent to your email', context, type: 'success');
+      if (context.mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (ctx) => const LoginScreen()),
+        );
+      }
+    } else {
+      showSnackBar(message.message ?? 'Could not send reset link. Try again or contact support.', context, type: 'error');
+    }
   }
 
   @override
@@ -64,12 +85,22 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                   height: AppSpacing.kDefaultPadding,
                 ),
                 Text(
-                  "Change Your Password",
+                  "Reset Your Password",
                   style: TextStyle(
                     fontSize: AppSpacing.kDefaultPadding * 1.5,
                     fontWeight: FontWeight.w600,
                     fontStyle: FontStyle.italic,
                     color: Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.kDefaultPadding * 0.5),
+                Text(
+                  "Enter your email and we'll send you a link to reset your password.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: AppSpacing.kDefaultPadding * 0.85,
+                    color: Colors.black54,
+                    fontFamily: getThemeFont(context),
                   ),
                 ),
                 const SizedBox(
@@ -86,14 +117,8 @@ class _ForgetPasswordScreenState extends State<ForgetPasswordScreen> {
                   height: AppSpacing.kDefaultPadding * 3,
                 ),
                 AppButton(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (ctx) => const LoginScreen(),
-                      ),
-                    );
-                  },
-                  title: "Submit",
+                  onPressed: () => _handleSubmit(context),
+                  title: "Send Reset Link",
                   bgColor: const Color(0xFF406ff0),
                   textColor: Colors.white,
                 ),
