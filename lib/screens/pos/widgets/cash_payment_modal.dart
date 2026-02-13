@@ -99,7 +99,10 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
+          constraints: BoxConstraints(
+            maxWidth: 400,
+            maxHeight: maxHeight,
+          ),
           child: Container(
             decoration: BoxDecoration(
               color: isDark ? AppColors.greyscaleColor[800] : Colors.white,
@@ -187,7 +190,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                 Flexible(
                   child: LayoutBuilder(
                     builder: (context, innerConstraints) {
-                      final useHorizontal = innerConstraints.maxWidth >= 520;
+                      final useHorizontal = innerConstraints.maxWidth >= 480;
                       final paddingH = AppSpacing.kDefaultPadding.clamp(8.0, 24.0);
                       final notesField = Padding(
                         padding: EdgeInsets.only(
@@ -384,10 +387,10 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 320),
+                              constraints: const BoxConstraints(maxWidth: 260),
                               child: SingleChildScrollView(child: calculatorContent),
                             ),
-                            const SizedBox(width: 16),
+                            const SizedBox(width: 12),
                             Expanded(child: notesField),
                           ],
                         );
