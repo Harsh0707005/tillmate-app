@@ -16,7 +16,6 @@ import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/models/message.dart';
 import 'package:salepro/providers/common_data_provider.dart';
 import 'package:salepro/screens/auth/forget_password.dart';
-import 'package:salepro/screens/auth/register.dart';
 import 'package:salepro/utils/control_loading.dart';
 import 'package:salepro/utils/get_app_logo.dart';
 import 'package:salepro/utils/get_theme_color.dart';
@@ -108,176 +107,142 @@ MaterialPageRoute(
           child: Center(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Hero(
-                    tag: AppHeroTags.appLogo,
-                    child: Image.asset(
-                      getAppLogo(context)!,
-                      height: AppSpacing.kDefaultPadding * 4.5,
-                    ),
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding,
-                  ),
-                  Text(
-                    "Login to Your Account",
-                    style: TextStyle(
-                      fontSize: AppSpacing.kDefaultPadding * 1.5,
-                      fontWeight: FontWeight.w600,
-                      fontStyle: FontStyle.italic,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding * 3.5,
-                  ),
-                  AppInput(
-                    controller: userNameController,
-                    hintText: "User Name",
-                    icon: HeroIcons.user,
-                    fancy: true,
-                    errorLine: message?.errors?['name'],
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding,
-                  ),
-                  AppInput(
-                    controller: passwordController,
-                    hintText: "Password",
-                    icon: HeroIcons.key,
-                    password: true,
-                    fancy: true,
-                    errorLine: message?.errors?['password'],
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding,
-                  ),
-                  if (context
-                          .watch<CommonDataProvider>()
-                          .generalSetting
-                          ?.disableForgotPassword !=
-                      true) ...[
-                    Container(
-                      padding: const EdgeInsets.only(
-                        right: AppSpacing.kDefaultPadding * 2,
-                      ),
-                      width: double.infinity,
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (ctx) => const ForgetPasswordScreen(),
-                            ),
-                          );
-                        },
-                        child: RichText(
-                          textAlign: TextAlign.end,
-                          text: TextSpan(
-                            style: TextStyle(
-                              fontSize: AppSpacing.kDefaultPadding * 0.8,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black54,
-                              fontFamily: getThemeFont(context),
-                            ),
-                            children: [
-                              TextSpan(
-                                text: "Forgot Password?",
-                                style: TextStyle(
-                                  height: 1.2,
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Hero(
+                          tag: AppHeroTags.appLogo,
+                          child: Image.asset(
+                            getAppLogo(context)!,
+                            height: AppSpacing.kDefaultPadding * 4.5,
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(
-                      height: AppSpacing.kDefaultPadding * 3,
-                    ),
-                  ],
-                  AppButton(
-                    onPressed: () {
-                      handleSubmit(context);
-                    },
-                    title: "Submit",
-                    bgColor: const Color(0xFF406ff0),
-                    textColor: Colors.white,
-                  ),
-                  if (context
-                          .watch<CommonDataProvider>()
-                          .generalSetting
-                          ?.disableSignUp !=
-                      true) ...[
-                    const SizedBox(
-                      height: AppSpacing.kDefaultPadding * 2,
-                    ),
-                    SizedBox(
-                      width: double.infinity,
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (ctx) => const RegisterScreen(),
-                            ),
-                          );
-                        },
-                        child: RichText(
-                          textAlign: TextAlign.center,
-                          text: TextSpan(
-                            style: TextStyle(
-                              fontSize: AppSpacing.kDefaultPadding * 0.8,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.black54,
-                              fontFamily: getThemeFont(context),
-                            ),
-                            text: "Don't have an account? ",
-                            children: [
-                              TextSpan(
-                                text: "Register Now",
-                                style: TextStyle(
-                                  height: 1.2,
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding,
+                        ),
+                        Text(
+                          "Login to Your Account",
+                          style: TextStyle(
+                            fontSize: AppSpacing.kDefaultPadding * 1.5,
+                            fontWeight: FontWeight.w600,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.black87,
                           ),
                         ),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding * 4,
-                  ),
-                  if (context.watch<CommonDataProvider>().usingDemo)
-                    AppButton(
-                      bgColor: getThemeColor(context)?.shade900.withValues(
-                            alpha: 0.3,
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding * 3.5,
+                        ),
+                        AppInput(
+                          controller: userNameController,
+                          hintText: "User Name",
+                          icon: HeroIcons.user,
+                          fancy: true,
+                          errorLine: message?.errors?['name'],
+                        ),
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding,
+                        ),
+                        AppInput(
+                          controller: passwordController,
+                          hintText: "Password",
+                          icon: HeroIcons.key,
+                          password: true,
+                          fancy: true,
+                          errorLine: message?.errors?['password'],
+                        ),
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding,
+                        ),
+                        if (context
+                                .watch<CommonDataProvider>()
+                                .generalSetting
+                                ?.disableForgotPassword !=
+                            true) ...[
+                          Container(
+                            padding: const EdgeInsets.only(
+                              right: AppSpacing.kDefaultPadding * 2,
+                            ),
+                            width: double.infinity,
+                            child: InkWell(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (ctx) => const ForgetPasswordScreen(),
+                                  ),
+                                );
+                              },
+                              child: RichText(
+                                textAlign: TextAlign.end,
+                                text: TextSpan(
+                                  style: TextStyle(
+                                    fontSize: AppSpacing.kDefaultPadding * 0.8,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.black54,
+                                    fontFamily: getThemeFont(context),
+                                  ),
+                                  children: [
+                                    TextSpan(
+                                      text: "Forgot Password?",
+                                      style: TextStyle(
+                                        height: 1.2,
+                                        color: Colors.black87,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           ),
-                      textColor: getThemeColor(context)?.shade100,
-                      onPressed: () {
-                        setState(() {
-                          userNameController.text = "admin";
-                          passwordController.text = "admin";
-                        });
-                        handleSubmit(context);
-                      },
-                      title: "Login as Demo Admin",
-                      fontSize: AppSpacing.kDefaultPadding,
-                      padding: EdgeInsets.symmetric(
-                        vertical: AppSpacing.kDefaultPadding,
-                        horizontal: AppSpacing.kDefaultPadding * 1.5,
-                      ),
+                          const SizedBox(
+                            height: AppSpacing.kDefaultPadding * 3,
+                          ),
+                        ],
+                        AppButton(
+                          onPressed: () {
+                            handleSubmit(context);
+                          },
+                          title: "Submit",
+                          bgColor: const Color(0xFF406ff0),
+                          textColor: Colors.white,
+                        ),
+                        // Registration from app disabled - no "Register Now" link
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding * 4,
+                        ),
+                        if (context.watch<CommonDataProvider>().usingDemo)
+                          AppButton(
+                            bgColor: getThemeColor(context)?.shade900.withValues(
+                                  alpha: 0.3,
+                                ),
+                            textColor: getThemeColor(context)?.shade100,
+                            onPressed: () {
+                              setState(() {
+                                userNameController.text = "admin";
+                                passwordController.text = "admin";
+                              });
+                              handleSubmit(context);
+                            },
+                            title: "Login as Demo Admin",
+                            fontSize: AppSpacing.kDefaultPadding,
+                            padding: EdgeInsets.symmetric(
+                              vertical: AppSpacing.kDefaultPadding,
+                              horizontal: AppSpacing.kDefaultPadding * 1.5,
+                            ),
+                          ),
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding * 2,
+                        ),
+                      ],
                     ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding * 2,
                   ),
-                ],
+                ),
               ),
             ),
           ),

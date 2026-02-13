@@ -69,10 +69,17 @@ class _AppInputState extends State<AppInput> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: MediaQuery.of(context).size.width * 0.9,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final maxFromParent = constraints.maxWidth;
+        final width = (maxFromParent.isFinite && maxFromParent < screenWidth * 0.95)
+            ? maxFromParent
+            : (screenWidth * 0.9);
+        return Column(
+          children: [
+            Container(
+              width: width,
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.kDefaultPadding * 0.8,
             vertical: AppSpacing.kDefaultPadding * 0.3,
@@ -297,6 +304,8 @@ class _AppInputState extends State<AppInput> {
             ),
           ),
       ],
+    );
+      },
     );
   }
 

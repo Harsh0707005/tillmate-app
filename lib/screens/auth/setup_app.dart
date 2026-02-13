@@ -101,52 +101,60 @@ class _SetupScreenState extends State<SetupScreen> {
           child: Center(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Hero(
-                    tag: AppHeroTags.appLogo,
-                    child: Image.asset(
-                      getAppLogo(context)!,
-                      height: AppSpacing.kDefaultPadding * 4.5,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Hero(
+                          tag: AppHeroTags.appLogo,
+                          child: Image.asset(
+                            getAppLogo(context)!,
+                            height: AppSpacing.kDefaultPadding * 4.5,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding,
+                        ),
+                        Text(
+                          "Connect Server with this App",
+                          style: TextStyle(
+                            fontSize: AppSpacing.kDefaultPadding * 1.5,
+                            fontWeight: FontWeight.w600,
+                            fontStyle: FontStyle.italic,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding * 3.5,
+                        ),
+                        AppInput(
+                          controller: usernameController,
+                          hintText: "Username",
+                          icon: HeroIcons.user,
+                          fancy: true,
+                          // If the error relates to install_url, we show it here since we derive URL from username
+                          errorLine: message?.errors?['install_url'],
+                        ),
+                        const SizedBox(
+                          height: AppSpacing.kDefaultPadding * 3,
+                        ),
+                        AppButton(
+                          onPressed: () {
+                            handleSubmit(context);
+                          },
+                          title: "Continue",
+                          bgColor: const Color(0xFF406ff0),
+                          textColor: Colors.white,
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding,
-                  ),
-                  Text(
-                    "Connect Server with this App",
-                    style: TextStyle(
-                      fontSize: AppSpacing.kDefaultPadding * 1.5,
-                      fontWeight: FontWeight.w600,
-                      fontStyle: FontStyle.italic,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding * 3.5,
-                  ),
-                  AppInput(
-                    controller: usernameController,
-                    hintText: "Username",
-                    icon: HeroIcons.user,
-                    fancy: true,
-                    // If the error relates to install_url, we show it here since we derive URL from username
-                    errorLine: message?.errors?['install_url'], 
-                  ),
-                  const SizedBox(
-                    height: AppSpacing.kDefaultPadding * 3,
-                  ),
-                  AppButton(
-                    onPressed: () {
-                      handleSubmit(context);
-                    },
-                    title: "Continue",
-                    bgColor: const Color(0xFF406ff0),
-                    textColor: Colors.white,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
