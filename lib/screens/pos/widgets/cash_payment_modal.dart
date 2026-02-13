@@ -187,202 +187,225 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                 const Divider(height: 1),
 
                 Flexible(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.kDefaultPadding.clamp(8.0, 24.0),
-                      vertical: 12,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Total Due
-                        Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: themeColor?.shade500.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Total Due',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                            color: isDark ? AppColors.greyscaleColor[200] : AppColors.greyscaleColor[600],
+                  child: LayoutBuilder(
+                    builder: (context, innerConstraints) {
+                      final useHorizontal = innerConstraints.maxWidth >= 520;
+                      final paddingH = AppSpacing.kDefaultPadding.clamp(8.0, 24.0);
+                      final notesField = Padding(
+                        padding: EdgeInsets.only(
+                          right: paddingH,
+                          top: 12,
+                          bottom: 12,
+                          left: useHorizontal ? 0 : paddingH,
+                        ),
+                        child: TextField(
+                          controller: _notesController,
+                          maxLines: 3,
+                          minLines: 2,
+                          textAlignVertical: TextAlignVertical.top,
+                          decoration: InputDecoration(
+                            hintText: 'Add notes (optional)...',
+                            hintStyle: TextStyle(color: AppColors.greyscaleColor[400]),
+                            filled: true,
+                            fillColor: isDark
+                                ? AppColors.greyscaleColor[700]
+                                : AppColors.greyscaleColor[50],
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: isDark
+                                    ? AppColors.greyscaleColor[600]!
+                                    : AppColors.greyscaleColor[200]!,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: isDark
+                                    ? AppColors.greyscaleColor[600]!
+                                    : AppColors.greyscaleColor[200]!,
+                              ),
+                            ),
+                            contentPadding: const EdgeInsets.all(16),
                           ),
                         ),
-                        Text(
-                          '\$${widget.grandTotal.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: themeColor?.shade600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  // Cash Received Display
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.greyscaleColor[700]
-                          : AppColors.greyscaleColor[50],
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: isDark
-                            ? AppColors.greyscaleColor[600]!
-                            : AppColors.greyscaleColor[200]!,
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          'Cash Received',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.greyscaleColor[400],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          _cashReceived.isEmpty ? '\$0.00' : '\$$_cashReceived',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : AppColors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                        // Quick Amount Buttons
-                        Row(
+                      );
+                      final calculatorContent = Padding(
+                        padding: EdgeInsets.symmetric(horizontal: paddingH, vertical: 12),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            _QuickAmountButton(label: 'Exact', onTap: _setExactAmount),
-                            const SizedBox(width: 6),
-                            _QuickAmountButton(label: '+\$5', onTap: () => _addQuickAmount(5)),
-                            const SizedBox(width: 6),
-                            _QuickAmountButton(label: '+\$10', onTap: () => _addQuickAmount(10)),
-                            const SizedBox(width: 6),
-                            _QuickAmountButton(label: '+\$20', onTap: () => _addQuickAmount(20)),
+                            // Total Due
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                              decoration: BoxDecoration(
+                                color: themeColor?.shade500.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    'Total Due',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: isDark ? AppColors.greyscaleColor[200] : AppColors.greyscaleColor[600],
+                                    ),
+                                  ),
+                                  Text(
+                                    '\$${widget.grandTotal.toStringAsFixed(2)}',
+                                    style: TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w700,
+                                      color: themeColor?.shade600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            // Cash Received Display
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? AppColors.greyscaleColor[700]
+                                    : AppColors.greyscaleColor[50],
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: isDark
+                                      ? AppColors.greyscaleColor[600]!
+                                      : AppColors.greyscaleColor[200]!,
+                                ),
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    'Cash Received',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.greyscaleColor[400],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _cashReceived.isEmpty ? '\$0.00' : '\$$_cashReceived',
+                                    style: TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w700,
+                                      color: isDark ? Colors.white : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            // Quick Amount Buttons
+                            Row(
+                              children: [
+                                _QuickAmountButton(label: 'Exact', onTap: _setExactAmount),
+                                const SizedBox(width: 6),
+                                _QuickAmountButton(label: '+\$5', onTap: () => _addQuickAmount(5)),
+                                const SizedBox(width: 6),
+                                _QuickAmountButton(label: '+\$10', onTap: () => _addQuickAmount(10)),
+                                const SizedBox(width: 6),
+                                _QuickAmountButton(label: '+\$20', onTap: () => _addQuickAmount(20)),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            _NumericKeypad(
+                              onKeyPress: _onKeyPress,
+                              maxHeight: maxHeight,
+                            ),
+                            const SizedBox(height: 12),
+                            if (changeAmount > 0)
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.greenColor[500]?.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Change',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.greenColor[600],
+                                      ),
+                                    ),
+                                    Text(
+                                      '\$${changeAmount.toStringAsFixed(2)}',
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.greenColor[600],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            if (changeAmount < 0)
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.roseColor[500]?.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      'Amount Short',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.roseColor[600],
+                                      ),
+                                    ),
+                                    Text(
+                                      '\$${changeAmount.abs().toStringAsFixed(2)}',
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.roseColor[600],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                           ],
                         ),
-
-                  const SizedBox(height: 12),
-
-                        // Numeric Keypad - pass constraints for responsive sizing
-                        _NumericKeypad(
-                          onKeyPress: _onKeyPress,
-                          maxHeight: maxHeight,
-                        ),
-
-                  const SizedBox(height: 12),
-
-                  // Change Display (only show if there's change)
-                  if (changeAmount > 0)
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.greenColor[500]?.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Change',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.greenColor[600],
+                      );
+                      if (useHorizontal) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 320),
+                              child: SingleChildScrollView(child: calculatorContent),
                             ),
-                          ),
-                          Text(
-                            '\$${changeAmount.toStringAsFixed(2)}',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.greenColor[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  if (changeAmount < 0)
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.roseColor[500]?.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Amount Short',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.roseColor[600],
-                            ),
-                          ),
-                          Text(
-                            '\$${changeAmount.abs().toStringAsFixed(2)}',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.roseColor[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  const SizedBox(height: 20),
-
-                  // Notes Field
-                  TextField(
-                    controller: _notesController,
-                    maxLines: 2,
-                    decoration: InputDecoration(
-                      hintText: 'Add notes (optional)...',
-                      hintStyle: TextStyle(color: AppColors.greyscaleColor[400]),
-                      filled: true,
-                      fillColor: isDark
-                          ? AppColors.greyscaleColor[700]
-                          : AppColors.greyscaleColor[50],
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? AppColors.greyscaleColor[600]!
-                              : AppColors.greyscaleColor[200]!,
+                            const SizedBox(width: 16),
+                            Expanded(child: notesField),
+                          ],
+                        );
+                      }
+                      return SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            calculatorContent,
+                            const SizedBox(height: 12),
+                            notesField,
+                          ],
                         ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(
-                          color: isDark
-                              ? AppColors.greyscaleColor[600]!
-                              : AppColors.greyscaleColor[200]!,
-                        ),
-                      ),
-                    ),
-                        ),
-                      ],
-                    ),
+                      );
+                    },
                   ),
                 ),
 

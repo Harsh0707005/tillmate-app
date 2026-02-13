@@ -101,12 +101,14 @@ class _SaleProAppState extends State<SaleProApp> {
         color: getThemeColor(context),
         font: themeFonts[context.watch<ThemeProvider>().themeFont],
       ),
-      darkTheme: darkTheme(
-        color: getThemeColor(context),
-        font: themeFonts[context.watch<ThemeProvider>().themeFont],
-        bg: AppColors.darkBG[getThemeColorKey(context)],
-      ),
-      themeMode: themeApperance[context.watch<ThemeProvider>().themeAppearence],
+      // Dark theme not supported for now - always use light
+      // darkTheme: darkTheme(
+      //   color: getThemeColor(context),
+      //   font: themeFonts[context.watch<ThemeProvider>().themeFont],
+      //   bg: AppColors.darkBG[getThemeColorKey(context)],
+      // ),
+      // themeMode: themeApperance[context.watch<ThemeProvider>().themeAppearence],
+      themeMode: ThemeMode.light,
     );
   }
 }
