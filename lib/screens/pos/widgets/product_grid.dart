@@ -311,6 +311,8 @@ class ProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+    final size = MediaQuery.of(context).size;
+    final isPortrait = size.height > size.width;
 
     // Mobile uses compact; desktop uses larger
     final isDesktop = MediaQuery.of(context).size.width >= 900;
@@ -335,9 +337,14 @@ class ProductCard extends StatelessWidget {
     final categoryName = stripHtml(product['category']?['name']) ?? stripHtml(product['category_name']?.toString()) ?? '';
     final stock = product['qty'] ?? product['quantity'] ?? 0;
 
-    // Fixed image height for consistent layout (matches web POS 158px)
-    const double imageHeight = 120.0;
-    const double imageHeightCompact = 100.0;
+    // Image height: larger in portrait mode to fill card height better
+    double imageHeight = 120.0;
+    double imageHeightCompact = 100.0;
+    if (isPortrait) {
+      // Portrait: larger image to fill more of the card
+      imageHeight = 180.0;
+      imageHeightCompact = 160.0;
+    }
     final effectiveImageHeight = isCompact ? imageHeightCompact : imageHeight;
 
     return GestureDetector(
@@ -361,9 +368,8 @@ class ProductCard extends StatelessWidget {
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
           children: [
-            // Product Image - fixed height (matches web POS layout)
+            // Product Image - larger in portrait mode
             ClipRRect(
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(12),
@@ -436,7 +442,7 @@ class ProductCard extends StatelessWidget {
               ),
             ),
 
-            // Product Info - always visible (name, price, stock)
+            // Product Info - fit content, no extra space below
             Padding(
               padding: EdgeInsets.all(padding),
               child: Column(

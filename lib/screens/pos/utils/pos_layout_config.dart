@@ -98,17 +98,18 @@ class POSLayoutConfig {
     }
   }
   
-  /// Get product card aspect ratio based on layout mode
+  /// Get product card aspect ratio based on layout mode (width/height).
+  /// Higher ratio = shorter cards. Portrait (mobile) uses fit-content style; landscape unchanged.
   static double getProductCardAspectRatio(BuildContext context) {
     final mode = getLayoutMode(context);
     
     switch (mode) {
       case POSLayoutMode.mobile:
-        return 0.75; // Taller cards on mobile
+        return 0.92; // Shorter cards in portrait – fit content (image + name + price)
       case POSLayoutMode.tablet:
         return 0.75;
       case POSLayoutMode.desktop:
-        return 0.7; // Even taller cards on desktop for better visibility
+        return 0.7; // Landscape unchanged – good visibility
     }
   }
   
