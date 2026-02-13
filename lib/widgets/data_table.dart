@@ -47,6 +47,7 @@ import '../widgets/profile_menu_button.dart';
 import '../screens/hrm/add_employee_screen.dart';
 import '../screens/hrm/add_payroll_screen.dart';
 import '../screens/hrm/add_customer_screen.dart';
+import '../screens/pos/widgets/sale_items_modal.dart';
 import '../widgets/sortable_table.dart';
 import '../widgets/text_button.dart';
 
@@ -1475,6 +1476,23 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     _showViewBottomSheet(rowId);
                   },
                 ),
+                if (widget.apiUrl.toLowerCase().contains('sale-data'))
+                  ListTile(
+                    leading: const Icon(Icons.shopping_cart, color: Colors.black87),
+                    title: const Text('View Items'),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      final saleId = int.tryParse(rowId.toString());
+                      if (saleId != null) {
+                        showDialog(
+                          context: context,
+                          builder: (dialogCtx) => SaleItemsModal(
+                            saleId: saleId,
+                          ),
+                        );
+                      }
+                    },
+                  ),
                 ListTile(
                   leading: const Icon(Icons.edit, color: Colors.blue),
                   title: const Text('Edit'),
