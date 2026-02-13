@@ -236,11 +236,14 @@ class DebugScreen extends StatelessWidget {
   }
 
   void _showLogDetails(BuildContext context, ApiLog log) {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _LogDetailsSheet(log: log),
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: _LogDetailsSheet(log: log),
+      ),
     );
   }
 }
@@ -257,6 +260,7 @@ class _LogDetailsSheet extends StatefulWidget {
 class _LogDetailsSheetState extends State<_LogDetailsSheet>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  final ScrollController _scrollController = ScrollController();
   String?
       _copiedButton; // Track which button was clicked: 'headers', 'request', 'response', 'error'
 
@@ -269,42 +273,32 @@ class _LogDetailsSheetState extends State<_LogDetailsSheet>
   @override
   void dispose() {
     _tabController.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      initialChildSize: 0.7,
-      minChildSize: 0.3,
-      maxChildSize: 0.95,
-      builder: (context, scrollController) {
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.black,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 20,
-                offset: const Offset(0, -4),
-              ),
-            ],
+    return Container(
+      constraints: BoxConstraints(
+        maxWidth: 600,
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.black,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
           ),
-          child: Column(
-            children: [
-              // Handle bar
-              Container(
-                margin: const EdgeInsets.symmetric(vertical: 12),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.slateColor[700],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-
-              // Header
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Header
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 decoration: BoxDecoration(
@@ -488,16 +482,14 @@ class _LogDetailsSheetState extends State<_LogDetailsSheet>
                 child: TabBarView(
                   controller: _tabController,
                   children: [
-                    _buildPayloadTab(scrollController),
-                    _buildResponseTab(scrollController),
+                    _buildPayloadTab(_scrollController),
+                    _buildResponseTab(_scrollController),
                   ],
                 ),
               ),
             ],
           ),
         );
-      },
-    );
   }
 
   Widget _buildPayloadTab(ScrollController scrollController) {

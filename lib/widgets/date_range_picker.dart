@@ -61,13 +61,32 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
       isLoading = true;
     });
 
-    await showModalBottomSheet(
+    await showDialog(
       context: context,
-      showDragHandle: true,
-      builder: (context) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          constraints: BoxConstraints(
+            maxWidth: 420,
+            maxHeight: MediaQuery.of(context).size.height * 0.7,
+          ),
+          decoration: BoxDecoration(
+            color: Theme.of(context).dialogBackgroundColor,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.kDefaultPadding,
@@ -259,8 +278,9 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
               ),
             ),
           ],
-        );
-      },
+          ),
+        ),
+      ),
     );
   }
 
@@ -475,27 +495,36 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
     return widget.info != null && widget.showInfoIcon
         ? IconButton(
             onPressed: () {
-              showModalBottomSheet(
+              showDialog(
                 context: context,
-                builder: (BuildContext context) {
-                  return Container(
-                    color: useThemeMode(
-                      context,
-                      light: getThemeColor(context)?.shade100,
-                      dark: getThemeColor(context)
-                          ?.shade900
-                          .withValues(alpha: 0.1),
+                barrierColor: Colors.black54,
+                builder: (BuildContext context) => Dialog(
+                  backgroundColor: Colors.transparent,
+                  insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Container(
+                    constraints: BoxConstraints(
+                      maxWidth: 400,
+                      maxHeight: getScreenSize(context) * 0.5,
                     ),
-                    height: widget.info!.length < 100
-                        ? getScreenSize(context) * 0.2
-                        : getScreenSize(context) * 0.4,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.kDefaultPadding,
-                      vertical: AppSpacing.kDefaultPadding,
+                    padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                    decoration: BoxDecoration(
+                      color: useThemeMode(
+                        context,
+                        light: getThemeColor(context)?.shade100,
+                        dark: getThemeColor(context)?.shade900.withOpacity(0.95),
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
                     ),
                     child: Center(
                       child: Column(
-                        mainAxisSize: MainAxisSize.max,
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           HeroIcon(
@@ -525,8 +554,8 @@ class _AppDateRangePickerState extends State<AppDateRangePicker> {
                         ],
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
               );
             },
             icon: HeroIcon(

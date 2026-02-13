@@ -96,51 +96,71 @@ class _AppDatePickerState extends State<AppDatePicker> {
 
     if (!kIsWeb) {
       if (Platform.isIOS) {
-        await showModalBottomSheet(
+        await showDialog(
           context: context,
-          showDragHandle: true,
-          builder: (context) {
-            return Column(
-              children: [
-                SizedBox(
-                  height: AppSpacing.kDefaultPadding * 20,
-                  child: CupertinoDatePicker(
-                    mode: CupertinoDatePickerMode.date,
-                    initialDateTime: changedDateIOS,
-                    minimumDate: widget.startingDate ?? DateTime(1970),
-                    maximumDate: widget.endingDate ?? DateTime(2100),
-                    onDateTimeChanged: (DateTime newDateTime) {
-                      widget.controller?.text =
-                          DateFormat(widget.formatSpecifier ?? 'dd MMMM, yyyy')
-                              .format(newDateTime);
-                      setState(() {
-                        changedDateIOS = newDateTime;
-                        selectedDate = newDateTime;
-                      });
-                    },
+          barrierColor: Colors.black54,
+          builder: (context) => Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Container(
+              constraints: BoxConstraints(
+                maxWidth: 400,
+                maxHeight: MediaQuery.of(context).size.height * 0.6,
+              ),
+              decoration: BoxDecoration(
+                color: Theme.of(context).dialogBackgroundColor,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.kDefaultPadding,
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    height: AppSpacing.kDefaultPadding * 20,
+                    child: CupertinoDatePicker(
+                      mode: CupertinoDatePickerMode.date,
+                      initialDateTime: changedDateIOS,
+                      minimumDate: widget.startingDate ?? DateTime(1970),
+                      maximumDate: widget.endingDate ?? DateTime(2100),
+                      onDateTimeChanged: (DateTime newDateTime) {
+                        widget.controller?.text =
+                            DateFormat(widget.formatSpecifier ?? 'dd MMMM, yyyy')
+                                .format(newDateTime);
+                        setState(() {
+                          changedDateIOS = newDateTime;
+                          selectedDate = newDateTime;
+                        });
+                      },
+                    ),
                   ),
-                  width: double.infinity,
-                  child: AppButton(
-                    title: "Done",
-                    onPressed: () {
-                      widget.controller?.text =
-                          DateFormat(widget.formatSpecifier ?? 'dd MMMM, yyyy')
-                              .format(changedDateIOS);
-                      setState(() {
-                        selectedDate = changedDateIOS;
-                      });
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                )
-              ],
-            );
-          },
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.kDefaultPadding,
+                    ),
+                    width: double.infinity,
+                    child: AppButton(
+                      title: "Done",
+                      onPressed: () {
+                        widget.controller?.text =
+                            DateFormat(widget.formatSpecifier ?? 'dd MMMM, yyyy')
+                                .format(changedDateIOS);
+                        setState(() {
+                          selectedDate = changedDateIOS;
+                        });
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  )
+                ],
+              ),
+            ),
+          ),
         );
         widget.controller?.text =
             DateFormat(widget.formatSpecifier ?? 'dd MMMM, yyyy')
@@ -393,27 +413,36 @@ class _AppDatePickerState extends State<AppDatePicker> {
     return widget.info != null && widget.showInfoIcon
         ? IconButton(
             onPressed: () {
-              showModalBottomSheet(
+              showDialog(
                 context: context,
-                builder: (BuildContext context) {
-                  return Container(
-                    color: useThemeMode(
-                      context,
-                      light: getThemeColor(context)?.shade100,
-                      dark: getThemeColor(context)
-                          ?.shade900
-                          .withValues(alpha: 0.1),
+                barrierColor: Colors.black54,
+                builder: (BuildContext context) => Dialog(
+                  backgroundColor: Colors.transparent,
+                  insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Container(
+                    constraints: BoxConstraints(
+                      maxWidth: 400,
+                      maxHeight: getScreenSize(context) * 0.5,
                     ),
-                    height: widget.info!.length < 100
-                        ? getScreenSize(context) * 0.2
-                        : getScreenSize(context) * 0.4,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.kDefaultPadding,
-                      vertical: AppSpacing.kDefaultPadding,
+                    padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                    decoration: BoxDecoration(
+                      color: useThemeMode(
+                        context,
+                        light: getThemeColor(context)?.shade100,
+                        dark: getThemeColor(context)?.shade900.withOpacity(0.95),
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
                     ),
                     child: Center(
                       child: Column(
-                        mainAxisSize: MainAxisSize.max,
+                        mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           HeroIcon(
@@ -443,8 +472,8 @@ class _AppDatePickerState extends State<AppDatePicker> {
                         ],
                       ),
                     ),
-                  );
-                },
+                  ),
+                ),
               );
             },
             icon: HeroIcon(

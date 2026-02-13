@@ -206,14 +206,17 @@ class GiftCardItem extends StatelessWidget {
   }
 
   void _showGiftCardModal(BuildContext context) {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => GiftCardModal(
-        giftCard: giftCard,
-        walletBalance: walletBalance,
-        token: token,
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: GiftCardModal(
+          giftCard: giftCard,
+          walletBalance: walletBalance,
+          token: token,
+        ),
       ),
     );
   }

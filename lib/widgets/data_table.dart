@@ -1342,132 +1342,137 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
     final cols = jsonData!['columns'] as List;
 
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) {
-        return DraggableScrollableSheet(
-          expand: false,
-          maxChildSize: 0.9,
-          initialChildSize: 0.7,
-          minChildSize: 0.4,
-          builder: (_, scrollController) {
-            return SafeArea(
-              child: Padding(
+      barrierColor: Colors.black54,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          constraints: BoxConstraints(
+            maxWidth: 500,
+            maxHeight: MediaQuery.of(context).size.height * 0.85,
+          ),
+          decoration: BoxDecoration(
+            color: useThemeMode(context,
+                light: AppColors.white, dark: AppColors.slateSwatch),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Column(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      width: 40,
-                      height: 4,
-                      margin: const EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          jsonData?['title'] ?? widget.title,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.pop(ctx),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
                     Expanded(
-                      child: ListView.builder(
-                        controller: scrollController,
-                        itemCount: cols.length,
-                        itemBuilder: (_, index) {
-                          final col = cols[index];
-                          final name = col is Map ? col['name'] : col.toString();
-                          if (name == 'options' || name == 'sale' || name == 'purchase' || name == 'return') {
-                            return const SizedBox.shrink();
-                          }
-                          final label = col is Map ? (col['label'] ?? name) : name;
-                          final value = row?[name];
-                          if (value == null || value.toString().isEmpty) {
-                            return const SizedBox.shrink();
-                          }
-                          return Container(
-                            margin: const EdgeInsets.symmetric(vertical: 6),
-                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-                            decoration: BoxDecoration(
-                              color: useThemeMode(context,
-                                  light: Colors.grey.shade100, dark: Colors.grey.shade900),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  flex: 2,
-                                  child: Text(
-                                    label.toString().toUpperCase(),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.grey.shade600,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  flex: 3,
-                                  child: Text(
-                                    stripTags(value.toString()),
-                                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
+                      child: Text(
+                        jsonData?['title'] ?? widget.title,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                       ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
                 ),
               ),
-            );
-          },
-        );
-      },
+              const SizedBox(height: 4),
+              SizedBox(
+                height: (MediaQuery.of(context).size.height * 0.5).clamp(200.0, 400.0),
+                child: ListView.builder(
+                  itemCount: cols.length,
+                  itemBuilder: (_, index) {
+                    final col = cols[index];
+                    final name = col is Map ? col['name'] : col.toString();
+                    if (name == 'options' || name == 'sale' || name == 'purchase' || name == 'return') {
+                      return const SizedBox.shrink();
+                    }
+                    final label = col is Map ? (col['label'] ?? name) : name;
+                    final value = row?[name];
+                    if (value == null || value.toString().isEmpty) {
+                      return const SizedBox.shrink();
+                    }
+                    return Container(
+                      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: useThemeMode(context,
+                            light: Colors.grey.shade100, dark: Colors.grey.shade900),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              label.toString().toUpperCase(),
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            flex: 3,
+                            child: Text(
+                              stripTags(value.toString()),
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
-  /// Slide-up action sheet for a row (View / Edit / Delete)
+  /// Popup action sheet for a row (View / Edit / Delete)
   void _showActionsBottomSheet(dynamic rowId) {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: false,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
+      barrierColor: Colors.black54,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 400),
+          decoration: BoxDecoration(
+            color: useThemeMode(context,
+                light: AppColors.white, dark: AppColors.slateSwatch),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
                 ListTile(
                   leading: const Icon(Icons.visibility, color: Colors.black87),
                   title: const Text('View'),
@@ -1506,14 +1511,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   title: const Text('Delete'),
                   onTap: () async {
                     Navigator.pop(ctx);
-                    // Build delete URL: sales/{id} (matching web implementation)
                     String deleteBase = widget.apiUrl.split('?')[0];
                     if (deleteBase.startsWith('/api/')) {
                       deleteBase = deleteBase.substring(4);
                     } else if (deleteBase.startsWith('api/')) {
                       deleteBase = deleteBase.substring(3);
                     }
-                    // Remove trailing slash if present
                     if (deleteBase.endsWith('/')) {
                       deleteBase = deleteBase.substring(0, deleteBase.length - 1);
                     }
@@ -1521,12 +1524,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     await _showDeleteDialog(context, deleteUrl);
                   },
                 ),
-                const SizedBox(height: 8),
               ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -1623,37 +1625,43 @@ class _DataTableScreenState extends State<DataTableScreen> {
               cleanEditApiUrl = cleanEditApiUrl.substring(3);
             }
 
-            showModalBottomSheet(
+            showDialog(
               context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              backgroundColor: Colors.transparent,
-              builder: (ctx) => Container(
-                height: MediaQuery.of(context).size.height * 0.9,
-                decoration: BoxDecoration(
-                  color: useThemeMode(context,
-                      light: AppColors.white, dark: AppColors.slateSwatch),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: 10, bottom: 5),
-                      width: 40,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        color: Colors.grey[300],
-                        borderRadius: BorderRadius.circular(10),
+              barrierColor: Colors.black54,
+              builder: (ctx) => Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(
+                    maxWidth: 600,
+                    maxHeight: MediaQuery.of(context).size.height * 0.9,
+                  ),
+                  height: MediaQuery.of(context).size.height * 0.9,
+                  decoration: BoxDecoration(
+                    color: useThemeMode(context,
+                        light: AppColors.white, dark: AppColors.slateSwatch),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
                       ),
-                    ),
-                    Expanded(
-                      child: DynamicFormScreen(
-                        apiUrl: cleanEditApiUrl,
-                        title: "Edit " + (jsonData?['title'] ?? widget.title),
-                        isModal: true,
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.max,
+                    children: [
+                      Expanded(
+                        child: DynamicFormScreen(
+                          apiUrl: cleanEditApiUrl,
+                          title: "Edit " + (jsonData?['title'] ?? widget.title),
+                          isModal: true,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ).then((_) => fetchData(repeat: true));
@@ -1709,37 +1717,43 @@ class _DataTableScreenState extends State<DataTableScreen> {
         }
         final fallbackApiUrl = '$fallbackBase/$rowId';
 
-        showModalBottomSheet(
+        showDialog(
           context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          backgroundColor: Colors.transparent,
-          builder: (ctx) => Container(
-            height: MediaQuery.of(context).size.height * 0.9,
-            decoration: BoxDecoration(
-              color: useThemeMode(context,
-                  light: AppColors.white, dark: AppColors.slateSwatch),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  margin: const EdgeInsets.only(top: 10, bottom: 5),
-                  width: 40,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
+          barrierColor: Colors.black54,
+          builder: (ctx) => Dialog(
+            backgroundColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Container(
+              width: double.infinity,
+              constraints: BoxConstraints(
+                maxWidth: 600,
+                maxHeight: MediaQuery.of(context).size.height * 0.9,
+              ),
+              height: MediaQuery.of(context).size.height * 0.9,
+              decoration: BoxDecoration(
+                color: useThemeMode(context,
+                    light: AppColors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
                   ),
-                ),
-                Expanded(
-                  child: DynamicFormScreen(
-                    apiUrl: fallbackApiUrl,
-                    title: "Edit " + (jsonData?['title'] ?? widget.title),
-                    isModal: true,
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                children: [
+                  Expanded(
+                    child: DynamicFormScreen(
+                      apiUrl: fallbackApiUrl,
+                      title: "Edit " + (jsonData?['title'] ?? widget.title),
+                      isModal: true,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ).then((_) => fetchData(repeat: true));
@@ -2137,36 +2151,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                               context: context,
-                              isScrollControlled: true,
-                              useSafeArea: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (ctx) => Container(
-                                height: MediaQuery.of(context).size.height * 0.9,
-                                decoration: BoxDecoration(
-                                  color: useThemeMode(context,
-                                      light: AppColors.white, dark: AppColors.slateSwatch),
-                                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                ),
-                                child: Column(
-                                  children: [
-                                    Container(
-                                      margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                      width: 40,
-                                      height: 5,
-                                      decoration: BoxDecoration(
-                                        color: Colors.grey[300],
-                                        borderRadius: BorderRadius.circular(10),
+                              barrierColor: Colors.black54,
+                              builder: (ctx) => Dialog(
+                                backgroundColor: Colors.transparent,
+                                insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                child: Container(
+                                  width: double.infinity,
+                                  constraints: BoxConstraints(
+                                    maxWidth: 600,
+                                    maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                  ),
+                                  height: MediaQuery.of(context).size.height * 0.9,
+                                  decoration: BoxDecoration(
+                                    color: useThemeMode(context,
+                                        light: AppColors.white, dark: AppColors.slateSwatch),
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.2),
+                                        blurRadius: 20,
+                                        offset: const Offset(0, 10),
                                       ),
-                                    ),
-                                    Expanded(
-                                      child: SingleChildScrollView(
-                                          padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                          child: const AddEmployeeScreen()
+                                    ],
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.max,
+                                    children: [
+                                      Expanded(
+                                        child: SingleChildScrollView(
+                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                                            child: const AddEmployeeScreen()
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ).then((_) => fetchData(repeat: true));
@@ -2210,36 +2230,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
-                                       child: SingleChildScrollView(
-                                           padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddPayrollScreen()
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
+                                         child: SingleChildScrollView(
+                                             padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                                             child: const AddPayrollScreen()
+                                         ),
                                        ),
-                                     ),
-                                   ],
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2283,36 +2309,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddCustomerScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2357,36 +2389,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddSupplierScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2434,36 +2472,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddCategoryScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2507,36 +2551,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddTransferScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2580,36 +2630,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddAdjustmentScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2653,36 +2709,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddCouponScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2726,36 +2788,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddReturnPurchaseScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2799,36 +2867,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddIncomeScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2872,36 +2946,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddExpenseScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -2945,36 +3025,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddMoneyTransferScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -3018,36 +3104,42 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         alignment: Alignment.centerRight,
                         child: GestureDetector(
                           onTap: () {
-                             showModalBottomSheet(
+                             showDialog(
                                context: context,
-                               isScrollControlled: true,
-                               useSafeArea: true,
-                               backgroundColor: Colors.transparent,
-                               builder: (ctx) => Container(
-                                 height: MediaQuery.of(context).size.height * 0.9,
-                                 decoration: BoxDecoration(
-                                   color: useThemeMode(context,
-                                       light: AppColors.white, dark: AppColors.slateSwatch),
-                                   borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                                 ),
-                                 child: Column(
-                                   children: [
-                                     Container(
-                                       margin: const EdgeInsets.only(top: 10, bottom: 5),
-                                       width: 40,
-                                       height: 5,
-                                       decoration: BoxDecoration(
-                                         color: Colors.grey[300],
-                                         borderRadius: BorderRadius.circular(10),
+                               barrierColor: Colors.black54,
+                               builder: (ctx) => Dialog(
+                                 backgroundColor: Colors.transparent,
+                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                 child: Container(
+                                   width: double.infinity,
+                                   constraints: BoxConstraints(
+                                     maxWidth: 600,
+                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                   ),
+                                   height: MediaQuery.of(context).size.height * 0.9,
+                                   decoration: BoxDecoration(
+                                     color: useThemeMode(context,
+                                         light: AppColors.white, dark: AppColors.slateSwatch),
+                                     borderRadius: BorderRadius.circular(20),
+                                     boxShadow: [
+                                       BoxShadow(
+                                         color: Colors.black.withOpacity(0.2),
+                                         blurRadius: 20,
+                                         offset: const Offset(0, 10),
                                        ),
-                                     ),
-                                     Expanded(
+                                     ],
+                                   ),
+                                   child: Column(
+                                     mainAxisSize: MainAxisSize.max,
+                                     children: [
+                                       Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                                            child: const AddTaxScreen()
                                        ),
-                                     ),
-                                   ],
+                                       ),
+                                     ],
+                                   ),
                                  ),
                                ),
                              ).then((_) => fetchData(repeat: true));
@@ -3355,37 +3447,43 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     cleanAddApiUrl = cleanAddApiUrl.substring(3);
                   }
 
-                  showModalBottomSheet(
+                  showDialog(
                     context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (ctx) => Container(
-                      height: MediaQuery.of(context).size.height * 0.9,
-                      decoration: BoxDecoration(
-                        color: useThemeMode(context,
-                            light: AppColors.white, dark: AppColors.slateSwatch),
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                      ),
-                      child: Column(
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.only(top: 10, bottom: 5),
-                            width: 40,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[300],
-                              borderRadius: BorderRadius.circular(10),
+                    barrierColor: Colors.black54,
+                    builder: (ctx) => Dialog(
+                      backgroundColor: Colors.transparent,
+                      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Container(
+                        width: double.infinity,
+                        constraints: BoxConstraints(
+                          maxWidth: 600,
+                          maxHeight: MediaQuery.of(context).size.height * 0.9,
+                        ),
+                        height: MediaQuery.of(context).size.height * 0.9,
+                        decoration: BoxDecoration(
+                          color: useThemeMode(context,
+                              light: AppColors.white, dark: AppColors.slateSwatch),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 20,
+                              offset: const Offset(0, 10),
                             ),
-                          ),
-                          Expanded(
-                            child: DynamicFormScreen(
-                              apiUrl: cleanAddApiUrl,
-                              title: "Add " + (jsonData?['title'] ?? widget.title),
-                              isModal: true,
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            Expanded(
+                              child: DynamicFormScreen(
+                                apiUrl: cleanAddApiUrl,
+                                title: "Add " + (jsonData?['title'] ?? widget.title),
+                                isModal: true,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ).then((_) => fetchData(repeat: true));

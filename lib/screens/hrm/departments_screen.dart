@@ -35,12 +35,30 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
   }
 
   Future<void> _showAddEditModal({int? departmentId, String initialName = ''}) async {
-    final result = await showModalBottomSheet<bool>(
+    final result = await showDialog<bool>(
       context: context,
-      isScrollControlled: true,
-      builder: (ctx) => _DepartmentFormModal(
-        departmentId: departmentId,
-        initialName: initialName,
+      barrierColor: Colors.black54,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 420),
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: _DepartmentFormModal(
+            departmentId: departmentId,
+            initialName: initialName,
+          ),
+        ),
       ),
     );
     if (result == true && mounted) _load();
@@ -48,9 +66,28 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
 
   Future<void> _showDeleteConfirmModal(Map<String, dynamic> department) async {
     final name = department['name']?.toString() ?? 'this department';
-    final confirmed = await showModalBottomSheet<bool>(
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => _DeleteConfirmModal(departmentName: name),
+      barrierColor: Colors.black54,
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 400),
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: _DeleteConfirmModal(departmentName: name),
+        ),
+      ),
     );
     if (confirmed != true || !mounted) return;
     final id = department['id'];

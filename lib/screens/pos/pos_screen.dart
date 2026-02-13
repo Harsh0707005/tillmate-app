@@ -1344,23 +1344,26 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   void _showCartBottomSheet() {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => CartBottomSheet(
-        cart: _cart,
-        subtotal: _subtotal,
-        discount: _discount,
-        tax: _tax,
-        grandTotal: _grandTotal,
-        onUpdateQuantity: _updateCartItemQuantity,
-        onRemoveItem: _removeFromCart,
-        onClearCart: _clearCart,
-        onCheckout: () {
-          Navigator.pop(context);
-          _showCheckoutBottomSheet();
-        },
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: CartBottomSheet(
+          cart: _cart,
+          subtotal: _subtotal,
+          discount: _discount,
+          tax: _tax,
+          grandTotal: _grandTotal,
+          onUpdateQuantity: _updateCartItemQuantity,
+          onRemoveItem: _removeFromCart,
+          onClearCart: _clearCart,
+          onCheckout: () {
+            Navigator.pop(context);
+            _showCheckoutBottomSheet();
+          },
+        ),
       ),
     );
   }

@@ -392,27 +392,37 @@ class _TableGeneratorInputState extends State<TableGeneratorInput> {
       }
     }
 
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
       builder: (BuildContext context) {
-        return Container(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          decoration: BoxDecoration(
-            color: useThemeMode(
-              context,
-              light: getThemeColor(context)?.shade50,
-              dark: getThemeColor(context)?.shade900,
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: 600,
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
             ),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(AppSpacing.kDefaultPadding * 1.5),
-              topRight: Radius.circular(AppSpacing.kDefaultPadding * 1.5),
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
             ),
-          ),
-          child: SingleChildScrollView(
+            decoration: BoxDecoration(
+              color: useThemeMode(
+                context,
+                light: getThemeColor(context)?.shade50,
+                dark: getThemeColor(context)?.shade900,
+              ),
+              borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding * 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.kDefaultPadding * 1.5),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -637,8 +647,9 @@ class _TableGeneratorInputState extends State<TableGeneratorInput> {
               ],
             ),
           ),
-        );
-      },
+        ),
+      );
+  },
     );
   }
 
