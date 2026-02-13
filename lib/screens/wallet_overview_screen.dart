@@ -144,15 +144,18 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
                   onRefresh: _fetchData,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _buildActionButtons(),
-                        _buildInfoBanner(),
-                        _buildSummaryCards(),
-                        _buildFundingSummary(),
-                        _buildRecentTransactions(),
-                      ],
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildActionButtons(),
+                          _buildInfoBanner(),
+                          _buildSummaryCards(),
+                          _buildFundingSummary(),
+                          _buildRecentTransactions(),
+                        ],
+                      ),
                     ),
                   ),
                 ),

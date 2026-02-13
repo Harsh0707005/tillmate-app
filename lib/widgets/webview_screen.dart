@@ -50,25 +50,35 @@ class _WebviewScreenState extends State<WebviewScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onProgress: (int progress) {
-            // Update loading bar.
-          },
+          onProgress: (int progress) {},
           onPageStarted: (String url) {},
-          onPageFinished: (String url) {},
+          onPageFinished: (String url) {
+            // Wallet (and similar) pages: force full width on tablets (remove max-width)
+            if (widget.url.toLowerCase().contains('wallet') && controller != null) {
+              controller!.runJavaScript('''
+                (function() {
+                  var s = document.createElement('style');
+                  s.textContent = 'html, body { max-width: 100% !important; width: 100% !important; } .container, .content, [class*="container"], [class*="wrapper"], main, [role="main"] { max-width: 100% !important; width: 100% !important; }';
+                  document.head.appendChild(s);
+                })();
+              ''');
+            }
+          },
           onHttpError: (HttpResponseError error) {},
           onWebResourceError: (WebResourceError error) {},
           onNavigationRequest: (NavigationRequest request) {
             return NavigationDecision.navigate;
           },
         ),
-      )
-      ..loadRequest(
-          Uri.parse(
-            '$serverUrl/webview/auth?redirect=${Uri.encodeComponent(widget.url)}',
-          ),
-          headers: {
-            'Authorization': 'Bearer $token',
-          });
+      );
+    controller!.loadRequest(
+      Uri.parse(
+        '$serverUrl/webview/auth?redirect=${Uri.encodeComponent(widget.url)}',
+      ),
+      headers: {
+        'Authorization': 'Bearer $token',
+      },
+    );
     setState(() {});
   }
 
@@ -97,8 +107,12 @@ class _WebviewScreenState extends State<WebviewScreen> {
               child: CircularProgressIndicator.adaptive(),
             )
           : SafeArea(
-              child: WebViewWidget(
-                controller: controller!,
+              child: SizedBox(
+                width: double.infinity,
+                height: double.infinity,
+                child: WebViewWidget(
+                  controller: controller!,
+                ),
               ),
             ),
     );
