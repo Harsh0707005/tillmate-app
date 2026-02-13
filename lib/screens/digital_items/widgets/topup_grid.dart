@@ -52,7 +52,8 @@ class TopupGrid extends StatelessWidget {
     }
 
     final crossAxisCount = POSLayoutUtils.getProductGridCrossAxisCount(context);
-    final aspectRatio = POSLayoutUtils.getProductCardAspectRatio(context);
+    // Shorter aspect ratio so topup cards fit content (name, country, price, button) without extra height
+    final aspectRatio = _getTopupCardAspectRatio(context);
     final spacing = POSLayoutUtils.getGridSpacing(context);
     final isCompact = POSLayoutUtils.useCompactProductCard(context);
 
@@ -79,6 +80,13 @@ class TopupGrid extends StatelessWidget {
         },
       ),
     );
+  }
+
+  /// Aspect ratio for topup cards (width/height). Higher = shorter cards, fit content.
+  static double _getTopupCardAspectRatio(BuildContext context) {
+    if (POSLayoutUtils.isLargeTablet(context)) return 1.1;
+    if (POSLayoutUtils.isTablet(context)) return 1.0;
+    return 0.92;
   }
 }
 
@@ -188,14 +196,17 @@ class TopupCard extends StatelessWidget {
   }
 
   void _showTopupModal(BuildContext context) {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => TopupModal(
-        topupProduct: topupProduct,
-        walletBalance: walletBalance,
-        token: token,
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: TopupModal(
+          topupProduct: topupProduct,
+          walletBalance: walletBalance,
+          token: token,
+        ),
       ),
     );
   }
