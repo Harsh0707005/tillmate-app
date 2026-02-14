@@ -9,6 +9,7 @@ import 'package:salepro/screens/settings/role_permission_edit_screen.dart';
 import 'package:salepro/widgets/drawer.dart';
 import 'package:salepro/widgets/pos_menu_button.dart';
 import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:salepro/widgets/toast_overlay.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
 const Color _kBorderLight = Color(0xFFE5E7EB);
@@ -133,11 +134,13 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                             submitting = true;
                             dialogError = null;
                           });
+                          final name = nameController.text;
+                          final description = descriptionController.text;
                           final result = await RolePermissionsAPI.createRole(
-                            name: nameController.text,
-                            description: descriptionController.text,
+                            name: name,
+                            description: description,
                           );
-                          if (!context.mounted) return;
+                          if (!ctx.mounted) return;
                           setDialogState(() => submitting = false);
                           if (result.accessDenied) {
                             setDialogState(() => dialogError = 'You don’t have permission to create roles.');
@@ -149,9 +152,9 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                           }
                           Navigator.of(ctx).pop();
                           _load();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Role created successfully')),
-                          );
+                          if (context.mounted) {
+                            showSuccessToast(context, 'Role created successfully');
+                          }
                         },
                   child: submitting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Add Role'),
                 ),
@@ -161,8 +164,10 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
         );
       },
     ).then((_) {
-      nameController.dispose();
-      descriptionController.dispose();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        nameController.dispose();
+        descriptionController.dispose();
+      });
     });
   }
 
@@ -389,10 +394,12 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
                           submitting = true;
                           dialogError = null;
                         });
+                        final name = nameController.text;
+                        final description = descriptionController.text;
                         final result = await RolePermissionsAPI.updateRole(
                           id: role.id,
-                          name: nameController.text,
-                          description: descriptionController.text,
+                          name: name,
+                          description: description,
                         );
                         if (!ctx.mounted) return;
                         setDialogState(() => submitting = false);
@@ -406,10 +413,8 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
                         }
                         Navigator.of(ctx).pop();
                         onRefresh();
-                        if (ctx.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Role updated successfully')),
-                          );
+                        if (context.mounted) {
+                          showSuccessToast(context, 'Role updated successfully');
                         }
                       },
                 style: FilledButton.styleFrom(backgroundColor: _kPrimaryBlue),
@@ -423,8 +428,10 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
       );
     },
   ).then((_) {
-    nameController.dispose();
-    descriptionController.dispose();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      nameController.dispose();
+      descriptionController.dispose();
+    });
   });
 }
 
@@ -456,15 +463,13 @@ void _showDeleteRoleDialog(BuildContext context, RoleWithPermissions role, VoidC
     final err = await RolePermissionsAPI.deleteRole(role.id);
     if (!context.mounted) return;
     if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err), backgroundColor: Colors.red.shade700),
-      );
+      if (context.mounted) showErrorToast(context, err);
       return;
     }
     onRefresh();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Role deleted successfully')),
-    );
+    if (context.mounted) {
+      showSuccessToast(context, 'Role deleted successfully');
+    }
   });
 }
 

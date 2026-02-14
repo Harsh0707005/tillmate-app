@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:salepro/api/role_permissions.dart';
+import 'package:salepro/widgets/toast_overlay.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
 const Color _kBorderLight = Color(0xFFE5E7EB);
@@ -76,14 +77,10 @@ class _RolePermissionEditScreenState extends State<RolePermissionEditScreen> {
     if (!mounted) return;
     setState(() => _saving = false);
     if (err != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(err), backgroundColor: Colors.red.shade700),
-      );
+      showErrorToast(context, err);
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Permissions updated successfully')),
-    );
+    showSuccessToast(context, 'Permissions updated successfully');
     Navigator.of(context).pop(true);
   }
 
