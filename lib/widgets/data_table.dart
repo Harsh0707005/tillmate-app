@@ -40,6 +40,7 @@ import '../utils/is_dark.dart';
 import '../widgets/app_loader.dart';
 import '../widgets/app_table_scroller.dart';
 import '../widgets/checkbox.dart';
+import '../widgets/toast_overlay.dart';
 import 'add_product_step_modal.dart';
 import 'dynamic_form_screen.dart';
 import '../widgets/drawer.dart';
@@ -1393,6 +1394,249 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  /// Landscape-only product grid: cards with image, name, category, price, action dot.
+  Widget _buildProductCardsView(ScrollController controller, {Widget? leadingWidget}) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+    final hasLeading = leadingWidget != null;
+
+    return FutureBuilder<String>(
+      future: _getServerUrl(),
+      builder: (context, snapshot) {
+        final serverUrl = snapshot.data ?? '';
+        final width = MediaQuery.of(context).size.width;
+        final crossAxisCount = width > 900 ? 4 : (width > 600 ? 3 : 2);
+        const double childAspectRatio = 0.72;
+
+        return CustomScrollView(
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (hasLeading) SliverToBoxAdapter(child: leadingWidget!),
+            if (rows.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: _buildEmptyStateMessage(),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.kDefaultPadding * 0.75),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    childAspectRatio: childAspectRatio,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final row = rows[index] as Map<String, dynamic>;
+                      final id = row['id'] ?? index;
+
+                      String name = 'Item #$id';
+                      if (row['name'] != null) {
+                        final nameValue = row['name'].toString();
+                        if (nameValue.contains('<')) {
+                          final textMatch = RegExp(r'<span[^>]*>([^<]+)</span>').firstMatch(nameValue);
+                          name = textMatch != null
+                              ? (textMatch.group(1)?.trim() ?? stripTags(nameValue))
+                              : stripTags(nameValue);
+                        } else {
+                          name = stripTags(nameValue);
+                        }
+                      }
+                      final category = stripTags(
+                        (row['category_name'] ?? row['category'] ?? '').toString(),
+                      );
+                      final priceObj = row['selling_price'] ?? row['default_sell_price'] ?? row['unit_price'] ?? row['price'];
+                      final priceStr = priceObj != null ? priceObj.toString() : '';
+
+                      String? imageUrl;
+                      if (row['image'] != null) {
+                        imageUrl = extractImageUrl(row['image'].toString(), serverUrl);
+                      }
+                      if (imageUrl == null && row['name'] != null) {
+                        final nameValue = row['name'].toString();
+                        if (nameValue.contains('<img')) {
+                          imageUrl = extractImageUrl(nameValue, serverUrl);
+                        }
+                      }
+
+                      return InkWell(
+                        onTap: () => _showViewBottomSheet(id),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Card(
+                          elevation: 2,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Stack(
+                            children: [
+                              Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ClipRRect(
+                                  borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(12),
+                                  ),
+                                  child: AspectRatio(
+                                    aspectRatio: 1.0,
+                                    child: imageUrl != null
+                                        ? Image.network(
+                                            imageUrl,
+                                            fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) {
+                                              return Image.asset(
+                                                'assets/images/tillmate_placeholder.png',
+                                                fit: BoxFit.cover,
+                                              );
+                                            },
+                                            loadingBuilder: (_, child, loadingProgress) {
+                                              if (loadingProgress == null) return child;
+                                              return Container(
+                                                color: getThemeColor(context)?.shade100,
+                                                child: const Center(
+                                                  child: SizedBox(
+                                                    width: 24,
+                                                    height: 24,
+                                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          )
+                                        : Image.asset(
+                                            'assets/images/tillmate_placeholder.png',
+                                            fit: BoxFit.cover,
+                                          ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.fromLTRB(8, 6, 32, 10),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              name,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            if (category.isNotEmpty) ...[
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                category,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: Colors.grey.shade600,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                        if (priceStr.isNotEmpty)
+                                          Text(
+                                            'JMD $priceStr',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13,
+                                              color: useThemeMode(
+                                                context,
+                                                light: getThemeColor(context)?.shade800,
+                                                dark: getThemeColor(context)?.shade200,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Positioned(
+                              top: 4,
+                              right: 4,
+                              child: PopupMenuButton<String>(
+                                icon: Icon(
+                                  Icons.more_vert,
+                                  size: 22,
+                                  color: useThemeMode(
+                                    context,
+                                    light: Colors.black87,
+                                    dark: Colors.white70,
+                                  ),
+                                ),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 40),
+                                onSelected: (value) {
+                                  switch (value) {
+                                    case 'view':
+                                      _showViewBottomSheet(id);
+                                      break;
+                                    case 'edit':
+                                      _handleOnTap(id);
+                                      break;
+                                    case 'delete':
+                                      _showDeleteDialog(context, _getDeleteUrlForRow(id));
+                                      break;
+                                  }
+                                },
+                                itemBuilder: (ctx) => [
+                                  const PopupMenuItem(
+                                    value: 'view',
+                                    child: ListTile(
+                                      leading: Icon(Icons.visibility, size: 20),
+                                      title: Text('View'),
+                                      contentPadding: EdgeInsets.zero,
+                                    ),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: 'edit',
+                                    child: ListTile(
+                                      leading: Icon(Icons.edit, size: 20, color: Colors.blue),
+                                      title: Text('Edit'),
+                                      contentPadding: EdgeInsets.zero,
+                                    ),
+                                  ),
+                                  const PopupMenuItem(
+                                    value: 'delete',
+                                    child: ListTile(
+                                      leading: Icon(Icons.delete, size: 20, color: Colors.red),
+                                      title: Text('Delete'),
+                                      contentPadding: EdgeInsets.zero,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        ),
+                      );
+                    },
+                    childCount: rows.length,
+                  ),
+                ),
+              ),
+            SliverToBoxAdapter(child: _buildPaginationBar()),
+          ],
+        );
+      },
+    );
+  }
+
   /// Get server URL from SharedPreferences
   /// Returns the base URL without /api suffix (for image URLs)
   Future<String> _getServerUrl() async {
@@ -1665,17 +1909,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   title: const Text('Delete'),
                   onTap: () async {
                     Navigator.pop(ctx);
-                    String deleteBase = widget.apiUrl.split('?')[0];
-                    if (deleteBase.startsWith('/api/')) {
-                      deleteBase = deleteBase.substring(4);
-                    } else if (deleteBase.startsWith('api/')) {
-                      deleteBase = deleteBase.substring(3);
-                    }
-                    if (deleteBase.endsWith('/')) {
-                      deleteBase = deleteBase.substring(0, deleteBase.length - 1);
-                    }
-                    final deleteUrl = '$deleteBase/$rowId';
-                    await _showDeleteDialog(context, deleteUrl);
+                    await _showDeleteDialog(context, _getDeleteUrlForRow(rowId));
                   },
                 ),
               ],
@@ -1929,6 +2163,40 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Future<void> deleteItem(String deleteUrl) async {
+    // Show loading dialog
+    if (mounted) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black26,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: Center(
+            child: Material(
+              borderRadius: BorderRadius.circular(12),
+              elevation: 4,
+              color: Theme.of(context).colorScheme.surface,
+              child: const Padding(
+                padding: EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    SizedBox(height: 12),
+                    Text('Deleting...', style: TextStyle(fontSize: 12)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final prefs = await SharedPreferences.getInstance();
     String serverUrl =
         prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
@@ -1946,12 +2214,25 @@ class _DataTableScreenState extends State<DataTableScreen> {
       } else if (cleanApiUrl.startsWith('api/')) {
         cleanApiUrl = cleanApiUrl.substring(3);
       }
-      
+      if (cleanApiUrl.startsWith('/')) {
+        cleanApiUrl = cleanApiUrl.substring(1);
+      }
+      // Fix list-endpoint in path: e.g. products/product-data/115 -> products/115
+      final listSuffixes = ['/product-data/', '/productdata/', '/sale-data/', '/saledata/',
+          '/purchase-data/', '/purchasedata/', '/customer-data/', '/customerdata/'];
+      final cleanLower = cleanApiUrl.toLowerCase();
+      for (final suffix in listSuffixes) {
+        final idx = cleanLower.indexOf(suffix.toLowerCase());
+        if (idx != -1) {
+          cleanApiUrl = '${cleanApiUrl.substring(0, idx)}/${cleanApiUrl.substring(idx + suffix.length)}';
+          break;
+        }
+      }
       // Ensure URL starts with / for proper path construction
       if (!cleanApiUrl.startsWith('/')) {
         cleanApiUrl = '/$cleanApiUrl';
       }
-      
+
       final url = "$serverUrl$cleanApiUrl?token=$spToken";
 
       // Log DELETE request
@@ -1985,36 +2266,64 @@ class _DataTableScreenState extends State<DataTableScreen> {
       }
 
       if (response.statusCode == 200 || response.statusCode == 204) {
-        // Try to parse JSON response, but handle plain text or redirect responses
+        // Try to parse JSON response for custom message
+        String successMessage = 'Deleted successfully';
         try {
           final responseData = jsonDecode(response.body);
           if (responseData is Map && responseData.containsKey('message')) {
-            showSnackBar(responseData['message'], context, type: "success");
-          } else if (responseData is Map && responseData.containsKey('success')) {
-            final message = responseData['message'] ?? 'Sale deleted successfully';
-            showSnackBar(message, context, type: "success");
-          } else {
-            // Default success message matching web: "Sale deleted successfully" or "Draft deleted successfully"
-            showSnackBar('Sale deleted successfully', context, type: "success");
+            successMessage = responseData['message'];
           }
         } catch (e) {
-          // If response is not JSON (might be redirect or plain text), use default message
-          showSnackBar('Sale deleted successfully', context, type: "success");
+          // Use default message if response is not JSON
         }
+
+        // Refresh data first (while loading dialog is still showing)
         await fetchData(repeat: true);
+
+        // Also refresh common data provider (products, categories, etc.)
+        if (mounted) {
+          try {
+            await context.read<CommonDataProvider>().getData();
+          } catch (e) {
+            // CommonDataProvider refresh failed, but table data already refreshed
+          }
+        }
+
+        // Hide loading dialog AFTER refresh completes
+        if (mounted && Navigator.canPop(context)) {
+          Navigator.of(context, rootNavigator: false).pop();
+        }
+
+        // Show success toast after loading is hidden
+        if (mounted) {
+          showSuccessToast(context, successMessage);
+        }
       } else {
+        // Hide loading dialog for error case
+        if (mounted && Navigator.canPop(context)) {
+          Navigator.of(context, rootNavigator: false).pop();
+        }
+
         // Handle error response
+        String errorMessage = 'Failed to delete';
         try {
           final responseData = jsonDecode(response.body);
-          final errorMessage = responseData['message'] ?? 
-                              responseData['error'] ?? 
-                              'Failed to delete sale';
-          showSnackBar(errorMessage, context, type: "error");
+          errorMessage = responseData['message'] ??
+                         responseData['error'] ??
+                         'Failed to delete';
         } catch (e) {
-          showSnackBar('Failed to delete sale', context, type: "error");
+          // Use default error message
+        }
+        if (mounted) {
+          showErrorToast(context, errorMessage);
         }
       }
     } on SocketException catch (e) {
+      // Hide loading dialog
+      if (mounted && Navigator.canPop(context)) {
+        Navigator.of(context, rootNavigator: false).pop();
+      }
+
       // Log error
       if (mounted && requestId != null) {
         context.read<DebugProvider>().logResponse(
@@ -2023,9 +2332,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
               duration: DateTime.now().difference(startTime),
             );
       }
-      showSnackBar("You are in offline mode. Cannot delete.", context,
-          type: "error");
+      if (mounted) {
+        showErrorToast(context, "You are in offline mode. Cannot delete.");
+      }
     } catch (e) {
+      // Hide loading dialog
+      if (mounted && Navigator.canPop(context)) {
+        Navigator.of(context, rootNavigator: false).pop();
+      }
+
       // Log error
       if (mounted && requestId != null) {
         context.read<DebugProvider>().logResponse(
@@ -2034,8 +2349,44 @@ class _DataTableScreenState extends State<DataTableScreen> {
               duration: DateTime.now().difference(startTime),
             );
       }
-      showSnackBar("An error occurred while deleting: ${e.toString()}", context, type: "error");
+      if (mounted) {
+        showErrorToast(context, "An error occurred while deleting");
+      }
     }
+  }
+
+  /// Builds delete URL for a row: strips /api/, trailing slash, and -data list suffix
+  /// so e.g. api/products/product-data or api/products/productdata becomes products, then "products/115".
+  String _getDeleteUrlForRow(dynamic rowId) {
+    String base = widget.apiUrl.split('?')[0].trim();
+    if (base.startsWith('/api/')) {
+      base = base.substring(4);
+    } else if (base.startsWith('api/')) {
+      base = base.substring(3);
+    }
+    if (base.startsWith('/')) {
+      base = base.substring(1);
+    }
+    if (base.endsWith('/')) {
+      base = base.substring(0, base.length - 1);
+    }
+    // Strip list-endpoint suffix (case-insensitive); include both -data and data variants
+    const dataPathSuffixes = [
+      '/product-data', '/productdata', '/sale-data', '/saledata',
+      '/purchase-data', '/purchasedata', '/customer-data', '/customerdata',
+      '/supplier-data', '/supplierdata', '/expense-data', '/income-data',
+      '/transfer-data', '/adjustment-data', '/coupon-data', '/return-sale-data',
+      '/return-purchase-data', '/money-transfer-data', '/employee-data',
+      '/payroll-data', '/category-data',
+    ];
+    final baseLower = base.toLowerCase();
+    for (final suffix in dataPathSuffixes) {
+      if (baseLower.endsWith(suffix.toLowerCase())) {
+        base = base.substring(0, base.length - suffix.length);
+        break;
+      }
+    }
+    return '$base/$rowId';
   }
 
   Future<void> _showDeleteDialog(BuildContext context, String deleteUrl) async {
@@ -3551,18 +3902,25 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     ))
                               : isListView 
                                 ? (widget.apiUrl.toLowerCase().contains('product-data')
-                                    ? Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          if (_isSearchLoading)
-                                            const LinearProgressIndicator(
-                                              backgroundColor: Color(0xFFE5E7EB),
-                                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
-                                            ),
-                                          Expanded(
-                                            child: _buildListView(_scrollController, leadingWidget: _buildProductSearchAndAddRow()),
-                                          ),
-                                        ],
+                                    ? Builder(
+                                        builder: (context) {
+                                          final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              if (_isSearchLoading)
+                                                const LinearProgressIndicator(
+                                                  backgroundColor: Color(0xFFE5E7EB),
+                                                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
+                                                ),
+                                              Expanded(
+                                                child: isLandscape
+                                                    ? _buildProductCardsView(_scrollController, leadingWidget: _buildProductSearchAndAddRow())
+                                                    : _buildListView(_scrollController, leadingWidget: _buildProductSearchAndAddRow()),
+                                              ),
+                                            ],
+                                          );
+                                        },
                                       )
                                     : _buildListView(_scrollController))
                                 : Column(
