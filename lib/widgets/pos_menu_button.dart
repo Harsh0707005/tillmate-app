@@ -18,7 +18,9 @@ class PosMenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
+        // Use pushReplacement to avoid keeping the previous screen in memory.
+        // Two heavy screens (e.g. CustomViewScreen + POS) can cause the app to be killed on low memory.
+        Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const POSScreen()),
         );

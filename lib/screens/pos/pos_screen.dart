@@ -119,9 +119,13 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(_onTabChanged);
-    _loadToken();
     _scrollController.addListener(_onScroll);
     _generateOrderNumber();
+    // Defer initial load until after the first frame so the route is fully pushed
+    // and mounted. Prevents setState-during-build or restart when opening POS from top bar.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadToken();
+    });
   }
 
   void _generateOrderNumber() {
@@ -141,7 +145,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
     if (_setupToken == null || _setupToken!.isEmpty) {
       debugPrint('POS: ERROR - No setup token found! Please re-configure the app.');
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -158,6 +162,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   Future<void> _loadInitialData() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
 
     await Future.wait([
@@ -167,6 +172,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       _loadCurrencies(),
     ]);
 
+    if (!mounted) return;
     setState(() => _isLoading = false);
   }
 
@@ -187,7 +193,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['data'] != null) {
+        if (data['data'] != null && mounted) {
           setState(() {
             _categories = List<Map<String, dynamic>>.from(data['data']);
           });
@@ -252,26 +258,28 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           debugPrint('POS Product all keys: ${firstProduct.keys.toList()}');
         }
 
-        setState(() {
-          if (loadMore) {
-            _products.addAll(products);
-            _currentPage++;
-          } else {
-            _products = products;
-            _currentPage = 1;
-          }
-          _hasNextPage = products.length >= 20;
-          _isLoadingMore = false;
-        });
+        if (mounted) {
+          setState(() {
+            if (loadMore) {
+              _products.addAll(products);
+              _currentPage++;
+            } else {
+              _products = products;
+              _currentPage = 1;
+            }
+            _hasNextPage = products.length >= 20;
+            _isLoadingMore = false;
+          });
+        }
       } else {
         debugPrint('POS: ERROR - Failed to load products: ${response.statusCode}');
         debugPrint('POS: ERROR - Response: ${response.body}');
-        setState(() => _isLoadingMore = false);
+        if (mounted) setState(() => _isLoadingMore = false);
       }
     } catch (e, stackTrace) {
       debugPrint('POS: ERROR - Exception loading products: $e');
       debugPrint('POS: ERROR - Stack trace: $stackTrace');
-      setState(() => _isLoadingMore = false);
+      if (mounted) setState(() => _isLoadingMore = false);
     }
   }
 
@@ -291,15 +299,17 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        setState(() {
-          _posSettings = data['data'] ?? {};
-          // Initialize warehouse from POS settings
-          if (_posSettings['warehouse_id'] != null) {
-            _selectedWarehouseId = _posSettings['warehouse_id'] is int
-                ? _posSettings['warehouse_id']
-                : int.tryParse(_posSettings['warehouse_id'].toString());
-          }
-        });
+        if (mounted) {
+          setState(() {
+            _posSettings = data['data'] ?? {};
+            // Initialize warehouse from POS settings
+            if (_posSettings['warehouse_id'] != null) {
+              _selectedWarehouseId = _posSettings['warehouse_id'] is int
+                  ? _posSettings['warehouse_id']
+                  : int.tryParse(_posSettings['warehouse_id'].toString());
+            }
+          });
+        }
         // Debug: Log tax and discount related settings
         debugPrint('POS Settings: order_tax=${_posSettings['order_tax']}, discount=${_posSettings['discount']}, discount_type=${_posSettings['discount_type']}');
         debugPrint('POS Settings: All keys - ${_posSettings.keys.toList()}');
@@ -314,7 +324,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   Future<void> _loadCurrencies() async {
     try {
       final response = await BusinessSettingsAPI.getBusinessSettings();
-      if (response != null) {
+      if (response != null && mounted) {
         setState(() {
           _currencies = response.currencies;
           // Initialize selected currency from default or first available
