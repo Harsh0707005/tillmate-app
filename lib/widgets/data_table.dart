@@ -1637,6 +1637,218 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  /// Single sale card for wrap grid; width fits content.
+  Widget _buildSalesCard({required Map<String, dynamic> row}) {
+    final id = row['id'];
+    final saleId = int.tryParse(id?.toString() ?? '');
+    final displayId = row['reference_no'] ?? row['invoice_no'] ?? row['id'] ?? '#$id';
+    final customer = stripTags((row['customer'] ?? '').toString());
+    final biller = stripTags((row['biller'] ?? '').toString());
+    final grandTotal = row['grand_total'] ?? row['final_total'] ?? '';
+    final paymentStatus = stripTags((row['payment_status'] ?? '').toString());
+
+    return IntrinsicWidth(
+      child: InkWell(
+        onTap: () {
+          if (saleId != null) {
+            showDialog(
+              context: context,
+              builder: (dialogCtx) => SaleItemsModal(saleId: saleId),
+            );
+          }
+        },
+        borderRadius: BorderRadius.circular(12),
+        child: Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 44, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      stripTags(displayId.toString()),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    if (customer.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        customer,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                    ],
+                    if (biller.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        biller,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                    if (grandTotal.toString().isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        grandTotal is num
+                            ? 'JMD ${grandTotal.toStringAsFixed(2)}'
+                            : 'JMD $grandTotal',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: useThemeMode(
+                            context,
+                            light: getThemeColor(context)?.shade800,
+                            dark: getThemeColor(context)?.shade200,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (paymentStatus.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        paymentStatus,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.more_vert,
+                    size: 22,
+                    color: useThemeMode(
+                      context,
+                      light: Colors.black87,
+                      dark: Colors.white70,
+                    ),
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 40),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'view':
+                        _showViewBottomSheet(id);
+                        break;
+                      case 'view_items':
+                        if (saleId != null) {
+                          showDialog(
+                            context: context,
+                            builder: (dialogCtx) => SaleItemsModal(saleId: saleId),
+                          );
+                        }
+                        break;
+                      case 'edit':
+                        _handleOnTap(id);
+                        break;
+                      case 'delete':
+                        _showDeleteDialog(context, _getDeleteUrlForRow(id));
+                        break;
+                    }
+                  },
+                  itemBuilder: (ctx) => [
+                    const PopupMenuItem(
+                      value: 'view',
+                      child: ListTile(
+                        leading: Icon(Icons.visibility, size: 20),
+                        title: Text('View'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'view_items',
+                      child: ListTile(
+                        leading: Icon(Icons.shopping_cart, size: 20),
+                        title: Text('View Items'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: Icon(Icons.edit, size: 20, color: Colors.blue),
+                        title: Text('Edit'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: ListTile(
+                        leading: Icon(Icons.delete, size: 20, color: Colors.red),
+                        title: Text('Delete'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Sales list card layout: id, customer, biller, grand total, payment status; tap = view items modal; action dots.
+  Widget _buildSalesCardsView(ScrollController controller) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+
+    return CustomScrollView(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        if (rows.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: _buildEmptyStateMessage(),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.kDefaultPadding * 0.75),
+            sliver: SliverToBoxAdapter(
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final row in rows)
+                    _buildSalesCard(row: row as Map<String, dynamic>),
+                ],
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(child: _buildPaginationBar()),
+      ],
+    );
+  }
+
   /// Get server URL from SharedPreferences
   /// Returns the base URL without /api suffix (for image URLs)
   Future<String> _getServerUrl() async {
@@ -3922,7 +4134,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                           );
                                         },
                                       )
-                                    : _buildListView(_scrollController))
+                                    : widget.apiUrl.toLowerCase().contains('sale-data')
+                                        ? _buildSalesCardsView(_scrollController)
+                                        : _buildListView(_scrollController))
                                 : Column(
                                     children: [
                                       Expanded(
