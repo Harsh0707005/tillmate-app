@@ -61,11 +61,13 @@ class _SummaryReportScreenState extends State<SummaryReportScreen> {
       
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['success']) {
+        if (data['success'] == true && data['data'] != null) {
           setState(() {
-            _reportData = data['data'];
+            _reportData = Map<String, dynamic>.from(data['data'] as Map);
           });
         }
+      } else {
+        debugPrint('Summary report response: ${response.statusCode}');
       }
       
     } catch (e) {
@@ -86,7 +88,23 @@ class _SummaryReportScreenState extends State<SummaryReportScreen> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : RefreshIndicator(
+          : _reportData == null
+              ? RefreshIndicator(
+                  onRefresh: _fetchData,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.5,
+                      child: const Center(
+                        child: Text(
+                          'Could not load summary. Pull to refresh.',
+                          style: TextStyle(color: Color(0xFF6B7280)),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : RefreshIndicator(
               onRefresh: _fetchData,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -94,119 +112,115 @@ class _SummaryReportScreenState extends State<SummaryReportScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Date range
+                    Text(
+                      '$_startDate — $_endDate',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF6B7280),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     // Net Profit/Loss Card
                     _buildNetProfitCard(),
                     
                     const SizedBox(height: 20),
                     
-                    // Expenses, Income, Payroll Row
+                    // Expenses card (total = expense module; breakdown = purchase details, like web)
                     _buildMetricCard(
                       'Expenses',
-                      _reportData?['expense'] ?? 0,
+                      _safeNum(_reportData!['expense']),
                       const Color(0xFFFEE9E9),
                       const Color(0xFFE34E4E),
                       Icons.trending_down,
                       breakdown: [
-                        _buildBreakdownRow('Purchases', _reportData?['purchases']?['grand_total'] ?? 0),
-                        _buildBreakdownRow('Paid', _reportData?['purchases']?['paid_amount'] ?? 0),
-                        _buildBreakdownRow('Tax', _reportData?['purchases']?['tax'] ?? 0),
-                        _buildBreakdownRow('Discount', _reportData?['purchases']?['discount'] ?? 0),
+                        _buildBreakdownRow('Purchases', _reportData!['purchases']?['grand_total']),
+                        _buildBreakdownRow('Paid', _reportData!['purchases']?['paid_amount']),
+                        _buildBreakdownRow('Tax', _reportData!['purchases']?['tax']),
+                        _buildBreakdownRow('Discount', _reportData!['purchases']?['discount']),
                       ],
                     ),
-                    
                     const SizedBox(height: 20),
-                    
+                    // Income card (total = income module; breakdown = sales details, like web)
                     _buildMetricCard(
                       'Income',
-                      _reportData?['income'] ?? 0,
+                      _safeNum(_reportData!['income']),
                       const Color(0xFFD8F9E0),
                       const Color(0xFF25BA48),
                       Icons.attach_money,
                       breakdown: [
-                        _buildBreakdownRow('Sale', _reportData?['sales']?['grand_total'] ?? 0),
-                        _buildBreakdownRow('Paid', _reportData?['sales']?['paid_amount'] ?? 0),
-                        _buildBreakdownRow('Tax', _reportData?['sales']?['tax'] ?? 0),
-                        _buildBreakdownRow('Discount', _reportData?['sales']?['discount'] ?? 0),
-                        _buildBreakdownRow('Shipping Cost', _reportData?['sales']?['shipping_cost'] ?? 0),
+                        _buildBreakdownRow('Sale', _reportData!['sales']?['grand_total']),
+                        _buildBreakdownRow('Paid', _reportData!['sales']?['paid_amount']),
+                        _buildBreakdownRow('Tax', _reportData!['sales']?['tax']),
+                        _buildBreakdownRow('Discount', _reportData!['sales']?['discount']),
+                        _buildBreakdownRow('Shipping Cost', _reportData!['sales']?['shipping_cost']),
                       ],
                     ),
-                    
                     const SizedBox(height: 20),
-                    
+                    // Payroll card (total = payroll; breakdown = sale returns, like web)
                     _buildMetricCard(
                       'Payroll',
-                      _reportData?['payroll'] ?? 0,
+                      _safeNum(_reportData!['payroll']),
                       const Color(0xFFFBF2D4),
                       const Color(0xFFF3C10C),
                       Icons.account_balance_wallet,
                       breakdown: [
-                        _buildBreakdownRow('Returns', _reportData?['sale_returns']?['grand_total'] ?? 0),
-                        _buildBreakdownRow('Tax', _reportData?['sale_returns']?['tax'] ?? 0),
+                        _buildBreakdownRow('Returns', _reportData!['sale_returns']?['grand_total']),
+                        _buildBreakdownRow('Tax', _reportData!['sale_returns']?['tax']),
                       ],
                     ),
-                    
                     const SizedBox(height: 20),
-                    
-                    // Purchases Card
                     _buildMetricCard(
                       'Purchases',
-                      _reportData?['purchases']?['grand_total'] ?? 0,
+                      _safeNum(_reportData!['purchases']?['grand_total']),
                       const Color(0xFFEDECFF),
                       const Color(0xFF6D63FF),
                       Icons.shopping_cart,
                       breakdown: [
-                        _buildBreakdownRow('Purchases', _reportData?['purchases']?['grand_total'] ?? 0),
-                        _buildBreakdownRow('Paid', _reportData?['purchases']?['paid_amount'] ?? 0),
-                        _buildBreakdownRow('Tax', _reportData?['purchases']?['tax'] ?? 0),
-                        _buildBreakdownRow('Discount', _reportData?['purchases']?['discount'] ?? 0),
+                        _buildBreakdownRow('Purchases', _reportData!['purchases']?['grand_total']),
+                        _buildBreakdownRow('Paid', _reportData!['purchases']?['paid_amount']),
+                        _buildBreakdownRow('Tax', _reportData!['purchases']?['tax']),
+                        _buildBreakdownRow('Discount', _reportData!['purchases']?['discount']),
                       ],
                     ),
-                    
                     const SizedBox(height: 20),
-                    
-                    // Sales Card
                     _buildMetricCard(
                       'Sales',
-                      _reportData?['sales']?['grand_total'] ?? 0,
+                      _safeNum(_reportData!['sales']?['grand_total']),
                       const Color(0xFFE0F5EB),
                       const Color(0xFF4DC289),
                       Icons.trending_up,
                       breakdown: [
-                        _buildBreakdownRow('Sale', _reportData?['sales']?['grand_total'] ?? 0),
-                        _buildBreakdownRow('Paid', _reportData?['sales']?['paid_amount'] ?? 0),
-                        _buildBreakdownRow('Tax', _reportData?['sales']?['tax'] ?? 0),
-                        _buildBreakdownRow('Discount', _reportData?['sales']?['discount'] ?? 0),
-                        _buildBreakdownRow('Shipping Cost', _reportData?['sales']?['shipping_cost'] ?? 0),
+                        _buildBreakdownRow('Sale', _reportData!['sales']?['grand_total']),
+                        _buildBreakdownRow('Paid', _reportData!['sales']?['paid_amount']),
+                        _buildBreakdownRow('Tax', _reportData!['sales']?['tax']),
+                        _buildBreakdownRow('Discount', _reportData!['sales']?['discount']),
+                        _buildBreakdownRow('Shipping Cost', _reportData!['sales']?['shipping_cost']),
                       ],
                     ),
-                    
                     const SizedBox(height: 20),
-                    
-                    // Returned Sales Card
                     _buildMetricCard(
                       'Returned Sales',
-                      _reportData?['sale_returns']?['grand_total'] ?? 0,
+                      _safeNum(_reportData!['sale_returns']?['grand_total']),
                       const Color(0xFFF9E9DE),
                       const Color(0xFFFF6600),
                       Icons.undo,
                       breakdown: [
-                        _buildBreakdownRow('Returns', _reportData?['sale_returns']?['grand_total'] ?? 0),
-                        _buildBreakdownRow('Tax', _reportData?['sale_returns']?['tax'] ?? 0),
+                        _buildBreakdownRow('Returns', _reportData!['sale_returns']?['grand_total']),
+                        _buildBreakdownRow('Tax', _reportData!['sale_returns']?['tax']),
                       ],
                     ),
-                    
                     const SizedBox(height: 20),
-                    
-                    // Returned Stock Card
                     _buildMetricCard(
                       'Returned Stock',
-                      _reportData?['purchase_returns']?['grand_total'] ?? 0,
+                      _safeNum(_reportData!['purchase_returns']?['grand_total']),
                       const Color(0xFFDEF2FF),
                       const Color(0xFF13A1FF),
                       Icons.replay,
                       breakdown: [
-                        _buildBreakdownRow('Returns', _reportData?['purchase_returns']?['grand_total'] ?? 0),
-                        _buildBreakdownRow('Tax', _reportData?['purchase_returns']?['tax'] ?? 0),
+                        _buildBreakdownRow('Returns', _reportData!['purchase_returns']?['grand_total']),
+                        _buildBreakdownRow('Tax', _reportData!['purchase_returns']?['tax']),
                       ],
                     ),
                   ],
@@ -217,7 +231,7 @@ class _SummaryReportScreenState extends State<SummaryReportScreen> {
   }
   
   Widget _buildNetProfitCard() {
-    final netProfitLoss = _reportData?['net_profit_loss'] ?? 0;
+    final netProfitLoss = _safeNum(_reportData?['net_profit_loss']);
     final isProfit = netProfitLoss >= 0;
     
     return Container(
@@ -424,9 +438,15 @@ class _SummaryReportScreenState extends State<SummaryReportScreen> {
     );
   }
   
+  /// Parse value to number (handles null, string, int from JSON).
+  double _safeNum(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is num) return value.toDouble();
+    return double.tryParse(value.toString()) ?? 0.0;
+  }
+
   String _formatCurrency(dynamic value) {
-    if (value == null) return '0.00';
-    final num = double.tryParse(value.toString()) ?? 0.0;
+    final num = _safeNum(value);
     return num.toStringAsFixed(2).replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]},',
