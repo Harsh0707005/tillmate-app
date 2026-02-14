@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:salepro/api/role_permissions.dart';
+import 'package:salepro/screens/settings/role_permission_edit_screen.dart';
 import 'package:salepro/widgets/drawer.dart';
 import 'package:salepro/widgets/pos_menu_button.dart';
 import 'package:salepro/widgets/profile_menu_button.dart';
@@ -15,6 +16,9 @@ const Color _kTextPrimary = Color(0xFF030712);
 const Color _kTextSecondary = Color(0xFF6A7282);
 const Color _kTextMuted = Color(0xFF707070);
 const double _kRadiusCard = 8;
+const double _kModalRadius = 16;
+const Color _kMenuBg = Colors.white;
+const Color _kMenuText = Color(0xFF030712);
 
 class RolePermissionsScreen extends StatefulWidget {
   const RolePermissionsScreen({super.key});
@@ -48,6 +52,117 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
       _data = result.data;
       _accessDenied = result.accessDenied;
       _error = result.errorMessage;
+    });
+  }
+
+  void _showAddRoleDialog() {
+    final nameController = TextEditingController();
+    final descriptionController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    bool submitting = false;
+    String? dialogError;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black54,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_kModalRadius)),
+              title: const Text('Add Role'),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (dialogError != null && dialogError!.isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(
+                            dialogError!,
+                            style: const TextStyle(color: Color(0xFFE34E4E), fontSize: 13),
+                          ),
+                        ),
+                      ],
+                      TextFormField(
+                        controller: nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Role name',
+                          hintText: 'Enter role name',
+                          border: OutlineInputBorder(),
+                        ),
+                        textCapitalization: TextCapitalization.words,
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) return 'Name is required';
+                          return null;
+                        },
+                        onChanged: (_) => setDialogState(() => dialogError = null),
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: descriptionController,
+                        decoration: const InputDecoration(
+                          labelText: 'Description (optional)',
+                          hintText: 'Enter description',
+                          border: OutlineInputBorder(),
+                          alignLabelWithHint: true,
+                        ),
+                        maxLines: 3,
+                        onChanged: (_) => setDialogState(() => dialogError = null),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: submitting ? null : () => Navigator.of(ctx).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: submitting
+                      ? null
+                      : () async {
+                          if (!formKey.currentState!.validate()) return;
+                          setDialogState(() {
+                            submitting = true;
+                            dialogError = null;
+                          });
+                          final result = await RolePermissionsAPI.createRole(
+                            name: nameController.text,
+                            description: descriptionController.text,
+                          );
+                          if (!context.mounted) return;
+                          setDialogState(() => submitting = false);
+                          if (result.accessDenied) {
+                            setDialogState(() => dialogError = 'You don’t have permission to create roles.');
+                            return;
+                          }
+                          if (!result.success) {
+                            setDialogState(() => dialogError = result.errorMessage ?? 'Failed to create role');
+                            return;
+                          }
+                          Navigator.of(ctx).pop();
+                          _load();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Role created successfully')),
+                          );
+                        },
+                  child: submitting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Add Role'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    ).then((_) {
+      nameController.dispose();
+      descriptionController.dispose();
     });
   }
 
@@ -112,24 +227,62 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Roles',
-                            style: TextStyle(
-                              color: _kTextPrimary,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w500,
-                              height: 1.2,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'View roles and their permissions.',
-                            style: TextStyle(
-                              color: _kTextMuted,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              height: 1.5,
-                            ),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Roles',
+                                      style: TextStyle(
+                                        color: _kTextPrimary,
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.w500,
+                                        height: 1.2,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'View roles and their permissions.',
+                                      style: TextStyle(
+                                        color: _kTextMuted,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w400,
+                                        height: 1.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (!_accessDenied && _error == null)
+                                Material(
+                                  color: _kPrimaryBlue,
+                                  borderRadius: BorderRadius.circular(_kRadiusCard),
+                                  child: InkWell(
+                                    onTap: _showAddRoleDialog,
+                                    borderRadius: BorderRadius.circular(_kRadiusCard),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          const Icon(Icons.add, color: Colors.white, size: 20),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'Add Role',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                           const SizedBox(height: 24),
                           if (_data == null || _data!.roles.isEmpty)
@@ -149,7 +302,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                           else
                             ..._data!.roles.map((r) => Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
-                                  child: _RoleCard(role: r),
+                                  child: _RoleCard(role: r, onRefresh: _load),
                                 )),
                         ],
                       ),
@@ -158,10 +311,168 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
   }
 }
 
+void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCallback onRefresh) {
+  final nameController = TextEditingController(text: role.name);
+  final descriptionController = TextEditingController(text: role.description);
+  final formKey = GlobalKey<FormState>();
+  bool submitting = false;
+  String? dialogError;
+
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black54,
+    builder: (ctx) {
+      return StatefulBuilder(
+        builder: (context, setDialogState) {
+          return AlertDialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_kModalRadius)),
+            title: const Text('Edit role'),
+            content: SingleChildScrollView(
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (dialogError != null && dialogError!.isNotEmpty) ...[
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          dialogError!,
+                          style: const TextStyle(color: Color(0xFFE34E4E), fontSize: 13),
+                        ),
+                      ),
+                    ],
+                    TextFormField(
+                      controller: nameController,
+                      decoration: const InputDecoration(
+                        labelText: 'Role name',
+                        hintText: 'Enter role name',
+                        border: OutlineInputBorder(),
+                      ),
+                      textCapitalization: TextCapitalization.words,
+                      validator: (v) {
+                        if (v == null || v.trim().isEmpty) return 'Name is required';
+                        return null;
+                      },
+                      onChanged: (_) => setDialogState(() => dialogError = null),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: descriptionController,
+                      decoration: const InputDecoration(
+                        labelText: 'Description (optional)',
+                        hintText: 'Enter description',
+                        border: OutlineInputBorder(),
+                        alignLabelWithHint: true,
+                      ),
+                      maxLines: 3,
+                      onChanged: (_) => setDialogState(() => dialogError = null),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: submitting ? null : () => Navigator.of(ctx).pop(),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: submitting
+                    ? null
+                    : () async {
+                        if (!formKey.currentState!.validate()) return;
+                        setDialogState(() {
+                          submitting = true;
+                          dialogError = null;
+                        });
+                        final result = await RolePermissionsAPI.updateRole(
+                          id: role.id,
+                          name: nameController.text,
+                          description: descriptionController.text,
+                        );
+                        if (!ctx.mounted) return;
+                        setDialogState(() => submitting = false);
+                        if (result.accessDenied) {
+                          setDialogState(() => dialogError = 'You don\'t have permission to edit roles.');
+                          return;
+                        }
+                        if (!result.success) {
+                          setDialogState(() => dialogError = result.errorMessage ?? 'Failed to update role');
+                          return;
+                        }
+                        Navigator.of(ctx).pop();
+                        onRefresh();
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Role updated successfully')),
+                          );
+                        }
+                      },
+                style: FilledButton.styleFrom(backgroundColor: _kPrimaryBlue),
+                child: submitting
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Text('Save'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  ).then((_) {
+    nameController.dispose();
+    descriptionController.dispose();
+  });
+}
+
+void _showDeleteRoleDialog(BuildContext context, RoleWithPermissions role, VoidCallback onRefresh) {
+  showDialog<bool>(
+    context: context,
+    barrierColor: Colors.black54,
+    builder: (ctx) => AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_kModalRadius)),
+      title: const Text('Delete role'),
+      content: Text(
+        'Are you sure you want to delete the role "${role.name}"? Users assigned to this role may lose access.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(true),
+          style: FilledButton.styleFrom(backgroundColor: Colors.red),
+          child: const Text('Delete'),
+        ),
+      ],
+    ),
+  ).then((value) async {
+    if (value != true) return;
+    final err = await RolePermissionsAPI.deleteRole(role.id);
+    if (!context.mounted) return;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(err), backgroundColor: Colors.red.shade700),
+      );
+      return;
+    }
+    onRefresh();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Role deleted successfully')),
+    );
+  });
+}
+
 class _RoleCard extends StatelessWidget {
-  const _RoleCard({required this.role});
+  const _RoleCard({required this.role, required this.onRefresh});
 
   final RoleWithPermissions role;
+  final VoidCallback onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -180,14 +491,81 @@ class _RoleCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  role.name,
-                  style: TextStyle(
-                    color: _kTextPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    height: 1.2,
-                  ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        role.name,
+                        style: TextStyle(
+                          color: _kTextPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                    Theme(
+                      data: Theme.of(context).copyWith(
+                        popupMenuTheme: PopupMenuThemeData(
+                          color: _kMenuBg,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 8,
+                        ),
+                      ),
+                      child: PopupMenuButton<String>(
+                        icon: Icon(Icons.more_vert, color: _kTextSecondary, size: 24),
+                        padding: EdgeInsets.zero,
+                        onSelected: (value) async {
+                          if (value == 'edit_role') {
+                            _showEditRoleDialog(context, role, onRefresh);
+                          } else if (value == 'edit_permissions') {
+                            final updated = await Navigator.of(context).push<bool>(
+                              MaterialPageRoute(
+                                builder: (ctx) => RolePermissionEditScreen(
+                                  roleId: role.id,
+                                  roleName: role.name,
+                                ),
+                              ),
+                            );
+                            if (updated == true) onRefresh();
+                          } else if (value == 'delete_role') {
+                            _showDeleteRoleDialog(context, role, onRefresh);
+                          }
+                        },
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 'edit_role',
+                            child: ListTile(
+                              leading: Icon(Icons.edit_outlined, size: 22, color: _kMenuText),
+                              title: Text('Edit role', style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
+                              contentPadding: EdgeInsets.zero,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'edit_permissions',
+                            child: ListTile(
+                              leading: Icon(Icons.security_outlined, size: 22, color: _kMenuText),
+                              title: Text('Edit permissions', style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
+                              contentPadding: EdgeInsets.zero,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete_role',
+                            child: ListTile(
+                              leading: Icon(Icons.delete_outline, size: 22, color: _kMenuText),
+                              title: Text('Delete role', style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
+                              contentPadding: EdgeInsets.zero,
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
                 if (role.description.isNotEmpty) ...[
                   const SizedBox(height: 6),
