@@ -40,6 +40,7 @@ import '../utils/is_dark.dart';
 import '../widgets/app_loader.dart';
 import '../widgets/app_table_scroller.dart';
 import '../widgets/checkbox.dart';
+import 'add_product_step_modal.dart';
 import 'dynamic_form_screen.dart';
 import '../widgets/drawer.dart';
 import '../widgets/pos_menu_button.dart';
@@ -82,6 +83,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
   // Search
   final TextEditingController _searchController = TextEditingController();
   Timer? _debounce;
+  /// True when product list is refetching due to search (keeps list visible, shows thin loader).
+  bool _isSearchLoading = false;
 
   @override
   void initState() {
@@ -152,9 +155,18 @@ class _DataTableScreenState extends State<DataTableScreen> {
       return;
     }
     
+    final isProductSearch = widget.apiUrl.toLowerCase().contains('product-data') &&
+        repeat &&
+        page == 1 &&
+        _searchController.text.trim().isNotEmpty;
+
     if (page == 1) {
       setState(() {
-        isLoading = true;
+        if (isProductSearch) {
+          _isSearchLoading = true;
+        } else {
+          isLoading = true;
+        }
         _currentPage = 1;
         _hasMoreData = true;
       });
@@ -492,12 +504,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
           setState(() {
             isLoading = false;
+            _isSearchLoading = false;
             _isInfiniteLoading = false;
           });
         } catch (e) {
           debugPrint('[MOBILE APP] DataTableScreen: JSON parse error = $e');
           setState(() {
             isLoading = false;
+            _isSearchLoading = false;
             _isInfiniteLoading = false;
           });
         }
@@ -508,6 +522,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         showSnackBar(message.message, context, type: "error");
         setState(() {
           isLoading = false;
+          _isSearchLoading = false;
           _isInfiniteLoading = false;
         });
       }
@@ -524,6 +539,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
       prefs.setString(AppKeys.noInternetKey, "true");
       setState(() {
         isLoading = false;
+        _isSearchLoading = false;
         _isInfiniteLoading = false;
       });
     } catch (e, stackTrace) {
@@ -541,6 +557,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
       showSnackBar("Something went wrong...", context, type: "error");
       setState(() {
         isLoading = false;
+        _isSearchLoading = false;
         _isInfiniteLoading = false;
       });
     }
@@ -671,9 +688,139 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
-  Widget _buildListView(ScrollController controller) {
-    final rows = jsonData!['rows'] as List;
-    final columns = jsonData!['columns'] as List;
+  /// Search bar + Add Product button in one row (scrolls with list). Used for product list only.
+  Widget _buildProductSearchAndAddRow() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search by name or ID",
+                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: const TextStyle(fontSize: 14, color: Colors.black87),
+                      onChanged: (value) {
+                        setState(() {});
+                        if (_debounce?.isActive ?? false) _debounce!.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 1000), () {
+                          fetchData(repeat: true);
+                        });
+                      },
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                        fetchData(repeat: true);
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                barrierDismissible: true,
+                barrierColor: Colors.black54,
+                builder: (ctx) => AddProductStepModal(
+                  onSuccess: () => fetchData(repeat: true),
+                ),
+              ).then((_) => fetchData(repeat: true));
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
+                boxShadow: [
+                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
+                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
+                  BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
+                ],
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add, color: Colors.white, size: 18),
+                  SizedBox(width: 8),
+                  Text(
+                    "Add Product",
+                    style: TextStyle(
+                      fontFamily: 'Public Sans',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyStateMessage() {
+    final isProduct = widget.apiUrl.toLowerCase().contains('product-data');
+    final hasSearch = _searchController.text.trim().isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Center(
+        child: Text(
+          isProduct && hasSearch ? "No products found" : "No Data Found...",
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: useThemeMode(
+              context,
+              light: getThemeColor(context)?.shade700 ?? const Color(0xFF374151),
+              dark: getThemeColor(context)?.shade300 ?? const Color(0xFFD1D5DB),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildListView(ScrollController controller, {Widget? leadingWidget}) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+    final columns = (jsonData!['columns'] as List?) ?? [];
+    final hasLeading = leadingWidget != null;
+    final isEmptyWithLeading = hasLeading && rows.isEmpty;
+    final itemCount = isEmptyWithLeading
+        ? 2
+        : (hasLeading ? (1 + rows.length + 1) : (rows.length + 1));
 
     return FutureBuilder<String>(
       future: _getServerUrl(),
@@ -683,12 +830,19 @@ class _DataTableScreenState extends State<DataTableScreen> {
         return ListView.builder(
           controller: controller,
           physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: rows.length + 1, // extra slot for pagination bar
+          itemCount: itemCount,
           itemBuilder: (context, index) {
-            if (index == rows.length) {
+            if (hasLeading && index == 0) {
+              return leadingWidget!;
+            }
+            if (isEmptyWithLeading && index == 1) {
+              return _buildEmptyStateMessage();
+            }
+            final dataIndex = hasLeading ? index - 1 : index;
+            if (dataIndex == rows.length) {
               return _buildPaginationBar();
             }
-            final row = rows[index];
+            final row = rows[dataIndex];
             final id = row['id'] ?? index;
             
             // Check if this is a customers or suppliers screen
@@ -1716,47 +1870,60 @@ class _DataTableScreenState extends State<DataTableScreen> {
           }
         }
         final fallbackApiUrl = '$fallbackBase/$rowId';
+        final isProductList = widget.apiUrl.toLowerCase().contains('product-data');
 
-        showDialog(
-          context: context,
-          barrierColor: Colors.black54,
-          builder: (ctx) => Dialog(
-            backgroundColor: Colors.transparent,
-            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Container(
-              width: double.infinity,
-              constraints: BoxConstraints(
-                maxWidth: 600,
-                maxHeight: MediaQuery.of(context).size.height * 0.9,
-              ),
-              height: MediaQuery.of(context).size.height * 0.9,
-              decoration: BoxDecoration(
-                color: useThemeMode(context,
-                    light: AppColors.white, dark: AppColors.slateSwatch),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    blurRadius: 20,
-                    offset: const Offset(0, 10),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Expanded(
-                    child: DynamicFormScreen(
-                      apiUrl: fallbackApiUrl,
-                      title: "Edit " + (jsonData?['title'] ?? widget.title),
-                      isModal: true,
+        if (isProductList) {
+          showDialog(
+            context: context,
+            barrierDismissible: true,
+            barrierColor: Colors.black54,
+            builder: (ctx) => AddProductStepModal(
+              productId: rowId,
+              onSuccess: () => fetchData(repeat: true),
+            ),
+          ).then((_) => fetchData(repeat: true));
+        } else {
+          showDialog(
+            context: context,
+            barrierColor: Colors.black54,
+            builder: (ctx) => Dialog(
+              backgroundColor: Colors.transparent,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Container(
+                width: double.infinity,
+                constraints: BoxConstraints(
+                  maxWidth: 600,
+                  maxHeight: MediaQuery.of(context).size.height * 0.9,
+                ),
+                height: MediaQuery.of(context).size.height * 0.9,
+                decoration: BoxDecoration(
+                  color: useThemeMode(context,
+                      light: AppColors.white, dark: AppColors.slateSwatch),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Expanded(
+                      child: DynamicFormScreen(
+                        apiUrl: fallbackApiUrl,
+                        title: "Edit " + (jsonData?['title'] ?? widget.title),
+                        isModal: true,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ).then((_) => fetchData(repeat: true));
+          ).then((_) => fetchData(repeat: true));
+        }
       }
     }
   }
@@ -2073,9 +2240,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
           ],
         ),
         actions: [
-          // Custom Add Button for Employee Screen (Web Style)
-
-
           // Debug icon button
           if (jsonData?['debug_bar'] == true)
             IconButton(
@@ -3327,56 +3491,80 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     dark: getThemeColor(context)?.shade100,
                   ),
                   onRefresh: () => fetchData(repeat: true),
-                  child: jsonData == null
+                  child: jsonData == null && !_isSearchLoading
                       ? Center(
                           child: CircularProgressIndicator.adaptive(),
                         )
-                      : jsonData!['rows'] == null ||
-                              jsonData!['columns'] == null ||
-                              (jsonData!['rows'] as List).isEmpty
-                          ? SingleChildScrollView(
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.kDefaultPadding * 5,
-                              ),
-                              width: getScreenSize(context),
-                              height: getScreenSize(context),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.max,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  Lottie.asset(
-                                    'assets/animations/no_data.json',
-                                    width: AppSpacing.kDefaultPadding * 15,
-                                    height: AppSpacing.kDefaultPadding * 15,
-                                  ),
-                                  Text(
-                                    "No Data Found...",
-                                    style: TextStyle(
-                                      fontSize: AppSpacing.kDefaultPadding * 1.8,
-                                      fontWeight: FontWeight.bold,
-                                      color: useThemeMode(
-                                        context,
-                                        light: getThemeColor(context)
-                                            ?.shade900
-                                            .withValues(alpha: 0.7),
-                                        dark: getThemeColor(context)?.shade200,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              )
-                                  .animate(
-                                      onPlay: (controller) => controller.repeat())
-                                  .shimmer(delay: 3.seconds, duration: 1800.ms)
-                                  .shake(hz: 4, curve: Curves.easeInOutCubic)
-                                  .scaleX(begin: 1.0, end: 1.1, duration: 600.ms)
-                                  .then(delay: 200.ms)
-                                  .scaleX(begin: 1.0, end: 1 / 1.1),
-                            ))
+                      : (jsonData!['rows'] == null ||
+                                  (jsonData!['rows'] as List).isEmpty ||
+                                  jsonData!['columns'] == null)
+                              ? (widget.apiUrl.toLowerCase().contains('product-data')
+                                  ? Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        if (_isSearchLoading)
+                                          const LinearProgressIndicator(
+                                            backgroundColor: Color(0xFFE5E7EB),
+                                            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
+                                          ),
+                                        Expanded(
+                                          child: _buildListView(_scrollController, leadingWidget: _buildProductSearchAndAddRow()),
+                                        ),
+                                      ],
+                                    )
+                                  : SingleChildScrollView(
+                                      physics: const AlwaysScrollableScrollPhysics(),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: AppSpacing.kDefaultPadding * 5,
+                                        ),
+                                        width: getScreenSize(context),
+                                        height: getScreenSize(context),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.max,
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          children: [
+                                            Lottie.asset(
+                                              'assets/animations/no_data.json',
+                                              width: AppSpacing.kDefaultPadding * 15,
+                                              height: AppSpacing.kDefaultPadding * 15,
+                                            ),
+                                            Text(
+                                              "No Data Found...",
+                                              style: TextStyle(
+                                                fontSize: AppSpacing.kDefaultPadding * 1.8,
+                                                fontWeight: FontWeight.bold,
+                                                color: useThemeMode(
+                                                  context,
+                                                  light: getThemeColor(context)
+                                                      ?.shade900
+                                                      .withValues(alpha: 0.7),
+                                                  dark: getThemeColor(context)?.shade200,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ).animate(
+                                        onPlay: (c) => c.repeat(),
+                                      ).shimmer(delay: 3.seconds, duration: 1800.ms).shake(hz: 4, curve: Curves.easeInOutCubic).scaleX(begin: 1.0, end: 1.1, duration: 600.ms).then(delay: 200.ms).scaleX(begin: 1.0, end: 1 / 1.1),
+                                    ))
                               : isListView 
-                                ? _buildListView(_scrollController) 
+                                ? (widget.apiUrl.toLowerCase().contains('product-data')
+                                    ? Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          if (_isSearchLoading)
+                                            const LinearProgressIndicator(
+                                              backgroundColor: Color(0xFFE5E7EB),
+                                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
+                                            ),
+                                          Expanded(
+                                            child: _buildListView(_scrollController, leadingWidget: _buildProductSearchAndAddRow()),
+                                          ),
+                                        ],
+                                      )
+                                    : _buildListView(_scrollController))
                                 : Column(
                                     children: [
                                       Expanded(

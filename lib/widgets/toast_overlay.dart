@@ -6,19 +6,21 @@
 import 'package:flutter/material.dart';
 
 /// Shows a green success toast at top-right (POS-style).
-void showSuccessToast(BuildContext context, String message) {
+/// [durationMs] how long the toast stays visible (default 2500).
+void showSuccessToast(BuildContext context, String message, {int durationMs = 2500}) {
   final overlay = Overlay.of(context);
   late OverlayEntry entry;
   entry = OverlayEntry(
     builder: (context) => _SuccessToast(
       message: message,
       onDismiss: () => entry.remove(),
+      durationMs: durationMs,
     ),
   );
   overlay.insert(entry);
 }
 
-/// Shows a red error toast at top-right.
+/// Shows a red error toast at top-right (above modals; stays longer for readability).
 void showErrorToast(BuildContext context, String message) {
   final overlay = Overlay.of(context);
   late OverlayEntry entry;
@@ -26,6 +28,7 @@ void showErrorToast(BuildContext context, String message) {
     builder: (context) => _ErrorToast(
       message: message,
       onDismiss: () => entry.remove(),
+      durationMs: 2200,
     ),
   );
   overlay.insert(entry);
@@ -34,8 +37,13 @@ void showErrorToast(BuildContext context, String message) {
 class _SuccessToast extends StatefulWidget {
   final String message;
   final VoidCallback onDismiss;
+  final int durationMs;
 
-  const _SuccessToast({required this.message, required this.onDismiss});
+  const _SuccessToast({
+    required this.message,
+    required this.onDismiss,
+    this.durationMs = 2500,
+  });
 
   @override
   State<_SuccessToast> createState() => _SuccessToastState();
@@ -62,7 +70,7 @@ class _SuccessToastState extends State<_SuccessToast>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     _controller.forward();
-    Future.delayed(const Duration(milliseconds: 1200), _dismiss);
+    Future.delayed(Duration(milliseconds: widget.durationMs), _dismiss);
   }
 
   void _dismiss() {
@@ -132,8 +140,13 @@ class _SuccessToastState extends State<_SuccessToast>
 class _ErrorToast extends StatefulWidget {
   final String message;
   final VoidCallback onDismiss;
+  final int durationMs;
 
-  const _ErrorToast({required this.message, required this.onDismiss});
+  const _ErrorToast({
+    required this.message,
+    required this.onDismiss,
+    this.durationMs = 1200,
+  });
 
   @override
   State<_ErrorToast> createState() => _ErrorToastState();
@@ -160,7 +173,7 @@ class _ErrorToastState extends State<_ErrorToast>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOut));
     _controller.forward();
-    Future.delayed(const Duration(milliseconds: 1200), _dismiss);
+    Future.delayed(Duration(milliseconds: widget.durationMs), _dismiss);
   }
 
   void _dismiss() {
@@ -186,7 +199,9 @@ class _ErrorToastState extends State<_ErrorToast>
         child: FadeTransition(
           opacity: _opacity,
           child: Material(
+            elevation: 24,
             color: Colors.transparent,
+            shadowColor: Colors.black54,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
@@ -194,9 +209,9 @@ class _ErrorToastState extends State<_ErrorToast>
                 borderRadius: BorderRadius.circular(10),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -209,12 +224,16 @@ class _ErrorToastState extends State<_ErrorToast>
                     size: 16,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    widget.message,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
+                  Flexible(
+                    child: Text(
+                      widget.message,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 3,
                     ),
                   ),
                 ],

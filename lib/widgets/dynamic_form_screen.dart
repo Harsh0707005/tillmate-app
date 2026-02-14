@@ -50,6 +50,37 @@ import 'package:salepro/widgets/time_picker.dart';
 import 'package:salepro/widgets/variant_generator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Shows a small popup modal with a loading indicator (no full-screen overlay).
+void _showModalLoading(BuildContext context) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    barrierColor: Colors.black26,
+    builder: (_) => PopScope(
+      canPop: false,
+      child: Center(
+        child: Material(
+          borderRadius: BorderRadius.circular(12),
+          elevation: 4,
+          color: Theme.of(context).colorScheme.surface,
+          child: const Padding(
+            padding: EdgeInsets.all(24),
+            child: SizedBox(
+              width: 32,
+              height: 32,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+void _hideModalLoading(BuildContext context) {
+  if (context.mounted) Navigator.of(context).pop();
+}
+
 class DynamicFormScreen extends StatefulWidget {
   final String? title;
   final String? jsonString;
@@ -102,7 +133,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
 
   Future<void> fetchForm({bool repeat = false}) async {
     if (widget.apiUrl != null) {
-      await Loading.start(context);
+      _showModalLoading(context);
       context.read<CommonDataProvider>().getData();
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       String serverUrl =
@@ -174,7 +205,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
               );
         }
 
-        await Loading.stop(context);
+        _hideModalLoading(context);
 
         prefs.setString(AppKeys.noInternetKey, "false");
         await context.read<CommonDataProvider>().checkInternet();
@@ -217,7 +248,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
           }
         }
       } on SocketException catch (_) {
-        await Loading.stop(context);
+        _hideModalLoading(context);
         if (prefs.getString(widget.apiUrl!) != null &&
             prefs.getString(widget.apiUrl!)!.isNotEmpty) {
           setState(() {
@@ -234,7 +265,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
               type: "error");
         }
       } catch (e) {
-        await Loading.stop(context);
+        _hideModalLoading(context);
         showSnackBar("Something went wrong...", context, type: "error");
       }
     }
@@ -1297,7 +1328,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
     String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
     String token = prefs.getString(AppKeys.loginKey) ?? "";
 
-    await Loading.start(context);
+    _showModalLoading(context);
 
     String cleanSubmitUrl = formSchema?['submit_url'] ?? "";
     if (cleanSubmitUrl.startsWith('/api/')) {
@@ -1540,7 +1571,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
 
       setState(() {});
 
-      await Loading.stop(context);
+      _hideModalLoading(context);
 
       if (message!.success) {
         showSnackBar(message!.message, context, type: "success");
@@ -1577,10 +1608,10 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
         await context.read<CommonDataProvider>().getData();
       }
     } on SocketException catch (_) {
-      await Loading.stop(context);
+      _hideModalLoading(context);
       showSnackBar("You are currently offline...", context, type: "error");
     } catch (e) {
-      await Loading.stop(context);
+      _hideModalLoading(context);
       showSnackBar("Something went wrong: $e", context, type: "error");
     }
   }
