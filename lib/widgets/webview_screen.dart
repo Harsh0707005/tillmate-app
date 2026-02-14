@@ -53,8 +53,8 @@ class _WebviewScreenState extends State<WebviewScreen> {
           onProgress: (int progress) {},
           onPageStarted: (String url) {},
           onPageFinished: (String url) {
-            // Wallet (and similar) pages: force full width on tablets (remove max-width)
-            if (widget.url.toLowerCase().contains('wallet') && controller != null) {
+            // All webview pages (settings, reports, wallet): force full width on tablets to remove empty space on the right.
+            if (controller != null) {
               controller!.runJavaScript('''
                 (function() {
                   var s = document.createElement('style');
