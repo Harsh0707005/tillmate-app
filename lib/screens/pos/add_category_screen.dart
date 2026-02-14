@@ -183,19 +183,21 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
           Text(
             "Add Category",
             style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontFamily: 'Geist',
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
               color: useThemeMode(context, light: AppColors.textPrimary, dark: Colors.white),
             ),
           ).animate().fadeIn().slideY(begin: 0.2, end: 0),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           SimpleAppInput(
             controller: nameController,
             hintText: "Category Name *",
             prefixIcon: Icons.category,
             errors: formErrors['name'],
+            compact: true,
           ),
 
           AppSelect(
@@ -207,18 +209,23 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
             }).toList(),
             onChange: (val) => setState(() => selectedParentId = val),
             fancy: true,
+            fontSize: 14,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding * 2),
+          const SizedBox(height: 20),
 
           AppButton(
             title: isLoading ? "Submitting..." : "Add Category",
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8),
             textColor: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            height: 48,
           ).animate().scale(),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding * 2), 
+          const SizedBox(height: 20), 
         ],
       ),
     );
@@ -232,6 +239,7 @@ class SimpleAppInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final bool obscureText;
   final List<dynamic>? errors;
+  final bool compact;
 
   const SimpleAppInput({
     super.key,
@@ -241,12 +249,13 @@ class SimpleAppInput extends StatelessWidget {
     this.keyboardType,
     this.obscureText = false,
     this.errors,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.kDefaultPadding),
+      padding: EdgeInsets.only(bottom: compact ? 12 : AppSpacing.kDefaultPadding),
       child: AppInput(
         controller: controller,
         hintText: hintText,
@@ -255,6 +264,9 @@ class SimpleAppInput extends StatelessWidget {
         password: obscureText,
         prefix: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
         errorLine: errors,
+        fontSize: compact ? 14 : null,
+        contentPadding: compact ? const EdgeInsets.symmetric(horizontal: 12, vertical: 12) : null,
+        errorFontSize: compact ? 12 : null,
       ),
     );
   }

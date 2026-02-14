@@ -282,19 +282,21 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           Text(
             "Add Employee",
             style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontFamily: 'Geist',
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
               color: useThemeMode(context, light: AppColors.textPrimary, dark: Colors.white),
             ),
           ).animate().fadeIn().slideY(begin: 0.2, end: 0),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           SimpleAppInput(
             controller: nameController,
             hintText: "Full Name *",
             prefixIcon: Icons.person,
             errors: formErrors['name'],
+            compact: true,
           ),
           
           SimpleAppInput(
@@ -303,6 +305,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             prefixIcon: Icons.email,
             keyboardType: TextInputType.emailAddress,
             errors: formErrors['email'],
+            compact: true,
           ),
           
           SimpleAppInput(
@@ -311,6 +314,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             prefixIcon: Icons.phone,
             keyboardType: TextInputType.phone,
             errors: formErrors['phone_number'],
+            compact: true,
           ),
 
           AppSelect(
@@ -322,13 +326,16 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             }).toList(),
             onChange: (val) => setState(() => selectedDepartmentId = val),
             fancy: true,
+            fontSize: 14,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           SimpleAppInput(
             controller: addressController,
             hintText: "Address",
             prefixIcon: Icons.location_on,
+            compact: true,
           ),
 
           Row(
@@ -338,20 +345,22 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                   controller: cityController,
                   hintText: "City",
                   prefixIcon: Icons.location_city,
+                  compact: true,
                 ),
               ),
-              const SizedBox(width: AppSpacing.kDefaultPadding),
+              const SizedBox(width: 12),
               Expanded(
                 child: SimpleAppInput(
                   controller: countryController,
                   hintText: "Country",
                   prefixIcon: Icons.flag,
+                  compact: true,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           Container(
             padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
@@ -369,6 +378,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                   hintText: "Add User",
                   value: hasUser,
                   onChanged: (val) => setState(() => hasUser = val ?? false),
+                  fontSize: 14,
                 ),
                 
                 if (hasUser) ...[
@@ -378,6 +388,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                     hintText: "Username *",
                     prefixIcon: Icons.person_outline,
                     errors: formErrors['username'],
+                    compact: true,
                   ).animate().fadeIn(),
                   
                   SimpleAppInput(
@@ -386,6 +397,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                     prefixIcon: Icons.lock,
                     obscureText: true,
                     errors: formErrors['password'],
+                    compact: true,
                   ).animate().fadeIn(),
                   
                   AppSelect(
@@ -397,19 +409,24 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                     }).toList(),
                     onChange: (val) => setState(() => selectedRoleId = val),
                     fancy: true,
+                    fontSize: 14,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                   ).animate().fadeIn(),
                 ]
               ],
             ),
           ).animate().fadeIn(),
 
-          const SizedBox(height: AppSpacing.kDefaultPadding * 2),
+          const SizedBox(height: 20),
 
           AppButton(
             title: isLoading ? "Submitting..." : "Submit",
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8), // Match the Add Payroll button color
             textColor: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            height: 48,
           ).animate().scale(),
           
           const SizedBox(height: AppSpacing.kDefaultPadding * 2), // Bottom padding for scroll
@@ -427,6 +444,7 @@ class SimpleAppInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final bool obscureText;
   final List<dynamic>? errors;
+  final bool compact;
 
   const SimpleAppInput({
     super.key,
@@ -436,12 +454,13 @@ class SimpleAppInput extends StatelessWidget {
     this.keyboardType,
     this.obscureText = false,
     this.errors,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.kDefaultPadding),
+      padding: EdgeInsets.only(bottom: compact ? 12 : AppSpacing.kDefaultPadding),
       child: AppInput(
         controller: controller,
         hintText: hintText,
@@ -450,6 +469,9 @@ class SimpleAppInput extends StatelessWidget {
         password: obscureText,
         prefix: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
         errorLine: errors,
+        fontSize: compact ? 14 : null,
+        contentPadding: compact ? const EdgeInsets.symmetric(horizontal: 12, vertical: 12) : null,
+        errorFontSize: compact ? 12 : null,
       ),
     );
   }

@@ -254,8 +254,9 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
               Text(
                 "Add Transfer",
                 style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Geist',
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
                   color: useThemeMode(context, light: AppColors.textPrimary, dark: Colors.white),
                 ),
               ),
@@ -263,7 +264,7 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
             ],
           ),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           Row(
             children: [
@@ -277,9 +278,11 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
                   }).toList(),
                   onChange: (val) => setState(() => fromWarehouseId = val),
                   fancy: true,
+                  fontSize: 14,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
                Expanded(
                 child: AppSelect(
                   hintText: "To Warehouse *",
@@ -290,12 +293,14 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
                   }).toList(),
                   onChange: (val) => setState(() => toWarehouseId = val),
                   fancy: true,
+                  fontSize: 14,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 ),
               ),
             ],
           ),
           
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           AppSelect(
             hintText: "Status",
@@ -307,9 +312,11 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
             ],
             onChange: (val) => setState(() => status = val!),
             fancy: true,
+            fontSize: 14,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           // Product Search
           GestureDetector(
@@ -330,22 +337,22 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
                 );
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.grey.shade300),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Row(
                 children: const [
-                   Icon(Icons.search, color: Colors.grey),
+                   Icon(Icons.search, size: 20, color: Colors.grey),
                    SizedBox(width: 10),
-                   Text("Search Product...", style: TextStyle(color: Colors.grey)),
+                   Text("Search Product...", style: TextStyle(fontSize: 14, color: Colors.grey)),
                 ],
               ),
             ),
           ),
           
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           // Product List
           if (selectedProducts.isNotEmpty)
@@ -382,46 +389,55 @@ class _AddTransferScreenState extends State<AddTransferScreen> {
               ),
             ),
 
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           AppInput(
             controller: shippingCostController,
             hintText: "Shipping Cost",
             keyboardType: TextInputType.number,
+            fancy: true,
+            fontSize: 14,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
           
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           
           AppInput(
             controller: noteController,
             hintText: "Note",
             multiline: true,
+            fancy: true,
+            fontSize: 14,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
           
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             color: Colors.grey.shade100,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text("Total Qty: $_totalQty"),
-                Text("Grand Total: $_grandTotal"),
+                Text("Total Qty: $_totalQty", style: const TextStyle(fontSize: 14)),
+                Text("Grand Total: $_grandTotal", style: const TextStyle(fontSize: 14)),
               ],
             ),
           ),
 
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 20),
 
           AppButton(
             title: isLoading ? "Submitting..." : "Submit",
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8),
             textColor: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            height: 48,
           ),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding * 2), 
+          const SizedBox(height: 20), 
         ],
       ),
     );

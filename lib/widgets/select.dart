@@ -34,6 +34,8 @@ class AppSelect extends StatelessWidget {
     this.fancy = false,
     this.errorLine,
     this.logicBuilder,
+    this.fontSize,
+    this.contentPadding,
   });
 
   final String hintText;
@@ -54,6 +56,8 @@ class AppSelect extends StatelessWidget {
       logicBuilder;
   final bool fancy;
   final List? errorLine;
+  final double? fontSize;
+  final EdgeInsets? contentPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +158,7 @@ class AppSelect extends StatelessWidget {
                   width: getScreenSize(context, type: 'width') -
                       AppSpacing.kDefaultPadding * 3.5,
                   textStyle: TextStyle(
-                    fontSize: AppSpacing.kDefaultPadding,
+                    fontSize: fontSize ?? AppSpacing.kDefaultPadding,
                     fontFamily: getThemeFont(context),
                   ),
                   menuStyle: MenuStyle(
@@ -171,14 +175,15 @@ class AppSelect extends StatelessWidget {
                   hintText: "Select $hintText",
                   label: fancy ? null : Text(hintText),
                   inputDecorationTheme: InputDecorationTheme(
-                    contentPadding: EdgeInsets.symmetric(
-                      vertical: fancy
-                          ? AppSpacing.kDefaultPadding
-                          : AppSpacing.kDefaultPadding * 0.5,
-                      horizontal: AppSpacing.kDefaultPadding,
-                    ),
+                    contentPadding: contentPadding ??
+                        EdgeInsets.symmetric(
+                          vertical: fancy
+                              ? AppSpacing.kDefaultPadding
+                              : AppSpacing.kDefaultPadding * 0.5,
+                          horizontal: AppSpacing.kDefaultPadding,
+                        ),
                     labelStyle: TextStyle(
-                      fontSize: AppSpacing.kDefaultPadding,
+                      fontSize: fontSize ?? AppSpacing.kDefaultPadding,
                       fontFamily: getThemeFont(context),
                       color: useThemeMode(
                         context,
@@ -187,7 +192,7 @@ class AppSelect extends StatelessWidget {
                       ),
                     ),
                     hintStyle: TextStyle(
-                      fontSize: AppSpacing.kDefaultPadding,
+                      fontSize: fontSize ?? AppSpacing.kDefaultPadding,
                       fontFamily: getThemeFont(context),
                       color: useThemeMode(
                         context,
@@ -233,7 +238,7 @@ class AppSelect extends StatelessWidget {
                                   horizontal: AppSpacing.kDefaultPadding * 2,
                                 ),
                                 textStyle: TextStyle(
-                                  fontSize: AppSpacing.kDefaultPadding,
+                                  fontSize: fontSize ?? AppSpacing.kDefaultPadding,
                                   fontFamily: getThemeFont(context),
                                 ),
                               ),
@@ -249,7 +254,7 @@ class AppSelect extends StatelessWidget {
                                 horizontal: AppSpacing.kDefaultPadding * 2,
                               ),
                               textStyle: TextStyle(
-                                fontSize: AppSpacing.kDefaultPadding,
+                                fontSize: fontSize ?? AppSpacing.kDefaultPadding,
                                 fontFamily: getThemeFont(context),
                               ),
                             ),

@@ -23,10 +23,12 @@ class AppButton extends StatelessWidget {
     this.fontWeight,
     this.child,
     this.width,
+    this.height,
   });
 
   final void Function()? onPressed;
   final double? width;
+  final double? height;
   final String? title;
   final Widget? child;
   final Color? textColor;
@@ -41,6 +43,7 @@ class AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
+      height: height,
       child: ElevatedButton.icon(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(

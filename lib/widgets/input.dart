@@ -37,6 +37,9 @@ class AppInput extends StatefulWidget {
     this.errorLine,
     this.action = TextInputAction.next,
     this.onChanged,
+    this.fontSize,
+    this.contentPadding,
+    this.errorFontSize,
   });
 
   final String hintText;
@@ -59,6 +62,9 @@ class AppInput extends StatefulWidget {
   final List? errorLine;
   final TextInputAction action;
   final void Function(String)? onChanged;
+  final double? fontSize;
+  final EdgeInsets? contentPadding;
+  final double? errorFontSize;
 
   @override
   State<AppInput> createState() => _AppInputState();
@@ -132,16 +138,23 @@ class _AppInputState extends State<AppInput> {
             keyboardType: widget.keyboardType,
             obscureText: widget.password ? obscureText : false,
             textInputAction: widget.action,
+            style: widget.fontSize != null
+                ? TextStyle(
+                    fontSize: widget.fontSize,
+                    fontFamily: getThemeFont(context),
+                  )
+                : null,
             decoration: InputDecoration(
-              contentPadding: EdgeInsets.symmetric(
-                vertical: widget.fancy
-                    ? AppSpacing.kDefaultPadding
-                    : AppSpacing.kDefaultPadding * 0.5,
-                horizontal: AppSpacing.kDefaultPadding,
-              ),
+              contentPadding: widget.contentPadding ??
+                  EdgeInsets.symmetric(
+                    vertical: widget.fancy
+                        ? AppSpacing.kDefaultPadding
+                        : AppSpacing.kDefaultPadding * 0.5,
+                    horizontal: AppSpacing.kDefaultPadding,
+                  ),
               labelText: !widget.fancy ? widget.hintText : null,
               labelStyle: TextStyle(
-                fontSize: AppSpacing.kDefaultPadding,
+                fontSize: widget.fontSize ?? AppSpacing.kDefaultPadding,
                 fontFamily: getThemeFont(context),
                 color: useThemeMode(
                   context,
@@ -155,7 +168,7 @@ class _AppInputState extends State<AppInput> {
               ),
               hintText: widget.placeholder ?? "Enter ${widget.hintText}",
               hintStyle: TextStyle(
-                fontSize: AppSpacing.kDefaultPadding,
+                fontSize: widget.fontSize ?? AppSpacing.kDefaultPadding,
                 fontFamily: getThemeFont(context),
                 color: useThemeMode(
                   context,
@@ -273,7 +286,7 @@ class _AppInputState extends State<AppInput> {
                   light: getThemeColor(context)?.shade900,
                   dark: getThemeColor(context)?.shade100,
                 ),
-                fontSize: AppSpacing.kDefaultPadding * 0.8,
+                fontSize: widget.fontSize ?? AppSpacing.kDefaultPadding * 0.8,
               ),
             ),
           ),
@@ -295,7 +308,7 @@ class _AppInputState extends State<AppInput> {
                       maxLines: 5,
                       style: TextStyle(
                         color: AppColors.roseSwatch.shade600,
-                        fontSize: AppSpacing.kDefaultPadding * 0.8,
+                        fontSize: widget.errorFontSize ?? AppSpacing.kDefaultPadding * 0.8,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

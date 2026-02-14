@@ -127,19 +127,21 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
           Text(
             "Add Supplier",
             style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontFamily: 'Geist',
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
               color: useThemeMode(context, light: AppColors.textPrimary, dark: Colors.white),
             ),
           ).animate().fadeIn().slideY(begin: 0.2, end: 0),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           SimpleAppInput(
             controller: nameController,
             hintText: "Name *",
             prefixIcon: Icons.person,
             errors: formErrors['name'],
+            compact: true,
           ),
 
           SimpleAppInput(
@@ -147,6 +149,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
              hintText: "Company Name *",
              prefixIcon: Icons.business,
              errors: formErrors['company_name'],
+             compact: true,
           ),
           
           SimpleAppInput(
@@ -155,6 +158,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
             prefixIcon: Icons.email,
             keyboardType: TextInputType.emailAddress,
             errors: formErrors['email'],
+            compact: true,
           ),
           
           SimpleAppInput(
@@ -163,12 +167,14 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
             prefixIcon: Icons.phone,
             keyboardType: TextInputType.phone,
             errors: formErrors['phone_number'],
+            compact: true,
           ),
           
           SimpleAppInput(
             controller: taxController,
             hintText: "VAT Number",
             prefixIcon: Icons.receipt,
+            compact: true,
           ),
           
           SimpleAppInput(
@@ -176,6 +182,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
             hintText: "Address *",
             prefixIcon: Icons.location_on,
             errors: formErrors['address'],
+            compact: true,
           ),
 
           SimpleAppInput(
@@ -183,36 +190,43 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
             hintText: "City *",
             prefixIcon: Icons.location_city,
             errors: formErrors['city'],
+            compact: true,
           ),
 
           SimpleAppInput(
             controller: stateController,
             hintText: "State",
             prefixIcon: Icons.map,
+            compact: true,
           ),
           
           SimpleAppInput(
             controller: zipController,
             hintText: "Postal Code",
             prefixIcon: Icons.markunread_mailbox,
+            compact: true,
           ),
 
           SimpleAppInput(
             controller: countryController,
             hintText: "Country",
             prefixIcon: Icons.flag,
+            compact: true,
           ),
 
-          const SizedBox(height: AppSpacing.kDefaultPadding * 2),
+          const SizedBox(height: 20),
 
           AppButton(
             title: isLoading ? "Submitting..." : "Add Supplier",
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8),
             textColor: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            height: 48,
           ).animate().scale(),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding * 2), 
+          const SizedBox(height: 20), 
         ],
       ),
     );
@@ -226,6 +240,7 @@ class SimpleAppInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final bool obscureText;
   final List<dynamic>? errors;
+  final bool compact;
 
   const SimpleAppInput({
     super.key,
@@ -235,12 +250,13 @@ class SimpleAppInput extends StatelessWidget {
     this.keyboardType,
     this.obscureText = false,
     this.errors,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.kDefaultPadding),
+      padding: EdgeInsets.only(bottom: compact ? 12 : AppSpacing.kDefaultPadding),
       child: AppInput(
         controller: controller,
         hintText: hintText,
@@ -249,6 +265,9 @@ class SimpleAppInput extends StatelessWidget {
         password: obscureText,
         prefix: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
         errorLine: errors,
+        fontSize: compact ? 14 : null,
+        contentPadding: compact ? const EdgeInsets.symmetric(horizontal: 12, vertical: 12) : null,
+        errorFontSize: compact ? 12 : null,
       ),
     );
   }

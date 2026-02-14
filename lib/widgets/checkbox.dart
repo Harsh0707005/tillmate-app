@@ -24,9 +24,11 @@ class AppCheckBox extends StatelessWidget {
     this.value = false,
     required this.onChanged,
     this.errorLine,
+    this.fontSize,
   });
 
   final String hintText;
+  final double? fontSize;
   final String? info;
   final bool showInfoIcon;
   final bool value;
@@ -62,7 +64,7 @@ class AppCheckBox extends StatelessWidget {
                 Text(
                   hintText,
                   style: TextStyle(
-                    fontSize: AppSpacing.kDefaultPadding,
+                    fontSize: fontSize ?? AppSpacing.kDefaultPadding,
                     fontFamily: getThemeFont(context),
                     fontWeight: FontWeight.w700,
                     color: useThemeMode(

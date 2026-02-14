@@ -264,20 +264,21 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
           Text(
             "Add Payroll",
             style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontFamily: 'Geist',
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
               color: useThemeMode(context, light: AppColors.textPrimary, dark: Colors.white),
             ),
           ).animate().fadeIn().slideY(begin: 0.2, end: 0),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           // Date Picker
           InkWell(
             onTap: () => _selectDate(context),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-              margin: const EdgeInsets.only(bottom: AppSpacing.kDefaultPadding),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              margin: const EdgeInsets.only(bottom: 12),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.grey.shade400),
                 borderRadius: BorderRadius.circular(8),
@@ -288,7 +289,7 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
                    const SizedBox(width: 10),
                    Text(
                      selectedDate.isNotEmpty ? selectedDate : "Choose Date",
-                     style: const TextStyle(fontSize: 16),
+                     style: const TextStyle(fontSize: 14),
                    ),
                 ],
               ),
@@ -304,8 +305,10 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
             }).toList(),
             onChange: (val) => setState(() => selectedEmployeeId = val),
             fancy: true,
+            fontSize: 14,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           AppSelect(
             hintText: "Account *",
@@ -316,14 +319,17 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
             }).toList(),
             onChange: (val) => setState(() => selectedAccountId = val),
             fancy: true,
+            fontSize: 14,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
 
           SimpleAppInput(
             controller: amountController,
             hintText: "Amount *",
             prefixIcon: Icons.money,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            compact: true,
           ),
           
           AppSelect(
@@ -332,25 +338,31 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
             items: payingMethods,
             onChange: (val) => setState(() => selectedMethodId = val),
             fancy: true,
+            fontSize: 14,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           ),
-          const SizedBox(height: AppSpacing.kDefaultPadding),
+          const SizedBox(height: 12),
           
           SimpleAppInput(
             controller: noteController,
             hintText: "Note",
             prefixIcon: Icons.note,
+            compact: true,
           ),
 
-          const SizedBox(height: AppSpacing.kDefaultPadding * 2),
+          const SizedBox(height: 20),
 
           AppButton(
             title: isLoading ? "Submitting..." : "Add Payroll",
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8), // Match the Add Payroll button color
             textColor: Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            height: 48,
           ).animate().scale(),
           
-          const SizedBox(height: AppSpacing.kDefaultPadding * 2),
+          const SizedBox(height: 20),
         ],
       ),
     );
@@ -365,6 +377,7 @@ class SimpleAppInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final bool obscureText;
   final List<dynamic>? errors;
+  final bool compact;
 
   const SimpleAppInput({
     super.key,
@@ -374,12 +387,13 @@ class SimpleAppInput extends StatelessWidget {
     this.keyboardType,
     this.obscureText = false,
     this.errors,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.kDefaultPadding),
+      padding: EdgeInsets.only(bottom: compact ? 12 : AppSpacing.kDefaultPadding),
       child: AppInput(
         controller: controller,
         hintText: hintText,
@@ -388,6 +402,9 @@ class SimpleAppInput extends StatelessWidget {
         password: obscureText,
         prefix: prefixIcon != null ? Icon(prefixIcon, size: 20, color: Colors.grey) : null,
         errorLine: errors,
+        fontSize: compact ? 14 : null,
+        contentPadding: compact ? const EdgeInsets.symmetric(horizontal: 12, vertical: 12) : null,
+        errorFontSize: compact ? 12 : null,
       ),
     );
   }
