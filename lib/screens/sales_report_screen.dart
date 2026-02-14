@@ -77,11 +77,13 @@ class _SalesReportScreenState extends State<SalesReportScreen> with SingleTicker
       
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['success']) {
+        if (data['success'] == true && data['data'] != null) {
           setState(() {
-            _dailySaleData = data['data'];
+            _dailySaleData = Map<String, dynamic>.from(data['data'] as Map);
           });
         }
+      } else {
+        debugPrint('Daily sale data response: ${response.statusCode} ${response.body}');
       }
       
     } catch (e) {
@@ -119,11 +121,13 @@ class _SalesReportScreenState extends State<SalesReportScreen> with SingleTicker
       
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['success']) {
+        if (data['success'] == true && data['data'] != null) {
           setState(() {
-            _monthlySaleData = data['data'];
+            _monthlySaleData = Map<String, dynamic>.from(data['data'] as Map);
           });
         }
+      } else {
+        debugPrint('Monthly sale data response: ${response.statusCode} ${response.body}');
       }
       
     } catch (e) {
@@ -204,9 +208,27 @@ class _SalesReportScreenState extends State<SalesReportScreen> with SingleTicker
     if (_isLoading && _dailySaleData == null) {
       return const Center(child: CircularProgressIndicator());
     }
+    if (_dailySaleData == null) {
+      return RefreshIndicator(
+        onRefresh: _fetchDailySaleData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.5,
+            child: const Center(
+              child: Text(
+                'Could not load daily sales. Pull to refresh.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFF6B7280)),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     
     final monthName = _getMonthName(_currentMonth);
-    final numberOfDaysRaw = _dailySaleData?['number_of_day'];
+    final numberOfDaysRaw = _dailySaleData!['number_of_day'];
     final numberOfDays = numberOfDaysRaw is int 
         ? numberOfDaysRaw 
         : (int.tryParse(numberOfDaysRaw?.toString() ?? '') ?? DateTime(_currentYear, _currentMonth + 1, 0).day);
@@ -255,13 +277,16 @@ class _SalesReportScreenState extends State<SalesReportScreen> with SingleTicker
               itemBuilder: (context, index) {
                 final day = index + 1;
                 final isToday = _isToday(day);
-                
+                final orderDiscount = _getDayValue(_dailySaleData?['order_discount'], day);
+                final totalTax = _getDayValue(_dailySaleData?['total_tax'], day);
+                final orderTax = _getDayValue(_dailySaleData?['order_tax'], day);
+                final grandTotal = _getDayValue(_dailySaleData?['grand_total'], day);
                 return _buildDaySaleCard(
                   day,
-                  _dailySaleData?['order_discount']?[day.toString()],
-                  _dailySaleData?['total_tax']?[day.toString()],
-                  _dailySaleData?['order_tax']?[day.toString()],
-                  _dailySaleData?['grand_total']?[day.toString()],
+                  orderDiscount,
+                  totalTax,
+                  orderTax,
+                  grandTotal,
                   isToday,
                 );
               },
@@ -275,6 +300,24 @@ class _SalesReportScreenState extends State<SalesReportScreen> with SingleTicker
   Widget _buildMonthlySaleTab() {
     if (_isLoading && _monthlySaleData == null) {
       return const Center(child: CircularProgressIndicator());
+    }
+    if (_monthlySaleData == null) {
+      return RefreshIndicator(
+        onRefresh: _fetchMonthlySaleData,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height * 0.5,
+            child: const Center(
+              child: Text(
+                'Could not load monthly sales. Pull to refresh.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFF6B7280)),
+              ),
+            ),
+          ),
+        ),
+      );
     }
     
     return RefreshIndicator(
@@ -473,5 +516,14 @@ class _SalesReportScreenState extends State<SalesReportScreen> with SingleTicker
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]},',
     );
+  }
+
+  /// Get value for a day from a map (API returns 1-based day keys; JSON may use string or int).
+  dynamic _getDayValue(dynamic map, int day) {
+    if (map == null || map is! Map) return null;
+    final m = Map<String, dynamic>.from(map as Map);
+    final key = day.toString();
+    if (m.containsKey(key)) return m[key];
+    return m[day];
   }
 }

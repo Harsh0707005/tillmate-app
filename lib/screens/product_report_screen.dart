@@ -74,9 +74,9 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['success']) {
+        if (data['success'] == true && data['data'] is List) {
           setState(() {
-            _warehouses = data['data'];
+            _warehouses = List<dynamic>.from(data['data'] as List);
           });
         }
       }
@@ -123,16 +123,20 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['success']) {
-          final List<dynamic> newProducts = data['data'];
+        final decoded = jsonDecode(response.body);
+        // Accept both API format { success, data } and DataTables format { data, recordsTotal }
+        List<dynamic> newProducts = [];
+        if (decoded['data'] is List) {
+          newProducts = List<dynamic>.from(decoded['data'] as List);
+        }
+        // Only require success for API format when we have no data (avoid showing web error as empty)
+        if (newProducts.isNotEmpty || decoded['success'] == true) {
           setState(() {
             if (refresh) {
               _products = newProducts;
             } else {
               _products.addAll(newProducts);
             }
-            
             if (newProducts.length < _limit) {
               _hasMore = false;
             } else {
@@ -140,6 +144,8 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
             }
           });
         }
+      } else {
+        debugPrint('Product report response: ${response.statusCode} ${response.body}');
       }
     } catch (e) {
       debugPrint('Error fetching product report data: $e');
@@ -333,9 +339,20 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
   }
 
   Widget _buildProductCard(dynamic product) {
+    if (product is! Map) return const SizedBox.shrink();
+    final map = Map<String, dynamic>.from(product as Map);
     // Clean up name if it contains HTML like <br/>
-    String name = product['name'].toString().replaceAll('<br/>', '\n').replaceAll('&amp;', '&');
-    
+    String name = (map['name'] ?? '').toString().replaceAll('<br/>', '\n').replaceAll('&amp;', '&').trim();
+    if (name.isEmpty) name = 'Unnamed product';
+    final inStock = map['in_stock'];
+    final category = map['category'] ?? '';
+    final purchasedQty = map['purchased_qty'];
+    final purchasedAmount = map['purchased_amount'];
+    final soldQty = map['sold_qty'];
+    final soldAmount = map['sold_amount'];
+    final profit = map['profit'];
+    final stockWorth = map['stock_worth'];
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
@@ -378,7 +395,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      'Stock: ${product['in_stock']}',
+                      'Stock: ${inStock ?? 0}',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -390,7 +407,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                product['category'] ?? '',
+                category,
                 style: const TextStyle(
                   fontSize: 12,
                   color: Color(0xFF6B7280),
@@ -401,10 +418,10 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
           children: [
             const Divider(color: Color(0xFFF3F4F6)),
             const SizedBox(height: 8),
-            _buildDetailRow('Purchased', '${product['purchased_qty']} (${_formatCurrency(product['purchased_amount'])})'),
-            _buildDetailRow('Sold', '${product['sold_qty']} (${_formatCurrency(product['sold_amount'])})'),
-            _buildDetailRow('Profit', _formatCurrency(product['profit'])),
-            _buildDetailRow('Stock Worth', _formatCurrency(product['stock_worth'])),
+            _buildDetailRow('Purchased', '${purchasedQty ?? 0} (${_formatCurrency(purchasedAmount)})'),
+            _buildDetailRow('Sold', '${soldQty ?? 0} (${_formatCurrency(soldAmount)})'),
+            _buildDetailRow('Profit', _formatCurrency(profit)),
+            _buildDetailRow('Stock Worth', _formatCurrency(stockWorth)),
           ],
         ),
       ),
