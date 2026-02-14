@@ -33,6 +33,7 @@ class POSMobileLayout extends StatelessWidget {
   final Widget? digitalItemsGrid;
   final TextEditingController? digitalItemsSearchController;
   final VoidCallback? onScan;
+  final Function(String)? onCodeSubmitted;
 
   // Category Grid Props
   final bool isViewingCategoryProducts;
@@ -71,6 +72,7 @@ class POSMobileLayout extends StatelessWidget {
     this.digitalItemsGrid,
     this.digitalItemsSearchController,
     this.onScan,
+    this.onCodeSubmitted,
     // Category Grid Props
     this.isViewingCategoryProducts = false,
     this.isLoadingCategoryProducts = false,
@@ -107,6 +109,7 @@ class POSMobileLayout extends StatelessWidget {
                   token: token,
                   setupToken: setupToken,
                   onProductSelected: onProductTap,
+                  onCodeSubmitted: onCodeSubmitted,
                   isDark: isDark,
                   height: 54,
                 ),

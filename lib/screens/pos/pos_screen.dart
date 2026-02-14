@@ -2620,6 +2620,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     setupToken: _setupToken,
                     digitalItemsGrid: digitalItemsGrid,
                     onScan: _scanBarcode,
+                    onCodeSubmitted: _searchProductByCode,
                     // Category Grid Props
                     isViewingCategoryProducts: _isViewingCategoryProducts,
                     isLoadingCategoryProducts: _isLoadingCategoryProducts,
@@ -2683,6 +2684,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     setupToken: _setupToken,
                     digitalItemsGrid: digitalItemsGrid,
                     onScan: _scanBarcode,
+                    onCodeSubmitted: _searchProductByCode,
                     // Category Grid Props
                     isViewingCategoryProducts: _isViewingCategoryProducts,
                     isLoadingCategoryProducts: _isLoadingCategoryProducts,

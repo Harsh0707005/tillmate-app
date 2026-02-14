@@ -31,6 +31,8 @@ class POSProductColumn extends StatelessWidget {
   final String? setupToken;
   final Widget? digitalItemsGrid;
   final VoidCallback? onScan;
+  /// Look up product by code on submit (barcode scanner when keyboard is open)
+  final Function(String)? onCodeSubmitted;
 
   // Category Grid Props
   final bool isViewingCategoryProducts;
@@ -60,6 +62,7 @@ class POSProductColumn extends StatelessWidget {
     this.setupToken,
     this.digitalItemsGrid,
     this.onScan,
+    this.onCodeSubmitted,
     this.isViewingCategoryProducts = false,
     this.isLoadingCategoryProducts = false,
     required this.onCategoryCardTap,
@@ -252,6 +255,7 @@ class POSProductColumn extends StatelessWidget {
               token: token,
               setupToken: setupToken,
               onProductSelected: onProductTap,
+              onCodeSubmitted: onCodeSubmitted,
               isDark: isDark,
               height: 42,
             ),

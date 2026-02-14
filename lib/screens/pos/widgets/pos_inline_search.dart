@@ -17,6 +17,9 @@ class POSInlineSearch extends StatefulWidget {
   final String? token;
   final String? setupToken;
   final Function(Map<String, dynamic>) onProductSelected;
+  /// When the user submits the field (e.g. Enter / barcode scanner), look up product by code and add to cart.
+  /// This allows hardware barcode scanners to work when the search field (keyboard) is focused.
+  final Function(String)? onCodeSubmitted;
   final bool isDark;
   final double height;
 
@@ -26,6 +29,7 @@ class POSInlineSearch extends StatefulWidget {
     required this.token,
     required this.setupToken,
     required this.onProductSelected,
+    this.onCodeSubmitted,
     this.isDark = false,
     this.height = 32,
   }) : super(key: key);
@@ -165,7 +169,22 @@ class _POSInlineSearchState extends State<POSInlineSearch> {
   }
 
   void _onSubmitted(String value) {
-    // On Enter, select first result if available
+    final trimmed = value.trim();
+    if (trimmed.isEmpty) return;
+
+    // When barcode/code callback is provided (e.g. from POS), treat submit as barcode scan so scanner works with keyboard open
+    if (widget.onCodeSubmitted != null) {
+      widget.onCodeSubmitted!(trimmed);
+      _controller.clear();
+      _removeOverlay();
+      setState(() {
+        _results = [];
+        _hasSearched = false;
+      });
+      return;
+    }
+
+    // Fallback: select first result if available
     if (_results.isNotEmpty) {
       _selectProduct(_results.first);
     }

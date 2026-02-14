@@ -30,6 +30,7 @@ class POSDesktopLayout extends StatelessWidget {
   final String? setupToken;
   final Widget? digitalItemsGrid;
   final VoidCallback? onScan;
+  final Function(String)? onCodeSubmitted;
 
   // Category Grid Props
   final bool isViewingCategoryProducts;
@@ -90,6 +91,7 @@ class POSDesktopLayout extends StatelessWidget {
     this.setupToken,
     this.digitalItemsGrid,
     this.onScan,
+    this.onCodeSubmitted,
     // Category Grid Props
     this.isViewingCategoryProducts = false,
     this.isLoadingCategoryProducts = false,
@@ -163,6 +165,7 @@ class POSDesktopLayout extends StatelessWidget {
               setupToken: setupToken,
               digitalItemsGrid: digitalItemsGrid,
               onScan: onScan,
+              onCodeSubmitted: onCodeSubmitted,
               isViewingCategoryProducts: isViewingCategoryProducts,
               isLoadingCategoryProducts: isLoadingCategoryProducts,
               onCategoryCardTap: onCategoryCardTap,
