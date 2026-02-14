@@ -44,6 +44,12 @@ class _BarcodeScannerPopupState extends State<BarcodeScannerPopup>
     _scanLineAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
+    // After 1s, simulate flip button so front camera starts (no dependency on back camera)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 1000), () {
+        if (mounted) _controller.switchCamera();
+      });
+    });
   }
 
   @override
