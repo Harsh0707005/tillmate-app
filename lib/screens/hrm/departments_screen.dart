@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:salepro/api/departments.dart';
+import 'package:salepro/constants/colors.dart';
+import 'package:salepro/utils/get_theme_color.dart';
+import 'package:salepro/utils/is_dark.dart';
 import 'package:salepro/utils/show_success_snack_bar.dart';
 import 'package:salepro/widgets/drawer.dart';
 import 'package:salepro/widgets/pos_menu_button.dart';
@@ -17,21 +20,47 @@ class DepartmentsScreen extends StatefulWidget {
 
 class _DepartmentsScreenState extends State<DepartmentsScreen> {
   List<Map<String, dynamic>> _list = [];
+  List<Map<String, dynamic>> _filteredList = [];
   bool _loading = true;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _load();
+    _searchController.addListener(_filterList);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _filterList() {
+    final query = _searchController.text.toLowerCase();
+    setState(() {
+      if (query.isEmpty) {
+        _filteredList = List.from(_list);
+      } else {
+        _filteredList = _list.where((dept) {
+          final name = dept['name']?.toString().toLowerCase() ?? '';
+          return name.contains(query);
+        }).toList();
+      }
+    });
   }
 
   Future<void> _load() async {
     setState(() => _loading = true);
     final list = await DepartmentsAPI.getList();
-    if (mounted) setState(() {
-      _list = list;
-      _loading = false;
-    });
+    if (mounted) {
+      setState(() {
+        _list = list;
+        _filteredList = List.from(list);
+        _loading = false;
+      });
+    }
   }
 
   Future<void> _showAddEditModal({int? departmentId, String initialName = ''}) async {
@@ -44,7 +73,8 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
         child: Container(
           constraints: const BoxConstraints(maxWidth: 420),
           decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
+            color: useThemeMode(context,
+                light: AppColors.white, dark: AppColors.slateSwatch),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -75,7 +105,8 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
         child: Container(
           constraints: const BoxConstraints(maxWidth: 400),
           decoration: BoxDecoration(
-            color: Theme.of(context).scaffoldBackgroundColor,
+            color: useThemeMode(context,
+                light: AppColors.white, dark: AppColors.slateSwatch),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
@@ -97,15 +128,236 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
     final result = await DepartmentsAPI.delete(idInt);
     if (!mounted) return;
     if (result['success'] == true) {
-      showSnackBar(result['message']?.toString(), context, type: 'success');
+      showSnackBar(result['message']?.toString() ?? 'Department deleted successfully', context, type: 'success');
       _load();
     } else {
-      showSnackBar(result['message']?.toString(), context, type: 'error');
+      showSnackBar(result['message']?.toString() ?? 'Failed to delete department', context, type: 'error');
     }
+  }
+
+  Widget _buildDepartmentCard(Map<String, dynamic> dept) {
+    final name = dept['name']?.toString() ?? '';
+    final id = dept['id'];
+
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _showAddEditModal(
+          departmentId: id is int ? id : int.tryParse(id.toString()),
+          initialName: name,
+        ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  // Department icon
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: useThemeMode(context,
+                          light: getThemeColor(context)?.shade100,
+                          dark: getThemeColor(context)?.shade900),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.business,
+                      color: useThemeMode(context,
+                          light: getThemeColor(context)?.shade700,
+                          dark: getThemeColor(context)?.shade300),
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Department name
+                  Expanded(
+                    child: Text(
+                      name,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // Action menu
+            Positioned(
+              top: 4,
+              right: 4,
+              child: PopupMenuButton<String>(
+                icon: Icon(
+                  Icons.more_vert,
+                  color: useThemeMode(
+                    context,
+                    light: Colors.black87,
+                    dark: Colors.white70,
+                  ),
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 40),
+                onSelected: (value) {
+                  switch (value) {
+                    case 'edit':
+                      _showAddEditModal(
+                        departmentId: id is int ? id : int.tryParse(id.toString()),
+                        initialName: name,
+                      );
+                      break;
+                    case 'delete':
+                      _showDeleteConfirmModal(dept);
+                      break;
+                  }
+                },
+                itemBuilder: (ctx) => [
+                  const PopupMenuItem(
+                    value: 'edit',
+                    child: ListTile(
+                      leading: Icon(Icons.edit, size: 20, color: Colors.blue),
+                      title: Text('Edit'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: ListTile(
+                      leading: Icon(Icons.delete, size: 20, color: Colors.red),
+                      title: Text('Delete'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCardsView() {
+    if (_filteredList.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.business, size: 64, color: _kTextMuted),
+            const SizedBox(height: 16),
+            Text(
+              _searchController.text.isEmpty
+                  ? 'No departments yet'
+                  : 'No departments found',
+              style: const TextStyle(
+                color: _kTextPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _searchController.text.isEmpty
+                  ? 'Tap + to add a department.'
+                  : 'Try a different search term.',
+              style: const TextStyle(color: _kTextMuted),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final width = MediaQuery.of(context).size.width;
+    final crossAxisCount = width > 1200 ? 4 : (width > 800 ? 3 : 2);
+
+    return GridView.builder(
+      padding: const EdgeInsets.all(16),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: crossAxisCount,
+        childAspectRatio: 2.8,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+      ),
+      itemCount: _filteredList.length,
+      itemBuilder: (context, index) {
+        return _buildDepartmentCard(_filteredList[index]);
+      },
+    );
+  }
+
+  Widget _buildListView() {
+    if (_filteredList.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.business, size: 64, color: _kTextMuted),
+            const SizedBox(height: 16),
+            Text(
+              _searchController.text.isEmpty
+                  ? 'No departments yet'
+                  : 'No departments found',
+              style: const TextStyle(
+                color: _kTextPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _searchController.text.isEmpty
+                  ? 'Tap + to add a department.'
+                  : 'Try a different search term.',
+              style: const TextStyle(color: _kTextMuted),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+      itemCount: _filteredList.length,
+      itemBuilder: (context, index) {
+        final d = _filteredList[index];
+        final name = d['name']?.toString() ?? '';
+        final id = d['id'];
+        return Card(
+          margin: const EdgeInsets.only(bottom: 8),
+          child: ListTile(
+            leading: const Icon(Icons.business),
+            title: Text(name, style: const TextStyle(fontWeight: FontWeight.w500)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _showAddEditModal(
+                    departmentId: id is int ? id : int.tryParse(id.toString()),
+                    initialName: name,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () => _showDeleteConfirmModal(d),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Departments'),
@@ -113,74 +365,77 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
         actions: const [PosMenuButton(), ProfileMenuButton()],
       ),
       drawer: const AppDrawer(),
-      body: RefreshIndicator(
-        onRefresh: _load,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _list.isEmpty
-                ? SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    child: SizedBox(
-                      height: MediaQuery.of(context).size.height * 0.5,
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.business, size: 64, color: _kTextMuted),
-                            const SizedBox(height: 16),
-                            Text(
-                              'No departments yet',
-                              style: TextStyle(
-                                color: _kTextPrimary,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Tap + to add a department.',
-                              style: TextStyle(color: _kTextMuted),
-                            ),
-                          ],
-                        ),
+      body: Column(
+        children: [
+          // Search bar and Add button
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: useThemeMode(context,
+                  light: Colors.white, dark: Colors.grey.shade900),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: InputDecoration(
+                      hintText: 'Search departments...',
+                      prefixIcon: const Icon(Icons.search),
+                      suffixIcon: _searchController.text.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear),
+                              onPressed: () {
+                                _searchController.clear();
+                              },
+                            )
+                          : null,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                    itemCount: _list.length,
-                    itemBuilder: (context, index) {
-                      final d = _list[index];
-                      final name = d['name']?.toString() ?? '';
-                      final id = d['id'];
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        child: ListTile(
-                          title: Text(name, style: const TextStyle(fontWeight: FontWeight.w500)),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                icon: const Icon(Icons.edit_outlined),
-                                onPressed: () => _showAddEditModal(
-                                  departmentId: id is int ? id : int.tryParse(id.toString()),
-                                  initialName: name,
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () => _showDeleteConfirmModal(d),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
                   ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _showAddEditModal(),
-        child: const Icon(Icons.add),
+                ),
+                const SizedBox(width: 12),
+                ElevatedButton.icon(
+                  onPressed: () => _showAddEditModal(),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: useThemeMode(context,
+                        light: getThemeColor(context)?.shade900,
+                        dark: getThemeColor(context)?.shade300),
+                    foregroundColor: useThemeMode(context,
+                        light: Colors.white, dark: Colors.black),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Content area
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : isLandscape
+                      ? _buildCardsView()
+                      : _buildListView(),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -233,10 +488,10 @@ class _DepartmentFormModalState extends State<_DepartmentFormModal> {
     if (!mounted) return;
     setState(() => _saving = false);
     if (result['success'] == true) {
-      showSnackBar(result['message']?.toString(), context, type: 'success');
+      showSnackBar(result['message']?.toString() ?? (isEdit ? 'Department updated successfully' : 'Department created successfully'), context, type: 'success');
       Navigator.pop(context, true);
     } else {
-      showSnackBar(result['message']?.toString(), context, type: 'error');
+      showSnackBar(result['message']?.toString() ?? 'Failed to save department', context, type: 'error');
     }
   }
 
@@ -274,6 +529,7 @@ class _DepartmentFormModalState extends State<_DepartmentFormModal> {
                 if (v == null || v.trim().isEmpty) return 'Name is required';
                 return null;
               },
+              autofocus: true,
             ),
             const SizedBox(height: 20),
             Row(
@@ -286,13 +542,20 @@ class _DepartmentFormModalState extends State<_DepartmentFormModal> {
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: FilledButton(
+                  child: ElevatedButton(
                     onPressed: _saving ? null : _save,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: useThemeMode(context,
+                          light: getThemeColor(context)?.shade900,
+                          dark: getThemeColor(context)?.shade300),
+                      foregroundColor: useThemeMode(context,
+                          light: Colors.white, dark: Colors.black),
+                    ),
                     child: _saving
                         ? const SizedBox(
                             height: 20,
                             width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
                         : Text(isEdit ? 'Update' : 'Create'),
                   ),
@@ -329,7 +592,7 @@ class _DeleteConfirmModal extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             'Are you sure you want to delete "$departmentName"?',
-            style: TextStyle(color: _kTextMuted),
+            style: const TextStyle(color: _kTextMuted),
           ),
           const SizedBox(height: 24),
           Row(
@@ -342,9 +605,12 @@ class _DeleteConfirmModal extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
+                child: ElevatedButton(
                   onPressed: () => Navigator.pop(context, true),
-                  style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                  ),
                   child: const Text('Delete'),
                 ),
               ),
