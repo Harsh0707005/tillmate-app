@@ -92,6 +92,21 @@ class _DataTableScreenState extends State<DataTableScreen> {
     super.initState();
     debugPrint('[MOBILE APP] DataTableScreen: initState called - apiUrl=${widget.apiUrl}, title=${widget.title}');
     fetchData();
+
+    // Add scroll listener for infinite scroll (only for employee-data)
+    if (widget.apiUrl.toLowerCase().contains('employee-data')) {
+      _scrollController.addListener(_onScroll);
+    }
+  }
+
+  void _onScroll() {
+    // Check if we're near the bottom of the scroll view
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      // Load next page if we have more data and aren't already loading
+      if (_hasMoreData && !_isInfiniteLoading && !isLoading) {
+        fetchData(page: _currentPage + 1, repeat: true);
+      }
+    }
   }
 
   Widget _buildPaginationBar() {
@@ -143,6 +158,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
   void dispose() {
     _searchController.dispose();
     _debounce?.cancel();
+    if (widget.apiUrl.toLowerCase().contains('employee-data')) {
+      _scrollController.removeListener(_onScroll);
+    }
     _scrollController.dispose();
     super.dispose();
   }
@@ -446,6 +464,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
              // For subsequent pages, preserve metadata from page 1 and only update rows/data
              // This ensures columns, title, add_url, etc. are preserved
              final preservedMetadata = <String, dynamic>{};
+             final preservedRows = jsonData != null && jsonData!['rows'] is List ? List.from(jsonData!['rows']) : null;
+
              if (jsonData != null) {
                // Preserve important metadata fields
                final metadataKeys = ['columns', 'title', 'add_url', 'import_url', 'view', 'totals', 'totals_style', 'row_height', 'debug_bar'];
@@ -459,16 +479,23 @@ class _DataTableScreenState extends State<DataTableScreen> {
                  preservedMetadata['_enabledColumns'] = enabledColumns;
                }
              }
-             
+
              // Replace jsonData with new response
              jsonData = decoded;
              _applyPaginationMeta(jsonData!, page);
-             
+
              // AUTO-TRANSFORM: If 'rows' is missing but 'data' exists, convert it
              if (jsonData != null && jsonData!['rows'] == null && jsonData!['data'] != null && jsonData!['data'] is List) {
                jsonData!['rows'] = jsonData!['data'];
              }
-             
+
+             // For infinite scroll (employee-data), append new rows to existing rows
+             if (widget.apiUrl.toLowerCase().contains('employee-data') && preservedRows != null && jsonData!['rows'] is List) {
+               final newRows = List.from(jsonData!['rows']);
+               jsonData!['rows'] = [...preservedRows, ...newRows];
+               debugPrint('[MOBILE APP] DataTableScreen: Appended ${newRows.length} new rows, total now: ${(jsonData!['rows'] as List).length}');
+             }
+
              // Restore preserved metadata (only if not present in new response)
              for (var entry in preservedMetadata.entries) {
                if (entry.key == '_enabledColumns') {
@@ -481,7 +508,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                  jsonData![entry.key] = entry.value;
                }
              }
-             
+
              debugPrint('[MOBILE APP] DataTableScreen: Loaded page $page - ${jsonData!['rows'] is List ? (jsonData!['rows'] as List).length : 0} rows');
           }
 
@@ -1849,6 +1876,297 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  Widget _buildEmployeeCard({required Map<String, dynamic> row, required String serverUrl}) {
+    final id = row['id'];
+    final name = stripTags((row['name'] ?? '').toString());
+    final email = stripTags((row['email'] ?? '').toString());
+    final phone = stripTags((row['phone_number'] ?? row['phone'] ?? '').toString());
+    final department = stripTags((row['department'] ?? row['department_name'] ?? '').toString());
+    final designation = stripTags((row['designation'] ?? '').toString());
+    final employeeId = stripTags((row['employee_id'] ?? '').toString());
+
+    // Extract employee image URL
+    String? imageUrl;
+    if (row['image'] != null) {
+      imageUrl = extractImageUrl(row['image'].toString(), serverUrl);
+    }
+
+    return InkWell(
+      onTap: () {
+        // Show view modal instead of trying to edit
+        _showViewBottomSheet(id);
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Card(
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Avatar Image
+                  Container(
+                    width: 50,
+                    height: 50,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: getThemeColor(context)?.shade100,
+                      ),
+                      child: ClipOval(
+                        child: imageUrl != null
+                            ? Image.network(
+                                imageUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) {
+                                  return Icon(
+                                    Icons.person,
+                                    size: 32,
+                                    color: getThemeColor(context)?.shade400,
+                                  );
+                                },
+                                loadingBuilder: (_, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return Center(
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        value: loadingProgress.expectedTotalBytes != null
+                                            ? loadingProgress.cumulativeBytesLoaded /
+                                                loadingProgress.expectedTotalBytes!
+                                            : null,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              )
+                            : Icon(
+                                Icons.person,
+                                size: 32,
+                                color: getThemeColor(context)?.shade400,
+                              ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Employee Details
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 32),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              name.isNotEmpty ? name : 'Employee #$id',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                              ),
+                            ),
+                            if (employeeId.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                'ID: $employeeId',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade700,
+                                ),
+                              ),
+                            ],
+                            if (department.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                department,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                            if (designation.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                designation,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                            if (email.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: useThemeMode(
+                                    context,
+                                    light: getThemeColor(context)?.shade700,
+                                    dark: getThemeColor(context)?.shade300,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (phone.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                phone,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.more_vert,
+                    size: 22,
+                    color: useThemeMode(
+                      context,
+                      light: Colors.black87,
+                      dark: Colors.white70,
+                    ),
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 40),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'view':
+                        _showViewBottomSheet(id);
+                        break;
+                      case 'edit':
+                        // Use custom edit modal for employees to avoid DynamicFormScreen rebuild issues
+                        if (widget.apiUrl.toLowerCase().contains('employee-data')) {
+                          _showEmployeeEditBottomSheet(id);
+                        } else {
+                          _handleOnTap(id);
+                        }
+                        break;
+                      case 'delete':
+                        _showDeleteDialog(context, _getDeleteUrlForRow(id));
+                        break;
+                    }
+                  },
+                  itemBuilder: (ctx) => [
+                    const PopupMenuItem(
+                      value: 'view',
+                      child: ListTile(
+                        leading: Icon(Icons.visibility, size: 20),
+                        title: Text('View Details'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: Icon(Icons.edit, size: 20, color: Colors.blue),
+                        title: Text('Edit'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: ListTile(
+                        leading: Icon(Icons.delete, size: 20, color: Colors.red),
+                        title: Text('Delete'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmployeeCardsView(ScrollController controller) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+
+    return FutureBuilder<String>(
+      future: _getServerUrl(),
+      builder: (context, snapshot) {
+        final serverUrl = snapshot.data ?? '';
+        final width = MediaQuery.of(context).size.width;
+        // Responsive grid: 4 columns on large screens, 3 on medium, 2 on small
+        final crossAxisCount = width > 1200 ? 4 : (width > 800 ? 3 : 2);
+
+        return CustomScrollView(
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            if (rows.isEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: _buildEmptyStateMessage(),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.kDefaultPadding * 0.75),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    childAspectRatio: 2.8, // Width:Height ratio for horizontal cards
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) {
+                      final row = rows[index] as Map<String, dynamic>;
+                      return _buildEmployeeCard(
+                        row: row,
+                        serverUrl: serverUrl,
+                      );
+                    },
+                    childCount: rows.length,
+                  ),
+                ),
+              ),
+            // Show loading indicator at bottom when loading more data
+            if (_isInfiniteLoading)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: CircularProgressIndicator.adaptive(),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   /// Get server URL from SharedPreferences
   /// Returns the base URL without /api suffix (for image URLs)
   Future<String> _getServerUrl() async {
@@ -2056,6 +2374,381 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  /// Employee edit modal (custom implementation to avoid DynamicFormScreen rebuild issues)
+  Future<void> _showEmployeeEditBottomSheet(dynamic employeeId) async {
+    final prefs = await SharedPreferences.getInstance();
+    String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+    String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
+    String token = prefs.getString(AppKeys.loginKey) ?? "";
+
+    // Ensure server URL ends with /
+    if (!serverUrl.endsWith('/')) {
+      serverUrl = '$serverUrl/';
+    }
+
+    // Show loading dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => const Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      // Fetch employee edit form data
+      final url = Uri.parse('${serverUrl}employee/$employeeId/edit?token=$spToken');
+      final response = await http.get(
+        url,
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        },
+      );
+
+      // Hide loading dialog
+      if (mounted) Navigator.pop(context);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+
+        if (data['success'] == true && data['fields'] != null) {
+          final fields = data['fields'] as List;
+          final submitUrl = data['submit_url'] as String?;
+          final method = data['method'] as String? ?? 'PUT';
+
+          // Create controllers for form fields (skip auto-managed fields)
+          final Map<String, TextEditingController> controllers = {};
+          for (var field in fields) {
+            final name = field['name'] as String;
+
+            // Skip auto-managed fields
+            if (name == 'staff_id') continue;
+
+            final value = field['value']?.toString() ?? '';
+            controllers[name] = TextEditingController(text: value);
+          }
+
+          // Show edit form dialog
+          if (mounted) {
+            showDialog(
+              context: context,
+              barrierColor: Colors.black54,
+              builder: (dialogCtx) => Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: 500,
+                    maxHeight: MediaQuery.of(context).size.height * 0.85,
+                  ),
+                  decoration: BoxDecoration(
+                    color: useThemeMode(context,
+                        light: AppColors.white, dark: AppColors.slateSwatch),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Header
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              data['title'] ?? 'Edit Employee',
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () {
+                                // Dispose controllers
+                                for (var controller in controllers.values) {
+                                  controller.dispose();
+                                }
+                                Navigator.pop(dialogCtx);
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Divider(height: 1),
+
+                      // Form fields
+                      Expanded(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: fields.length,
+                          itemBuilder: (_, index) {
+                            final field = fields[index];
+                            final name = field['name'] as String;
+                            final label = field['label'] as String;
+                            final type = field['type'] as String? ?? 'text';
+                            final required = field['required'] as bool? ?? false;
+                            final options = field['options'] as List?;
+
+                            // Skip auto-managed fields
+                            if (name == 'staff_id') {
+                              return const SizedBox.shrink();
+                            }
+
+                            Widget inputWidget;
+
+                            if (type == 'select' && options != null) {
+                              // Dropdown field
+                              final currentValue = controllers[name]?.text ?? '';
+                              final optionValues = options.map((opt) => opt['value']?.toString() ?? '').toList();
+
+                              // Check if current value exists in options
+                              String? validValue;
+                              if (currentValue.isNotEmpty && optionValues.contains(currentValue)) {
+                                validValue = currentValue;
+                              }
+
+                              inputWidget = DropdownButtonFormField<String>(
+                                value: validValue,
+                                decoration: InputDecoration(
+                                  labelText: label + (required ? ' *' : ''),
+                                  border: const OutlineInputBorder(),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                ),
+                                items: options.map((opt) {
+                                  final value = opt['value']?.toString() ?? '';
+                                  final optLabel = opt['label']?.toString() ?? value;
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(optLabel),
+                                  );
+                                }).toList(),
+                                onChanged: (value) {
+                                  controllers[name]?.text = value ?? '';
+                                },
+                              );
+                            } else if (type == 'textarea') {
+                              // Text area field
+                              inputWidget = TextField(
+                                controller: controllers[name],
+                                decoration: InputDecoration(
+                                  labelText: label + (required ? ' *' : ''),
+                                  border: const OutlineInputBorder(),
+                                  contentPadding: const EdgeInsets.all(12),
+                                ),
+                                maxLines: 3,
+                              );
+                            } else {
+                              // Regular text/email field
+                              inputWidget = TextField(
+                                controller: controllers[name],
+                                decoration: InputDecoration(
+                                  labelText: label + (required ? ' *' : ''),
+                                  border: const OutlineInputBorder(),
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                ),
+                                keyboardType: type == 'email' ? TextInputType.emailAddress : TextInputType.text,
+                              );
+                            }
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 16),
+                              child: inputWidget,
+                            );
+                          },
+                        ),
+                      ),
+
+                      // Save button
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: useThemeMode(context,
+                                  light: getThemeColor(context)?.shade900,
+                                  dark: getThemeColor(context)?.shade300),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            onPressed: () async {
+                              // Collect form data
+                              final Map<String, dynamic> formData = {};
+                              for (var entry in controllers.entries) {
+                                final value = entry.value.text.trim();
+                                // Convert empty strings to null for nullable fields
+                                if (value.isEmpty) {
+                                  formData[entry.key] = null;
+                                } else {
+                                  formData[entry.key] = value;
+                                }
+                              }
+
+                              // Show loading
+                              showDialog(
+                                context: dialogCtx,
+                                barrierDismissible: false,
+                                builder: (ctx) => const Center(child: CircularProgressIndicator()),
+                              );
+
+                              try {
+                                // Build submit URL - ensure no double slashes
+                                String cleanSubmitUrl = submitUrl ?? 'employee/$employeeId';
+                                if (cleanSubmitUrl.startsWith('/')) {
+                                  cleanSubmitUrl = cleanSubmitUrl.substring(1);
+                                }
+                                final submitUri = Uri.parse('$serverUrl$cleanSubmitUrl?token=$spToken');
+
+                                print('Employee update - URL: $submitUri');
+                                print('Employee update - Data: ${jsonEncode(formData)}');
+
+                                final submitResponse = await http.put(
+                                  submitUri,
+                                  headers: {
+                                    'Authorization': 'Bearer $token',
+                                    'Accept': 'application/json',
+                                    'Content-Type': 'application/json',
+                                  },
+                                  body: jsonEncode(formData),
+                                );
+
+                                print('Employee update - Status: ${submitResponse.statusCode}');
+                                print('Employee update - Response: ${submitResponse.body}');
+
+                                // Hide loading
+                                if (mounted) Navigator.pop(dialogCtx);
+
+                                if (submitResponse.statusCode == 200) {
+                                  final result = jsonDecode(submitResponse.body);
+                                  if (result['success'] == true) {
+                                    // Dispose controllers
+                                    for (var controller in controllers.values) {
+                                      controller.dispose();
+                                    }
+
+                                    // Close dialog
+                                    if (mounted) Navigator.pop(dialogCtx);
+
+                                    // Show success message
+                                    showSnackBar(
+                                      result['message'] ?? 'Employee updated successfully',
+                                      context,
+                                      type: 'success',
+                                    );
+
+                                    // Refresh data
+                                    fetchData(repeat: true);
+                                  } else {
+                                    showSnackBar(
+                                      result['message'] ?? 'Failed to update employee',
+                                      context,
+                                      type: 'error',
+                                    );
+                                  }
+                                } else if (submitResponse.statusCode == 422) {
+                                  // Validation error
+                                  final result = jsonDecode(submitResponse.body);
+                                  final errors = result['errors'] as Map<String, dynamic>?;
+                                  if (errors != null && errors.isNotEmpty) {
+                                    final firstError = errors.values.first;
+                                    final errorMessage = firstError is List ? firstError.first : firstError.toString();
+                                    showSnackBar(
+                                      errorMessage,
+                                      context,
+                                      type: 'error',
+                                    );
+                                  } else {
+                                    showSnackBar(
+                                      result['message'] ?? 'Validation failed',
+                                      context,
+                                      type: 'error',
+                                    );
+                                  }
+                                } else if (submitResponse.statusCode == 403) {
+                                  showSnackBar(
+                                    'You do not have permission to edit employees',
+                                    context,
+                                    type: 'error',
+                                  );
+                                } else {
+                                  // Try to parse error message from response
+                                  try {
+                                    final result = jsonDecode(submitResponse.body);
+                                    showSnackBar(
+                                      result['message'] ?? 'Failed to update employee. Status: ${submitResponse.statusCode}',
+                                      context,
+                                      type: 'error',
+                                    );
+                                  } catch (_) {
+                                    showSnackBar(
+                                      'Failed to update employee. Status: ${submitResponse.statusCode}',
+                                      context,
+                                      type: 'error',
+                                    );
+                                  }
+                                }
+                              } catch (e) {
+                                // Hide loading
+                                if (mounted) Navigator.pop(dialogCtx);
+
+                                showSnackBar(
+                                  'Error updating employee: $e',
+                                  context,
+                                  type: 'error',
+                                );
+                                print('Employee update error: $e');
+                              }
+                            },
+                            child: Text(
+                              'Save Changes',
+                              style: TextStyle(
+                                color: useThemeMode(context,
+                                    light: Colors.white, dark: Colors.black),
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+        } else {
+          showSnackBar(
+            data['message'] ?? 'Failed to load employee data',
+            context,
+            type: 'error',
+          );
+        }
+      } else {
+        showSnackBar(
+          'Failed to load employee data. Please try again.',
+          context,
+          type: 'error',
+        );
+      }
+    } catch (e) {
+      // Hide loading dialog
+      if (mounted) Navigator.pop(context);
+
+      showSnackBar(
+        'Error loading employee data: $e',
+        context,
+        type: 'error',
+      );
+    }
+  }
+
   /// Popup action sheet for a row (View / Edit / Delete)
   void _showActionsBottomSheet(dynamic rowId) {
     showDialog(
@@ -2113,7 +2806,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   title: const Text('Edit'),
                   onTap: () {
                     Navigator.pop(ctx);
-                    _handleOnTap(rowId);
+                    // Use custom edit modal for employees to avoid DynamicFormScreen rebuild issues
+                    if (widget.apiUrl.toLowerCase().contains('employee-data')) {
+                      _showEmployeeEditBottomSheet(rowId);
+                    } else {
+                      _handleOnTap(rowId);
+                    }
                   },
                 ),
                 ListTile(
@@ -2598,6 +3296,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
         break;
       }
     }
+
+    // Convert plural to singular for employee endpoint
+    if (base.toLowerCase() == 'employees') {
+      base = 'employee';
+    }
+
     return '$base/$rowId';
   }
 
@@ -4112,7 +4816,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         onPlay: (c) => c.repeat(),
                                       ).shimmer(delay: 3.seconds, duration: 1800.ms).shake(hz: 4, curve: Curves.easeInOutCubic).scaleX(begin: 1.0, end: 1.1, duration: 600.ms).then(delay: 200.ms).scaleX(begin: 1.0, end: 1 / 1.1),
                                     ))
-                              : isListView 
+                              : isListView
                                 ? (widget.apiUrl.toLowerCase().contains('product-data')
                                     ? Builder(
                                         builder: (context) {
@@ -4129,6 +4833,22 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                                 child: isLandscape
                                                     ? _buildProductCardsView(_scrollController, leadingWidget: _buildProductSearchAndAddRow())
                                                     : _buildListView(_scrollController, leadingWidget: _buildProductSearchAndAddRow()),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      )
+                                    : widget.apiUrl.toLowerCase().contains('employee-data')
+                                    ? Builder(
+                                        builder: (context) {
+                                          final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+                                          return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: isLandscape
+                                                    ? _buildEmployeeCardsView(_scrollController)
+                                                    : _buildListView(_scrollController),
                                               ),
                                             ],
                                           );
