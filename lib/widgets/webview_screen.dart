@@ -53,13 +53,17 @@ class _WebviewScreenState extends State<WebviewScreen> {
           onProgress: (int progress) {},
           onPageStarted: (String url) {},
           onPageFinished: (String url) {
-            // All webview pages (settings, reports, wallet): force full width on tablets to remove empty space on the right.
+            // Ensure viewport uses full width (no CSS manipulation - only viewport meta)
             if (controller != null) {
               controller!.runJavaScript('''
                 (function() {
-                  var s = document.createElement('style');
-                  s.textContent = 'html, body { max-width: 100% !important; width: 100% !important; } .container, .content, [class*="container"], [class*="wrapper"], main, [role="main"] { max-width: 100% !important; width: 100% !important; }';
-                  document.head.appendChild(s);
+                  var meta = document.querySelector('meta[name="viewport"]');
+                  if (!meta) {
+                    meta = document.createElement('meta');
+                    meta.name = 'viewport';
+                    document.head.appendChild(meta);
+                  }
+                  meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
                 })();
               ''');
             }
@@ -107,9 +111,10 @@ class _WebviewScreenState extends State<WebviewScreen> {
               child: CircularProgressIndicator.adaptive(),
             )
           : SafeArea(
-              child: SizedBox(
-                width: double.infinity,
-                height: double.infinity,
+              // Don't add horizontal padding so webview uses full width on tablets
+              left: false,
+              right: false,
+              child: SizedBox.expand(
                 child: WebViewWidget(
                   controller: controller!,
                 ),
