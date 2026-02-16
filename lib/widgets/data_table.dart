@@ -2167,6 +2167,452 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  /// Extracts title, subtitle, and image URL from a row based on current apiUrl context.
+  /// Reused by both _buildListView and _buildGenericCardsView.
+  Map<String, String?> _extractRowInfo(Map<String, dynamic> row, String serverUrl) {
+    final apiLower = widget.apiUrl.toLowerCase();
+    final id = row['id'] ?? '';
+    String title = 'Item #$id';
+    String subtitle = '';
+    String? imageUrl;
+
+    // --- Title & Subtitle ---
+    if (apiLower.contains('customer')) {
+      if (row['customer_details'] != null) {
+        final lines = row['customer_details'].toString().split(RegExp(r'<br\s*/?>', caseSensitive: false));
+        title = lines.isNotEmpty && lines[0].trim().isNotEmpty ? stripTags(lines[0].trim()) : stripTags(row['customer_details'].toString());
+      } else if (row['name'] != null) {
+        title = stripTags(row['name'].toString());
+      }
+      if (row['customer_group'] != null) subtitle = stripTags(row['customer_group'].toString());
+    } else if (apiLower.contains('supplier')) {
+      if (row['name'] != null) title = stripTags(row['name'].toString());
+      if (row['company_name'] != null && row['company_name'].toString().isNotEmpty) subtitle = stripTags(row['company_name'].toString());
+    } else if (apiLower.contains('employee')) {
+      if (row['name'] != null) title = stripTags(row['name'].toString());
+      if (row['department_name'] != null && row['department_name'].toString().isNotEmpty) {
+        subtitle = stripTags(row['department_name'].toString());
+      } else if (row['staff_id'] != null && row['staff_id'].toString().isNotEmpty) {
+        subtitle = 'Staff ID: ${stripTags(row['staff_id'].toString())}';
+      }
+    } else if (apiLower.contains('payroll')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      if (row['employee_name'] != null && row['employee_name'].toString().isNotEmpty) subtitle = stripTags(row['employee_name'].toString());
+      if (row['amount'] != null) {
+        final a = row['amount'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle - \$$a' : '\$$a';
+      }
+    } else if (apiLower.contains('categor')) {
+      if (row['name'] != null) title = stripTags(row['name'].toString());
+      if (row['parent_name'] != null && row['parent_name'].toString().isNotEmpty) {
+        subtitle = 'Parent: ${stripTags(row['parent_name'].toString())}';
+      } else if (row['number_of_products'] != null) {
+        subtitle = '${row['number_of_products']} products';
+      }
+    } else if (apiLower.contains('transfer') && !apiLower.contains('money-transfer')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      if (row['from_warehouse'] != null && row['to_warehouse'] != null) {
+        subtitle = '${stripTags(row['from_warehouse'].toString())} → ${stripTags(row['to_warehouse'].toString())}';
+      }
+      if (row['status'] != null && row['status'].toString().isNotEmpty) {
+        final s = stripTags(row['status'].toString());
+        subtitle = subtitle.isNotEmpty ? '$subtitle • $s' : s;
+      }
+    } else if (apiLower.contains('adjustment')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      if (row['warehouse_name'] != null && row['warehouse_name'].toString().isNotEmpty) subtitle = stripTags(row['warehouse_name'].toString());
+      if (row['total_qty'] != null) {
+        final q = row['total_qty'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle • $q items' : '$q items';
+      }
+    } else if (apiLower.contains('coupon')) {
+      if (row['code'] != null) title = stripTags(row['code'].toString());
+      if (row['type'] != null && row['amount'] != null) subtitle = '${stripTags(row['type'].toString())} - \$${row['amount']}';
+      if (row['used'] != null && row['quantity'] != null) {
+        final u = '${row['used']}/${row['quantity']} used';
+        subtitle = subtitle.isNotEmpty ? '$subtitle • $u' : u;
+      }
+    } else if (apiLower.contains('return-sale')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      if (row['customer'] != null && row['customer'].toString().isNotEmpty) subtitle = stripTags(row['customer'].toString());
+      if (row['grand_total'] != null) {
+        final t = row['grand_total'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle • \$$t' : '\$$t';
+      }
+    } else if (apiLower.contains('return-purchase')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      if (row['supplier'] != null && row['supplier'].toString().isNotEmpty) subtitle = stripTags(row['supplier'].toString());
+      if (row['grand_total'] != null) {
+        final t = row['grand_total'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle • \$$t' : '\$$t';
+      }
+    } else if (apiLower.contains('income')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      if (row['category_name'] != null && row['category_name'].toString().isNotEmpty) subtitle = stripTags(row['category_name'].toString());
+      if (row['amount'] != null) {
+        final a = row['amount'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle • \$$a' : '\$$a';
+      }
+    } else if (apiLower.contains('expense')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      if (row['category_name'] != null && row['category_name'].toString().isNotEmpty) subtitle = stripTags(row['category_name'].toString());
+      if (row['amount'] != null) {
+        final a = row['amount'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle • \$$a' : '\$$a';
+      }
+    } else if (apiLower.contains('money-transfer')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      final from = row['from_account_name'] != null ? stripTags(row['from_account_name'].toString()) : '?';
+      final to = row['to_account_name'] != null ? stripTags(row['to_account_name'].toString()) : '?';
+      subtitle = '$from → $to';
+      if (row['amount'] != null) {
+        final a = row['amount'].toString();
+        subtitle = '$subtitle • \$$a';
+      }
+    } else if (apiLower.contains('tax')) {
+      if (row['name'] != null) title = stripTags(row['name'].toString());
+      if (row['rate'] != null) subtitle = '${row['rate']}%';
+    } else if (apiLower.contains('account')) {
+      if (row['name'] != null) title = stripTags(row['name'].toString());
+      if (row['account_no'] != null && row['account_no'].toString().isNotEmpty) subtitle = 'A/C: ${stripTags(row['account_no'].toString())}';
+      if (row['total_balance'] != null) {
+        final b = row['total_balance'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle • \$$b' : '\$$b';
+      }
+    } else if (apiLower.contains('wallet')) {
+      if (row['reference'] != null) title = stripTags(row['reference'].toString());
+      if (row['description'] != null && row['description'].toString().isNotEmpty) subtitle = stripTags(row['description'].toString());
+      if (row['amount'] != null) {
+        final a = row['amount'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle • \$$a' : '\$$a';
+        if (row['status'] != null && row['status'].toString().isNotEmpty) {
+          subtitle = '$subtitle • ${row['status']}';
+        }
+      }
+    } else if (apiLower.contains('purchase') && !apiLower.contains('return')) {
+      if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
+      if (row['supplier'] != null && row['supplier'].toString().isNotEmpty) subtitle = stripTags(row['supplier'].toString());
+      if (row['grand_total'] != null) {
+        final t = row['grand_total'].toString();
+        subtitle = subtitle.isNotEmpty ? '$subtitle • \$$t' : '\$$t';
+      }
+    } else {
+      final titleKeys = ['reference_no', 'name', 'date', 'reference'];
+      for (var key in titleKeys) {
+        if (row[key] != null && row[key].toString().isNotEmpty) {
+          title = stripTags(row[key].toString());
+          break;
+        }
+      }
+      final subtitleKeys = ['customer', 'biller', 'supplier', 'category'];
+      for (var key in subtitleKeys) {
+        if (row[key] != null && row[key].toString().isNotEmpty) {
+          subtitle = stripTags(row[key].toString());
+          break;
+        }
+      }
+    }
+
+    // --- Image URL ---
+    if (apiLower.contains('employee') && row['image'] != null) {
+      final iv = row['image'].toString().trim();
+      if (iv.isNotEmpty && iv != 'null' && (iv.startsWith('http://') || iv.startsWith('https://'))) {
+        imageUrl = iv;
+      } else if (iv.isNotEmpty && iv != 'null' && !iv.contains('<')) {
+        String cs = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+        if (cs.endsWith('/api')) cs = cs.substring(0, cs.length - 4);
+        imageUrl = '$cs/images/employee/$iv';
+      }
+    }
+    if (imageUrl == null && apiLower.contains('categor') && row['image'] != null) {
+      final iv = row['image'].toString().trim();
+      if (iv.isNotEmpty && iv != 'null' && (iv.startsWith('http://') || iv.startsWith('https://'))) imageUrl = iv;
+    }
+    if (imageUrl == null && apiLower.contains('supplier') && row['image'] != null) {
+      final iv = row['image'].toString().trim();
+      if (iv.isNotEmpty && iv != 'null' && !iv.contains('<') && !iv.contains('http')) {
+        String cs = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+        if (cs.endsWith('/api')) cs = cs.substring(0, cs.length - 4);
+        imageUrl = '$cs/images/supplier/$iv';
+      }
+    }
+    if (imageUrl == null && row['image'] != null) imageUrl = extractImageUrl(row['image'].toString(), serverUrl);
+    if (imageUrl == null && row['name'] != null && row['name'].toString().contains('<img')) {
+      imageUrl = extractImageUrl(row['name'].toString(), serverUrl);
+    }
+
+    // Clean title from HTML
+    if (row['name'] != null && row['name'].toString().contains('<')) {
+      final nameValue = row['name'].toString();
+      final textMatch = RegExp(r'<span[^>]*>([^<]+)</span>').firstMatch(nameValue);
+      if (textMatch != null) {
+        title = textMatch.group(1)?.trim() ?? title;
+      } else {
+        title = stripTags(nameValue);
+      }
+    }
+
+    return {'title': title, 'subtitle': subtitle, 'imageUrl': imageUrl};
+  }
+
+  /// Generic landscape card grid view that works for any DataTableScreen.
+  /// Shows each row as a card with title, subtitle, image, and action menu.
+  Widget _buildGenericCardsView(ScrollController controller) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+    final columns = (jsonData!['columns'] as List?) ?? [];
+
+    return FutureBuilder<String>(
+      future: _getServerUrl(),
+      builder: (context, snapshot) {
+        final serverUrl = snapshot.data ?? '';
+        final width = MediaQuery.of(context).size.width;
+        final crossAxisCount = width > 1200 ? 4 : (width > 800 ? 3 : 2);
+
+        if (rows.isEmpty) {
+          return SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: _buildEmptyStateMessage(),
+            ),
+          );
+        }
+
+        return CustomScrollView(
+          controller: controller,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.all(AppSpacing.kDefaultPadding * 0.75),
+              sliver: SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  childAspectRatio: 2.8,
+                  crossAxisSpacing: 10,
+                  mainAxisSpacing: 10,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final row = rows[index] as Map<String, dynamic>;
+                    final id = row['id'] ?? index;
+                    final info = _extractRowInfo(row, serverUrl);
+                    final title = info['title'] ?? 'Item #$id';
+                    final subtitle = info['subtitle'] ?? '';
+                    final imageUrl = info['imageUrl'];
+
+                    return Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => _showViewBottomSheet(id),
+                        child: Stack(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Row(
+                                children: [
+                                  // Avatar / Image
+                                  Container(
+                                    width: 50,
+                                    height: 50,
+                                    decoration: BoxDecoration(
+                                      color: useThemeMode(context,
+                                          light: getThemeColor(context)?.shade100,
+                                          dark: getThemeColor(context)?.shade900),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: ClipOval(
+                                      child: imageUrl != null
+                                          ? Image.network(
+                                              imageUrl,
+                                              width: 50,
+                                              height: 50,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) => Icon(
+                                                Icons.description,
+                                                color: useThemeMode(context,
+                                                    light: getThemeColor(context)?.shade700,
+                                                    dark: getThemeColor(context)?.shade300),
+                                                size: 24,
+                                              ),
+                                            )
+                                          : Icon(
+                                              Icons.description,
+                                              color: useThemeMode(context,
+                                                  light: getThemeColor(context)?.shade700,
+                                                  dark: getThemeColor(context)?.shade300),
+                                              size: 24,
+                                            ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  // Title & Subtitle
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          title,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        if (subtitle.isNotEmpty) ...[
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            subtitle,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: useThemeMode(context,
+                                                  light: Colors.grey.shade600,
+                                                  dark: Colors.grey.shade400),
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                        // Show extra data fields from columns (up to 2)
+                                        ..._buildExtraFields(row, columns, title, subtitle),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Action dots
+                            Positioned(
+                              top: 4,
+                              right: 4,
+                              child: Builder(
+                                builder: (context) {
+                                  final apiLower = widget.apiUrl.toLowerCase();
+                                  // Read-only screens: no edit/delete
+                                  final isReadOnly = apiLower.contains('wallet-transaction') ||
+                                      apiLower.contains('balance-sheet');
+                                  // Screens that support edit
+                                  final supportsEdit = !isReadOnly;
+                                  // Screens that support delete
+                                  final supportsDelete = !isReadOnly;
+
+                                  return PopupMenuButton<String>(
+                                    icon: Icon(
+                                      Icons.more_vert,
+                                      size: 20,
+                                      color: useThemeMode(context,
+                                          light: Colors.black54, dark: Colors.white70),
+                                    ),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(minWidth: 36),
+                                    onSelected: (value) {
+                                      switch (value) {
+                                        case 'view':
+                                          _showViewBottomSheet(id);
+                                          break;
+                                        case 'edit':
+                                          if (apiLower.contains('employee-data')) {
+                                            _showEmployeeEditBottomSheet(id);
+                                          } else {
+                                            _handleOnTap(id);
+                                          }
+                                          break;
+                                        case 'delete':
+                                          _showDeleteDialog(context, _getDeleteUrlForRow(id));
+                                          break;
+                                      }
+                                    },
+                                    itemBuilder: (ctx) => [
+                                      const PopupMenuItem(
+                                        value: 'view',
+                                        child: ListTile(
+                                          leading: Icon(Icons.visibility, size: 20),
+                                          title: Text('View'),
+                                          contentPadding: EdgeInsets.zero,
+                                        ),
+                                      ),
+                                      if (supportsEdit)
+                                        const PopupMenuItem(
+                                          value: 'edit',
+                                          child: ListTile(
+                                            leading: Icon(Icons.edit, size: 20, color: Colors.blue),
+                                            title: Text('Edit'),
+                                            contentPadding: EdgeInsets.zero,
+                                          ),
+                                        ),
+                                      if (supportsDelete)
+                                        const PopupMenuItem(
+                                          value: 'delete',
+                                          child: ListTile(
+                                            leading: Icon(Icons.delete, size: 20, color: Colors.red),
+                                            title: Text('Delete'),
+                                            contentPadding: EdgeInsets.zero,
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                  childCount: rows.length,
+                ),
+              ),
+            ),
+            // Pagination bar at the bottom
+            SliverToBoxAdapter(child: _buildPaginationBar()),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Builds extra data fields for the generic card from the columns/row data.
+  /// Returns up to 2 small text widgets showing additional info not already in title/subtitle.
+  List<Widget> _buildExtraFields(Map<String, dynamic> row, List columns, String title, String subtitle) {
+    final List<Widget> extras = [];
+    final skip = {'id', 'options', 'sale', 'purchase', 'return', 'image', 'name'};
+    int count = 0;
+
+    for (var col in columns) {
+      if (count >= 2) break;
+      final name = col is Map ? (col['name'] ?? '') : col.toString();
+      if (skip.contains(name)) continue;
+      if (col is Map && col['type'] == 'row') continue;
+
+      final value = row[name];
+      if (value == null || value.toString().isEmpty) continue;
+
+      final cleanVal = stripTags(value.toString());
+      // Skip if the value is already shown in title or subtitle
+      if (cleanVal == title || cleanVal == subtitle) continue;
+      if (title.contains(cleanVal) || subtitle.contains(cleanVal)) continue;
+
+      final label = col is Map ? (col['label'] ?? name) : name;
+
+      extras.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Text(
+            '$label: $cleanVal',
+            style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      );
+      count++;
+    }
+    return extras;
+  }
+
   /// Get server URL from SharedPreferences
   /// Returns the base URL without /api suffix (for image URLs)
   Future<String> _getServerUrl() async {
@@ -3287,7 +3733,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
       '/supplier-data', '/supplierdata', '/expense-data', '/income-data',
       '/transfer-data', '/adjustment-data', '/coupon-data', '/return-sale-data',
       '/return-purchase-data', '/money-transfer-data', '/employee-data',
-      '/payroll-data', '/category-data',
+      '/payroll-data', '/category-data', '/tax-data', '/taxdata',
+      '/account-data', '/accountdata', '/wallet-transaction-data',
+      '/quotation-data', '/quotationdata',
     ];
     final baseLower = base.toLowerCase();
     for (final suffix in dataPathSuffixes) {
@@ -3297,9 +3745,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
       }
     }
 
-    // Convert plural to singular for employee endpoint
-    if (base.toLowerCase() == 'employees') {
+    // Fix plural/singular mismatches to match backend apiResource routes
+    final lowerBase = base.toLowerCase();
+    if (lowerBase == 'employees') {
       base = 'employee';
+    } else if (lowerBase == 'return-sales') {
+      base = 'return-sale';
+    } else if (lowerBase == 'return-purchases') {
+      base = 'return-purchase';
     }
 
     return '$base/$rowId';
@@ -4856,7 +5309,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                       )
                                     : widget.apiUrl.toLowerCase().contains('sale-data')
                                         ? _buildSalesCardsView(_scrollController)
-                                        : _buildListView(_scrollController))
+                                        : Builder(
+                                            builder: (context) {
+                                              final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+                                              return isLandscape
+                                                  ? _buildGenericCardsView(_scrollController)
+                                                  : _buildListView(_scrollController);
+                                            },
+                                          ))
                                 : Column(
                                     children: [
                                       Expanded(
