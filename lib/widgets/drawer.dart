@@ -60,6 +60,7 @@ class AppDrawer extends StatelessWidget {
         .watch<CommonDataProvider>()
         .drawer
         .map((d) => NavLink.fromJson(d))
+        .where((navLink) => navLink.type?.toString().toLowerCase() != "wholesale") // Commented out wholesale option
         .toList();
 
     return Drawer(
@@ -514,6 +515,7 @@ class _WebSidebarExpansionTileState extends State<_WebSidebarExpansionTile> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: (widget.navLink.links ?? [])
+                          .where((link) => link.type?.toString().toLowerCase() != "wholesale") // Commented out wholesale option from nested links
                           .map(
                             (link) {
                               final current = widget.getCurrentPath(context);
