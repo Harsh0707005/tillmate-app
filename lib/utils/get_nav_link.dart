@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:salepro/constants/nav_links.dart';
 import 'package:salepro/models/nav_link.dart';
 import 'package:salepro/screens/digital_items/digital_items_screen.dart';
+import 'package:salepro/screens/expense/expense_screen.dart';
+import 'package:salepro/screens/income/income_screen.dart';
 import 'package:salepro/screens/wallet_webview_screen.dart';
 import 'package:salepro/screens/wholesale/wholesale_screen.dart';
 import 'package:salepro/widgets/dynamic_form_screen.dart';
@@ -30,6 +32,36 @@ Widget getNavScreen(BuildContext context, NavLink nav) {
 
   // Case 4: Dynamic List
   if (nav.apiUrl != null && nav.type.toString().toLowerCase() == "datatable") {
+    // Special-case: Income screen is a tabbed UI (Income List + Categories).
+    // Backend drawer items often point directly to datatable endpoints, so we
+    // override those to open the tabbed IncomeScreen instead.
+    final apiLower = nav.apiUrl!.toLowerCase();
+    final titleLower = (nav.title ?? '').toLowerCase();
+    final isIncomeList = apiLower.contains('incomes/income-data') ||
+        apiLower.endsWith('/income-data') ||
+        apiLower.contains('/income-data') ||
+        apiLower.endsWith('/incomes') ||
+        apiLower.contains('/incomes');
+    final isIncomeCategories = apiLower.contains('income-categories') || titleLower.contains('income categor');
+
+    if (isIncomeList || isIncomeCategories) {
+      return IncomeScreen(initialTabIndex: isIncomeCategories ? 1 : 0);
+    }
+
+    // Special-case: Expense screen is a tabbed UI (Expense List + Categories).
+    final isExpenseList = apiLower.contains('expenses/expense-data') ||
+        apiLower.endsWith('/expense-data') ||
+        apiLower.contains('/expense-data') ||
+        apiLower.endsWith('/expenses') ||
+        apiLower.contains('/expenses');
+    final isExpenseCategories = apiLower.contains('expense-categories') ||
+        apiLower.contains('expensecategories') ||
+        titleLower.contains('expense categor');
+
+    if (isExpenseList || isExpenseCategories) {
+      return ExpenseScreen(initialTabIndex: isExpenseCategories ? 1 : 0);
+    }
+
     return DataTableScreen(
       apiUrl: nav.apiUrl!,
       title: nav.title,

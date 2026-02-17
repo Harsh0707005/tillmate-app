@@ -25,6 +25,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
   bool isInitializing = true;
 
   // Controllers
+  final TextEditingController dateController = TextEditingController();
   final TextEditingController amountController = TextEditingController();
   final TextEditingController noteController = TextEditingController();
 
@@ -32,6 +33,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
   String? warehouseId;
   String? incomeCategoryId;
   String? accountId;
+  DateTime _selectedDate = DateTime.now();
   
   List<Map<String, dynamic>> warehouses = [];
   List<Map<String, dynamic>> incomeCategories = [];
@@ -42,7 +44,37 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
   @override
   void initState() {
     super.initState();
+    dateController.text = _formatYmd(_selectedDate);
     _fetchDependencies();
+  }
+
+  String _formatYmd(DateTime d) {
+    final y = d.year.toString().padLeft(4, '0');
+    final m = d.month.toString().padLeft(2, '0');
+    final day = d.day.toString().padLeft(2, '0');
+    return '$y-$m-$day';
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked == null) return;
+    setState(() {
+      _selectedDate = picked;
+      dateController.text = _formatYmd(picked);
+    });
+  }
+
+  @override
+  void dispose() {
+    dateController.dispose();
+    amountController.dispose();
+    noteController.dispose();
+    super.dispose();
   }
 
   Future<void> _fetchDependencies() async {
@@ -144,10 +176,6 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
       showSnackBar("Please select an income category", context, type: "error");
       return;
     }
-    if (accountId == null) {
-      showSnackBar("Please select an account", context, type: "error");
-      return;
-    }
 
     setState(() {
       isLoading = true;
@@ -162,12 +190,15 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
 
       // Prepare data
       Map<String, dynamic> body = {
+        'created_at': dateController.text.trim(),
         'warehouse_id': warehouseId!,
         'income_category_id': incomeCategoryId!,
-        'account_id': accountId!,
         'amount': amountController.text,
         'note': noteController.text,
       };
+      if (accountId != null && accountId!.trim().isNotEmpty) {
+        body['account_id'] = accountId!;
+      }
 
       String cleanServerUrl = serverUrl;
       if (cleanServerUrl.endsWith('/')) {
@@ -243,6 +274,19 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
           ),
           
           const SizedBox(height: AppSpacing.kDefaultPadding),
+
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _pickDate,
+            child: AppInput(
+              controller: dateController,
+              hintText: "Date",
+              readOnly: true,
+              fancy: true,
+              errorLine: formErrors['created_at'],
+            ),
+          ),
+          const SizedBox(height: 10),
           
           AppSelect(
             hintText: "Warehouse *",
@@ -271,7 +315,7 @@ class _AddIncomeScreenState extends State<AddIncomeScreen> {
           const SizedBox(height: 10),
 
           AppSelect(
-            hintText: "Account *",
+            hintText: "Account",
             value: accountId,
             items: accounts.map((a) => <String, dynamic>{
               'label': "${a['name']} (${a['account_no']})",

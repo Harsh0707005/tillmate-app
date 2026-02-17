@@ -64,11 +64,13 @@ import 'file_picker.dart';
 class DataTableScreen extends StatefulWidget {
   final String apiUrl;
   final String title;
+  final bool isEmbedded;
 
   const DataTableScreen({
     super.key,
     required this.apiUrl,
     required this.title,
+    this.isEmbedded = false,
   });
 
   @override
@@ -118,6 +120,20 @@ class _DataTableScreenState extends State<DataTableScreen> {
   String _purchasePaymentStatus = '0'; // 0 = all
 
   DateTimeRange get _effectivePurchaseDateRange => _purchaseDateRange ?? _defaultLastYearRange();
+
+  // Income filters (incomes/income-data)
+  DateTimeRange? _incomeDateRange;
+  bool _isIncomeFilterApplying = false;
+  String _incomeWarehouseId = '0'; // 0 = all warehouses
+
+  DateTimeRange get _effectiveIncomeDateRange => _incomeDateRange ?? _defaultLastYearRange();
+
+  // Expense filters (expenses/expense-data)
+  DateTimeRange? _expenseDateRange;
+  bool _isExpenseFilterApplying = false;
+  String _expenseWarehouseId = '0'; // 0 = all warehouses
+
+  DateTimeRange get _effectiveExpenseDateRange => _expenseDateRange ?? _defaultLastYearRange();
 
   Future<List<Map<String, dynamic>>> _fetchActiveTaxes() async {
     final prefs = await SharedPreferences.getInstance();
@@ -1297,14 +1313,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
       
       // Prepare POST body with DataTables parameters
       // Format dates as YYYY-MM-DD
-      final now = DateTime.now();
       final bool isSaleData = baseUrlPart.contains('sale-data');
       final bool isPurchaseData = baseUrlPart.contains('purchase-data');
       final bool isReturnSaleData = baseUrlPart.contains('return-sale-data');
       final bool isReturnPurchaseData = baseUrlPart.contains('return-purchase-data');
+      final bool isIncomeData = baseUrlPart.contains('income-data');
+      final bool isExpenseData = baseUrlPart.contains('expense-data');
 
       // Match web defaults: purchases/returns default to last 1 year; others use last 30 days.
-      final defaultRange = (isPurchaseData || isReturnSaleData || isReturnPurchaseData)
+      final defaultRange = (isPurchaseData || isReturnSaleData || isReturnPurchaseData || isIncomeData || isExpenseData)
           ? _defaultLastYearRange()
           : _defaultLast30DaysRange();
 
@@ -1312,7 +1329,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
           ? _effectiveSalesDateRange
           : (isReturnSaleData
               ? _effectiveReturnSalesDateRange
-              : (isPurchaseData ? _effectivePurchaseDateRange : defaultRange));
+              : (isPurchaseData
+                  ? _effectivePurchaseDateRange
+                  : (isIncomeData ? _effectiveIncomeDateRange : (isExpenseData ? _effectiveExpenseDateRange : defaultRange))));
       final startDateStr = _formatYmd(rangeToUse.start);
       final endDateStr = _formatYmd(rangeToUse.end);
       
@@ -1337,7 +1356,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
             ? _salesWarehouseId
             : (isReturnSaleData
                 ? _returnSalesWarehouseId
-                : (isPurchaseData ? _purchaseWarehouseId : '0')),
+                : (isPurchaseData
+                    ? _purchaseWarehouseId
+                    : (isIncomeData ? _incomeWarehouseId : (isExpenseData ? _expenseWarehouseId : '0')))),
         (baseUrlPart.contains('employee-data') || 
          baseUrlPart.contains('payroll-data') || 
          baseUrlPart.contains('category-data') || 
@@ -1346,8 +1367,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
          baseUrlPart.contains('coupon-data') ||
          baseUrlPart.contains('return-sale-data') ||
          baseUrlPart.contains('return-purchase-data') ||
-         baseUrlPart.contains('income-data') ||
-         baseUrlPart.contains('expense-data') ||
          baseUrlPart.contains('money-transfer-data') ||
          baseUrlPart.contains('tax-data') ||
          baseUrlPart.contains('account-data') ||
@@ -1621,6 +1640,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
             _isSalesFilterApplying = false;
             _isReturnSalesFilterApplying = false;
             _isPurchaseFilterApplying = false;
+            _isIncomeFilterApplying = false;
+            _isExpenseFilterApplying = false;
           });
         } catch (e) {
           debugPrint('[MOBILE APP] DataTableScreen: JSON parse error = $e');
@@ -1631,6 +1652,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
             _isSalesFilterApplying = false;
             _isReturnSalesFilterApplying = false;
             _isPurchaseFilterApplying = false;
+            _isIncomeFilterApplying = false;
+            _isExpenseFilterApplying = false;
           });
         }
       } else {
@@ -1645,6 +1668,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
           _isSalesFilterApplying = false;
           _isReturnSalesFilterApplying = false;
           _isPurchaseFilterApplying = false;
+          _isIncomeFilterApplying = false;
+          _isExpenseFilterApplying = false;
         });
       }
     } on SocketException catch (e) {
@@ -1665,6 +1690,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
         _isSalesFilterApplying = false;
         _isReturnSalesFilterApplying = false;
         _isPurchaseFilterApplying = false;
+        _isIncomeFilterApplying = false;
+        _isExpenseFilterApplying = false;
       });
     } catch (e, stackTrace) {
       debugPrint('[MOBILE APP] DataTableScreen: Unexpected error = $e');
@@ -1686,6 +1713,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
         _isSalesFilterApplying = false;
         _isReturnSalesFilterApplying = false;
         _isPurchaseFilterApplying = false;
+        _isIncomeFilterApplying = false;
+        _isExpenseFilterApplying = false;
       });
     }
   }
@@ -2390,6 +2419,395 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  void _showIncomeFilterSheet() {
+    final provider = context.read<CommonDataProvider>();
+    final warehouses = provider.wareHouses;
+
+    DateTimeRange tempRange = _effectiveIncomeDateRange;
+    String tempWarehouseId = _incomeWarehouseId;
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (dialogCtx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: MediaQuery.of(dialogCtx).size.height * 0.85,
+            ),
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.20),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: StatefulBuilder(
+              builder: (dialogCtx, setDialogState) {
+                Widget buildDropdown({
+                  required String label,
+                  required String value,
+                  required List<DropdownMenuItem<String>> items,
+                  required ValueChanged<String?> onChanged,
+                }) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            value: value,
+                            items: items,
+                            onChanged: onChanged,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      top: 12,
+                      bottom: 12 + MediaQuery.of(dialogCtx).viewInsets.bottom,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'Filter Incomes',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                                ),
+                              ),
+                              const Spacer(),
+                              IconButton(
+                                icon: const Icon(Icons.close, size: 20),
+                                onPressed: () => Navigator.pop(dialogCtx),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 16),
+
+                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () async {
+                              final picked = await showDateRangePicker(
+                                context: dialogCtx,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime.now(),
+                                initialDateRange: tempRange,
+                              );
+                              if (picked == null) return;
+                              setDialogState(() => tempRange = picked);
+                            },
+                            child: Container(
+                              height: 44,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.date_range, size: 18),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      '${_formatYmd(tempRange.start)}  →  ${_formatYmd(tempRange.end)}',
+                                      style: const TextStyle(fontSize: 13),
+                                    ),
+                                  ),
+                                  const Icon(Icons.keyboard_arrow_down, size: 18),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          buildDropdown(
+                            label: 'Location (Warehouse)',
+                            value: tempWarehouseId,
+                            items: [
+                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              ...warehouses.map((w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name))),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempWarehouseId = v ?? '0'),
+                          ),
+
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _incomeDateRange = _defaultLastYearRange();
+                                      _incomeWarehouseId = '0';
+                                      _isIncomeFilterApplying = true;
+                                    });
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true);
+                                  },
+                                  child: const Text('Reset'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _incomeDateRange = tempRange;
+                                      _incomeWarehouseId = tempWarehouseId;
+                                      _isIncomeFilterApplying = true;
+                                    });
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true);
+                                  },
+                                  child: const Text('Apply'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showExpenseFilterSheet() {
+    final provider = context.read<CommonDataProvider>();
+    final warehouses = provider.wareHouses;
+
+    DateTimeRange tempRange = _effectiveExpenseDateRange;
+    String tempWarehouseId = _expenseWarehouseId;
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (dialogCtx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: MediaQuery.of(dialogCtx).size.height * 0.85,
+            ),
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.20),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: StatefulBuilder(
+              builder: (dialogCtx, setDialogState) {
+                Widget buildDropdown({
+                  required String label,
+                  required String value,
+                  required List<DropdownMenuItem<String>> items,
+                  required ValueChanged<String?> onChanged,
+                }) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            value: value,
+                            items: items,
+                            onChanged: onChanged,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      top: 12,
+                      bottom: 12 + MediaQuery.of(dialogCtx).viewInsets.bottom,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'Filter Expenses',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                                ),
+                              ),
+                              const Spacer(),
+                              IconButton(
+                                icon: const Icon(Icons.close, size: 20),
+                                onPressed: () => Navigator.pop(dialogCtx),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 16),
+
+                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () async {
+                              final picked = await showDateRangePicker(
+                                context: dialogCtx,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime.now(),
+                                initialDateRange: tempRange,
+                              );
+                              if (picked == null) return;
+                              setDialogState(() => tempRange = picked);
+                            },
+                            child: Container(
+                              height: 44,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.date_range, size: 18),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      '${_formatYmd(tempRange.start)}  →  ${_formatYmd(tempRange.end)}',
+                                      style: const TextStyle(fontSize: 13),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+                          buildDropdown(
+                            label: 'Location (Warehouse)',
+                            value: tempWarehouseId,
+                            items: [
+                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              ...warehouses.map((w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name))),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempWarehouseId = v ?? '0'),
+                          ),
+
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _expenseDateRange = _defaultLastYearRange();
+                                      _expenseWarehouseId = '0';
+                                      _isExpenseFilterApplying = true;
+                                    });
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true);
+                                  },
+                                  child: const Text('Reset'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _expenseDateRange = tempRange;
+                                      _expenseWarehouseId = tempWarehouseId;
+                                      _isExpenseFilterApplying = true;
+                                    });
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true);
+                                  },
+                                  child: const Text('Apply'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _initEnabledColumns() {
     if (jsonData != null && jsonData!['columns'] != null) {
       enabledColumns = List.generate(jsonData!['columns'].length, (_) => true);
@@ -3046,13 +3464,16 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         ),
                       ],
                     ),
-                    child: const Column(
+                    child: Column(
                       mainAxisSize: MainAxisSize.max,
                       children: [
                         Expanded(
                           child: SingleChildScrollView(
-                            padding: EdgeInsets.all(AppSpacing.kDefaultPadding),
-                            child: AddSaleScreen(),
+                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 600),
+                              child: AddSaleScreen(),
+                            ),
                           ),
                         ),
                       ],
@@ -3169,7 +3590,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final isCouponScreen = widget.apiUrl.toLowerCase().contains('coupon');
             final isReturnSaleScreen = widget.apiUrl.toLowerCase().contains('return-sale');
             final isReturnPurchaseScreen = widget.apiUrl.toLowerCase().contains('return-purchase');
-            final isIncomeScreen = widget.apiUrl.toLowerCase().contains('income');
+            final apiLower = widget.apiUrl.toLowerCase();
+            final isIncomeScreen = apiLower.contains('incomes/income-data') || apiLower.endsWith('/income-data') || apiLower.contains('income-data');
             final isExpenseScreen = widget.apiUrl.toLowerCase().contains('expense');
             final isMoneyTransferScreen = widget.apiUrl.toLowerCase().contains('money-transfer');
             final isTaxScreen = widget.apiUrl.toLowerCase().contains('tax');
@@ -3590,59 +4012,64 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: subtitle.isNotEmpty ? Text(subtitle) : null,
-                  leading: Container(
-                  width: 56,
-                  height: 56,
-                  alignment: Alignment.center,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: imageUrl != null
-                        ? Image.network(
-                            imageUrl,
-                            width: 56,
-                            height: 56,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Image.asset(
-                                'assets/images/tillmate_placeholder.png',
-                                width: 56,
-                                height: 56,
-                                fit: BoxFit.cover,
-                              );
-                            },
-                            loadingBuilder: (context, child, loadingProgress) {
-                              if (loadingProgress == null) return child;
-                              return Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  color: getThemeColor(context)?.shade100,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Center(
-                                  child: SizedBox(
-                                    width: 24,
-                                    height: 24,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      value: loadingProgress.expectedTotalBytes != null
-                                          ? loadingProgress.cumulativeBytesLoaded /
-                                              loadingProgress.expectedTotalBytes!
-                                          : null,
-                                    ),
+                  leading: (apiLower.contains('incomes/income-data') ||
+                          apiLower.contains('income-categories') ||
+                          apiLower.contains('expenses/expense-data') ||
+                          apiLower.contains('/expense-data') ||
+                          apiLower.contains('expense-categories'))
+                      ? null
+                      : Container(
+                          width: 56,
+                          height: 56,
+                          alignment: Alignment.center,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: imageUrl != null
+                                ? Image.network(
+                                    imageUrl,
+                                    width: 56,
+                                    height: 56,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Image.asset(
+                                        'assets/images/tillmate_placeholder.png',
+                                        width: 56,
+                                        height: 56,
+                                        fit: BoxFit.cover,
+                                      );
+                                    },
+                                    loadingBuilder: (context, child, loadingProgress) {
+                                      if (loadingProgress == null) return child;
+                                      return Container(
+                                        width: 56,
+                                        height: 56,
+                                        decoration: BoxDecoration(
+                                          color: getThemeColor(context)?.shade100,
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: Center(
+                                          child: SizedBox(
+                                            width: 24,
+                                            height: 24,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              value: loadingProgress.expectedTotalBytes != null
+                                                  ? loadingProgress.cumulativeBytesLoaded / loadingProgress.expectedTotalBytes!
+                                                  : null,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  )
+                                : Image.asset(
+                                    'assets/images/tillmate_placeholder.png',
+                                    width: 56,
+                                    height: 56,
+                                    fit: BoxFit.cover,
                                   ),
-                                ),
-                              );
-                            },
-                          )
-                        : Image.asset(
-                            'assets/images/tillmate_placeholder.png',
-                            width: 56,
-                            height: 56,
-                            fit: BoxFit.cover,
                           ),
-                  ),
-                ),
+                        ),
             children: [
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
@@ -4173,6 +4600,514 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  /// Single income card for wrap grid; used in landscape to match Sales cards UX.
+  Widget _buildIncomeCard({required Map<String, dynamic> row}) {
+    final id = row['id'];
+    final displayId = row['reference_no'] ?? row['reference'] ?? row['id'] ?? '#$id';
+
+    final date = stripTags((row['date'] ?? row['created_at'] ?? '').toString());
+
+    final category = stripTags(
+      (row['income_category'] ??
+              row['income_category_name'] ??
+              row['category'] ??
+              row['category_name'] ??
+              '')
+          .toString(),
+    );
+
+    String warehouse = '';
+    final wh = row['warehouse'];
+    if (wh is Map) {
+      warehouse = stripTags((wh['name'] ?? '').toString());
+    } else {
+      warehouse = stripTags((row['warehouse_name'] ?? row['warehouse'] ?? '').toString());
+    }
+
+    final amount = row['amount'] ?? row['income_amount'] ?? row['grand_total'] ?? '';
+
+    return IntrinsicWidth(
+      child: InkWell(
+        onTap: () => _showViewBottomSheet(id),
+        borderRadius: BorderRadius.circular(12),
+        child: Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 44, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      stripTags(displayId.toString()),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    if (amount.toString().isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        amount is num ? 'JMD ${amount.toStringAsFixed(2)}' : 'JMD $amount',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: useThemeMode(
+                            context,
+                            light: getThemeColor(context)?.shade800,
+                            dark: getThemeColor(context)?.shade200,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (category.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                      ),
+                    ],
+                    if (warehouse.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        warehouse,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                    ],
+                    if (date.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        date,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.more_vert,
+                    size: 22,
+                    color: useThemeMode(
+                      context,
+                      light: Colors.black87,
+                      dark: Colors.white70,
+                    ),
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 40),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'view':
+                        _showViewBottomSheet(id);
+                        break;
+                      case 'edit':
+                        _handleOnTap(id);
+                        break;
+                      case 'delete':
+                        _showDeleteDialog(context, _getDeleteUrlForRow(id));
+                        break;
+                    }
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(
+                      value: 'view',
+                      child: ListTile(
+                        leading: Icon(Icons.visibility, size: 20),
+                        title: Text('View'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: Icon(Icons.edit, size: 20, color: Colors.blue),
+                        title: Text('Edit'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: ListTile(
+                        leading: Icon(Icons.delete, size: 20, color: Colors.red),
+                        title: Text('Delete'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIncomeCardsView(ScrollController controller) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+
+    return CustomScrollView(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        // Search + Add Income + Filter + Export — scrolls with content (not sticky)
+        SliverToBoxAdapter(child: _buildIncomeSearchAndActionsRow()),
+        if (rows.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: _buildEmptyStateMessage(),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.kDefaultPadding * 0.75,
+              0,
+              AppSpacing.kDefaultPadding * 0.75,
+              AppSpacing.kDefaultPadding,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.start,
+                runAlignment: WrapAlignment.start,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                children: [
+                  for (final row in rows) _buildIncomeCard(row: row as Map<String, dynamic>),
+                ],
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(child: _buildPaginationBar()),
+      ],
+    );
+  }
+
+  Widget _buildExpenseCard({required Map<String, dynamic> row}) {
+    final id = row['id'];
+    final displayId = row['reference_no'] ?? row['reference'] ?? row['id'] ?? '#$id';
+    final date = stripTags((row['date'] ?? row['created_at'] ?? '').toString());
+
+    final category = stripTags((row['category_name'] ?? row['expense_category_name'] ?? '').toString());
+
+    String warehouse = '';
+    final wh = row['warehouse'];
+    if (wh is Map) {
+      warehouse = stripTags((wh['name'] ?? '').toString());
+    } else {
+      warehouse = stripTags((row['warehouse_name'] ?? '').toString());
+    }
+
+    final amount = row['amount'] ?? '';
+    final note = stripTags((row['note'] ?? '').toString());
+
+    Future<void> openEdit() async {
+      final expenseId = int.tryParse(id?.toString() ?? '');
+      if (expenseId == null) return;
+      showDialog(
+        context: context,
+        barrierColor: Colors.black54,
+        builder: (ctx) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 600,
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            height: MediaQuery.of(context).size.height * 0.9,
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: AppColors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      child: AddExpenseScreen(expenseId: expenseId),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ).then((_) => fetchData(repeat: true));
+    }
+
+    return IntrinsicWidth(
+      child: InkWell(
+        onTap: () => _showViewBottomSheet(id),
+        borderRadius: BorderRadius.circular(12),
+        child: Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 44, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      stripTags(displayId.toString()),
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    if (amount.toString().isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        amount is num ? 'JMD ${amount.toStringAsFixed(2)}' : 'JMD $amount',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                          color: useThemeMode(
+                            context,
+                            light: getThemeColor(context)?.shade800,
+                            dark: getThemeColor(context)?.shade200,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (category.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        category,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                      ),
+                    ],
+                    if (warehouse.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        warehouse,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                    ],
+                    if (date.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        date,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                    ],
+                    if (note.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        note,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.more_vert,
+                    size: 22,
+                    color: useThemeMode(context, light: Colors.black87, dark: Colors.white70),
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 40),
+                  onSelected: (value) async {
+                    switch (value) {
+                      case 'view':
+                        _showViewBottomSheet(id);
+                        break;
+                      case 'edit':
+                        await openEdit();
+                        break;
+                      case 'delete':
+                        _showDeleteDialog(context, _getDeleteUrlForRow(id));
+                        break;
+                    }
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(
+                      value: 'view',
+                      child: ListTile(
+                        leading: Icon(Icons.visibility, size: 20),
+                        title: Text('View'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: Icon(Icons.edit, size: 20, color: Colors.blue),
+                        title: Text('Edit'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: ListTile(
+                        leading: Icon(Icons.delete, size: 20, color: Colors.red),
+                        title: Text('Delete'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExpenseCardsView(ScrollController controller) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+
+    return CustomScrollView(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(child: _buildExpenseSearchAndActionsRow()),
+        if (rows.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: _buildEmptyStateMessage(),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.kDefaultPadding * 0.75,
+              0,
+              AppSpacing.kDefaultPadding * 0.75,
+              AppSpacing.kDefaultPadding,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.start,
+                runAlignment: WrapAlignment.start,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                children: [
+                  for (final row in rows) _buildExpenseCard(row: row as Map<String, dynamic>),
+                ],
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(child: _buildPaginationBar()),
+      ],
+    );
+  }
+
+  Widget _buildExpenseCategoryCard({required Map<String, dynamic> row}) {
+    final id = row['id'];
+    final code = stripTags((row['code'] ?? '').toString());
+    final name = stripTags((row['name'] ?? '').toString());
+
+    return IntrinsicWidth(
+      child: InkWell(
+        onTap: () => _showActionsBottomSheet(id),
+        borderRadius: BorderRadius.circular(12),
+        child: Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (code.isNotEmpty)
+                  Text(
+                    code,
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                Text(
+                  name.isNotEmpty ? name : 'Category #$id',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExpenseCategoryCardsView(ScrollController controller) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+
+    return CustomScrollView(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(child: _buildExpenseCategorySearchAndActionsRow()),
+        if (rows.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: _buildEmptyStateMessage(),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.kDefaultPadding * 0.75,
+              0,
+              AppSpacing.kDefaultPadding * 0.75,
+              AppSpacing.kDefaultPadding,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.start,
+                runAlignment: WrapAlignment.start,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                children: [
+                  for (final row in rows) _buildExpenseCategoryCard(row: row as Map<String, dynamic>),
+                ],
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(child: _buildPaginationBar()),
+      ],
+    );
+  }
+
   Future<void> _exportCoupons(String format) async {
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
@@ -4528,6 +5463,202 @@ class _DataTableScreenState extends State<DataTableScreen> {
     }
   }
 
+  Future<void> _exportIncomes(String format) async {
+    final prefs = await SharedPreferences.getInstance();
+    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    final token = prefs.getString(AppKeys.loginKey) ?? '';
+    final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+    String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+    final exportFilterParams = <String, String>{
+      'starting_date': _formatYmd(_effectiveIncomeDateRange.start),
+      'ending_date': _formatYmd(_effectiveIncomeDateRange.end),
+      'warehouse_id': _incomeWarehouseId,
+    };
+
+    if (format == 'pdf') {
+      final uri = Uri.parse('$apiBase/incomes/export').replace(queryParameters: {
+        'format': 'pdf',
+        'token': spToken,
+        'search': _searchController.text.trim(),
+        ...exportFilterParams,
+      });
+
+      try {
+        final response = await http.get(uri, headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        });
+        if (response.statusCode != 200) {
+          if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+          return;
+        }
+
+        final data = jsonDecode(response.body);
+        final headers = List<String>.from(data['headers'] ?? []);
+        final rowsRaw = data['rows'] as List? ?? [];
+        final title = data['title'] ?? 'Incomes Export';
+        final period = data['period'] ?? '';
+
+        final pdfDoc = pw.Document();
+        pdfDoc.addPage(
+          pw.MultiPage(
+            pageTheme: const pw.PageTheme(
+              pageFormat: PdfPageFormat.a4,
+              margin: pw.EdgeInsets.all(24),
+            ),
+            build: (ctx) => [
+              pw.Text(title, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+              if (period.isNotEmpty) pw.Text(period, style: const pw.TextStyle(fontSize: 12)),
+              pw.SizedBox(height: 12),
+              pw.Table.fromTextArray(
+                headers: headers,
+                data: rowsRaw.map((r) => (r as List).map((e) => e.toString()).toList()).toList(),
+                cellAlignment: pw.Alignment.centerLeft,
+                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
+                cellStyle: const pw.TextStyle(fontSize: 9),
+                border: pw.TableBorder.all(color: PdfColors.grey400),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+              ),
+            ],
+          ),
+        );
+
+        final bytes = await pdfDoc.save();
+        await Printing.sharePdf(bytes: bytes, filename: 'incomes_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
+      } catch (e) {
+        if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+      }
+      return;
+    }
+
+    final uri = Uri.parse('$apiBase/incomes/export').replace(queryParameters: {
+      'format': format,
+      'token': spToken,
+      'search': _searchController.text.trim(),
+      ...exportFilterParams,
+    });
+
+    try {
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': '*/*',
+      });
+
+      if (response.statusCode != 200) {
+        if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+        return;
+      }
+
+      final tmpDir = Directory.systemTemp;
+      final file = File('${tmpDir.path}/incomes_export_${DateTime.now().millisecondsSinceEpoch}.csv');
+      await file.writeAsBytes(response.bodyBytes);
+      await Share.shareXFiles([XFile(file.path)], subject: 'Incomes Export');
+    } catch (e) {
+      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+    }
+  }
+
+  Future<void> _exportExpenses(String format) async {
+    final prefs = await SharedPreferences.getInstance();
+    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    final token = prefs.getString(AppKeys.loginKey) ?? '';
+    final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+    String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+    final exportFilterParams = <String, String>{
+      'starting_date': _formatYmd(_effectiveExpenseDateRange.start),
+      'ending_date': _formatYmd(_effectiveExpenseDateRange.end),
+      'warehouse_id': _expenseWarehouseId,
+    };
+
+    if (format == 'pdf') {
+      final uri = Uri.parse('$apiBase/expenses/export').replace(queryParameters: {
+        'format': 'pdf',
+        'token': spToken,
+        'search': _searchController.text.trim(),
+        ...exportFilterParams,
+      });
+
+      try {
+        final response = await http.get(uri, headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        });
+        if (response.statusCode != 200) {
+          if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+          return;
+        }
+
+        final data = jsonDecode(response.body);
+        final headers = List<String>.from(data['headers'] ?? []);
+        final rowsRaw = data['rows'] as List? ?? [];
+        final title = data['title'] ?? 'Expenses Export';
+        final period = data['period'] ?? '';
+
+        final pdfDoc = pw.Document();
+        pdfDoc.addPage(
+          pw.MultiPage(
+            pageTheme: const pw.PageTheme(
+              pageFormat: PdfPageFormat.a4,
+              margin: pw.EdgeInsets.all(24),
+            ),
+            build: (ctx) => [
+              pw.Text(title, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+              if (period.isNotEmpty) pw.Text(period, style: const pw.TextStyle(fontSize: 12)),
+              pw.SizedBox(height: 12),
+              pw.Table.fromTextArray(
+                headers: headers,
+                data: rowsRaw.map((r) => (r as List).map((e) => e.toString()).toList()).toList(),
+                cellAlignment: pw.Alignment.centerLeft,
+                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
+                cellStyle: const pw.TextStyle(fontSize: 9),
+                border: pw.TableBorder.all(color: PdfColors.grey400),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+              ),
+            ],
+          ),
+        );
+
+        final bytes = await pdfDoc.save();
+        await Printing.sharePdf(bytes: bytes, filename: 'expenses_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
+      } catch (e) {
+        if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+      }
+      return;
+    }
+
+    final uri = Uri.parse('$apiBase/expenses/export').replace(queryParameters: {
+      'format': format,
+      'token': spToken,
+      'search': _searchController.text.trim(),
+      ...exportFilterParams,
+    });
+
+    try {
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': '*/*',
+      });
+
+      if (response.statusCode != 200) {
+        if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+        return;
+      }
+
+      final tmpDir = Directory.systemTemp;
+      final file = File('${tmpDir.path}/expenses_export_${DateTime.now().millisecondsSinceEpoch}.csv');
+      await file.writeAsBytes(response.bodyBytes);
+      await Share.shareXFiles([XFile(file.path)], subject: 'Expenses Export');
+    } catch (e) {
+      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+    }
+  }
+
   Widget _buildReturnSaleSearchAndActionsRow() {
     final bool compact = MediaQuery.of(context).size.width < 420;
 
@@ -4642,10 +5773,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 mainAxisSize: MainAxisSize.max,
                 children: [
                   Expanded(
-                    child: DynamicFormScreen(
-                      apiUrl: formApiUrl,
-                      title: "Add " + (jsonData?['title'] ?? widget.title),
-                      isModal: true,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      child: DynamicFormScreen(
+                        apiUrl: formApiUrl,
+                        title: "Add " + (jsonData?['title'] ?? widget.title),
+                        isModal: true,
+                      ),
                     ),
                   ),
                 ],
@@ -5128,10 +6262,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
               mainAxisSize: MainAxisSize.max,
               children: [
                 Expanded(
-                  child: DynamicFormScreen(
-                    apiUrl: cleanAddApiUrl,
-                    title: "Add Purchase",
-                    isModal: true,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 600),
+                    child: DynamicFormScreen(
+                      apiUrl: cleanAddApiUrl,
+                      title: "Add Purchase",
+                      isModal: true,
+                    ),
                   ),
                 ),
               ],
@@ -5357,6 +6494,941 @@ class _DataTableScreenState extends State<DataTableScreen> {
                       "Add Purchase",
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
                     ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIncomeSearchAndActionsRow() {
+    final bool compact = MediaQuery.of(context).size.width < 420;
+    final defaultRange = _defaultLastYearRange();
+    final bool hasActiveIncomeFilters =
+        _incomeWarehouseId != '0' ||
+        (_effectiveIncomeDateRange.start != defaultRange.start || _effectiveIncomeDateRange.end != defaultRange.end);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search incomes...",
+                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                      ),
+                      onChanged: (value) {
+                        setState(() {});
+                        if (_debounce?.isActive ?? false) _debounce!.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 700), () {
+                          fetchData(repeat: true);
+                        });
+                      },
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                        fetchData(repeat: true);
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              _showIncomeFilterSheet();
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(Icons.tune, size: 18, color: Colors.grey.shade600),
+                      if (hasActiveIncomeFilters)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF2D71F8),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text('Filter', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTapDown: (details) async {
+              FocusManager.instance.primaryFocus?.unfocus();
+              final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+              final pos = RelativeRect.fromRect(
+                Rect.fromPoints(details.globalPosition, details.globalPosition),
+                Offset.zero & overlay.size,
+              );
+
+              final selected = await showMenu<String>(
+                context: context,
+                position: pos,
+                items: [
+                  PopupMenuItem(
+                    value: 'pdf',
+                    child: Row(children: const [
+                      Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
+                      SizedBox(width: 8),
+                      Text('PDF'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'csv',
+                    child: Row(children: const [
+                      Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
+                      SizedBox(width: 8),
+                      Text('CSV'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'xlsx',
+                    child: Row(children: const [
+                      Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
+                      SizedBox(width: 8),
+                      Text('Excel (XLSX)'),
+                    ]),
+                  ),
+                ],
+              );
+
+              if (!mounted || selected == null) return;
+              await _exportIncomes(selected);
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              showDialog(
+                context: context,
+                barrierColor: Colors.black54,
+                builder: (ctx) => Dialog(
+                  backgroundColor: Colors.transparent,
+                  insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Container(
+                    width: double.infinity,
+                    constraints: BoxConstraints(
+                      maxWidth: 600,
+                      maxHeight: MediaQuery.of(context).size.height * 0.9,
+                    ),
+                    height: MediaQuery.of(context).size.height * 0.9,
+                    decoration: BoxDecoration(
+                      color: useThemeMode(context, light: AppColors.white, dark: AppColors.slateSwatch),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 600),
+                              child: AddIncomeScreen(),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ).then((_) => fetchData(repeat: true));
+            },
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add, color: Colors.white, size: 18),
+                  if (!compact) ...[
+                    const SizedBox(width: 8),
+                    const Text("Add Income", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExpenseSearchAndActionsRow() {
+    final bool compact = MediaQuery.of(context).size.width < 420;
+    final defaultRange = _defaultLastYearRange();
+    final bool hasActiveExpenseFilters =
+        _expenseWarehouseId != '0' ||
+        (_effectiveExpenseDateRange.start != defaultRange.start || _effectiveExpenseDateRange.end != defaultRange.end);
+
+    Future<void> openAddExpense() async {
+      showDialog(
+        context: context,
+        barrierColor: Colors.black54,
+        builder: (ctx) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 600,
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            height: MediaQuery.of(context).size.height * 0.9,
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: AppColors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      child: AddExpenseScreen(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ).then((_) => fetchData(repeat: true));
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search expenses...",
+                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                      ),
+                      onChanged: (value) {
+                        setState(() {});
+                        if (_debounce?.isActive ?? false) _debounce!.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 700), () {
+                          fetchData(repeat: true);
+                        });
+                      },
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                        fetchData(repeat: true);
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              _showExpenseFilterSheet();
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(Icons.tune, size: 18, color: Colors.grey.shade600),
+                      if (hasActiveExpenseFilters)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF2D71F8),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text('Filter', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTapDown: (details) async {
+              FocusManager.instance.primaryFocus?.unfocus();
+              final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+              final pos = RelativeRect.fromRect(
+                Rect.fromPoints(details.globalPosition, details.globalPosition),
+                Offset.zero & overlay.size,
+              );
+
+              final selected = await showMenu<String>(
+                context: context,
+                position: pos,
+                items: [
+                  PopupMenuItem(
+                    value: 'pdf',
+                    child: Row(children: const [
+                      Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
+                      SizedBox(width: 8),
+                      Text('PDF'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'csv',
+                    child: Row(children: const [
+                      Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
+                      SizedBox(width: 8),
+                      Text('CSV'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'xlsx',
+                    child: Row(children: const [
+                      Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
+                      SizedBox(width: 8),
+                      Text('Excel (XLSX)'),
+                    ]),
+                  ),
+                ],
+              );
+
+              if (!mounted || selected == null) return;
+              await _exportExpenses(selected);
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            onTap: openAddExpense,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add, color: Colors.white, size: 18),
+                  if (!compact) ...[
+                    const SizedBox(width: 8),
+                    const Text("Add Expense", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExpenseCategorySearchAndActionsRow() {
+    final bool compact = MediaQuery.of(context).size.width < 420;
+
+    Future<void> openAddExpenseCategory() async {
+      final nameController = TextEditingController();
+      final codeController = TextEditingController();
+
+      await showDialog(
+        context: context,
+        barrierColor: Colors.black54,
+        builder: (dialogCtx) {
+          bool saving = false;
+          return StatefulBuilder(
+            builder: (dialogCtx, setDialogState) {
+              Future<void> submit() async {
+                final name = nameController.text.trim();
+                final code = codeController.text.trim();
+                if (name.isEmpty) {
+                  showSnackBar('Name is required', context, type: "error");
+                  return;
+                }
+                setDialogState(() => saving = true);
+                try {
+                  final prefs = await SharedPreferences.getInstance();
+                  final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+                  final token = prefs.getString(AppKeys.loginKey) ?? '';
+                  final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+                  String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+                  final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+                  final uri = Uri.parse('$apiBase/expense-categories').replace(queryParameters: {'token': spToken});
+                  final resp = await http.post(
+                    uri,
+                    headers: {
+                      'Authorization': 'Bearer $token',
+                      'Accept': 'application/json',
+                      'Content-Type': 'application/json',
+                    },
+                    body: jsonEncode({'name': name, if (code.isNotEmpty) 'code': code}),
+                  );
+
+                  if (resp.statusCode == 201 || resp.statusCode == 200) {
+                    Navigator.pop(dialogCtx);
+                    fetchData(repeat: true);
+                    return;
+                  }
+
+                  String msg = 'Failed (${resp.statusCode})';
+                  try {
+                    final body = jsonDecode(resp.body);
+                    if (body is Map && body['message'] != null) msg = body['message'].toString();
+                  } catch (_) {}
+                  showSnackBar(msg, context, type: "error");
+                } catch (e) {
+                  showSnackBar('Failed: $e', context, type: "error");
+                } finally {
+                  setDialogState(() => saving = false);
+                }
+              }
+
+              return Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                child: Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(maxWidth: 520, maxHeight: MediaQuery.of(dialogCtx).size.height * 0.70),
+                  decoration: BoxDecoration(
+                    color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withOpacity(0.20), blurRadius: 24, offset: const Offset(0, 12)),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Add Expense Category', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: useThemeMode(context, light: Colors.black87, dark: Colors.white))),
+                            const Spacer(),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 20),
+                              onPressed: saving ? null : () => Navigator.pop(dialogCtx),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        const Divider(height: 1),
+                        const SizedBox(height: 12),
+                        const Text('Name *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: nameController,
+                          enabled: !saving,
+                          decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('Code', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: codeController,
+                          enabled: !saving,
+                          decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: saving ? null : () => Navigator.pop(dialogCtx),
+                                child: const Text('Cancel'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ElevatedButton(
+                                onPressed: saving ? null : submit,
+                                child: saving
+                                    ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                    : const Text('Save'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search categories...",
+                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                      ),
+                      onChanged: (value) {
+                        setState(() {});
+                        if (_debounce?.isActive ?? false) _debounce!.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 700), () {
+                          fetchData(repeat: true);
+                        });
+                      },
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                        fetchData(repeat: true);
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            onTap: openAddExpenseCategory,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add, color: Colors.white, size: 18),
+                  if (!compact) ...[
+                    const SizedBox(width: 8),
+                    const Text("Add Category", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIncomeCategorySearchAndActionsRow() {
+    final bool compact = MediaQuery.of(context).size.width < 420;
+
+    Future<void> openAddIncomeCategory() async {
+      final nameController = TextEditingController();
+      final codeController = TextEditingController();
+
+      await showDialog(
+        context: context,
+        barrierColor: Colors.black54,
+        builder: (dialogCtx) {
+          bool saving = false;
+          return StatefulBuilder(
+            builder: (dialogCtx, setDialogState) {
+              Future<void> submit() async {
+                final name = nameController.text.trim();
+                final code = codeController.text.trim();
+                if (name.isEmpty) {
+                  showSnackBar('Name is required', context, type: "error");
+                  return;
+                }
+                setDialogState(() => saving = true);
+                try {
+                  final prefs = await SharedPreferences.getInstance();
+                  final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+                  final token = prefs.getString(AppKeys.loginKey) ?? '';
+                  final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+                  String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+                  final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+                  final uri = Uri.parse('$apiBase/income-categories').replace(queryParameters: {'token': spToken});
+                  final resp = await http.post(
+                    uri,
+                    headers: {
+                      'Authorization': 'Bearer $token',
+                      'Accept': 'application/json',
+                      'Content-Type': 'application/json',
+                    },
+                    body: jsonEncode({'name': name, if (code.isNotEmpty) 'code': code}),
+                  );
+
+                  if (resp.statusCode == 201 || resp.statusCode == 200) {
+                    Navigator.pop(dialogCtx);
+                    fetchData(repeat: true);
+                    return;
+                  }
+
+                  String msg = 'Failed (${resp.statusCode})';
+                  try {
+                    final body = jsonDecode(resp.body);
+                    if (body is Map && body['message'] != null) msg = body['message'].toString();
+                  } catch (_) {}
+                  showSnackBar(msg, context, type: "error");
+                } catch (e) {
+                  showSnackBar('Failed: $e', context, type: "error");
+                } finally {
+                  setDialogState(() => saving = false);
+                }
+              }
+
+              return Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                child: Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(maxWidth: 520, maxHeight: MediaQuery.of(dialogCtx).size.height * 0.70),
+                  decoration: BoxDecoration(
+                    color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withOpacity(0.20), blurRadius: 24, offset: const Offset(0, 12)),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Add Income Category', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: useThemeMode(context, light: Colors.black87, dark: Colors.white))),
+                            const Spacer(),
+                            IconButton(
+                              icon: const Icon(Icons.close, size: 20),
+                              onPressed: saving ? null : () => Navigator.pop(dialogCtx),
+                              padding: EdgeInsets.zero,
+                              constraints: const BoxConstraints(),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        const Divider(height: 1),
+                        const SizedBox(height: 12),
+                        const Text('Name *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: nameController,
+                          enabled: !saving,
+                          decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                        ),
+                        const SizedBox(height: 12),
+                        const Text('Code', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: codeController,
+                          enabled: !saving,
+                          decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: saving ? null : () => Navigator.pop(dialogCtx),
+                                child: const Text('Cancel'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: ElevatedButton(
+                                onPressed: saving ? null : submit,
+                                child: saving
+                                    ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                    : const Text('Save'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search categories...",
+                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                      ),
+                      onChanged: (value) {
+                        setState(() {});
+                        if (_debounce?.isActive ?? false) _debounce!.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 700), () {
+                          fetchData(repeat: true);
+                        });
+                      },
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                        fetchData(repeat: true);
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            onTap: openAddIncomeCategory,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add, color: Colors.white, size: 18),
+                  if (!compact) ...[
+                    const SizedBox(width: 8),
+                    const Text("Add Category", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
                 ],
               ),
@@ -5593,13 +7665,16 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         ),
                       ],
                     ),
-                    child: const Column(
+                    child: Column(
                       mainAxisSize: MainAxisSize.max,
                       children: [
                         Expanded(
                           child: SingleChildScrollView(
-                            padding: EdgeInsets.all(AppSpacing.kDefaultPadding),
-                            child: AddCouponScreen(),
+                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 600),
+                              child: AddCouponScreen(),
+                            ),
                           ),
                         ),
                       ],
@@ -7189,6 +9264,196 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     // Use custom edit modal for employees to avoid DynamicFormScreen rebuild issues
                     if (widget.apiUrl.toLowerCase().contains('employee-data')) {
                       _showEmployeeEditBottomSheet(rowId);
+                    } else if (widget.apiUrl.toLowerCase().contains('expenses/expense-data') ||
+                        widget.apiUrl.toLowerCase().contains('/expense-data')) {
+                      final expenseId = int.tryParse(rowId.toString());
+                      if (expenseId != null) {
+                        showDialog(
+                          context: context,
+                          barrierColor: Colors.black54,
+                          builder: (ctx2) => Dialog(
+                            backgroundColor: Colors.transparent,
+                            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                            child: Container(
+                              width: double.infinity,
+                              constraints: BoxConstraints(
+                                maxWidth: 600,
+                                maxHeight: MediaQuery.of(context).size.height * 0.9,
+                              ),
+                              height: MediaQuery.of(context).size.height * 0.9,
+                              decoration: BoxDecoration(
+                                color: useThemeMode(context, light: AppColors.white, dark: AppColors.slateSwatch),
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    blurRadius: 20,
+                                    offset: const Offset(0, 10),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.max,
+                                children: [
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                                      child: ConstrainedBox(
+                                        constraints: const BoxConstraints(maxWidth: 600),
+                                        child: AddExpenseScreen(expenseId: expenseId),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ).then((_) => fetchData(repeat: true));
+                      }
+                    } else if (widget.apiUrl.toLowerCase().contains('expense-categories')) {
+                      // Reuse existing "Add Expense Category" modal for editing.
+                      final rows = (jsonData?['rows'] as List?) ?? [];
+                      final row = rows.cast<dynamic>().firstWhere(
+                            (r) => (r is Map && r['id']?.toString() == rowId.toString()),
+                            orElse: () => null,
+                          );
+                      final existingName = row is Map ? (row['name']?.toString() ?? '') : '';
+                      final existingCode = row is Map ? (row['code']?.toString() ?? '') : '';
+                      // Use the search/actions row modal pattern (inline, no new screen).
+                      final nameController = TextEditingController(text: existingName);
+                      final codeController = TextEditingController(text: existingCode);
+                      showDialog(
+                        context: context,
+                        barrierColor: Colors.black54,
+                        builder: (dialogCtx) {
+                          bool saving = false;
+                          return StatefulBuilder(
+                            builder: (dialogCtx, setDialogState) {
+                              Future<void> submit() async {
+                                final name = nameController.text.trim();
+                                final code = codeController.text.trim();
+                                if (name.isEmpty) {
+                                  showSnackBar('Name is required', context, type: "error");
+                                  return;
+                                }
+                                setDialogState(() => saving = true);
+                                try {
+                                  final prefs = await SharedPreferences.getInstance();
+                                  final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+                                  final token = prefs.getString(AppKeys.loginKey) ?? '';
+                                  final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+                                  String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+                                  final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+                                  final uri = Uri.parse('$apiBase/expense-categories/$rowId').replace(queryParameters: {'token': spToken});
+                                  final resp = await http.put(
+                                    uri,
+                                    headers: {
+                                      'Authorization': 'Bearer $token',
+                                      'Accept': 'application/json',
+                                      'Content-Type': 'application/json',
+                                    },
+                                    body: jsonEncode({'name': name, if (code.isNotEmpty) 'code': code}),
+                                  );
+
+                                  if (resp.statusCode == 200) {
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true);
+                                    return;
+                                  }
+
+                                  String msg = 'Failed (${resp.statusCode})';
+                                  try {
+                                    final body = jsonDecode(resp.body);
+                                    if (body is Map && body['message'] != null) msg = body['message'].toString();
+                                  } catch (_) {}
+                                  showSnackBar(msg, context, type: "error");
+                                } catch (e) {
+                                  showSnackBar('Failed: $e', context, type: "error");
+                                } finally {
+                                  setDialogState(() => saving = false);
+                                }
+                              }
+
+                              return Dialog(
+                                backgroundColor: Colors.transparent,
+                                insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                                child: Container(
+                                  width: double.infinity,
+                                  constraints: BoxConstraints(maxWidth: 520, maxHeight: MediaQuery.of(dialogCtx).size.height * 0.70),
+                                  decoration: BoxDecoration(
+                                    color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                                    borderRadius: BorderRadius.circular(16),
+                                    boxShadow: [
+                                      BoxShadow(color: Colors.black.withOpacity(0.20), blurRadius: 24, offset: const Offset(0, 12)),
+                                    ],
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text('Edit Expense Category', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: useThemeMode(context, light: Colors.black87, dark: Colors.white))),
+                                            const Spacer(),
+                                            IconButton(
+                                              icon: const Icon(Icons.close, size: 20),
+                                              onPressed: saving ? null : () => Navigator.pop(dialogCtx),
+                                              padding: EdgeInsets.zero,
+                                              constraints: const BoxConstraints(),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 10),
+                                        const Divider(height: 1),
+                                        const SizedBox(height: 12),
+                                        const Text('Name *', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                        const SizedBox(height: 8),
+                                        TextField(
+                                          controller: nameController,
+                                          enabled: !saving,
+                                          decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        const Text('Code', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                        const SizedBox(height: 8),
+                                        TextField(
+                                          controller: codeController,
+                                          enabled: !saving,
+                                          decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: OutlinedButton(
+                                                onPressed: saving ? null : () => Navigator.pop(dialogCtx),
+                                                child: const Text('Cancel'),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: ElevatedButton(
+                                                onPressed: saving ? null : submit,
+                                                child: saving
+                                                    ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                                    : const Text('Save'),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          );
+                        },
+                      );
                     } else {
                       _handleOnTap(rowId);
                     }
@@ -7333,10 +9598,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     mainAxisSize: MainAxisSize.max,
                     children: [
                       Expanded(
-                        child: DynamicFormScreen(
-                          apiUrl: cleanEditApiUrl,
-                          title: "Edit " + (jsonData?['title'] ?? widget.title),
-                          isModal: true,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 600),
+                          child: DynamicFormScreen(
+                            apiUrl: cleanEditApiUrl,
+                            title: "Edit " + (jsonData?['title'] ?? widget.title),
+                            isModal: true,
+                          ),
                         ),
                       ),
                     ],
@@ -7437,10 +9705,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   mainAxisSize: MainAxisSize.max,
                   children: [
                     Expanded(
-                      child: DynamicFormScreen(
-                        apiUrl: fallbackApiUrl,
-                        title: "Edit " + (jsonData?['title'] ?? widget.title),
-                        isModal: true,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 600),
+                        child: DynamicFormScreen(
+                          apiUrl: fallbackApiUrl,
+                          title: "Edit " + (jsonData?['title'] ?? widget.title),
+                          isModal: true,
+                        ),
                       ),
                     ),
                   ],
@@ -7860,9 +10131,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
   Widget build(BuildContext context) {
     debugPrint('[DATA TABLE BUILD] apiUrl: ${widget.apiUrl}, title: ${widget.title}');
     debugPrint('[DATA TABLE BUILD] Contains sale-data? ${widget.apiUrl.toLowerCase().contains('sale-data')}');
-    
+
     return Scaffold(
-      appBar: AppBar(
+      appBar: widget.isEmbedded ? null : AppBar(
         title: Row(
           mainAxisSize: MainAxisSize.max,
           children: [
@@ -7939,7 +10210,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
           const ProfileMenuButton(),
         ],
       ),
-      drawer: const AppDrawer(),
+      drawer: widget.isEmbedded ? null : const AppDrawer(),
       body: AppLoader(
         isSyncing: isLoading,
         isForm: false,
@@ -7956,8 +10227,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   widget.apiUrl.toLowerCase().contains('transfer-data') ||
                   widget.apiUrl.toLowerCase().contains('adjustment-data') ||
                   widget.apiUrl.toLowerCase().contains('return-purchase-data') ||
-                  widget.apiUrl.toLowerCase().contains('income-data') ||
-                  widget.apiUrl.toLowerCase().contains('expense-data') ||
                   widget.apiUrl.toLowerCase().contains('money-transfer-data') ||
                   widget.apiUrl.toLowerCase().contains('tax-data'))
                 Builder(
@@ -8006,7 +10275,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                       Expanded(
                                         child: SingleChildScrollView(
                                             padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                            child: const AddEmployeeScreen()
+                                            child: ConstrainedBox(
+                                              constraints: const BoxConstraints(maxWidth: 600),
+                                              child: const AddEmployeeScreen(),
+                                            ),
                                         ),
                                       ),
                                     ],
@@ -8085,7 +10357,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                          child: SingleChildScrollView(
                                              padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                             child: const AddPayrollScreen()
+                                             child: ConstrainedBox(
+                                               constraints: const BoxConstraints(maxWidth: 600),
+                                               child: const AddPayrollScreen(),
+                                             ),
                                          ),
                                        ),
                                      ],
@@ -8164,7 +10439,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddCustomerScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddCustomerScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -8244,7 +10522,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddSupplierScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddSupplierScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -8327,7 +10608,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddCategoryScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddCategoryScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -8409,7 +10693,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                            Expanded(
                                             child: SingleChildScrollView(
                                                padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                               child: const AddSaleScreen()
+                                               child: ConstrainedBox(
+                                                 constraints: const BoxConstraints(maxWidth: 600),
+                                                 child: const AddSaleScreen(),
+                                               ),
                                            ),
                                            ),
                                          ],
@@ -8494,7 +10781,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddTransferScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddTransferScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -8573,7 +10863,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddAdjustmentScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddAdjustmentScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -8652,7 +10945,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddCouponScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddCouponScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -8731,7 +11027,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddReturnPurchaseScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddReturnPurchaseScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -8760,85 +11059,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                  SizedBox(width: 8),
                                  Text(
                                    "Add Purchase Return",
-                                   style: TextStyle(
-                                     fontFamily: 'Public Sans',
-                                     fontSize: 14,
-                                     fontWeight: FontWeight.w500,
-                                     color: Colors.white,
-                                   ),
-                                 ),
-                               ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      
-                      // Add Income Button
-                      if (widget.apiUrl.toLowerCase().contains('income-data'))
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: GestureDetector(
-                          onTap: () {
-                             showDialog(
-                               context: context,
-                               barrierColor: Colors.black54,
-                               builder: (ctx) => Dialog(
-                                 backgroundColor: Colors.transparent,
-                                 insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-                                 child: Container(
-                                   width: double.infinity,
-                                   constraints: BoxConstraints(
-                                     maxWidth: 600,
-                                     maxHeight: MediaQuery.of(context).size.height * 0.9,
-                                   ),
-                                   height: MediaQuery.of(context).size.height * 0.9,
-                                   decoration: BoxDecoration(
-                                     color: useThemeMode(context,
-                                         light: AppColors.white, dark: AppColors.slateSwatch),
-                                     borderRadius: BorderRadius.circular(20),
-                                     boxShadow: [
-                                       BoxShadow(
-                                         color: Colors.black.withOpacity(0.2),
-                                         blurRadius: 20,
-                                         offset: const Offset(0, 10),
-                                       ),
-                                     ],
-                                   ),
-                                   child: Column(
-                                     mainAxisSize: MainAxisSize.max,
-                                     children: [
-                                       Expanded(
-                                        child: SingleChildScrollView(
-                                           padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddIncomeScreen()
-                                       ),
-                                       ),
-                                     ],
-                                   ),
-                                 ),
-                               ),
-                             ).then((_) => fetchData(repeat: true));
-                          },
-                          child: Container(
-                            height: 40,
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF2D71F8), // Primary-500
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
-                              boxShadow: [
-                                 BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
-                                 BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
-                                 BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
-                              ],
-                            ),
-                            child: Row(
-                               mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
-                                 Text(
-                                   "Add Income",
                                    style: TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
@@ -8889,7 +11109,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddExpenseScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddExpenseScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -8968,7 +11191,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddMoneyTransferScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddMoneyTransferScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -9047,7 +11273,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                        Expanded(
                                         child: SingleChildScrollView(
                                            padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
-                                           child: const AddTaxScreen()
+                                           child: ConstrainedBox(
+                                             constraints: const BoxConstraints(maxWidth: 600),
+                                             child: const AddTaxScreen(),
+                                           ),
                                        ),
                                        ),
                                      ],
@@ -9318,6 +11547,75 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                       );
                                     }
 
+                                    if (apiLower.contains('incomes/income-data') || apiLower.endsWith('/income-data') || apiLower.contains('/income-data')) {
+                                      final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          if (_isIncomeFilterApplying || (isLoading && _currentPage == 1))
+                                            const LinearProgressIndicator(
+                                              backgroundColor: Color(0xFFE5E7EB),
+                                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
+                                            ),
+                                          Expanded(
+                                            child: isLandscape
+                                                ? _buildIncomeCardsView(_scrollController)
+                                                : _buildListView(
+                                                    _scrollController,
+                                                    leadingWidget: _buildIncomeSearchAndActionsRow(),
+                                                  ),
+                                          ),
+                                        ],
+                                      );
+                                    }
+
+                                    if (apiLower.contains('expenses/expense-data') || apiLower.endsWith('/expense-data') || apiLower.contains('/expense-data')) {
+                                      final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          if (_isExpenseFilterApplying || (isLoading && _currentPage == 1))
+                                            const LinearProgressIndicator(
+                                              backgroundColor: Color(0xFFE5E7EB),
+                                              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
+                                            ),
+                                          Expanded(
+                                            child: isLandscape
+                                                ? _buildExpenseCardsView(_scrollController)
+                                                : _buildListView(
+                                                    _scrollController,
+                                                    leadingWidget: _buildExpenseSearchAndActionsRow(),
+                                                  ),
+                                          ),
+                                        ],
+                                      );
+                                    }
+
+                                    if (apiLower.contains('income-categories')) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            child: _buildListView(
+                                              _scrollController,
+                                              leadingWidget: _buildIncomeCategorySearchAndActionsRow(),
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }
+
+                                    if (apiLower.contains('expense-categories')) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(
+                                            child: _buildExpenseCategoryCardsView(_scrollController),
+                                          ),
+                                        ],
+                                      );
+                                    }
+
                                     // Generic fallback: show list/cards (never a full-screen blocker).
                                     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
                                     return isLandscape
@@ -9347,6 +11645,77 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                           );
                                         },
                                       )
+                                    : (widget.apiUrl.toLowerCase().contains('incomes/income-data') ||
+                                            widget.apiUrl.toLowerCase().endsWith('/income-data') ||
+                                            widget.apiUrl.toLowerCase().contains('/income-data'))
+                                        ? Builder(
+                                            builder: (context) {
+                                              final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+                                              return Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              if (_isIncomeFilterApplying || (isLoading && _currentPage == 1))
+                                                const LinearProgressIndicator(
+                                                  backgroundColor: Color(0xFFE5E7EB),
+                                                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
+                                                ),
+                                              Expanded(
+                                                child: isLandscape
+                                                    ? _buildIncomeCardsView(_scrollController)
+                                                    : _buildListView(
+                                                        _scrollController,
+                                                        leadingWidget: _buildIncomeSearchAndActionsRow(),
+                                                      ),
+                                              ),
+                                            ],
+                                          );
+                                            },
+                                          )
+                                    : (widget.apiUrl.toLowerCase().contains('expenses/expense-data') ||
+                                            widget.apiUrl.toLowerCase().endsWith('/expense-data') ||
+                                            widget.apiUrl.toLowerCase().contains('/expense-data'))
+                                        ? Builder(
+                                            builder: (context) {
+                                              final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+                                              return Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  if (_isExpenseFilterApplying || (isLoading && _currentPage == 1))
+                                                    const LinearProgressIndicator(
+                                                      backgroundColor: Color(0xFFE5E7EB),
+                                                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
+                                                    ),
+                                                  Expanded(
+                                                    child: isLandscape
+                                                        ? _buildExpenseCardsView(_scrollController)
+                                                        : _buildListView(
+                                                            _scrollController,
+                                                            leadingWidget: _buildExpenseSearchAndActionsRow(),
+                                                          ),
+                                                  ),
+                                                ],
+                                              );
+                                            },
+                                          )
+                                    : widget.apiUrl.toLowerCase().contains('income-categories')
+                                        ? Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: _buildListView(
+                                                  _scrollController,
+                                                  leadingWidget: _buildIncomeCategorySearchAndActionsRow(),
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                    : widget.apiUrl.toLowerCase().contains('expense-categories')
+                                        ? Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(child: _buildExpenseCategoryCardsView(_scrollController)),
+                                            ],
+                                          )
                                     : widget.apiUrl.toLowerCase().contains('employee-data')
                                     ? Builder(
                                         builder: (context) {
@@ -9509,10 +11878,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           mainAxisSize: MainAxisSize.max,
                           children: [
                             Expanded(
-                              child: DynamicFormScreen(
-                                apiUrl: cleanAddApiUrl,
-                                title: "Add " + (jsonData?['title'] ?? widget.title),
-                                isModal: true,
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 600),
+                                child: DynamicFormScreen(
+                                  apiUrl: cleanAddApiUrl,
+                                  title: "Add " + (jsonData?['title'] ?? widget.title),
+                                  isModal: true,
+                                ),
                               ),
                             ),
                           ],

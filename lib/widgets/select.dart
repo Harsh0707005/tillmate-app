@@ -61,102 +61,107 @@ class AppSelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: MediaQuery.of(context).size.width * 0.9,
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.kDefaultPadding * 0.8,
-            vertical: AppSpacing.kDefaultPadding * 0.3,
-          ),
-          decoration: BoxDecoration(
-            border: Border.all(
-              width: 0.5,
-              color: useThemeMode(
-                context,
-                light: getThemeColor(context)?.shade800.withValues(alpha: 0.5),
-                dark: getThemeColor(context)?.shade100.withValues(alpha: 0.5),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenW = MediaQuery.of(context).size.width;
+        final availableWidth = constraints.maxWidth.isFinite && constraints.maxWidth > 0
+            ? constraints.maxWidth
+            : (screenW * 0.9).clamp(0.0, 600.0);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: availableWidth,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.kDefaultPadding * 0.8,
+                vertical: AppSpacing.kDefaultPadding * 0.3,
               ),
-            ),
-            color: useThemeMode(
-              context,
-              light: fancy
-                  ? getThemeColor(context)?.shade100.withValues(alpha: 0.9)
-                  : getThemeColor(context)?.shade200.withValues(alpha: 0.5),
-              dark: fancy
-                  ? getThemeColor(context)?.shade900.withValues(alpha: 0.9)
-                  : getThemeColor(context)?.shade100.withValues(alpha: 0.1),
-            ),
-            borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding),
-            boxShadow: fancy
-                ? [
-                    BoxShadow(
-                      color: useThemeMode(
-                        context,
-                        light: getThemeColor(context)
-                            ?.shade100
-                            .withValues(alpha: 0.25),
-                        dark: getThemeColor(context)
-                            ?.shade900
-                            .withValues(alpha: 0.5),
-                      ),
-                      spreadRadius: 2,
-                      blurRadius: 5,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                flex: showInfoIcon &&
-                        info != null &&
-                        (onAction != null || screenToOpenOnSuffixTap != null)
-                    ? 3
-                    : 6,
-                child: DropdownMenu(
-                  initialSelection: value,
-                  menuHeight: getScreenSize(context) * 0.7,
-                  onSelected: (data) {
-                    onChange('$data');
-                  },
-                  enableFilter: enableFilter,
-                  enableSearch: enableSearch,
-                  searchCallback: enableSearch
-                      ? (entries, String query) {
-                          if (query.isEmpty) {
-                            return null;
-                          }
+              decoration: BoxDecoration(
+                border: Border.all(
+                  width: 0.5,
+                  color: useThemeMode(
+                    context,
+                    light: getThemeColor(context)?.shade800.withValues(alpha: 0.5),
+                    dark: getThemeColor(context)?.shade100.withValues(alpha: 0.5),
+                  ),
+                ),
+                color: useThemeMode(
+                  context,
+                  light: fancy
+                      ? getThemeColor(context)?.shade100.withValues(alpha: 0.9)
+                      : getThemeColor(context)?.shade200.withValues(alpha: 0.5),
+                  dark: fancy
+                      ? getThemeColor(context)?.shade900.withValues(alpha: 0.9)
+                      : getThemeColor(context)?.shade100.withValues(alpha: 0.1),
+                ),
+                borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding),
+                boxShadow: fancy
+                    ? [
+                        BoxShadow(
+                          color: useThemeMode(
+                            context,
+                            light: getThemeColor(context)
+                                ?.shade100
+                                .withValues(alpha: 0.25),
+                            dark: getThemeColor(context)
+                                ?.shade900
+                                .withValues(alpha: 0.5),
+                          ),
+                          spreadRadius: 2,
+                          blurRadius: 5,
+                          offset: const Offset(0, 2),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: showInfoIcon &&
+                            info != null &&
+                            (onAction != null || screenToOpenOnSuffixTap != null)
+                        ? 3
+                        : 6,
+                    child: DropdownMenu(
+                      initialSelection: value,
+                      menuHeight: getScreenSize(context) * 0.7,
+                      onSelected: (data) {
+                        onChange('$data');
+                      },
+                      enableFilter: enableFilter,
+                      enableSearch: enableSearch,
+                      searchCallback: enableSearch
+                          ? (entries, String query) {
+                              if (query.isEmpty) {
+                                return null;
+                              }
 
-                          final int index = entries.indexWhere(
-                            (entry) => entry.label.toLowerCase().contains(
-                                  query.trim().toLowerCase(),
-                                ),
-                          );
+                              final int index = entries.indexWhere(
+                                (entry) => entry.label.toLowerCase().contains(
+                                      query.trim().toLowerCase(),
+                                    ),
+                              );
 
-                          return index != -1 ? index : null;
-                        }
-                      : null,
-                  filterCallback: enableFilter
-                      ? (entries, String filter) {
-                          final String trimmedFilter =
-                              filter.trim().toLowerCase();
-                          if (trimmedFilter.isEmpty) {
-                            return entries;
-                          }
-                          return entries
-                              .where(
-                                (entry) => entry.label
-                                    .toLowerCase()
-                                    .contains(trimmedFilter),
-                              )
-                              .toList();
-                        }
-                      : null,
-                  width: getScreenSize(context, type: 'width') -
-                      AppSpacing.kDefaultPadding * 3.5,
+                              return index != -1 ? index : null;
+                            }
+                          : null,
+                      filterCallback: enableFilter
+                          ? (entries, String filter) {
+                              final String trimmedFilter =
+                                  filter.trim().toLowerCase();
+                              if (trimmedFilter.isEmpty) {
+                                return entries;
+                              }
+                              return entries
+                                  .where(
+                                    (entry) => entry.label
+                                        .toLowerCase()
+                                        .contains(trimmedFilter),
+                                  )
+                                  .toList();
+                            }
+                          : null,
+                      width: availableWidth,
                   textStyle: TextStyle(
                     fontSize: fontSize ?? AppSpacing.kDefaultPadding,
                     fontFamily: getThemeFont(context),
@@ -381,6 +386,8 @@ class AppSelect extends StatelessWidget {
             ),
           ),
       ],
+    );
+      },
     );
   }
 
