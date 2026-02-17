@@ -153,6 +153,10 @@ class _AppInputState extends State<AppInput> {
                     horizontal: AppSpacing.kDefaultPadding,
                   ),
               labelText: !widget.fancy ? widget.hintText : null,
+              // Prevent label/hint overlap (especially inside dialogs when keyboard opens)
+              floatingLabelBehavior: widget.fancy
+                  ? FloatingLabelBehavior.never
+                  : FloatingLabelBehavior.always,
               labelStyle: TextStyle(
                 fontSize: widget.fontSize ?? AppSpacing.kDefaultPadding,
                 fontFamily: getThemeFont(context),
