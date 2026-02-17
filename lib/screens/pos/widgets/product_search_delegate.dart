@@ -43,7 +43,14 @@ class ProductSearchDelegate extends SearchDelegate<Map<String, dynamic>?> {
     return IconButton(
       icon: const Icon(Icons.arrow_back),
       onPressed: () {
-        close(context, null);
+        // Safely close the search dialog
+        try {
+          if (Navigator.of(context).canPop()) {
+            Navigator.of(context).pop(null);
+          }
+        } catch (e) {
+          debugPrint('Search delegate back button error (safe to ignore): $e');
+        }
       },
     );
   }
@@ -121,14 +128,9 @@ class ProductSearchDelegate extends SearchDelegate<Map<String, dynamic>?> {
           );
         }
 
-        // If only 1 product, automatically add to cart
-        if (products.length == 1) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            onProductSelected(products[0]);
-            close(context, products[0]);
-          });
-        }
-
+        // Note: Auto-close for single product removed to prevent navigation crashes
+        // Users can tap the product to select it
+        
         return ListView.builder(
           itemCount: products.length,
           itemBuilder: (context, index) {
@@ -206,8 +208,18 @@ class ProductSearchDelegate extends SearchDelegate<Map<String, dynamic>?> {
                 color: AppColors.greyscaleColor[600],
               ),
               onTap: () {
+                // Add product to the form
                 onProductSelected(product);
-                close(context, product);
+                
+                // Safely close the search dialog
+                try {
+                  if (Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop(product);
+                  }
+                } catch (e) {
+                  // If navigation fails, just ignore - product is already added
+                  debugPrint('Search delegate close error (safe to ignore): $e');
+                }
               },
             );
           },

@@ -2,6 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:countup/countup.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'package:printing/printing.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -24,6 +28,7 @@ import 'package:salepro/screens/expense/add_expense_screen.dart';
 import 'package:salepro/screens/transfer/add_money_transfer_screen.dart';
 import 'package:salepro/screens/tax/add_tax_screen.dart';
 import 'package:salepro/screens/hrm/add_supplier_screen.dart';
+import 'package:salepro/screens/sale/add_sale_screen.dart';
 import 'package:salepro/screens/debug_screen.dart';
 import 'package:salepro/utils/get_nav_link.dart';
 import 'package:salepro/utils/show_success_snack_bar.dart';
@@ -31,6 +36,7 @@ import 'package:salepro/utils/formula_evaluator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../constants/colors.dart';
 import '../constants/spacing.dart';
@@ -52,6 +58,7 @@ import '../screens/hrm/add_customer_screen.dart';
 import '../screens/pos/widgets/sale_items_modal.dart';
 import '../widgets/sortable_table.dart';
 import '../widgets/text_button.dart';
+import 'file_picker.dart';
 
 class DataTableScreen extends StatefulWidget {
   final String apiUrl;
@@ -79,7 +86,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
   bool _hasMoreData = true;
   int? _lastPage;
   final ScrollController _scrollController = ScrollController();
-  final int _perPage = 10; // API uses 10 per page by default (DataTables length)
+  int _perPage = 10; // Default; can be adjusted for product grid (DataTables length)
+  bool _didInitialProductFetch = false;
   
   // Search
   final TextEditingController _searchController = TextEditingController();
@@ -87,15 +95,665 @@ class _DataTableScreenState extends State<DataTableScreen> {
   /// True when product list is refetching due to search (keeps list visible, shows thin loader).
   bool _isSearchLoading = false;
 
+  // Sales filters (sale-data)
+  DateTimeRange? _salesDateRange;
+  bool _isSalesFilterApplying = false;
+  String _salesWarehouseId = '0'; // 0 = all warehouses
+  String _salesSaleStatus = ''; // '' = all
+  String _salesPaymentStatus = ''; // '' = all
+  String _salesPaymentMethod = ''; // '' = all
+  String _salesSaleType = ''; // '' = all
+
+  Future<List<Map<String, dynamic>>> _fetchActiveTaxes() async {
+    final prefs = await SharedPreferences.getInstance();
+    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    final token = prefs.getString(AppKeys.loginKey) ?? '';
+    final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+    String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+    final uri = Uri.parse('$apiBase/taxes/tax-data').replace(queryParameters: {
+      'token': spToken,
+      'page': '1',
+      'per_page': '200',
+      'sort_by': 'name',
+      'sort_order': 'asc',
+    });
+
+    final resp = await http.get(uri, headers: {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    });
+
+    if (resp.statusCode != 200) return [];
+    final body = jsonDecode(resp.body);
+    final data = (body['data'] as List?) ?? [];
+    return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _searchCustomers(String query) async {
+    final q = query.trim();
+    if (q.isEmpty) return [];
+
+    final prefs = await SharedPreferences.getInstance();
+    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    final token = prefs.getString(AppKeys.loginKey) ?? '';
+    final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+    String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+    final uri = Uri.parse('$apiBase/customers/search').replace(queryParameters: {
+      'token': spToken,
+      'search': q,
+    });
+
+    final resp = await http.get(uri, headers: {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    });
+
+    if (resp.statusCode != 200) return [];
+    final body = jsonDecode(resp.body);
+    final data = (body['data'] as List?) ?? [];
+    return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<void> _showSalesImportModal() async {
+    final provider = context.read<CommonDataProvider>();
+    final warehouses = provider.wareHouses;
+    final billers = provider.billers;
+
+    int? selectedCustomerId;
+    String selectedCustomerLabel = '';
+    String selectedWarehouseId = warehouses.isNotEmpty ? warehouses.first.id.toString() : '0';
+    String selectedBillerId = billers.isNotEmpty ? billers.first.id.toString() : '0';
+    String selectedSaleStatus = '1'; // Completed
+    String selectedOrderTaxRate = '0'; // No tax
+
+    final orderDiscountController = TextEditingController(text: '');
+    final shippingCostController = TextEditingController(text: '');
+    final saleNoteController = TextEditingController(text: '');
+    final staffNoteController = TextEditingController(text: '');
+
+    final csvController = TextEditingController(text: 'No file selected...');
+    final docController = TextEditingController(text: 'No file selected...');
+    File? csvFile;
+    File? documentFile;
+
+    final taxesFuture = _fetchActiveTaxes();
+
+    await showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (dialogCtx) {
+        bool isUploading = false;
+        List<Map<String, dynamic>> customerResults = [];
+        Timer? debounce;
+
+        Widget buildInput({
+          required String label,
+          required Widget child,
+        }) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              child,
+            ],
+          );
+        }
+
+        Widget buildDropdown({
+          required String value,
+          required List<DropdownMenuItem<String>> items,
+          required ValueChanged<String?> onChanged,
+        }) {
+          return Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                isExpanded: true,
+                value: value,
+                items: items,
+                onChanged: isUploading ? null : onChanged,
+              ),
+            ),
+          );
+        }
+
+        Future<void> pickCustomer(StateSetter setDialogState) async {
+          final searchController = TextEditingController();
+          await showDialog(
+            context: dialogCtx,
+            barrierColor: Colors.black54,
+            builder: (customerCtx) {
+              return Dialog(
+                backgroundColor: Colors.transparent,
+                insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                child: Container(
+                  width: double.infinity,
+                  constraints: BoxConstraints(
+                    maxWidth: 520,
+                    maxHeight: MediaQuery.of(customerCtx).size.height * 0.80,
+                  ),
+                  decoration: BoxDecoration(
+                    color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.20),
+                        blurRadius: 24,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: StatefulBuilder(
+                    builder: (customerCtx, setCustomerState) {
+                      return SafeArea(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  const Text('Select Customer', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                                  const Spacer(),
+                                  IconButton(
+                                    icon: const Icon(Icons.close, size: 20),
+                                    onPressed: () => Navigator.pop(customerCtx),
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              TextField(
+                                controller: searchController,
+                                decoration: const InputDecoration(
+                                  prefixIcon: Icon(Icons.search),
+                                  hintText: 'Search name, phone, email...',
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                                onChanged: (v) {
+                                  debounce?.cancel();
+                                  debounce = Timer(const Duration(milliseconds: 350), () async {
+                                    final res = await _searchCustomers(v);
+                                    if (!mounted) return;
+                                    setCustomerState(() {
+                                      customerResults = res;
+                                    });
+                                  });
+                                },
+                              ),
+                              const SizedBox(height: 10),
+                              Expanded(
+                                child: customerResults.isEmpty
+                                    ? Center(
+                                        child: Text(
+                                          'Type to search customers',
+                                          style: TextStyle(color: Colors.grey.shade600),
+                                        ),
+                                      )
+                                    : ListView.separated(
+                                        itemCount: customerResults.length,
+                                        separatorBuilder: (_, __) => const Divider(height: 1),
+                                        itemBuilder: (_, idx) {
+                                          final c = customerResults[idx];
+                                          final id = c['id'];
+                                          final name = (c['name'] ?? '').toString();
+                                          final phone = (c['phone_number'] ?? '').toString();
+                                          final email = (c['email'] ?? '').toString();
+                                          final subtitle = [phone, email].where((s) => s.isNotEmpty).join(' • ');
+                                          return ListTile(
+                                            title: Text(name.isEmpty ? 'Customer #$id' : name),
+                                            subtitle: subtitle.isEmpty ? null : Text(subtitle),
+                                            onTap: () {
+                                              setDialogState(() {
+                                                selectedCustomerId = int.tryParse(id.toString());
+                                                selectedCustomerLabel = name.isEmpty ? 'Customer #$id' : name;
+                                              });
+                                              Navigator.pop(customerCtx);
+                                            },
+                                          );
+                                        },
+                                      ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+          );
+        }
+
+        Future<void> submitImport(StateSetter setDialogState) async {
+          if (selectedCustomerId == null) {
+            showSnackBar('Please select a customer', context, type: "error");
+            return;
+          }
+          if (csvFile == null) {
+            showSnackBar('Please select a CSV file', context, type: "error");
+            return;
+          }
+          if (selectedWarehouseId == '0' || selectedBillerId == '0') {
+            showSnackBar('Please select warehouse and biller', context, type: "error");
+            return;
+          }
+
+          setDialogState(() => isUploading = true);
+
+          final prefs = await SharedPreferences.getInstance();
+          final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+          final token = prefs.getString(AppKeys.loginKey) ?? '';
+          final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+          String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+          final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+          try {
+            final uri = Uri.parse('$apiBase/sales/import').replace(queryParameters: {'token': spToken});
+            final req = http.MultipartRequest('POST', uri);
+            req.headers['Authorization'] = 'Bearer $token';
+            req.headers['Accept'] = 'application/json';
+
+            // Required fields (mirror web)
+            req.fields['customer_id'] = selectedCustomerId.toString();
+            req.fields['warehouse_id'] = selectedWarehouseId;
+            req.fields['biller_id'] = selectedBillerId;
+            req.fields['sale_status'] = selectedSaleStatus;
+
+            // Web modal hidden fields/defaults
+            req.fields['total_qty'] = '0';
+            req.fields['total_discount'] = '0';
+            req.fields['total_tax'] = '0';
+            req.fields['total_price'] = '0';
+            req.fields['item'] = '0';
+            req.fields['order_tax'] = '0';
+            req.fields['grand_total'] = '0';
+            req.fields['paid_amount'] = '0';
+            req.fields['payment_status'] = '2';
+
+            // Optional fields (mirror web inputs)
+            req.fields['order_tax_rate'] = selectedOrderTaxRate;
+            req.fields['order_discount'] = (orderDiscountController.text.trim().isEmpty ? '0' : orderDiscountController.text.trim());
+            req.fields['shipping_cost'] = (shippingCostController.text.trim().isEmpty ? '0' : shippingCostController.text.trim());
+            if (saleNoteController.text.trim().isNotEmpty) req.fields['sale_note'] = saleNoteController.text.trim();
+            if (staffNoteController.text.trim().isNotEmpty) req.fields['staff_note'] = staffNoteController.text.trim();
+
+            req.files.add(await http.MultipartFile.fromPath('file', csvFile!.path));
+            if (documentFile != null) {
+              req.files.add(await http.MultipartFile.fromPath('document', documentFile!.path));
+            }
+
+            final streamed = await req.send();
+            final resp = await http.Response.fromStream(streamed);
+            final body = jsonDecode(resp.body);
+            if (resp.statusCode >= 200 && resp.statusCode < 300 && body['success'] == true) {
+              if (mounted) showSnackBar(body['message']?.toString() ?? 'Imported', context);
+              if (Navigator.of(dialogCtx).canPop()) Navigator.pop(dialogCtx);
+              fetchData(repeat: true, page: 1);
+            } else {
+              final msg = body['message']?.toString() ?? 'Import failed';
+              if (mounted) showSnackBar(msg, context, type: "error");
+            }
+          } catch (e) {
+            if (mounted) showSnackBar('Import failed: $e', context, type: "error");
+          } finally {
+            if (mounted) setDialogState(() => isUploading = false);
+          }
+        }
+
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 640,
+              maxHeight: MediaQuery.of(dialogCtx).size.height * 0.90,
+            ),
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.20),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: StatefulBuilder(
+              builder: (dialogCtx, setDialogState) {
+                return SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'Import Sale',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                                ),
+                              ),
+                              const Spacer(),
+                              IconButton(
+                                icon: const Icon(Icons.close, size: 20),
+                                onPressed: isUploading ? null : () => Navigator.pop(dialogCtx),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 16),
+
+                          // Customer picker
+                          buildInput(
+                            label: 'Customer *',
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: isUploading ? null : () => pickCustomer(setDialogState),
+                              child: Container(
+                                height: 44,
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                decoration: BoxDecoration(
+                                  color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: Colors.grey.shade300),
+                                ),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.person_outline, size: 18),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Text(
+                                        selectedCustomerId == null ? 'Select customer...' : selectedCustomerLabel,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    const Icon(Icons.keyboard_arrow_down, size: 18),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Warehouse + Biller
+                          buildInput(
+                            label: 'Warehouse *',
+                            child: buildDropdown(
+                              value: selectedWarehouseId,
+                              items: [
+                                ...warehouses.map((w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name))),
+                              ],
+                              onChanged: (v) => setDialogState(() => selectedWarehouseId = v ?? selectedWarehouseId),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          buildInput(
+                            label: 'Biller *',
+                            child: buildDropdown(
+                              value: selectedBillerId,
+                              items: [
+                                ...billers.map((b) => DropdownMenuItem(value: b.id.toString(), child: Text(b.name))),
+                              ],
+                              onChanged: (v) => setDialogState(() => selectedBillerId = v ?? selectedBillerId),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // CSV file
+                          buildInput(
+                            label: 'Upload CSV file *',
+                            child: AppFilePicker(
+                              hintText: 'Upload CSV file',
+                              allowMultiple: false,
+                              controller: csvController,
+                              allowedExtensions: const ['csv'],
+                              onChanged: (f) => setDialogState(() => csvFile = f as File),
+                              fancy: true,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Optional document
+                          buildInput(
+                            label: 'Attach Document (optional)',
+                            child: AppFilePicker(
+                              hintText: 'Attach document',
+                              allowMultiple: false,
+                              controller: docController,
+                              allowedExtensions: const ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'csv', 'docx', 'xlsx', 'txt'],
+                              onChanged: (f) => setDialogState(() => documentFile = f as File),
+                              fancy: true,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Order Tax
+                          buildInput(
+                            label: 'Order Tax',
+                            child: FutureBuilder<List<Map<String, dynamic>>>(
+                              future: taxesFuture,
+                              builder: (context, snap) {
+                                final taxes = snap.data ?? [];
+                                final items = <DropdownMenuItem<String>>[
+                                  const DropdownMenuItem(value: '0', child: Text('No Tax')),
+                                  ...taxes.map((t) => DropdownMenuItem(
+                                        value: (t['rate'] ?? 0).toString(),
+                                        child: Text((t['name'] ?? 'Tax').toString()),
+                                      )),
+                                ];
+                                return buildDropdown(
+                                  value: selectedOrderTaxRate,
+                                  items: items,
+                                  onChanged: (v) => setDialogState(() => selectedOrderTaxRate = v ?? '0'),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Discount + Shipping
+                          buildInput(
+                            label: 'Order Discount',
+                            child: TextField(
+                              controller: orderDiscountController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              enabled: !isUploading,
+                              decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          buildInput(
+                            label: 'Shipping Cost',
+                            child: TextField(
+                              controller: shippingCostController,
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              enabled: !isUploading,
+                              decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Sale Status
+                          buildInput(
+                            label: 'Sale Status *',
+                            child: buildDropdown(
+                              value: selectedSaleStatus,
+                              items: const [
+                                DropdownMenuItem(value: '1', child: Text('Completed')),
+                                DropdownMenuItem(value: '2', child: Text('Pending')),
+                              ],
+                              onChanged: (v) => setDialogState(() => selectedSaleStatus = v ?? '1'),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          buildInput(
+                            label: 'Sale Note',
+                            child: TextField(
+                              controller: saleNoteController,
+                              enabled: !isUploading,
+                              maxLines: 3,
+                              decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          buildInput(
+                            label: 'Staff Note',
+                            child: TextField(
+                              controller: staffNoteController,
+                              enabled: !isUploading,
+                              maxLines: 3,
+                              decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+
+                          // Sample download
+                          TextButton.icon(
+                            onPressed: isUploading
+                                ? null
+                                : () async {
+                                    final prefs = await SharedPreferences.getInstance();
+                                    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+                                    String clean = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+                                    if (clean.endsWith('/api')) clean = clean.substring(0, clean.length - 4);
+                                    final sampleUrl = Uri.parse('$clean/sample_file/sample_sale_products.csv');
+                                    // ignore: deprecated_member_use
+                                    await launchUrl(sampleUrl, mode: LaunchMode.externalApplication);
+                                  },
+                            icon: const Icon(Icons.download_outlined),
+                            label: const Text('Download Sample CSV'),
+                          ),
+
+                          const SizedBox(height: 6),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: isUploading ? null : () => Navigator.pop(dialogCtx),
+                                  child: const Text('Cancel'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: isUploading ? null : () => submitImport(setDialogState),
+                                  child: isUploading
+                                      ? const SizedBox(
+                                          height: 18,
+                                          width: 18,
+                                          child: CircularProgressIndicator(strokeWidth: 2),
+                                        )
+                                      : const Text('Upload'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  DateTimeRange _defaultLast30DaysRange() {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 30));
+    final end = DateTime(now.year, now.month, now.day);
+    return DateTimeRange(start: start, end: end);
+  }
+
+  String _formatYmd(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  DateTimeRange get _effectiveSalesDateRange => _salesDateRange ?? _defaultLast30DaysRange();
+
+  int _productCrossAxisCountForWidth(double width) {
+    // Same rule as product grid.
+    return width > 900 ? 4 : (width > 600 ? 3 : 2);
+  }
+
+  int _productDesiredPerPageForWidth(double width) {
+    final crossAxisCount = _productCrossAxisCountForWidth(width);
+    return (crossAxisCount * 4).clamp(4, 200);
+  }
+
+  void _syncProductPerPageToScreen({required bool allowRefetch}) {
+    if (!widget.apiUrl.toLowerCase().contains('product-data')) return;
+    final width = MediaQuery.of(context).size.width;
+    final desired = _productDesiredPerPageForWidth(width);
+    if (desired == _perPage) return;
+
+    if (!allowRefetch) {
+      _perPage = desired;
+      return;
+    }
+
+    setState(() {
+      _perPage = desired;
+    });
+    fetchData(repeat: true, page: 1);
+  }
+
   @override
   void initState() {
     super.initState();
     debugPrint('[MOBILE APP] DataTableScreen: initState called - apiUrl=${widget.apiUrl}, title=${widget.title}');
-    fetchData();
+    // NOTE: keep non-late to avoid hot-reload crashes (initState won't rerun on hot reload)
+    _salesDateRange ??= _defaultLast30DaysRange();
+    if (!widget.apiUrl.toLowerCase().contains('product-data')) {
+      fetchData();
+    }
 
-    // Add scroll listener for infinite scroll (only for employee-data)
+    // Add scroll listener for infinite scroll (employee-data only)
     if (widget.apiUrl.toLowerCase().contains('employee-data')) {
       _scrollController.addListener(_onScroll);
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Ensure product endpoints request "items per row × 4" on the very first fetch.
+    if (widget.apiUrl.toLowerCase().contains('product-data')) {
+      if (!_didInitialProductFetch) {
+        _syncProductPerPageToScreen(allowRefetch: false);
+        _didInitialProductFetch = true;
+        fetchData();
+      } else {
+        // On orientation/size changes.
+        _syncProductPerPageToScreen(allowRefetch: true);
+      }
     }
   }
 
@@ -233,9 +891,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
       // Prepare POST body with DataTables parameters
       // Format dates as YYYY-MM-DD
       final now = DateTime.now();
-      final startDate = now.subtract(Duration(days: 30));
-      final startDateStr = '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
-      final endDateStr = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+      final defaultRange = _defaultLast30DaysRange();
+      final bool isSaleData = baseUrlPart.contains('sale-data');
+      final DateTimeRange rangeToUse = isSaleData ? _effectiveSalesDateRange : defaultRange;
+      final startDateStr = _formatYmd(rangeToUse.start);
+      final endDateStr = _formatYmd(rangeToUse.end);
       
       // Set default order column based on endpoint
       String defaultOrderColumn = '1'; // Default for sales/purchases (date column)
@@ -252,9 +912,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
         'length': length.toString(),
         'order[0][column]': defaultOrderColumn,
         'order[0][dir]': defaultOrderDir,
-        'starting_date': startDateStr, // Last 30 days
-        'ending_date': endDateStr, // Today
-        'warehouse_id': '0', // All warehouses
+        'starting_date': startDateStr,
+        'ending_date': endDateStr,
+        'warehouse_id': isSaleData ? _salesWarehouseId : '0', // Default all (sales can override)
         (baseUrlPart.contains('employee-data') || 
          baseUrlPart.contains('payroll-data') || 
          baseUrlPart.contains('category-data') || 
@@ -274,10 +934,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
       
       // Add endpoint-specific defaults
       if (baseUrlPart.contains('sale-data')) {
-        postBody!['sale_status'] = '';
-        postBody!['payment_status'] = '';
-        postBody!['payment_method'] = '';
-        postBody!['sale_type'] = '';
+        postBody!['sale_status'] = _salesSaleStatus;
+        postBody!['payment_status'] = _salesPaymentStatus;
+        postBody!['payment_method'] = _salesPaymentMethod;
+        postBody!['sale_type'] = _salesSaleType;
       } else if (baseUrlPart.contains('purchase-data')) {
         postBody!['purchase_status'] = '';
         postBody!['payment_status'] = '';
@@ -489,7 +1149,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                jsonData!['rows'] = jsonData!['data'];
              }
 
-             // For infinite scroll (employee-data), append new rows to existing rows
+             // For infinite scroll (employee-data only), append new rows to existing rows
              if (widget.apiUrl.toLowerCase().contains('employee-data') && preservedRows != null && jsonData!['rows'] is List) {
                final newRows = List.from(jsonData!['rows']);
                jsonData!['rows'] = [...preservedRows, ...newRows];
@@ -534,6 +1194,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
             isLoading = false;
             _isSearchLoading = false;
             _isInfiniteLoading = false;
+            _isSalesFilterApplying = false;
           });
         } catch (e) {
           debugPrint('[MOBILE APP] DataTableScreen: JSON parse error = $e');
@@ -541,6 +1202,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
             isLoading = false;
             _isSearchLoading = false;
             _isInfiniteLoading = false;
+            _isSalesFilterApplying = false;
           });
         }
       } else {
@@ -552,6 +1214,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
           isLoading = false;
           _isSearchLoading = false;
           _isInfiniteLoading = false;
+          _isSalesFilterApplying = false;
         });
       }
     } on SocketException catch (e) {
@@ -569,6 +1232,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         isLoading = false;
         _isSearchLoading = false;
         _isInfiniteLoading = false;
+        _isSalesFilterApplying = false;
       });
     } catch (e, stackTrace) {
       debugPrint('[MOBILE APP] DataTableScreen: Unexpected error = $e');
@@ -587,8 +1251,282 @@ class _DataTableScreenState extends State<DataTableScreen> {
         isLoading = false;
         _isSearchLoading = false;
         _isInfiniteLoading = false;
+        _isSalesFilterApplying = false;
       });
     }
+  }
+
+  void _showSalesFilterSheet() {
+    final provider = context.read<CommonDataProvider>();
+    final warehouses = provider.wareHouses;
+
+    DateTimeRange tempRange = _effectiveSalesDateRange;
+    String tempWarehouseId = _salesWarehouseId;
+    String tempSaleStatus = _salesSaleStatus;
+    String tempPaymentStatus = _salesPaymentStatus;
+    String tempPaymentMethod = _salesPaymentMethod;
+    String tempSaleType = _salesSaleType;
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (dialogCtx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: MediaQuery.of(dialogCtx).size.height * 0.85,
+            ),
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.20),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: StatefulBuilder(
+              builder: (dialogCtx, setDialogState) {
+                Widget buildDropdown({
+                  required String label,
+                  required String value,
+                  required List<DropdownMenuItem<String>> items,
+                  required ValueChanged<String?> onChanged,
+                }) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            value: value,
+                            items: items,
+                            onChanged: onChanged,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      top: 12,
+                      bottom: 12 + MediaQuery.of(dialogCtx).viewInsets.bottom,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'Filter Sales',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                                ),
+                              ),
+                              const Spacer(),
+                              IconButton(
+                                icon: const Icon(Icons.close, size: 20),
+                                onPressed: () => Navigator.pop(dialogCtx),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 16),
+
+                          // Date range
+                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () async {
+                              final picked = await showDateRangePicker(
+                                context: dialogCtx,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime.now(),
+                                initialDateRange: tempRange,
+                              );
+                              if (picked == null) return;
+                              setDialogState(() => tempRange = picked);
+                            },
+                            child: Container(
+                              height: 44,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.date_range, size: 18),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      '${_formatYmd(tempRange.start)}  →  ${_formatYmd(tempRange.end)}',
+                                      style: const TextStyle(fontSize: 13),
+                                    ),
+                                  ),
+                                  const Icon(Icons.keyboard_arrow_down, size: 18),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Warehouse
+                          buildDropdown(
+                            label: 'Location (Warehouse)',
+                            value: tempWarehouseId,
+                            items: [
+                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              ...warehouses.map(
+                                (w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name)),
+                              ),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempWarehouseId = v ?? '0'),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Sale Status
+                          buildDropdown(
+                            label: 'Sale Status',
+                            value: tempSaleStatus,
+                            items: const [
+                              DropdownMenuItem(value: '', child: Text('All')),
+                              DropdownMenuItem(value: '1', child: Text('Completed')),
+                              DropdownMenuItem(value: '2', child: Text('Pending')),
+                              DropdownMenuItem(value: '4', child: Text('Returned')),
+                              DropdownMenuItem(value: '5', child: Text('Processing')),
+                              DropdownMenuItem(value: '6', child: Text('Cooked')),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempSaleStatus = v ?? ''),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Payment Status
+                          buildDropdown(
+                            label: 'Payment Status',
+                            value: tempPaymentStatus,
+                            items: const [
+                              DropdownMenuItem(value: '', child: Text('All')),
+                              DropdownMenuItem(value: '1', child: Text('Pending')),
+                              DropdownMenuItem(value: '2', child: Text('Due')),
+                              DropdownMenuItem(value: '3', child: Text('Partial')),
+                              DropdownMenuItem(value: '4', child: Text('Paid')),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempPaymentStatus = v ?? ''),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Payment Method
+                          buildDropdown(
+                            label: 'Payment Method',
+                            value: tempPaymentMethod,
+                            items: const [
+                              DropdownMenuItem(value: '', child: Text('All')),
+                              DropdownMenuItem(value: 'Cash', child: Text('Cash')),
+                              DropdownMenuItem(value: 'Gift Card', child: Text('Gift Card')),
+                              DropdownMenuItem(value: 'Credit Card', child: Text('Credit Card')),
+                              DropdownMenuItem(value: 'Cheque', child: Text('Cheque')),
+                              DropdownMenuItem(value: 'Deposit', child: Text('Deposit')),
+                              DropdownMenuItem(value: 'Points', child: Text('Points')),
+                              DropdownMenuItem(value: 'Pesapal', child: Text('Pesapal')),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempPaymentMethod = v ?? ''),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // Sale Type
+                          buildDropdown(
+                            label: 'Sale Type',
+                            value: tempSaleType,
+                            items: const [
+                              DropdownMenuItem(value: '', child: Text('All')),
+                              DropdownMenuItem(value: 'pos', child: Text('POS')),
+                              DropdownMenuItem(value: 'online', child: Text('eCommerce')),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempSaleType = v ?? ''),
+                          ),
+
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _isSalesFilterApplying = true;
+                                      _salesDateRange = _defaultLast30DaysRange();
+                                      _salesWarehouseId = '0';
+                                      _salesSaleStatus = '';
+                                      _salesPaymentStatus = '';
+                                      _salesPaymentMethod = '';
+                                      _salesSaleType = '';
+                                    });
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true, page: 1);
+                                  },
+                                  child: const Text('Clear'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _isSalesFilterApplying = true;
+                                      _salesDateRange = tempRange;
+                                      _salesWarehouseId = tempWarehouseId;
+                                      _salesSaleStatus = tempSaleStatus;
+                                      _salesPaymentStatus = tempPaymentStatus;
+                                      _salesPaymentMethod = tempPaymentMethod;
+                                      _salesSaleType = tempSaleType;
+                                    });
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true, page: 1);
+                                  },
+                                  child: const Text('Apply'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _initEnabledColumns() {
@@ -649,7 +1587,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 onTap: () => Navigator.of(ctx).pop(),
                 child: Container(
                   color:
-                      const Color.fromARGB(255, 0, 0, 0).withValues(alpha: 0.4),
+                      const Color.fromARGB(255, 0, 0, 0).withOpacity(0.4),
                   width: double.infinity,
                   height: double.infinity,
                 ),
@@ -789,7 +1727,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFF2D71F8),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1),
+                border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
                 boxShadow: [
                   BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                   BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -803,6 +1741,487 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   SizedBox(width: 8),
                   Text(
                     "Add Product",
+                    style: TextStyle(
+                      fontFamily: 'Public Sans',
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Export sales data and share via system share sheet.
+  Future<void> _exportSales(String format) async {
+    final prefs = await SharedPreferences.getInstance();
+    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    final token = prefs.getString(AppKeys.loginKey) ?? '';
+    final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+    String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+    // Keep exports consistent with currently applied sales filters.
+    final Map<String, String> exportFilterParams = {
+      'starting_date': _formatYmd(_effectiveSalesDateRange.start),
+      'ending_date': _formatYmd(_effectiveSalesDateRange.end),
+      'warehouse_id': _salesWarehouseId,
+      if (_salesSaleStatus.isNotEmpty) 'sale_status': _salesSaleStatus,
+      if (_salesPaymentStatus.isNotEmpty) 'payment_status': _salesPaymentStatus,
+      if (_salesPaymentMethod.isNotEmpty) 'payment_method': _salesPaymentMethod,
+      if (_salesSaleType.isNotEmpty) 'sale_type': _salesSaleType,
+    };
+
+    if (format == 'pdf') {
+      // Fetch JSON rows from backend, generate PDF on device using `pdf` + `printing` packages
+      final uri = Uri.parse('$apiBase/sales/export').replace(queryParameters: {
+        'format': 'pdf',
+        'token': spToken,
+        'search': _searchController.text.trim(),
+        ...exportFilterParams,
+      });
+
+      try {
+        final response = await http.get(uri, headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        });
+
+        if (response.statusCode != 200) {
+          if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+          return;
+        }
+
+        final data = jsonDecode(response.body);
+        final headers = List<String>.from(data['headers'] ?? []);
+        final rowsRaw = data['rows'] as List? ?? [];
+        final title = data['title'] ?? 'Sales Export';
+        final period = data['period'] ?? '';
+
+        // Build PDF using `pdf` package
+        final pdfDoc = pw.Document();
+        pdfDoc.addPage(
+          pw.MultiPage(
+            pageTheme: const pw.PageTheme(
+              pageFormat: PdfPageFormat.a4,
+              margin: pw.EdgeInsets.all(24),
+            ),
+            build: (ctx) => [
+              pw.Text(title, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+              if (period.isNotEmpty) pw.Text(period, style: const pw.TextStyle(fontSize: 12)),
+              pw.SizedBox(height: 12),
+              pw.Table.fromTextArray(
+                headers: headers,
+                data: rowsRaw.map((r) => (r as List).map((e) => e.toString()).toList()).toList(),
+                cellAlignment: pw.Alignment.centerLeft,
+                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
+                cellStyle: const pw.TextStyle(fontSize: 9),
+                border: pw.TableBorder.all(color: PdfColors.grey400),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+              ),
+            ],
+          ),
+        );
+
+        final bytes = await pdfDoc.save();
+        await Printing.sharePdf(bytes: bytes, filename: 'sales_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
+      } catch (e) {
+        if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+      }
+      return;
+    }
+
+    // CSV / XLSX — download raw bytes and share via share_plus
+    final ext = format == 'xlsx' ? 'csv' : 'csv'; // backend returns CSV for both
+    final uri = Uri.parse('$apiBase/sales/export').replace(queryParameters: {
+      'format': format,
+      'token': spToken,
+      'search': _searchController.text.trim(),
+      ...exportFilterParams,
+    });
+
+    try {
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': '*/*',
+      });
+
+      if (response.statusCode != 200) {
+        if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+        return;
+      }
+
+      // Write to temp file and share
+      final tmpDir = Directory.systemTemp;
+      final file = File('${tmpDir.path}/sales_export_${DateTime.now().millisecondsSinceEpoch}.$ext');
+      await file.writeAsBytes(response.bodyBytes);
+
+      await Share.shareXFiles([XFile(file.path)], subject: 'Sales Export');
+    } catch (e) {
+      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+    }
+  }
+
+  /// Shows the export format picker bottom sheet.
+  void _showExportOptions() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Export Sales',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                        ),
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 20),
+                        onPressed: () => Navigator.pop(ctx),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.picture_as_pdf, color: Colors.red),
+                  title: const Text('Export as PDF'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _exportSales('pdf');
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.table_chart, color: Color(0xFF1D6F42)),
+                  title: const Text('Export as CSV'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _exportSales('csv');
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.grid_on, color: Color(0xFF1D6F42)),
+                  title: const Text('Export as Excel (XLSX)'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _exportSales('xlsx');
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Search bar + Add Sale button + Export button in one row (scrolls with list).
+  Widget _buildSalesSearchAndActionsRow() {
+    final defaultRange = _defaultLast30DaysRange();
+    final bool compact = MediaQuery.of(context).size.width < 420;
+    final bool hasActiveSalesFilters =
+        _salesWarehouseId != '0' ||
+        _salesSaleStatus.isNotEmpty ||
+        _salesPaymentStatus.isNotEmpty ||
+        _salesPaymentMethod.isNotEmpty ||
+        _salesSaleType.isNotEmpty ||
+        (_effectiveSalesDateRange.start != defaultRange.start || _effectiveSalesDateRange.end != defaultRange.end);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
+      child: Row(
+        children: [
+          // Search field
+          Expanded(
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search sales...",
+                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                      ),
+                      onChanged: (value) {
+                        setState(() {});
+                        if (_debounce?.isActive ?? false) _debounce!.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 800), () {
+                          fetchData(repeat: true);
+                        });
+                      },
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                        fetchData(repeat: true);
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Filter button (sales)
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              _showSalesFilterSheet();
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(Icons.tune, size: 18, color: Colors.grey.shade600),
+                      if (hasActiveSalesFilters)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF2D71F8),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      'Filter',
+                      style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Export dropdown button
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTapDown: (details) async {
+              // Ensure a single-tap reliably opens the menu even when a TextField is focused.
+              FocusManager.instance.primaryFocus?.unfocus();
+
+              final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+              final pos = RelativeRect.fromRect(
+                Rect.fromPoints(details.globalPosition, details.globalPosition),
+                Offset.zero & overlay.size,
+              );
+
+              final selected = await showMenu<String>(
+                context: context,
+                position: pos,
+                items: [
+                  PopupMenuItem(
+                    value: 'pdf',
+                    child: Row(children: const [
+                      Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
+                      SizedBox(width: 8),
+                      Text('PDF'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'csv',
+                    child: Row(children: const [
+                      Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
+                      SizedBox(width: 8),
+                      Text('CSV'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'xlsx',
+                    child: Row(children: const [
+                      Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
+                      SizedBox(width: 8),
+                      Text('Excel (XLSX)'),
+                    ]),
+                  ),
+                ],
+              );
+
+              if (!mounted || selected == null) return;
+              await _exportSales(selected);
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      'Export',
+                      style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Import button (sales) - mirrors web Import Sale modal
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              _showSalesImportModal();
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.file_upload_outlined, size: 18, color: Colors.grey.shade600),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text(
+                      'Import',
+                      style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Add Sale button
+          GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                barrierColor: Colors.black54,
+                builder: (ctx) => Dialog(
+                  backgroundColor: Colors.transparent,
+                  insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Container(
+                    width: double.infinity,
+                    constraints: BoxConstraints(
+                      maxWidth: 600,
+                      maxHeight: MediaQuery.of(context).size.height * 0.9,
+                    ),
+                    height: MediaQuery.of(context).size.height * 0.9,
+                    decoration: BoxDecoration(
+                      color: useThemeMode(context, light: AppColors.white, dark: AppColors.slateSwatch),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: EdgeInsets.all(AppSpacing.kDefaultPadding),
+                            child: AddSaleScreen(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ).then((result) {
+                if (result == true) fetchData(repeat: true);
+              });
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+                boxShadow: [
+                  const BoxShadow(color: Color(0xFF1F75F6), spreadRadius: 1),
+                  const BoxShadow(color: Color(0xFF105AC9), spreadRadius: 2),
+                  BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
+                ],
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add, color: Colors.white, size: 18),
+                  SizedBox(width: 6),
+                  Text(
+                    "Add Sale",
                     style: TextStyle(
                       fontFamily: 'Public Sans',
                       fontSize: 14,
@@ -1849,6 +3268,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
       controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
+        // Search + Add Sale + Export — scrolls with content (not sticky)
+        SliverToBoxAdapter(child: _buildSalesSearchAndActionsRow()),
+
         if (rows.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
@@ -1858,12 +3280,19 @@ class _DataTableScreenState extends State<DataTableScreen> {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.kDefaultPadding * 0.75),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.kDefaultPadding * 0.75,
+              0,
+              AppSpacing.kDefaultPadding * 0.75,
+              AppSpacing.kDefaultPadding,
+            ),
             sliver: SliverToBoxAdapter(
               child: Wrap(
                 spacing: 10,
                 runSpacing: 10,
-                alignment: WrapAlignment.center,
+                alignment: WrapAlignment.start,
+                runAlignment: WrapAlignment.start,
+                crossAxisAlignment: WrapCrossAlignment.start,
                 children: [
                   for (final row in rows)
                     _buildSalesCard(row: row as Map<String, dynamic>),
@@ -1871,6 +3300,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
               ),
             ),
           ),
+
+        // Pagination bar (Previous / Page N / Next)
         SliverToBoxAdapter(child: _buildPaginationBar()),
       ],
     );
@@ -3923,6 +5354,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('[DATA TABLE BUILD] apiUrl: ${widget.apiUrl}, title: ${widget.title}');
+    debugPrint('[DATA TABLE BUILD] Contains sale-data? ${widget.apiUrl.toLowerCase().contains('sale-data')}');
+    
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -4009,12 +5443,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
         child: Expanded(
           child: Column(
             children: [
-              if (widget.apiUrl.toLowerCase().contains('employee') || 
-                  widget.apiUrl.toLowerCase().contains('payroll') || 
-                  widget.apiUrl.toLowerCase().contains('customer-data') || 
-                  widget.apiUrl.toLowerCase().contains('supplier-data') || 
-                  widget.apiUrl.toLowerCase().contains('category-data') || 
-                  widget.apiUrl.toLowerCase().contains('transfer-data') || 
+              // sale-data is excluded here — its search/add/export row scrolls with content inside _buildSalesCardsView
+              if (widget.apiUrl.toLowerCase().contains('employee') ||
+                  widget.apiUrl.toLowerCase().contains('payroll') ||
+                  widget.apiUrl.toLowerCase().contains('customer-data') ||
+                  widget.apiUrl.toLowerCase().contains('supplier-data') ||
+                  widget.apiUrl.toLowerCase().contains('category-data') ||
+                  widget.apiUrl.toLowerCase().contains('transfer-data') ||
                   widget.apiUrl.toLowerCase().contains('adjustment-data') ||
                   widget.apiUrl.toLowerCase().contains('coupon-data') ||
                   widget.apiUrl.toLowerCase().contains('return-sale-data') ||
@@ -4023,7 +5458,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   widget.apiUrl.toLowerCase().contains('expense-data') ||
                   widget.apiUrl.toLowerCase().contains('money-transfer-data') ||
                   widget.apiUrl.toLowerCase().contains('tax-data'))
-                Container(
+                Builder(
+                  builder: (context) {
+                    debugPrint('[BUTTON CONTAINER] Showing button container for: ${widget.apiUrl}');
+                    return Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                   color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
@@ -4081,7 +5519,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4160,7 +5598,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4239,7 +5677,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4319,7 +5757,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4402,7 +5840,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4427,6 +5865,94 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                           ),
                         ),
+                      ),
+
+                      // Add Sale Button
+                      if (widget.apiUrl.toLowerCase().contains('sale-data'))
+                      Builder(
+                        builder: (context) {
+                          debugPrint('[ADD SALE BUTTON] Rendering Add Sale button for apiUrl: ${widget.apiUrl}');
+                          return Align(
+                            alignment: Alignment.centerRight,
+                            child: GestureDetector(
+                              onTap: () {
+                                 showDialog(
+                                   context: context,
+                                   barrierColor: Colors.black54,
+                                   builder: (ctx) => Dialog(
+                                     backgroundColor: Colors.transparent,
+                                     insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                                     child: Container(
+                                       width: double.infinity,
+                                       constraints: BoxConstraints(
+                                         maxWidth: 600,
+                                         maxHeight: MediaQuery.of(context).size.height * 0.9,
+                                       ),
+                                       height: MediaQuery.of(context).size.height * 0.9,
+                                       decoration: BoxDecoration(
+                                         color: useThemeMode(context,
+                                             light: AppColors.white, dark: AppColors.slateSwatch),
+                                         borderRadius: BorderRadius.circular(20),
+                                         boxShadow: [
+                                           BoxShadow(
+                                             color: Colors.black.withOpacity(0.2),
+                                             blurRadius: 20,
+                                             offset: const Offset(0, 10),
+                                           ),
+                                         ],
+                                       ),
+                                       child: Column(
+                                         mainAxisSize: MainAxisSize.max,
+                                         children: [
+                                           Expanded(
+                                            child: SingleChildScrollView(
+                                               padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
+                                               child: const AddSaleScreen()
+                                           ),
+                                           ),
+                                         ],
+                                       ),
+                                     ),
+                                   ),
+                                 ).then((result) {
+                                   if (result == true) {
+                                     fetchData(repeat: true);
+                                   }
+                                 });
+                              },
+                              child: Container(
+                                height: 40,
+                                padding: const EdgeInsets.symmetric(horizontal: 20),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2D71F8), // Primary-500
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
+                                  boxShadow: [
+                                     BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
+                                     BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
+                                     BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
+                                  ],
+                                ),
+                                child: Row(
+                                   mainAxisSize: MainAxisSize.min,
+                                   children: const [
+                                     Icon(Icons.add, color: Colors.white, size: 18),
+                                     SizedBox(width: 8),
+                                     Text(
+                                       "Add Sale",
+                                       style: TextStyle(
+                                         fontFamily: 'Public Sans',
+                                         fontSize: 14,
+                                         fontWeight: FontWeight.w500,
+                                         color: Colors.white,
+                                       ),
+                                     ),
+                                   ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }
                       ),
 
                       // Add Transfer Button
@@ -4481,7 +6007,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4560,7 +6086,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4639,7 +6165,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4718,7 +6244,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4797,7 +6323,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4876,7 +6402,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -4955,7 +6481,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -5034,7 +6560,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             decoration: BoxDecoration(
                               color: const Color(0xFF2D71F8), // Primary-500
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1), 
+                              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1), 
                               boxShadow: [
                                  BoxShadow(color: const Color(0xFF1F75F6), spreadRadius: 1),
                                  BoxShadow(color: const Color(0xFF105AC9), spreadRadius: 2),
@@ -5197,13 +6723,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
                       */
                     ],
                   ),
+                );
+                  }
                 ),
               Expanded(
                 child: LiquidPullToRefresh(
                   color: useThemeMode(
                     context,
-                    light: getThemeColor(context)?.shade400.withValues(alpha: 0.2),
-                    dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+                    light: getThemeColor(context)?.shade400.withOpacity(0.2),
+                    dark: getThemeColor(context)?.shade900.withOpacity(0.2),
                   ),
                   backgroundColor: useThemeMode(
                     context,
@@ -5258,7 +6786,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                                   context,
                                                   light: getThemeColor(context)
                                                       ?.shade900
-                                                      .withValues(alpha: 0.7),
+                                                      .withOpacity(0.7),
                                                   dark: getThemeColor(context)?.shade200,
                                                 ),
                                               ),
@@ -5308,7 +6836,16 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         },
                                       )
                                     : widget.apiUrl.toLowerCase().contains('sale-data')
-                                        ? _buildSalesCardsView(_scrollController)
+                                        ? Column(
+                                            children: [
+                                              if (_isSalesFilterApplying || (isLoading && _currentPage == 1))
+                                                const LinearProgressIndicator(
+                                                  backgroundColor: Color(0xFFE5E7EB),
+                                                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF2D71F8)),
+                                                ),
+                                              Expanded(child: _buildSalesCardsView(_scrollController)),
+                                            ],
+                                          )
                                         : Builder(
                                             builder: (context) {
                                               final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;

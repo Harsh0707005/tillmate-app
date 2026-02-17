@@ -347,7 +347,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         color: useThemeMode(
           context,
           light: getThemeColor(context)?.shade50,
-          dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+          dark: getThemeColor(context)?.shade900.withOpacity(0.2),
         ),
         borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding),
       ),
@@ -435,7 +435,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 color: useThemeMode(
                   context,
                   light: getThemeColor(context)?.shade50,
-                  dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+                  dark: getThemeColor(context)?.shade900.withOpacity(0.2),
                 ),
                 borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding),
               ),
@@ -490,7 +490,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 color: useThemeMode(
                   context,
                   light: getThemeColor(context)?.shade50,
-                  dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+                  dark: getThemeColor(context)?.shade900.withOpacity(0.2),
                 ),
                 borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding),
               ),
@@ -629,7 +629,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             color: useThemeMode(
               context,
               light: getThemeColor(context)?.shade50,
-              dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+              dark: getThemeColor(context)?.shade900.withOpacity(0.2),
             ),
             borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding),
           ),
@@ -773,7 +773,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               color: useThemeMode(
                 context,
                 light: getThemeColor(context)?.shade50,
-                dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+                dark: getThemeColor(context)?.shade900.withOpacity(0.2),
               ),
               borderRadius:
                   BorderRadius.circular(AppSpacing.kDefaultPadding * 0.5),
@@ -849,7 +849,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         color: useThemeMode(
           context,
           light: getThemeColor(context)?.shade50,
-          dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+          dark: getThemeColor(context)?.shade900.withOpacity(0.2),
         ),
         borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding * 0.5),
       ),
@@ -919,7 +919,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         color: useThemeMode(
           context,
           light: getThemeColor(context)?.shade50,
-          dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+          dark: getThemeColor(context)?.shade900.withOpacity(0.2),
         ),
         borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding * 0.5),
       ),
@@ -1047,7 +1047,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 color: useThemeMode(
                   context,
                   light: getThemeColor(context)?.shade50,
-                  dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+                  dark: getThemeColor(context)?.shade900.withOpacity(0.2),
                 ),
                 borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding),
               ),
@@ -1413,10 +1413,10 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
 
   Widget _buildDashboardView() {
     final data = viewData!['data'] as Map<String, dynamic>?;
-    // Fix currency - if it's "1" or numeric, default to "$"
+    // Fix currency - if it's "1" or numeric, default to "J$" (Jamaican Dollars)
     final rawCurrency = viewData!['currency'];
     final currency = (rawCurrency == null || rawCurrency == '1' || rawCurrency.toString().trim().isEmpty) 
-        ? '\$' 
+        ? 'J\$' 
         : rawCurrency.toString();
     final decimal = viewData!['decimal'] ?? 2;
     final salesChannel = viewData!['sales_channel'] as Map<String, dynamic>?;
@@ -1663,10 +1663,12 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     }
     print('[FORMAT CURRENCY] After thousand separators: "$formattedInteger"');
     
-    // Combine with currency symbol - always use $ prefix, never append currency
+    // Combine with currency symbol
     String result;
     if (currency == '\$' || currency == 'USD' || currency.trim().isEmpty) {
       result = '\$$formattedInteger${decimalPart.isNotEmpty ? '.$decimalPart' : ''}';
+    } else if (currency == 'J\$' || currency == 'JMD') {
+      result = 'J\$$formattedInteger${decimalPart.isNotEmpty ? '.$decimalPart' : ''}';
     } else {
       // For other currencies, prefix with symbol
       result = '$currency$formattedInteger${decimalPart.isNotEmpty ? '.$decimalPart' : ''}';
@@ -3391,7 +3393,7 @@ class _CalendarViewContentState extends State<_CalendarViewContent> {
                     context,
                     light: getThemeColor(context)?.shade100,
                     dark:
-                        getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+                        getThemeColor(context)?.shade900.withOpacity(0.2),
                   ),
                   borderRadius:
                       BorderRadius.circular(AppSpacing.kDefaultPadding),
@@ -3421,7 +3423,7 @@ class _CalendarViewContentState extends State<_CalendarViewContent> {
                                       light: getThemeColor(context)?.shade200,
                                       dark: getThemeColor(context)
                                           ?.shade800
-                                          .withValues(alpha: 0.2),
+                                          .withOpacity(0.2),
                                     ),
                               borderRadius: BorderRadius.circular(
                                   AppSpacing.kDefaultPadding * 0.5),
@@ -3438,7 +3440,7 @@ class _CalendarViewContentState extends State<_CalendarViewContent> {
                                         light: Colors.white,
                                         dark: getThemeColor(context)
                                             ?.shade900
-                                            .withValues(alpha: 0.2),
+                                            .withOpacity(0.2),
                                       )
                                     : useThemeMode(
                                         context,
@@ -3535,7 +3537,7 @@ class _CalendarViewContentState extends State<_CalendarViewContent> {
                     context,
                     light: getThemeColor(context)?.shade100,
                     dark:
-                        getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+                        getThemeColor(context)?.shade900.withOpacity(0.2),
                   ),
                   borderRadius:
                       BorderRadius.circular(AppSpacing.kDefaultPadding),
@@ -3609,14 +3611,14 @@ class _CalendarViewContentState extends State<_CalendarViewContent> {
                                 light: getThemeColor(context)?.shade100,
                                 dark: getThemeColor(context)
                                     ?.shade900
-                                    .withValues(alpha: 0.2),
+                                    .withOpacity(0.2),
                               )
                             : useThemeMode(
                                 context,
                                 light: getThemeColor(context)?.shade50,
                                 dark: getThemeColor(context)
                                     ?.shade900
-                                    .withValues(alpha: 0.3),
+                                    .withOpacity(0.3),
                               ),
                     borderRadius:
                         BorderRadius.circular(AppSpacing.kDefaultPadding * 0.5),
@@ -3646,7 +3648,7 @@ class _CalendarViewContentState extends State<_CalendarViewContent> {
                                 light: Colors.white,
                                 dark: getThemeColor(context)
                                     ?.shade900
-                                    .withValues(alpha: 0.2),
+                                    .withOpacity(0.2),
                               )
                             : hasData
                                 ? useThemeMode(
@@ -3686,7 +3688,7 @@ class _CalendarViewContentState extends State<_CalendarViewContent> {
         color: useThemeMode(
           context,
           light: getThemeColor(context)?.shade100,
-          dark: getThemeColor(context)?.shade900.withValues(alpha: 0.2),
+          dark: getThemeColor(context)?.shade900.withOpacity(0.2),
         ),
         borderRadius: BorderRadius.circular(AppSpacing.kDefaultPadding),
       ),
