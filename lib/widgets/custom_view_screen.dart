@@ -40,6 +40,10 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   bool isLoading = true;
   Map<String, dynamic>? viewData;
   String? errorMessage;
+  /// Selected bar index in cashflow chart; when non-null, show tooltip on tap.
+  int? _cashflowTouchedBarIndex;
+  /// Selected bar index in profit chart; when non-null, show tooltip on tap.
+  int? _profitTouchedBarIndex;
 
   @override
   void initState() {
@@ -2298,6 +2302,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     final purchases = cashflowChart['purchases'] as List<dynamic>? ?? [];
     final expenses = cashflowChart['expenses'] as List<dynamic>? ?? [];
     final maxValue = _toDouble(cashflowChart['max_value']);
+    final fullDates = cashflowChart['full_dates'] as List<dynamic>? ?? dates;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -2318,17 +2323,210 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          // Chart will be implemented with fl_chart
-          SizedBox(
-            height: 237,
-            child: _buildCashflowBarChart(dates, sales, purchases, expenses, maxValue),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTapUp: (details) {
+                      final count = dates.length;
+                      if (count <= 0 || constraints.maxWidth <= 0) return;
+                      final dx = details.localPosition.dx;
+                      final tappedIndex =
+                          ((dx / constraints.maxWidth) * count).floor().clamp(0, count - 1);
+                      setState(() {
+                        _cashflowTouchedBarIndex =
+                            _cashflowTouchedBarIndex == tappedIndex ? null : tappedIndex;
+                      });
+                    },
+                    child: SizedBox(
+                      height: 237,
+                      width: constraints.maxWidth,
+                      child: _buildCashflowBarChart(
+                        dates,
+                        sales,
+                        purchases,
+                        expenses,
+                        maxValue,
+                      ),
+                    ),
+                  ),
+                  if (_cashflowTouchedBarIndex != null &&
+                      _cashflowTouchedBarIndex! >= 0 &&
+                      _cashflowTouchedBarIndex! < dates.length)
+                    Positioned(
+                      left: () {
+                        final index = _cashflowTouchedBarIndex!;
+                        final count = dates.length;
+                        if (count <= 0) return 0.0;
+                        const tooltipWidth = 168.0;
+                        const minLeft = 8.0;
+                        final barCenter = (index + 0.5) / count * constraints.maxWidth;
+                        final maxLeft = constraints.maxWidth - tooltipWidth - minLeft;
+                        final safeMaxLeft = maxLeft < minLeft ? minLeft : maxLeft;
+                        return (barCenter - (tooltipWidth / 2)).clamp(minLeft, safeMaxLeft);
+                      }(),
+                      top: -12,
+                      child: IgnorePointer(
+                        child: _buildCashflowTooltip(
+                          dateLabel: fullDates.length > _cashflowTouchedBarIndex!
+                              ? fullDates[_cashflowTouchedBarIndex!].toString()
+                              : dates[_cashflowTouchedBarIndex!].toString(),
+                          sales: _cashflowTouchedBarIndex! < sales.length
+                              ? _toDouble(sales[_cashflowTouchedBarIndex!])
+                              : 0.0,
+                          purchases: _cashflowTouchedBarIndex! < purchases.length
+                              ? _toDouble(purchases[_cashflowTouchedBarIndex!])
+                              : 0.0,
+                          expenses: _cashflowTouchedBarIndex! < expenses.length
+                              ? _toDouble(expenses[_cashflowTouchedBarIndex!])
+                              : 0.0,
+                          currency: currency,
+                          decimal: decimal,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCashflowBarChart(List<dynamic> dates, List<dynamic> sales, List<dynamic> purchases, List<dynamic> expenses, double maxValue) {
+  /// Floating tooltip for cashflow chart (matches web: date, sales, stock in, expenses).
+  Widget _buildCashflowTooltip({
+    required String dateLabel,
+    required double sales,
+    required double purchases,
+    required double expenses,
+    required String currency,
+    required int decimal,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF030712),
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 5.11,
+              offset: const Offset(0, 2.56),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              dateLabel,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            const SizedBox(height: 4),
+            _tooltipRow('Sales', sales, currency, decimal),
+            _tooltipRow('Stock in', purchases, currency, decimal),
+            _tooltipRow('Expenses', expenses, currency, decimal),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Floating tooltip for profit chart (matches web: date, sales, expenses, profit).
+  Widget _buildProfitTooltip({
+    required String dateLabel,
+    required double sales,
+    required double expenses,
+    required double profit,
+    required String currency,
+    required int decimal,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFF030712),
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 5.11,
+              offset: const Offset(0, 2.56),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              dateLabel,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            const SizedBox(height: 4),
+            _tooltipRow('Sales', sales, currency, decimal),
+            _tooltipRow('Expenses', expenses, currency, decimal),
+            _tooltipRow('Profit', profit, currency, decimal),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tooltipRow(String label, double value, String currency, int decimal) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 64,
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFF99A1AF),
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            _formatCurrency(value, currency, decimal),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCashflowBarChart(
+    List<dynamic> dates,
+    List<dynamic> sales,
+    List<dynamic> purchases,
+    List<dynamic> expenses,
+    double maxValue,
+  ) {
     if (dates.isEmpty) {
       return const Center(child: Text('No data available'));
     }
@@ -2337,6 +2535,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
         maxY: maxValue,
+        // Keep fl_chart touch handling disabled so scrolling isn't blocked.
         barTouchData: BarTouchData(enabled: false),
         titlesData: FlTitlesData(
           show: true,
@@ -2442,6 +2641,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     final expenses = profitChart['expenses'] as List<dynamic>? ?? [];
     final profits = profitChart['profits'] as List<dynamic>? ?? [];
     final maxAbsValue = _toDouble(profitChart['max_abs_value']);
+    final fullDates = profitChart['full_dates'] as List<dynamic>? ?? dates;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -2462,9 +2662,75 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          SizedBox(
-            height: 237,
-            child: _buildProfitBarChart(dates, sales, expenses, profits, maxAbsValue),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTapUp: (details) {
+                      final count = dates.length;
+                      if (count <= 0 || constraints.maxWidth <= 0) return;
+                      final dx = details.localPosition.dx;
+                      final tappedIndex =
+                          ((dx / constraints.maxWidth) * count).floor().clamp(0, count - 1);
+                      setState(() {
+                        _profitTouchedBarIndex =
+                            _profitTouchedBarIndex == tappedIndex ? null : tappedIndex;
+                      });
+                    },
+                    child: SizedBox(
+                      height: 237,
+                      width: constraints.maxWidth,
+                      child: _buildProfitBarChart(
+                        dates,
+                        sales,
+                        expenses,
+                        profits,
+                        maxAbsValue,
+                      ),
+                    ),
+                  ),
+                  if (_profitTouchedBarIndex != null &&
+                      _profitTouchedBarIndex! >= 0 &&
+                      _profitTouchedBarIndex! < dates.length)
+                    Positioned(
+                      left: () {
+                        final index = _profitTouchedBarIndex!;
+                        final count = dates.length;
+                        if (count <= 0) return 0.0;
+                        const tooltipWidth = 168.0;
+                        const minLeft = 8.0;
+                        final barCenter =
+                            (index + 0.5) / count * constraints.maxWidth;
+                        final maxLeft = constraints.maxWidth - tooltipWidth - minLeft;
+                        final safeMaxLeft = maxLeft < minLeft ? minLeft : maxLeft;
+                        return (barCenter - (tooltipWidth / 2)).clamp(minLeft, safeMaxLeft);
+                      }(),
+                      top: -12,
+                      child: IgnorePointer(
+                        child: _buildProfitTooltip(
+                          dateLabel: fullDates.length > _profitTouchedBarIndex!
+                              ? fullDates[_profitTouchedBarIndex!].toString()
+                              : dates[_profitTouchedBarIndex!].toString(),
+                          sales: _profitTouchedBarIndex! < sales.length
+                              ? _toDouble(sales[_profitTouchedBarIndex!])
+                              : 0.0,
+                          expenses: _profitTouchedBarIndex! < expenses.length
+                              ? _toDouble(expenses[_profitTouchedBarIndex!])
+                              : 0.0,
+                          profit: _profitTouchedBarIndex! < profits.length
+                              ? _toDouble(profits[_profitTouchedBarIndex!])
+                              : 0.0,
+                          currency: currency,
+                          decimal: decimal,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 16),
           // Legend
@@ -2481,7 +2747,13 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  Widget _buildProfitBarChart(List<dynamic> dates, List<dynamic> sales, List<dynamic> expenses, List<dynamic> profits, double maxAbsValue) {
+  Widget _buildProfitBarChart(
+    List<dynamic> dates,
+    List<dynamic> sales,
+    List<dynamic> expenses,
+    List<dynamic> profits,
+    double maxAbsValue,
+  ) {
     if (dates.isEmpty) {
       return const Center(child: Text('No data available'));
     }
@@ -2494,6 +2766,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         alignment: BarChartAlignment.spaceAround,
         maxY: maxAbsValue,
         minY: 0,
+        // Keep fl_chart touch handling disabled so scrolling isn't blocked.
         barTouchData: BarTouchData(enabled: false),
         titlesData: FlTitlesData(
           show: true,
