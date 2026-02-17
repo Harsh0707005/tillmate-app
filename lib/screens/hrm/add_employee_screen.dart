@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/constants/spacing.dart';
@@ -51,6 +53,10 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
   List<Map<String, dynamic>> warehouses = [];
 
   List<Map<String, dynamic>> billers = [];
+  
+  // Employee photo
+  String? _employeeImagePath;
+  final ImagePicker _imagePicker = ImagePicker();
   
   // Form Errors
   Map<String, List<dynamic>> formErrors = {};
@@ -220,17 +226,32 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
       
       final uri = Uri.parse("$fullUrl?token=$spToken");
       debugPrint("Submitting to: $uri");
-      debugPrint("Body: $body");
 
-      final response = await http.post(
-        uri,
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Accept': 'application/json',
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: body,
-      );
+      final bool hasImage = _employeeImagePath != null && File(_employeeImagePath!).existsSync();
+      final http.Response response;
+      if (hasImage) {
+        final request = http.MultipartRequest('POST', uri);
+        request.headers['Accept'] = 'application/json';
+        request.headers['Authorization'] = 'Bearer $token';
+        for (final e in body.entries) {
+          request.fields[e.key] = e.value;
+        }
+        request.files.add(
+          await http.MultipartFile.fromPath('image', _employeeImagePath!),
+        );
+        final streamed = await request.send().timeout(const Duration(seconds: 30));
+        response = await http.Response.fromStream(streamed);
+      } else {
+        response = await http.post(
+          uri,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: body,
+        );
+      }
       
       debugPrint("Submit Response: ${response.statusCode}");
       debugPrint("Submit Body: ${response.body}");
@@ -268,6 +289,112 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
     }
   }
 
+  Future<void> _pickEmployeeImage() async {
+    try {
+      final XFile? image = await _imagePicker.pickImage(source: ImageSource.gallery);
+      if (image != null && mounted) {
+        setState(() => _employeeImagePath = image.path);
+      }
+    } catch (e) {
+      if (mounted) {
+        showSnackBar("Failed to pick image: $e", context, type: "error");
+      }
+    }
+  }
+
+  Widget _buildEmployeeImageSection() {
+    final hasImage = _employeeImagePath != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          "Employee Photo",
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: useThemeMode(context, light: AppColors.textPrimary, dark: Colors.white70),
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: hasImage ? null : _pickEmployeeImage,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: 120,
+            height: 120,
+            decoration: BoxDecoration(
+              color: useThemeMode(
+                context,
+                light: Colors.grey[200],
+                dark: Colors.grey[800],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: useThemeMode(
+                  context,
+                  light: Colors.grey[400]!,
+                  dark: Colors.grey[600]!,
+                ),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: hasImage
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.file(
+                        File(_employeeImagePath!),
+                        fit: BoxFit.cover,
+                      ),
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: Material(
+                          color: Colors.black54,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                            onPressed: () => setState(() => _employeeImagePath = null),
+                            padding: const EdgeInsets.all(4),
+                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.add_photo_alternate_outlined,
+                        size: 40,
+                        color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[400]),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        "Add photo",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[400]),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          "PNG, JPG, JPEG, GIF",
+          style: TextStyle(
+            fontSize: 11,
+            color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[500]),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (isInitializing) {
@@ -290,6 +417,9 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           ).animate().fadeIn().slideY(begin: 0.2, end: 0),
           
           const SizedBox(height: 12),
+          
+          _buildEmployeeImageSection(),
+          const SizedBox(height: 16),
           
           SimpleAppInput(
             controller: nameController,

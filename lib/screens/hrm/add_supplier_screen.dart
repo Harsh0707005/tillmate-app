@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/constants/spacing.dart';
@@ -34,6 +36,10 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
   final TextEditingController stateController = TextEditingController();
   final TextEditingController zipController = TextEditingController();
   final TextEditingController countryController = TextEditingController();
+
+  // Supplier image
+  String? _supplierImagePath;
+  final ImagePicker _imagePicker = ImagePicker();
 
   // Errors
   Map<String, List<dynamic>> formErrors = {};
@@ -76,15 +82,31 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
       }
 
       final uri = Uri.parse("$fullUrl?token=$spToken");
-      final response = await http.post(
-        uri,
-        headers: {
-          'Authorization': 'Bearer $token', 
-          'Accept': 'application/json',
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: body,
-      );
+      final bool hasImage = _supplierImagePath != null && File(_supplierImagePath!).existsSync();
+      final http.Response response;
+      if (hasImage) {
+        final request = http.MultipartRequest('POST', uri);
+        request.headers['Accept'] = 'application/json';
+        request.headers['Authorization'] = 'Bearer $token';
+        for (final e in body.entries) {
+          request.fields[e.key] = e.value;
+        }
+        request.files.add(
+          await http.MultipartFile.fromPath('image', _supplierImagePath!),
+        );
+        final streamed = await request.send().timeout(const Duration(seconds: 30));
+        response = await http.Response.fromStream(streamed);
+      } else {
+        response = await http.post(
+          uri,
+          headers: {
+            'Authorization': 'Bearer $token', 
+            'Accept': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded',
+          },
+          body: body,
+        );
+      }
 
       if (mounted) {
         setState(() => isLoading = false);
@@ -117,6 +139,112 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
     }
   }
 
+  Future<void> _pickSupplierImage() async {
+    try {
+      final XFile? image = await _imagePicker.pickImage(source: ImageSource.gallery);
+      if (image != null && mounted) {
+        setState(() => _supplierImagePath = image.path);
+      }
+    } catch (e) {
+      if (mounted) {
+        showSnackBar("Failed to pick image: $e", context, type: "error");
+      }
+    }
+  }
+
+  Widget _buildSupplierImageSection() {
+    final hasImage = _supplierImagePath != null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          "Supplier / Company Photo",
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: useThemeMode(context, light: AppColors.textPrimary, dark: Colors.white70),
+          ),
+        ),
+        const SizedBox(height: 8),
+        InkWell(
+          onTap: hasImage ? null : _pickSupplierImage,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            width: 120,
+            height: 120,
+            decoration: BoxDecoration(
+              color: useThemeMode(
+                context,
+                light: Colors.grey[200],
+                dark: Colors.grey[800],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: useThemeMode(
+                  context,
+                  light: Colors.grey[400]!,
+                  dark: Colors.grey[600]!,
+                ),
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: hasImage
+                ? Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.file(
+                        File(_supplierImagePath!),
+                        fit: BoxFit.cover,
+                      ),
+                      Positioned(
+                        top: 4,
+                        right: 4,
+                        child: Material(
+                          color: Colors.black54,
+                          shape: const CircleBorder(),
+                          child: IconButton(
+                            icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                            onPressed: () => setState(() => _supplierImagePath = null),
+                            padding: const EdgeInsets.all(4),
+                            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.add_photo_alternate_outlined,
+                        size: 40,
+                        color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[400]),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        "Add photo",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[400]),
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          "PNG, JPG, JPEG, GIF",
+          style: TextStyle(
+            fontSize: 11,
+            color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[500]),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Form(
@@ -135,6 +263,9 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
           ).animate().fadeIn().slideY(begin: 0.2, end: 0),
           
           const SizedBox(height: 12),
+          
+          _buildSupplierImageSection(),
+          const SizedBox(height: 16),
           
           SimpleAppInput(
             controller: nameController,
