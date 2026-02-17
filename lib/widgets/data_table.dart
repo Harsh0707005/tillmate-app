@@ -3307,6 +3307,489 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  Future<void> _exportCoupons(String format) async {
+    final prefs = await SharedPreferences.getInstance();
+    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    final token = prefs.getString(AppKeys.loginKey) ?? '';
+    final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+    String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+    // Coupon API expects page/per_page/search (not DataTables start/length)
+    final uri = Uri.parse('$apiBase/coupons/coupon-data').replace(queryParameters: {
+      'token': spToken,
+      'page': '1',
+      'per_page': '10000',
+      'search': _searchController.text.trim(),
+      'sort_by': 'id',
+      'sort_order': 'desc',
+    });
+
+    try {
+      final resp = await http.get(uri, headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': 'application/json',
+      });
+
+      if (resp.statusCode != 200) {
+        if (mounted) showSnackBar("Export failed (${resp.statusCode})", context, type: "error");
+        return;
+      }
+
+      final body = jsonDecode(resp.body);
+      final List rows = (body['data'] as List?) ?? [];
+      if (rows.isEmpty) {
+        if (mounted) showSnackBar("No coupons to export", context);
+        return;
+      }
+
+      // PDF export (on-device)
+      if (format == 'pdf') {
+        try {
+          final headers = ['Code', 'Type', 'Amount', 'Minimum Amount', 'Quantity', 'Used', 'Expired Date', 'Active'];
+          final data = rows.map((r) {
+            final m = Map<String, dynamic>.from(r as Map);
+            return [
+              (m['code'] ?? '').toString(),
+              (m['type'] ?? '').toString(),
+              (m['amount'] ?? '').toString(),
+              (m['minimum_amount'] ?? '').toString(),
+              (m['quantity'] ?? '').toString(),
+              (m['used'] ?? '').toString(),
+              (m['expired_date'] ?? '').toString(),
+              (m['is_active'] ?? '').toString(),
+            ];
+          }).toList();
+
+          final pdfDoc = pw.Document();
+          final search = _searchController.text.trim();
+          final subtitle = search.isNotEmpty ? 'Search: $search' : 'All coupons';
+          pdfDoc.addPage(
+            pw.MultiPage(
+              pageTheme: const pw.PageTheme(
+                pageFormat: PdfPageFormat.a4,
+                margin: pw.EdgeInsets.all(24),
+              ),
+              build: (ctx) => [
+                pw.Text(
+                  'Coupons Export',
+                  style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+                ),
+                pw.SizedBox(height: 4),
+                pw.Text(subtitle, style: const pw.TextStyle(fontSize: 11)),
+                pw.SizedBox(height: 12),
+                pw.Table.fromTextArray(
+                  headers: headers,
+                  data: data,
+                  cellAlignment: pw.Alignment.centerLeft,
+                  headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
+                  cellStyle: const pw.TextStyle(fontSize: 9),
+                  border: pw.TableBorder.all(color: PdfColors.grey400),
+                  headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+                ),
+              ],
+            ),
+          );
+
+          final bytes = await pdfDoc.save();
+          await Printing.sharePdf(
+            bytes: bytes,
+            filename: 'coupons_export_${DateTime.now().millisecondsSinceEpoch}.pdf',
+          );
+        } catch (e) {
+          if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+        }
+        return;
+      }
+
+      String csvEscape(String v) {
+        final needsQuotes = v.contains(',') || v.contains('"') || v.contains('\n') || v.contains('\r');
+        var out = v.replaceAll('"', '""');
+        return needsQuotes ? '"$out"' : out;
+      }
+
+      final headers = ['Code', 'Type', 'Amount', 'Minimum Amount', 'Quantity', 'Used', 'Expired Date', 'Active'];
+      final lines = <String>[
+        headers.map(csvEscape).join(','),
+        ...rows.map((r) {
+          final m = Map<String, dynamic>.from(r as Map);
+          final values = [
+            (m['code'] ?? '').toString(),
+            (m['type'] ?? '').toString(),
+            (m['amount'] ?? '').toString(),
+            (m['minimum_amount'] ?? '').toString(),
+            (m['quantity'] ?? '').toString(),
+            (m['used'] ?? '').toString(),
+            (m['expired_date'] ?? '').toString(),
+            (m['is_active'] ?? '').toString(),
+          ];
+          return values.map((e) => csvEscape(e)).join(',');
+        }),
+      ];
+
+      final tmpDir = Directory.systemTemp;
+      final ext = 'csv'; // keep consistent with other exports
+      final file = File('${tmpDir.path}/coupons_export_${DateTime.now().millisecondsSinceEpoch}.$ext');
+      await file.writeAsString(lines.join('\n'));
+      await Share.shareXFiles([XFile(file.path)], subject: 'Coupons Export');
+    } catch (e) {
+      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+    }
+  }
+
+  Widget _buildCouponSearchAndActionsRow() {
+    final bool compact = MediaQuery.of(context).size.width < 420;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
+      child: Row(
+        children: [
+          // Search field
+          Expanded(
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search coupons...",
+                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                      ),
+                      onChanged: (value) {
+                        setState(() {});
+                        if (_debounce?.isActive ?? false) _debounce!.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 700), () {
+                          fetchData(repeat: true);
+                        });
+                      },
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                        fetchData(repeat: true);
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          // Export button
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTapDown: (details) async {
+              FocusManager.instance.primaryFocus?.unfocus();
+              final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+              final pos = RelativeRect.fromRect(
+                Rect.fromPoints(details.globalPosition, details.globalPosition),
+                Offset.zero & overlay.size,
+              );
+
+              final selected = await showMenu<String>(
+                context: context,
+                position: pos,
+                items: const [
+                  PopupMenuItem(value: 'pdf', child: Text('Export PDF')),
+                  PopupMenuItem(value: 'csv', child: Text('Export CSV')),
+                  PopupMenuItem(value: 'xlsx', child: Text('Export Excel (CSV)')),
+                ],
+              );
+
+              if (!mounted || selected == null) return;
+              await _exportCoupons(selected);
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+
+          // Add Coupon button
+          GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                barrierColor: Colors.black54,
+                builder: (ctx) => Dialog(
+                  backgroundColor: Colors.transparent,
+                  insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Container(
+                    width: double.infinity,
+                    constraints: BoxConstraints(
+                      maxWidth: 600,
+                      maxHeight: MediaQuery.of(context).size.height * 0.9,
+                    ),
+                    height: MediaQuery.of(context).size.height * 0.9,
+                    decoration: BoxDecoration(
+                      color: useThemeMode(context, light: AppColors.white, dark: AppColors.slateSwatch),
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: const Column(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        Expanded(
+                          child: SingleChildScrollView(
+                            padding: EdgeInsets.all(AppSpacing.kDefaultPadding),
+                            child: AddCouponScreen(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ).then((_) => fetchData(repeat: true));
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+                boxShadow: [
+                  const BoxShadow(color: Color(0xFF1F75F6), spreadRadius: 1),
+                  const BoxShadow(color: Color(0xFF105AC9), spreadRadius: 2),
+                  BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add, color: Colors.white, size: 18),
+                  if (!compact) ...[
+                    const SizedBox(width: 8),
+                    const Text(
+                      "Add Coupon",
+                      style: TextStyle(
+                        fontFamily: 'Public Sans',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCouponCard({required Map<String, dynamic> row}) {
+    final id = row['id'];
+    final code = stripTags((row['code'] ?? row['name'] ?? row['id'] ?? '').toString());
+    final type = stripTags((row['type'] ?? '').toString());
+    final amount = (row['amount'] ?? '').toString();
+    final minAmount = (row['minimum_amount'] ?? '').toString();
+    final qty = (row['quantity'] ?? '').toString();
+    final used = (row['used'] ?? '').toString();
+    final expiry = (row['expired_date'] ?? '').toString();
+    final active = row['is_active'];
+
+    return IntrinsicWidth(
+      child: InkWell(
+        onTap: () => _showViewBottomSheet(id),
+        borderRadius: BorderRadius.circular(12),
+        child: Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 44, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      code.isEmpty ? 'Coupon #$id' : code,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    if (type.isNotEmpty || amount.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        [type, amount.isNotEmpty ? '\$$amount' : ''].where((e) => e.isNotEmpty).join(' - '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                      ),
+                    ],
+                    if (minAmount.isNotEmpty && minAmount != '0') ...[
+                      const SizedBox(height: 2),
+                      Text('Min: \$$minAmount', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                    ],
+                    if (qty.isNotEmpty || used.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        (qty.isNotEmpty && used.isNotEmpty) ? '$used/$qty used' : (qty.isNotEmpty ? 'Qty: $qty' : 'Used: $used'),
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                    ],
+                    if (expiry.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text('Expires: $expiry', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                    ],
+                    if (active != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        (active == true || active.toString() == '1') ? 'Active' : 'Inactive',
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Positioned(
+                top: 4,
+                right: 4,
+                child: PopupMenuButton<String>(
+                  icon: Icon(
+                    Icons.more_vert,
+                    size: 22,
+                    color: useThemeMode(context, light: Colors.black87, dark: Colors.white70),
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 40),
+                  onSelected: (value) {
+                    switch (value) {
+                      case 'view':
+                        _showViewBottomSheet(id);
+                        break;
+                      case 'edit':
+                        _handleOnTap(id);
+                        break;
+                      case 'delete':
+                        _showDeleteDialog(context, _getDeleteUrlForRow(id));
+                        break;
+                    }
+                  },
+                  itemBuilder: (ctx) => const [
+                    PopupMenuItem(
+                      value: 'view',
+                      child: ListTile(
+                        leading: Icon(Icons.visibility, size: 20),
+                        title: Text('View'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: Icon(Icons.edit, size: 20, color: Colors.blue),
+                        title: Text('Edit'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: ListTile(
+                        leading: Icon(Icons.delete, size: 20, color: Colors.red),
+                        title: Text('Delete'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCouponCardsView(ScrollController controller) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+
+    return CustomScrollView(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(child: _buildCouponSearchAndActionsRow()),
+        if (rows.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: _buildEmptyStateMessage(),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.kDefaultPadding * 0.75,
+              0,
+              AppSpacing.kDefaultPadding * 0.75,
+              AppSpacing.kDefaultPadding,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                alignment: WrapAlignment.start,
+                runAlignment: WrapAlignment.start,
+                crossAxisAlignment: WrapCrossAlignment.start,
+                children: [
+                  for (final row in rows) _buildCouponCard(row: row as Map<String, dynamic>),
+                ],
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(child: _buildPaginationBar()),
+      ],
+    );
+  }
+
   Widget _buildEmployeeCard({required Map<String, dynamic> row, required String serverUrl}) {
     final id = row['id'];
     final name = stripTags((row['name'] ?? '').toString());
@@ -5451,7 +5934,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   widget.apiUrl.toLowerCase().contains('category-data') ||
                   widget.apiUrl.toLowerCase().contains('transfer-data') ||
                   widget.apiUrl.toLowerCase().contains('adjustment-data') ||
-                  widget.apiUrl.toLowerCase().contains('coupon-data') ||
                   widget.apiUrl.toLowerCase().contains('return-sale-data') ||
                   widget.apiUrl.toLowerCase().contains('return-purchase-data') ||
                   widget.apiUrl.toLowerCase().contains('income-data') ||
@@ -6835,6 +7317,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                           );
                                         },
                                       )
+                                    : widget.apiUrl.toLowerCase().contains('coupon-data')
+                                        ? Column(
+                                            children: [
+                                              Expanded(child: _buildCouponCardsView(_scrollController)),
+                                            ],
+                                          )
                                     : widget.apiUrl.toLowerCase().contains('sale-data')
                                         ? Column(
                                             children: [
