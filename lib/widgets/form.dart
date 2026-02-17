@@ -17,11 +17,15 @@ class AppForm extends StatelessWidget {
       {super.key,
       required this.children,
       required this.onSubmit,
-      this.padding});
+      this.padding,
+      this.showSubmitButton = true,
+      this.submitLabel = "Submit"});
 
   final List<Widget> children;
   final VoidCallback onSubmit;
   final EdgeInsetsGeometry? padding;
+  final bool showSubmitButton;
+  final String submitLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +48,7 @@ class AppForm extends StatelessWidget {
         const SizedBox(
           height: AppSpacing.kDefaultPadding * 2,
         ),
-        if (children.isNotEmpty)
+        if (children.isNotEmpty && showSubmitButton)
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.kDefaultPadding,
@@ -60,7 +64,7 @@ class AppForm extends StatelessWidget {
                 light: AppColors.white,
                 dark: getThemeColor(context)?.shade900,
               ),
-              title: "Submit",
+              title: submitLabel,
               onPressed: onSubmit,
             ),
           ),

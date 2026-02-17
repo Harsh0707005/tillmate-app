@@ -54,22 +54,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 void _showModalLoading(BuildContext context) {
   showDialog(
     context: context,
+    useRootNavigator: true,
     barrierDismissible: false,
     barrierColor: Colors.black26,
-    builder: (_) => PopScope(
-      canPop: false,
-      child: Center(
-        child: Material(
-          borderRadius: BorderRadius.circular(12),
-          elevation: 4,
-          color: Theme.of(context).colorScheme.surface,
-          child: const Padding(
-            padding: EdgeInsets.all(24),
-            child: SizedBox(
-              width: 32,
-              height: 32,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+    builder: (_) => Center(
+      child: Material(
+        borderRadius: BorderRadius.circular(12),
+        elevation: 4,
+        color: Theme.of(context).colorScheme.surface,
+        child: const Padding(
+          padding: EdgeInsets.all(24),
+          child: SizedBox(
+            width: 32,
+            height: 32,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
         ),
       ),
@@ -78,7 +76,11 @@ void _showModalLoading(BuildContext context) {
 }
 
 void _hideModalLoading(BuildContext context) {
-  if (context.mounted) Navigator.of(context).pop();
+  if (!context.mounted) return;
+  final nav = Navigator.of(context, rootNavigator: true);
+  if (nav.canPop()) {
+    nav.pop();
+  }
 }
 
 class DynamicFormScreen extends StatefulWidget {
@@ -115,6 +117,8 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   List<int> groupIndexes = [];
   Message? message;
+  bool _isFetchingForm = false;
+  int _activeStep = 0;
 
   @override
   void dispose() {
@@ -133,7 +137,11 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
 
   Future<void> fetchForm({bool repeat = false}) async {
     if (widget.apiUrl != null) {
-      _showModalLoading(context);
+      if (mounted) {
+        setState(() {
+          _isFetchingForm = true;
+        });
+      }
       context.read<CommonDataProvider>().getData();
       final SharedPreferences prefs = await SharedPreferences.getInstance();
       String serverUrl =
@@ -157,6 +165,10 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
           cleanApiUrl = cleanApiUrl.substring(4);
         } else if (cleanApiUrl.startsWith('api/')) {
           cleanApiUrl = cleanApiUrl.substring(3);
+        }
+        // Prevent double slashes like ".../api//purchase/create-form"
+        if (cleanApiUrl.startsWith('/')) {
+          cleanApiUrl = cleanApiUrl.substring(1);
         }
         // Ensure slash between base URL and path (e.g. https://x.com/api + / + products/123)
         final baseUrl = serverUrl.endsWith('/') ? serverUrl : '$serverUrl/';
@@ -205,8 +217,6 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
               );
         }
 
-        _hideModalLoading(context);
-
         prefs.setString(AppKeys.noInternetKey, "false");
         await context.read<CommonDataProvider>().checkInternet();
 
@@ -248,7 +258,6 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
           }
         }
       } on SocketException catch (_) {
-        _hideModalLoading(context);
         if (prefs.getString(widget.apiUrl!) != null &&
             prefs.getString(widget.apiUrl!)!.isNotEmpty) {
           setState(() {
@@ -265,8 +274,13 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
               type: "error");
         }
       } catch (e) {
-        _hideModalLoading(context);
-        showSnackBar("Something went wrong...", context, type: "error");
+        showSnackBar("Something went wrong: $e", context, type: "error");
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isFetchingForm = false;
+          });
+        }
       }
     }
   }
@@ -1619,6 +1633,201 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
   @override
   Widget build(BuildContext context) {
     final fields = (formSchema?['fields'] as List<dynamic>? ?? []);
+
+    final ui = formSchema?['ui'];
+    final bool isStepper = ui is Map && ui['type']?.toString() == 'stepper';
+    final stepGroups = isStepper
+        ? fields
+            .where((f) => f is Map && (f['type']?.toString() == 'group'))
+            .cast<Map<String, dynamic>>()
+            .toList()
+        : <Map<String, dynamic>>[];
+
+    if (_isFetchingForm && (formSchema == null || fields.isEmpty)) {
+      return FormScreen(
+        scaffoldKey: _scaffoldKey,
+        isModal: widget.isModal,
+        onRefresh: () async {
+          setState(() {
+            formSchema = null;
+          });
+          await fetchForm(
+            repeat: true,
+          );
+          setState(() {});
+        },
+        title: widget.title ?? "Loading...",
+        debugBar: false,
+        onSubmit: () {},
+        children: const [
+          SizedBox(height: 60),
+          Center(child: CircularProgressIndicator.adaptive()),
+          SizedBox(height: 12),
+          Center(child: Text('Loading form...')),
+        ],
+      );
+    }
+
+    if (!_isFetchingForm && (formSchema == null || fields.isEmpty)) {
+      return FormScreen(
+        scaffoldKey: _scaffoldKey,
+        isModal: widget.isModal,
+        onRefresh: () async {
+          setState(() {
+            formSchema = null;
+          });
+          await fetchForm(repeat: true);
+          setState(() {});
+        },
+        title: widget.title ?? "Dynamic Form",
+        debugBar: false,
+        onSubmit: () {},
+        children: const [
+          SizedBox(height: 48),
+          Center(
+            child: Text(
+              'Could not load this form.',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+          SizedBox(height: 8),
+          Center(child: Text('Pull down to retry.')),
+        ],
+      );
+    }
+
+    if (isStepper && stepGroups.isNotEmpty) {
+      final current = stepGroups[_activeStep.clamp(0, stepGroups.length - 1)];
+      final isLast = _activeStep >= stepGroups.length - 1;
+
+      Widget stepHeader() {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.kDefaultPadding,
+            AppSpacing.kDefaultPadding * 0.5,
+            AppSpacing.kDefaultPadding,
+            0,
+          ),
+          child: Row(
+            children: [
+              for (int i = 0; i < stepGroups.length; i++) ...[
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: i == _activeStep
+                          ? (getThemeColor(context)?.shade900 ??
+                              Theme.of(context).colorScheme.primary)
+                          : Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${i + 1}',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            color: i == _activeStep
+                                ? Colors.white
+                                : Colors.grey.shade700,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          (stepGroups[i]['label'] ?? 'Step ${i + 1}')
+                              .toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: i == _activeStep
+                                ? Colors.white
+                                : Colors.grey.shade700,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (i != stepGroups.length - 1) const SizedBox(width: 8),
+              ],
+            ],
+          ),
+        );
+      }
+
+      Widget stepFooterButtons() {
+        return Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.kDefaultPadding,
+            vertical: AppSpacing.kDefaultPadding,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  title: 'Back',
+                  bgColor: Colors.grey.shade200,
+                  textColor: Colors.grey.shade900,
+                  onPressed: _activeStep == 0
+                      ? null
+                      : () {
+                          setState(() {
+                            _activeStep = (_activeStep - 1).clamp(0, stepGroups.length - 1);
+                          });
+                        },
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppButton(
+                  title: isLast ? 'Submit' : 'Continue',
+                  bgColor: getThemeColor(context)?.shade900 ??
+                      Theme.of(context).colorScheme.primary,
+                  textColor: Colors.white,
+                  onPressed: () async {
+                    if (!isLast) {
+                      setState(() {
+                        _activeStep = (_activeStep + 1).clamp(0, stepGroups.length - 1);
+                      });
+                      return;
+                    }
+                    await handleSubmit();
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return FormScreen(
+        scaffoldKey: _scaffoldKey,
+        isModal: widget.isModal,
+        onRefresh: () async {
+          setState(() {
+            formSchema = null;
+            _activeStep = 0;
+          });
+          await fetchForm(repeat: true);
+          setState(() {});
+        },
+        title: formSchema?['title'] ?? widget.title ?? "Dynamic Form",
+        debugBar: formSchema?['debug_bar'] == true,
+        onSubmit: () {},
+        showSubmitButton: false,
+        children: [
+          stepHeader(),
+          const SizedBox(height: 8),
+          generateField(current),
+          const SizedBox(height: 8),
+          stepFooterButtons(),
+        ],
+      );
+    }
 
     return FormScreen(
       scaffoldKey: _scaffoldKey,

@@ -8,6 +8,7 @@ import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:salepro/api/client.dart';
+import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/keys.dart';
 import 'package:salepro/models/message.dart';
 import 'package:salepro/providers/common_data_provider.dart';

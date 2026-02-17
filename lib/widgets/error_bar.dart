@@ -54,12 +54,11 @@ class ErrorBar {
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                OutlinedButton.icon(
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Colors.white,
                       side: const BorderSide(color: Colors.white24),
@@ -78,23 +77,23 @@ class ErrorBar {
                         ),
                       );
                     },
-                  icon: const Icon(Icons.copy, size: 18),
-                  label: const Text("Copy"),
-                ),
-                const SizedBox(width: 12),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
+                    icon: const Icon(Icons.copy, size: 18),
+                    label: const Text("Copy"),
                   ),
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text("Dismiss"),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 12),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text("Dismiss"),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

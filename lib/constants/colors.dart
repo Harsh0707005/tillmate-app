@@ -201,3 +201,14 @@ class AppColors {
     );
   }
 }
+
+/// Compatibility helper for older Flutter SDKs.
+///
+/// Some parts of the codebase use `Color.withValues(alpha: ...)` (newer SDK API).
+/// On older SDKs this method doesn't exist, so we provide a drop-in extension.
+extension ColorWithValuesCompat on Color {
+  Color withValues({double? alpha}) {
+    if (alpha == null) return this;
+    return withOpacity(alpha);
+  }
+}

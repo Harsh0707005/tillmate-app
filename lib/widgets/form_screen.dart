@@ -31,6 +31,8 @@ class FormScreen extends StatelessWidget {
     this.onRefresh,
     this.debugBar = false,
     this.isModal = false,
+    this.showSubmitButton = true,
+    this.submitLabel = "Submit",
   });
 
   final String title;
@@ -41,6 +43,8 @@ class FormScreen extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final bool debugBar;
   final bool isModal;
+  final bool showSubmitButton;
+  final String submitLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +76,8 @@ class FormScreen extends StatelessWidget {
                   onSubmit: onSubmit,
                   padding: padding,
                   children: children,
+                  showSubmitButton: showSubmitButton,
+                  submitLabel: submitLabel,
                 ),
               ),
             ),

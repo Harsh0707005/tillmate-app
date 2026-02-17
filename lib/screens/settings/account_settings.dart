@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:salepro/api/account_settings.dart';
+import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/providers/account_settings_provider.dart';
 import 'package:salepro/providers/common_data_provider.dart';

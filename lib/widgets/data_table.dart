@@ -110,6 +110,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
   bool _isReturnSalesFilterApplying = false;
   String _returnSalesWarehouseId = '0'; // 0 = all warehouses
 
+  // Purchase filters (purchases/purchase-data)
+  DateTimeRange? _purchaseDateRange;
+  bool _isPurchaseFilterApplying = false;
+  String _purchaseWarehouseId = '0'; // 0 = all warehouses
+  String _purchaseStatus = '0'; // 0 = all
+  String _purchasePaymentStatus = '0'; // 0 = all
+
+  DateTimeRange get _effectivePurchaseDateRange => _purchaseDateRange ?? _defaultLastYearRange();
+
   Future<List<Map<String, dynamic>>> _fetchActiveTaxes() async {
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
@@ -123,6 +132,34 @@ class _DataTableScreenState extends State<DataTableScreen> {
       'token': spToken,
       'page': '1',
       'per_page': '200',
+      'sort_by': 'name',
+      'sort_order': 'asc',
+    });
+
+    final resp = await http.get(uri, headers: {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    });
+
+    if (resp.statusCode != 200) return [];
+    final body = jsonDecode(resp.body);
+    final data = (body['data'] as List?) ?? [];
+    return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<List<Map<String, dynamic>>> _fetchActiveSuppliers() async {
+    final prefs = await SharedPreferences.getInstance();
+    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    final token = prefs.getString(AppKeys.loginKey) ?? '';
+    final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+    String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+    final uri = Uri.parse('$apiBase/suppliers/supplier-data').replace(queryParameters: {
+      'token': spToken,
+      'page': '1',
+      'per_page': '500',
       'sort_by': 'name',
       'sort_order': 'asc',
     });
@@ -692,6 +729,360 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  Future<void> _showPurchaseImportModal() async {
+    final provider = context.read<CommonDataProvider>();
+    final warehouses = provider.wareHouses;
+    final taxesFuture = _fetchActiveTaxes();
+    final suppliersFuture = _fetchActiveSuppliers();
+
+    String selectedWarehouseId = warehouses.isNotEmpty ? warehouses.first.id.toString() : '0';
+    String selectedSupplierId = ''; // optional
+    String selectedStatus = '1'; // Received
+    String selectedOrderTaxRate = '0';
+
+    final orderDiscountController = TextEditingController(text: '');
+    final shippingCostController = TextEditingController(text: '');
+    final noteController = TextEditingController(text: '');
+
+    final csvController = TextEditingController(text: 'No file selected...');
+    final docController = TextEditingController(text: 'No file selected...');
+    File? csvFile;
+    File? documentFile;
+
+    await showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (dialogCtx) {
+        bool isUploading = false;
+
+        Widget buildInput({required String label, required Widget child}) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              child,
+            ],
+          );
+        }
+
+        Widget buildDropdown({
+          required String value,
+          required List<DropdownMenuItem<String>> items,
+          required ValueChanged<String?> onChanged,
+        }) {
+          return Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.grey.shade300),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                isExpanded: true,
+                value: value,
+                items: items,
+                onChanged: isUploading ? null : onChanged,
+              ),
+            ),
+          );
+        }
+
+        Future<void> submitImport(StateSetter setDialogState, List<Map<String, dynamic>> taxes) async {
+          if (csvFile == null) {
+            showSnackBar('Please select a CSV file', context, type: "error");
+            return;
+          }
+          if (selectedWarehouseId == '0') {
+            showSnackBar('Please select a warehouse', context, type: "error");
+            return;
+          }
+
+          setDialogState(() => isUploading = true);
+
+          final prefs = await SharedPreferences.getInstance();
+          final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+          final token = prefs.getString(AppKeys.loginKey) ?? '';
+          final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+          String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+          final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+          try {
+            final uri = Uri.parse('$apiBase/purchases/import').replace(queryParameters: {'token': spToken});
+            final req = http.MultipartRequest('POST', uri);
+            req.headers['Authorization'] = 'Bearer $token';
+            req.headers['Accept'] = 'application/json';
+
+            req.fields['warehouse_id'] = selectedWarehouseId;
+            if (selectedSupplierId.isNotEmpty) req.fields['supplier_id'] = selectedSupplierId;
+            req.fields['status'] = selectedStatus;
+            req.fields['order_tax_rate'] = selectedOrderTaxRate;
+            if (orderDiscountController.text.trim().isNotEmpty) req.fields['order_discount'] = orderDiscountController.text.trim();
+            if (shippingCostController.text.trim().isNotEmpty) req.fields['shipping_cost'] = shippingCostController.text.trim();
+            if (noteController.text.trim().isNotEmpty) req.fields['note'] = noteController.text.trim();
+
+            req.fields['paid_amount'] = '0';
+            req.fields['payment_status'] = '1';
+
+            req.files.add(await http.MultipartFile.fromPath('file', csvFile!.path));
+            if (documentFile != null) {
+              req.files.add(await http.MultipartFile.fromPath('document', documentFile!.path));
+            }
+
+            final streamed = await req.send();
+            final resp = await http.Response.fromStream(streamed);
+
+            if (resp.statusCode == 200) {
+              final body = jsonDecode(resp.body);
+              if (body is Map && body['success'] == true) {
+                if (mounted) showSnackBar(body['message'] ?? 'Purchase import successful', context);
+                if (mounted) Navigator.pop(dialogCtx);
+                fetchData(repeat: true);
+              } else {
+                showSnackBar(body['message'] ?? 'Import failed', context, type: "error");
+              }
+            } else {
+              String msg = 'Import failed (${resp.statusCode})';
+              try {
+                final body = jsonDecode(resp.body);
+                if (body is Map && body['message'] != null) msg = body['message'].toString();
+              } catch (_) {}
+              showSnackBar(msg, context, type: "error");
+            }
+          } catch (e) {
+            showSnackBar('Import failed: $e', context, type: "error");
+          } finally {
+            setDialogState(() => isUploading = false);
+          }
+        }
+
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: MediaQuery.of(dialogCtx).size.height * 0.88,
+            ),
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.20), blurRadius: 24, offset: const Offset(0, 12)),
+              ],
+            ),
+            child: StatefulBuilder(
+              builder: (dialogCtx, setDialogState) {
+                return SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: FutureBuilder<List<Map<String, dynamic>>>(
+                      future: taxesFuture,
+                      builder: (ctx, taxSnap) {
+                        final taxes = taxSnap.data ?? [];
+                        return FutureBuilder<List<Map<String, dynamic>>>(
+                          future: suppliersFuture,
+                          builder: (ctx, supplierSnap) {
+                            final suppliers = supplierSnap.data ?? [];
+                            return Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    Text('Import Purchase', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: useThemeMode(context, light: Colors.black87, dark: Colors.white))),
+                                    const Spacer(),
+                                    IconButton(
+                                      icon: const Icon(Icons.close, size: 20),
+                                      onPressed: isUploading ? null : () => Navigator.pop(dialogCtx),
+                                      padding: EdgeInsets.zero,
+                                      constraints: const BoxConstraints(),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                const Divider(height: 1),
+                                const SizedBox(height: 12),
+                                Expanded(
+                                  child: SingleChildScrollView(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        buildInput(
+                                          label: 'Warehouse *',
+                                          child: buildDropdown(
+                                            value: selectedWarehouseId,
+                                            items: [
+                                              ...warehouses.map((w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name))),
+                                            ],
+                                            onChanged: (v) => setDialogState(() => selectedWarehouseId = v ?? selectedWarehouseId),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        buildInput(
+                                          label: 'Supplier',
+                                          child: buildDropdown(
+                                            value: selectedSupplierId,
+                                            items: [
+                                              const DropdownMenuItem(value: '', child: Text('No Supplier')),
+                                              ...suppliers.map((s) => DropdownMenuItem(
+                                                    value: (s['id'] ?? '').toString(),
+                                                    child: Text((s['name'] ?? '').toString().isEmpty ? 'Supplier #${s['id']}' : (s['name'] ?? '').toString()),
+                                                  )),
+                                            ],
+                                            onChanged: (v) => setDialogState(() => selectedSupplierId = v ?? ''),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        buildInput(
+                                          label: 'Purchase Status',
+                                          child: buildDropdown(
+                                            value: selectedStatus,
+                                            items: const [
+                                              DropdownMenuItem(value: '1', child: Text('Received')),
+                                              DropdownMenuItem(value: '3', child: Text('Pending')),
+                                              DropdownMenuItem(value: '4', child: Text('Ordered')),
+                                            ],
+                                            onChanged: (v) => setDialogState(() => selectedStatus = v ?? '1'),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+
+                                        buildInput(
+                                          label: 'Attach Document',
+                                          child: AppFilePicker(
+                                            hintText: 'Attach document',
+                                            allowMultiple: false,
+                                            controller: docController,
+                                            allowedExtensions: const ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'csv', 'docx', 'xlsx', 'txt'],
+                                            onChanged: (f) => setDialogState(() => documentFile = f as File),
+                                            fancy: true,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        buildInput(
+                                          label: 'Upload CSV File *',
+                                          child: AppFilePicker(
+                                            hintText: 'Upload CSV file',
+                                            allowMultiple: false,
+                                            controller: csvController,
+                                            allowedExtensions: const ['csv'],
+                                            onChanged: (f) => setDialogState(() => csvFile = f as File),
+                                            fancy: true,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          'Column order: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). All columns are required.',
+                                          style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+                                        ),
+                                        const SizedBox(height: 12),
+
+                                        buildInput(
+                                          label: 'Order Tax',
+                                          child: buildDropdown(
+                                            value: selectedOrderTaxRate,
+                                            items: [
+                                              const DropdownMenuItem(value: '0', child: Text('No Tax')),
+                                              ...taxes.map((t) => DropdownMenuItem(
+                                                    value: (t['rate'] ?? '0').toString(),
+                                                    child: Text((t['name'] ?? '').toString()),
+                                                  )),
+                                            ],
+                                            onChanged: (v) => setDialogState(() => selectedOrderTaxRate = v ?? '0'),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        buildInput(
+                                          label: 'Discount',
+                                          child: TextField(
+                                            controller: orderDiscountController,
+                                            enabled: !isUploading,
+                                            keyboardType: TextInputType.number,
+                                            decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        buildInput(
+                                          label: 'Shipping Cost',
+                                          child: TextField(
+                                            controller: shippingCostController,
+                                            enabled: !isUploading,
+                                            keyboardType: TextInputType.number,
+                                            decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 12),
+                                        buildInput(
+                                          label: 'Note',
+                                          child: TextField(
+                                            controller: noteController,
+                                            enabled: !isUploading,
+                                            maxLines: 3,
+                                            decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+
+                                        TextButton.icon(
+                                          onPressed: isUploading
+                                              ? null
+                                              : () async {
+                                                  final prefs = await SharedPreferences.getInstance();
+                                                  final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+                                                  String clean = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+                                                  if (clean.endsWith('/api')) clean = clean.substring(0, clean.length - 4);
+                                                  final sampleUrl = Uri.parse('$clean/sample_file/sample_purchase_products.csv');
+                                                  // ignore: deprecated_member_use
+                                                  await launchUrl(sampleUrl, mode: LaunchMode.externalApplication);
+                                                },
+                                          icon: const Icon(Icons.download_outlined),
+                                          label: const Text('Download Sample CSV'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: OutlinedButton(
+                                        onPressed: isUploading ? null : () => Navigator.pop(dialogCtx),
+                                        child: const Text('Cancel'),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: ElevatedButton(
+                                        onPressed: (isUploading || taxSnap.connectionState == ConnectionState.waiting || supplierSnap.connectionState == ConnectionState.waiting)
+                                            ? null
+                                            : () => submitImport(setDialogState, taxes),
+                                        child: isUploading
+                                            ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                                            : const Text('Upload'),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   DateTimeRange _defaultLast30DaysRange() {
     final now = DateTime.now();
     final start = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 30));
@@ -705,7 +1096,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
   DateTimeRange get _effectiveSalesDateRange => _salesDateRange ?? _defaultLast30DaysRange();
 
   DateTimeRange get _effectiveReturnSalesDateRange =>
-      _returnSalesDateRange ?? _defaultLast30DaysRange();
+      _returnSalesDateRange ?? _defaultLastYearRange();
+
+  DateTimeRange _defaultLastYearRange() {
+    final now = DateTime.now();
+    final end = DateTime(now.year, now.month, now.day);
+    final start = DateTime(now.year - 1, now.month, now.day);
+    return DateTimeRange(start: start, end: end);
+  }
 
   int _productCrossAxisCountForWidth(double width) {
     // Same rule as product grid.
@@ -900,12 +1298,21 @@ class _DataTableScreenState extends State<DataTableScreen> {
       // Prepare POST body with DataTables parameters
       // Format dates as YYYY-MM-DD
       final now = DateTime.now();
-      final defaultRange = _defaultLast30DaysRange();
       final bool isSaleData = baseUrlPart.contains('sale-data');
+      final bool isPurchaseData = baseUrlPart.contains('purchase-data');
       final bool isReturnSaleData = baseUrlPart.contains('return-sale-data');
+      final bool isReturnPurchaseData = baseUrlPart.contains('return-purchase-data');
+
+      // Match web defaults: purchases/returns default to last 1 year; others use last 30 days.
+      final defaultRange = (isPurchaseData || isReturnSaleData || isReturnPurchaseData)
+          ? _defaultLastYearRange()
+          : _defaultLast30DaysRange();
+
       final DateTimeRange rangeToUse = isSaleData
           ? _effectiveSalesDateRange
-          : (isReturnSaleData ? _effectiveReturnSalesDateRange : defaultRange);
+          : (isReturnSaleData
+              ? _effectiveReturnSalesDateRange
+              : (isPurchaseData ? _effectivePurchaseDateRange : defaultRange));
       final startDateStr = _formatYmd(rangeToUse.start);
       final endDateStr = _formatYmd(rangeToUse.end);
       
@@ -928,7 +1335,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
         'ending_date': endDateStr,
         'warehouse_id': isSaleData
             ? _salesWarehouseId
-            : (isReturnSaleData ? _returnSalesWarehouseId : '0'),
+            : (isReturnSaleData
+                ? _returnSalesWarehouseId
+                : (isPurchaseData ? _purchaseWarehouseId : '0')),
         (baseUrlPart.contains('employee-data') || 
          baseUrlPart.contains('payroll-data') || 
          baseUrlPart.contains('category-data') || 
@@ -952,9 +1361,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
         postBody!['payment_status'] = _salesPaymentStatus;
         postBody!['payment_method'] = _salesPaymentMethod;
         postBody!['sale_type'] = _salesSaleType;
-      } else if (baseUrlPart.contains('purchase-data')) {
-        postBody!['purchase_status'] = '';
-        postBody!['payment_status'] = '';
+      } else if (baseUrlPart.contains('purchase-data') && !baseUrlPart.contains('return-purchase-data')) {
+        // Mirror web purchase filters
+        postBody!['purchase_status'] = _purchaseStatus;
+        postBody!['payment_status'] = _purchasePaymentStatus;
       } else if (baseUrlPart.contains('product-data')) {
         // warehouse_id already set above, but ensure it's there
         postBody!['warehouse_id'] = '0'; // All warehouses
@@ -1210,6 +1620,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
             _isInfiniteLoading = false;
             _isSalesFilterApplying = false;
             _isReturnSalesFilterApplying = false;
+            _isPurchaseFilterApplying = false;
           });
         } catch (e) {
           debugPrint('[MOBILE APP] DataTableScreen: JSON parse error = $e');
@@ -1219,6 +1630,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
             _isInfiniteLoading = false;
             _isSalesFilterApplying = false;
             _isReturnSalesFilterApplying = false;
+            _isPurchaseFilterApplying = false;
           });
         }
       } else {
@@ -1232,6 +1644,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
           _isInfiniteLoading = false;
           _isSalesFilterApplying = false;
           _isReturnSalesFilterApplying = false;
+          _isPurchaseFilterApplying = false;
         });
       }
     } on SocketException catch (e) {
@@ -1251,6 +1664,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         _isInfiniteLoading = false;
         _isSalesFilterApplying = false;
         _isReturnSalesFilterApplying = false;
+        _isPurchaseFilterApplying = false;
       });
     } catch (e, stackTrace) {
       debugPrint('[MOBILE APP] DataTableScreen: Unexpected error = $e');
@@ -1271,6 +1685,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         _isInfiniteLoading = false;
         _isSalesFilterApplying = false;
         _isReturnSalesFilterApplying = false;
+        _isPurchaseFilterApplying = false;
       });
     }
   }
@@ -1728,6 +2143,234 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     });
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true, page: 1);
+                                  },
+                                  child: const Text('Apply'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showPurchaseFilterSheet() {
+    final provider = context.read<CommonDataProvider>();
+    final warehouses = provider.wareHouses;
+
+    DateTimeRange tempRange = _effectivePurchaseDateRange;
+    String tempWarehouseId = _purchaseWarehouseId;
+    String tempPurchaseStatus = _purchaseStatus;
+    String tempPaymentStatus = _purchasePaymentStatus;
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (dialogCtx) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: MediaQuery.of(dialogCtx).size.height * 0.85,
+            ),
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.20),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: StatefulBuilder(
+              builder: (dialogCtx, setDialogState) {
+                Widget buildDropdown({
+                  required String label,
+                  required String value,
+                  required List<DropdownMenuItem<String>> items,
+                  required ValueChanged<String?> onChanged,
+                }) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 8),
+                      Container(
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.grey.shade300),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            isExpanded: true,
+                            value: value,
+                            items: items,
+                            onChanged: onChanged,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
+                return SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      top: 12,
+                      bottom: 12 + MediaQuery.of(dialogCtx).viewInsets.bottom,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'Filter Purchases',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                                ),
+                              ),
+                              const Spacer(),
+                              IconButton(
+                                icon: const Icon(Icons.close, size: 20),
+                                onPressed: () => Navigator.pop(dialogCtx),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(),
+                              ),
+                            ],
+                          ),
+                          const Divider(height: 16),
+
+                          // Date range
+                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 8),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () async {
+                              final picked = await showDateRangePicker(
+                                context: dialogCtx,
+                                firstDate: DateTime(2000),
+                                lastDate: DateTime.now(),
+                                initialDateRange: tempRange,
+                              );
+                              if (picked == null) return;
+                              setDialogState(() => tempRange = picked);
+                            },
+                            child: Container(
+                              height: 44,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(color: Colors.grey.shade300),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.date_range, size: 18),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      '${_formatYmd(tempRange.start)}  →  ${_formatYmd(tempRange.end)}',
+                                      style: const TextStyle(fontSize: 13),
+                                    ),
+                                  ),
+                                  const Icon(Icons.keyboard_arrow_down, size: 18),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          buildDropdown(
+                            label: 'Location (Warehouse)',
+                            value: tempWarehouseId,
+                            items: [
+                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              ...warehouses.map((w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name))),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempWarehouseId = v ?? '0'),
+                          ),
+                          const SizedBox(height: 12),
+
+                          buildDropdown(
+                            label: 'Purchase Status',
+                            value: tempPurchaseStatus,
+                            items: const [
+                              DropdownMenuItem(value: '0', child: Text('All')),
+                              DropdownMenuItem(value: '1', child: Text('Received')),
+                              DropdownMenuItem(value: '2', child: Text('Partial')),
+                              DropdownMenuItem(value: '3', child: Text('Pending')),
+                              DropdownMenuItem(value: '4', child: Text('Ordered')),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempPurchaseStatus = v ?? '0'),
+                          ),
+                          const SizedBox(height: 12),
+
+                          buildDropdown(
+                            label: 'Payment Status',
+                            value: tempPaymentStatus,
+                            items: const [
+                              DropdownMenuItem(value: '0', child: Text('All')),
+                              DropdownMenuItem(value: '1', child: Text('Due')),
+                              DropdownMenuItem(value: '2', child: Text('Paid')),
+                            ],
+                            onChanged: (v) => setDialogState(() => tempPaymentStatus = v ?? '0'),
+                          ),
+
+                          const SizedBox(height: 16),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _purchaseDateRange = _defaultLastYearRange();
+                                      _purchaseWarehouseId = '0';
+                                      _purchaseStatus = '0';
+                                      _purchasePaymentStatus = '0';
+                                      _isPurchaseFilterApplying = true;
+                                    });
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true);
+                                  },
+                                  child: const Text('Reset'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _purchaseDateRange = tempRange;
+                                      _purchaseWarehouseId = tempWarehouseId;
+                                      _purchaseStatus = tempPurchaseStatus;
+                                      _purchasePaymentStatus = tempPaymentStatus;
+                                      _isPurchaseFilterApplying = true;
+                                    });
+                                    Navigator.pop(dialogCtx);
+                                    fetchData(repeat: true);
                                   },
                                   child: const Text('Apply'),
                                 ),
@@ -3785,6 +4428,106 @@ class _DataTableScreenState extends State<DataTableScreen> {
     }
   }
 
+  Future<void> _exportPurchases(String format) async {
+    final prefs = await SharedPreferences.getInstance();
+    final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    final token = prefs.getString(AppKeys.loginKey) ?? '';
+    final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+
+    String cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+    final apiBase = cleanUrl.endsWith('/api') ? cleanUrl : '$cleanUrl/api';
+
+    final exportFilterParams = <String, String>{
+      'starting_date': _formatYmd(_effectivePurchaseDateRange.start),
+      'ending_date': _formatYmd(_effectivePurchaseDateRange.end),
+      'warehouse_id': _purchaseWarehouseId,
+      'purchase_status': _purchaseStatus,
+      'payment_status': _purchasePaymentStatus,
+    };
+
+    if (format == 'pdf') {
+      final uri = Uri.parse('$apiBase/purchases/export').replace(queryParameters: {
+        'format': 'pdf',
+        'token': spToken,
+        'search': _searchController.text.trim(),
+        ...exportFilterParams,
+      });
+
+      try {
+        final response = await http.get(uri, headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        });
+        if (response.statusCode != 200) {
+          if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+          return;
+        }
+
+        final data = jsonDecode(response.body);
+        final headers = List<String>.from(data['headers'] ?? []);
+        final rowsRaw = data['rows'] as List? ?? [];
+        final title = data['title'] ?? 'Purchases Export';
+        final period = data['period'] ?? '';
+
+        final pdfDoc = pw.Document();
+        pdfDoc.addPage(
+          pw.MultiPage(
+            pageTheme: const pw.PageTheme(
+              pageFormat: PdfPageFormat.a4,
+              margin: pw.EdgeInsets.all(24),
+            ),
+            build: (ctx) => [
+              pw.Text(title, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+              if (period.isNotEmpty) pw.Text(period, style: const pw.TextStyle(fontSize: 12)),
+              pw.SizedBox(height: 12),
+              pw.Table.fromTextArray(
+                headers: headers,
+                data: rowsRaw.map((r) => (r as List).map((e) => e.toString()).toList()).toList(),
+                cellAlignment: pw.Alignment.centerLeft,
+                headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10),
+                cellStyle: const pw.TextStyle(fontSize: 9),
+                border: pw.TableBorder.all(color: PdfColors.grey400),
+                headerDecoration: const pw.BoxDecoration(color: PdfColors.grey200),
+              ),
+            ],
+          ),
+        );
+
+        final bytes = await pdfDoc.save();
+        await Printing.sharePdf(bytes: bytes, filename: 'purchases_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
+      } catch (e) {
+        if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+      }
+      return;
+    }
+
+    final uri = Uri.parse('$apiBase/purchases/export').replace(queryParameters: {
+      'format': format,
+      'token': spToken,
+      'search': _searchController.text.trim(),
+      ...exportFilterParams,
+    });
+
+    try {
+      final response = await http.get(uri, headers: {
+        'Authorization': 'Bearer $token',
+        'Accept': '*/*',
+      });
+
+      if (response.statusCode != 200) {
+        if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+        return;
+      }
+
+      final tmpDir = Directory.systemTemp;
+      final file = File('${tmpDir.path}/purchases_export_${DateTime.now().millisecondsSinceEpoch}.csv');
+      await file.writeAsBytes(response.bodyBytes);
+      await Share.shareXFiles([XFile(file.path)], subject: 'Purchases Export');
+    } catch (e) {
+      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+    }
+  }
+
   Widget _buildReturnSaleSearchAndActionsRow() {
     final bool compact = MediaQuery.of(context).size.width < 420;
 
@@ -4194,6 +4937,483 @@ class _DataTableScreenState extends State<DataTableScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildPurchaseCard({required Map<String, dynamic> row}) {
+    final id = row['id'];
+    final purchaseId = int.tryParse(id?.toString() ?? '');
+    final reference = stripTags((row['reference_no'] ?? row['id'] ?? '#$id').toString());
+    final supplier = stripTags((row['supplier'] ?? '').toString());
+    final date = stripTags((row['date'] ?? '').toString());
+    final purchaseStatus = stripTags((row['purchase_status'] ?? '').toString());
+    final paymentStatus = stripTags((row['payment_status'] ?? '').toString());
+    final grandTotal = stripTags((row['grand_total'] ?? '').toString());
+    final due = stripTags((row['due'] ?? '').toString());
+
+    return InkWell(
+      onTap: () {
+        if (purchaseId != null) {
+          _showViewBottomSheet(purchaseId);
+        }
+      },
+      borderRadius: BorderRadius.circular(12),
+      child: Card(
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 44, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    reference,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                  ),
+                  if (supplier.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      supplier,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                    ),
+                  ],
+                  if (date.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      date,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                  ],
+                  const Spacer(),
+                  if (grandTotal.isNotEmpty)
+                    Text(
+                      'JMD $grandTotal',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        color: useThemeMode(
+                          context,
+                          light: getThemeColor(context)?.shade800,
+                          dark: getThemeColor(context)?.shade200,
+                        ),
+                      ),
+                    ),
+                  if (due.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Due: $due',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                  ],
+                  if (purchaseStatus.isNotEmpty || paymentStatus.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        if (purchaseStatus.isNotEmpty) _chip(purchaseStatus),
+                        if (paymentStatus.isNotEmpty) _chip(paymentStatus),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Positioned(
+              right: 4,
+              top: 0,
+              child: IconButton(
+                icon: const Icon(Icons.more_vert, size: 18),
+                onPressed: () => _showActionsBottomSheet(purchaseId ?? id),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  int _purchaseCrossAxisCountForWidth(double width) {
+    if (width >= 1100) return 4;
+    if (width >= 820) return 3;
+    if (width >= 520) return 2;
+    return 1;
+  }
+
+  Widget _chip(String text) {
+    final t = text.trim();
+    final isNegative = t.toLowerCase().contains('due') ||
+        t.toLowerCase().contains('pending') ||
+        t.toLowerCase().contains('ordered');
+    final bg = isNegative ? Colors.red.shade50 : Colors.green.shade50;
+    final fg = isNegative ? Colors.red.shade700 : Colors.green.shade700;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        t,
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg),
+      ),
+    );
+  }
+
+  Widget _buildPurchaseSearchAndActionsRow() {
+    final bool compact = MediaQuery.of(context).size.width < 420;
+    final defaultRange = _defaultLastYearRange();
+    final bool hasActivePurchaseFilters =
+        _purchaseWarehouseId != '0' ||
+        _purchaseStatus != '0' ||
+        _purchasePaymentStatus != '0' ||
+        (_effectivePurchaseDateRange.start != defaultRange.start || _effectivePurchaseDateRange.end != defaultRange.end);
+
+    Future<void> openAddPurchase() async {
+      final dynamic addUrl = jsonData?['add_url'] ?? '/api/purchases/create-form';
+      if (addUrl == null || addUrl.toString().trim().isEmpty) {
+        showSnackBar("Add purchase not available", context, type: "error");
+        return;
+      }
+
+      String cleanAddApiUrl = addUrl.toString();
+      if (cleanAddApiUrl.startsWith('/api/')) {
+        cleanAddApiUrl = cleanAddApiUrl.substring(4);
+      } else if (cleanAddApiUrl.startsWith('api/')) {
+        cleanAddApiUrl = cleanAddApiUrl.substring(3);
+      }
+      // Avoid double slashes when the base URL already ends with '/api/'.
+      // Some servers may send add_url like '/purchase/create-form' (no /api prefix).
+      if (cleanAddApiUrl.startsWith('/')) {
+        cleanAddApiUrl = cleanAddApiUrl.substring(1);
+      }
+
+      showDialog(
+        context: context,
+        barrierColor: Colors.black54,
+        builder: (ctx) => Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Container(
+            width: double.infinity,
+            constraints: BoxConstraints(
+              maxWidth: 600,
+              maxHeight: MediaQuery.of(context).size.height * 0.9,
+            ),
+            height: MediaQuery.of(context).size.height * 0.9,
+            decoration: BoxDecoration(
+              color: useThemeMode(context, light: AppColors.white, dark: AppColors.slateSwatch),
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Expanded(
+                  child: DynamicFormScreen(
+                    apiUrl: cleanAddApiUrl,
+                    title: "Add Purchase",
+                    isModal: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ).then((_) => fetchData(repeat: true));
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(Icons.search, color: Colors.grey.shade500, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search purchases...",
+                        hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: useThemeMode(context, light: Colors.black87, dark: Colors.white),
+                      ),
+                      onChanged: (value) {
+                        setState(() {});
+                        if (_debounce?.isActive ?? false) _debounce!.cancel();
+                        _debounce = Timer(const Duration(milliseconds: 700), () {
+                          fetchData(repeat: true);
+                        });
+                      },
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, color: Colors.grey.shade400, size: 18),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {});
+                        fetchData(repeat: true);
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Filter button (purchases)
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              _showPurchaseFilterSheet();
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(Icons.tune, size: 18, color: Colors.grey.shade600),
+                      if (hasActivePurchaseFilters)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF2D71F8),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text('Filter', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Export dropdown button (purchases)
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTapDown: (details) async {
+              FocusManager.instance.primaryFocus?.unfocus();
+              final overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+              final pos = RelativeRect.fromRect(
+                Rect.fromPoints(details.globalPosition, details.globalPosition),
+                Offset.zero & overlay.size,
+              );
+
+              final selected = await showMenu<String>(
+                context: context,
+                position: pos,
+                items: [
+                  PopupMenuItem(
+                    value: 'pdf',
+                    child: Row(children: const [
+                      Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
+                      SizedBox(width: 8),
+                      Text('PDF'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'csv',
+                    child: Row(children: const [
+                      Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
+                      SizedBox(width: 8),
+                      Text('CSV'),
+                    ]),
+                  ),
+                  PopupMenuItem(
+                    value: 'xlsx',
+                    child: Row(children: const [
+                      Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
+                      SizedBox(width: 8),
+                      Text('Excel (XLSX)'),
+                    ]),
+                  ),
+                ],
+              );
+
+              if (!mounted || selected == null) return;
+              await _exportPurchases(selected);
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Import button (purchases)
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              _showPurchaseImportModal();
+            },
+            child: Container(
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: useThemeMode(context, light: Colors.white, dark: AppColors.slateSwatch),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.file_upload_outlined, size: 18, color: Colors.grey.shade600),
+                  if (!compact) ...[
+                    const SizedBox(width: 6),
+                    Text('Import', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          InkWell(
+            onTap: openAddPurchase,
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2D71F8),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.add, color: Colors.white, size: 18),
+                  if (!compact) ...[
+                    const SizedBox(width: 8),
+                    const Text(
+                      "Add Purchase",
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPurchaseCardsView(ScrollController controller) {
+    final rows = (jsonData!['rows'] as List?) ?? [];
+    final width = MediaQuery.of(context).size.width;
+    final crossAxisCount = _purchaseCrossAxisCountForWidth(width);
+
+    return CustomScrollView(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(child: _buildPurchaseSearchAndActionsRow()),
+        if (_isPurchaseFilterApplying || _isSearchLoading)
+          const SliverToBoxAdapter(
+            child: LinearProgressIndicator(minHeight: 2),
+          ),
+        if (rows.isEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: _buildEmptyStateMessage(),
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.kDefaultPadding * 0.75,
+              0,
+              AppSpacing.kDefaultPadding * 0.75,
+              AppSpacing.kDefaultPadding,
+            ),
+            sliver: SliverGrid(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final row = rows[index] as Map<String, dynamic>;
+                  return _buildPurchaseCard(row: row);
+                },
+                childCount: rows.length,
+              ),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: 160,
+              ),
+            ),
+          ),
+        SliverToBoxAdapter(child: _buildPaginationBar()),
+      ],
     );
   }
 
@@ -8067,6 +9287,16 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         ],
                                       );
                                     }
+                                    final bool isPurchaseData = (apiLower.contains('purchases/purchase-data') ||
+                                            apiLower.contains('/purchase-data')) &&
+                                        !apiLower.contains('return-purchase-data');
+                                    if (isPurchaseData) {
+                                      return Column(
+                                        children: [
+                                          Expanded(child: _buildPurchaseCardsView(_scrollController)),
+                                        ],
+                                      );
+                                    }
 
                                     // Product list already has its own search/add leading UI.
                                     if (apiLower.contains('product-data')) {
@@ -8162,6 +9392,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                               Expanded(child: _buildSalesCardsView(_scrollController)),
                                             ],
                                           )
+                                        : ((widget.apiUrl.toLowerCase().contains('purchases/purchase-data') ||
+                                                    widget.apiUrl.toLowerCase().contains('/purchase-data')) &&
+                                                !widget.apiUrl.toLowerCase().contains('return-purchase-data'))
+                                            ? Column(
+                                                children: [
+                                                  Expanded(child: _buildPurchaseCardsView(_scrollController)),
+                                                ],
+                                              )
                                         : Builder(
                                             builder: (context) {
                                               final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
