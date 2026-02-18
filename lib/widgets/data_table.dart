@@ -1158,10 +1158,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
       fetchData();
     }
 
-    // Add scroll listener for infinite scroll (employee-data only)
-    if (widget.apiUrl.toLowerCase().contains('employee-data')) {
-      _scrollController.addListener(_onScroll);
-    }
   }
 
   @override
@@ -1239,9 +1235,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
   void dispose() {
     _searchController.dispose();
     _debounce?.cancel();
-    if (widget.apiUrl.toLowerCase().contains('employee-data')) {
-      _scrollController.removeListener(_onScroll);
-    }
     _scrollController.dispose();
     super.dispose();
   }
@@ -1567,7 +1560,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
              // For subsequent pages, preserve metadata from page 1 and only update rows/data
              // This ensures columns, title, add_url, etc. are preserved
              final preservedMetadata = <String, dynamic>{};
-             final preservedRows = jsonData != null && jsonData!['rows'] is List ? List.from(jsonData!['rows']) : null;
 
              if (jsonData != null) {
                // Preserve important metadata fields
@@ -1590,13 +1582,6 @@ class _DataTableScreenState extends State<DataTableScreen> {
              // AUTO-TRANSFORM: If 'rows' is missing but 'data' exists, convert it
              if (jsonData != null && jsonData!['rows'] == null && jsonData!['data'] != null && jsonData!['data'] is List) {
                jsonData!['rows'] = jsonData!['data'];
-             }
-
-             // For infinite scroll (employee-data only), append new rows to existing rows
-             if (widget.apiUrl.toLowerCase().contains('employee-data') && preservedRows != null && jsonData!['rows'] is List) {
-               final newRows = List.from(jsonData!['rows']);
-               jsonData!['rows'] = [...preservedRows, ...newRows];
-               debugPrint('[MOBILE APP] DataTableScreen: Appended ${newRows.length} new rows, total now: ${(jsonData!['rows'] as List).length}');
              }
 
              // Restore preserved metadata (only if not present in new response)
@@ -7894,10 +7879,24 @@ class _DataTableScreenState extends State<DataTableScreen> {
     final designation = stripTags((row['designation'] ?? '').toString());
     final employeeId = stripTags((row['employee_id'] ?? '').toString());
 
-    // Extract employee image URL
+    // Extract employee image URL (API returns full URL or filename)
     String? imageUrl;
     if (row['image'] != null) {
-      imageUrl = extractImageUrl(row['image'].toString(), serverUrl);
+      final imageValue = row['image'].toString().trim();
+      if (imageValue.isNotEmpty &&
+          imageValue != 'null' &&
+          (imageValue.startsWith('http://') || imageValue.startsWith('https://'))) {
+        imageUrl = imageValue;
+      } else if (imageValue.isNotEmpty && imageValue != 'null' && !imageValue.contains('<')) {
+        String cleanServerUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+        if (cleanServerUrl.endsWith('/api')) {
+          cleanServerUrl = cleanServerUrl.substring(0, cleanServerUrl.length - 4);
+        }
+        imageUrl = '$cleanServerUrl/images/employee/$imageValue';
+      }
+      if (imageUrl == null) {
+        imageUrl = extractImageUrl(row['image'].toString(), serverUrl);
+      }
     }
 
     return InkWell(
@@ -8160,16 +8159,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   ),
                 ),
               ),
-            // Show loading indicator at bottom when loading more data
-            if (_isInfiniteLoading)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Center(
-                    child: CircularProgressIndicator.adaptive(),
-                  ),
-                ),
-              ),
+            SliverToBoxAdapter(child: _buildPaginationBar()),
           ],
         );
       },
@@ -8649,6 +8639,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
   /// Extract image URL from HTML img tag or return null
   String? extractImageUrl(String? imageHtml, String serverUrl) {
     if (imageHtml == null || imageHtml.isEmpty) return null;
+    final trimmed = imageHtml.trim();
+    if (trimmed == 'null') return null;
+    // Backend often returns full URL for employee/category images — use as-is
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
     
     // Clean server URL (remove trailing slash and /api suffix for image URLs)
     String cleanServerUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
@@ -8724,6 +8720,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
     }
 
     final cols = jsonData!['columns'] as List;
+    final isEmployeeView = widget.apiUrl.toLowerCase().contains('employee');
+    final employeeImageUrl = isEmployeeView && row!['image'] != null
+        ? (row['image'].toString().trim().isNotEmpty && row['image'].toString() != 'null'
+            ? row['image'].toString().trim()
+            : null)
+        : null;
 
     showDialog(
       context: context,
@@ -8769,6 +8771,45 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   ],
                 ),
               ),
+              if (employeeImageUrl != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Center(
+                    child: ClipOval(
+                      child: Image.network(
+                        employeeImageUrl,
+                        width: 80,
+                        height: 80,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 80,
+                          height: 80,
+                          color: getThemeColor(context)?.shade100,
+                          child: Icon(
+                            Icons.person,
+                            size: 40,
+                            color: getThemeColor(context)?.shade400,
+                          ),
+                        ),
+                        loadingBuilder: (_, child, loadingProgress) {
+                          if (loadingProgress == null) return child;
+                          return SizedBox(
+                            width: 80,
+                            height: 80,
+                            child: Center(
+                              child: CircularProgressIndicator(
+                                value: loadingProgress.expectedTotalBytes != null
+                                    ? loadingProgress.cumulativeBytesLoaded /
+                                        loadingProgress.expectedTotalBytes!
+                                    : null,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 4),
               SizedBox(
                 height: (MediaQuery.of(context).size.height * 0.5).clamp(200.0, 400.0),
@@ -8780,6 +8821,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     if (name == 'options' || name == 'sale' || name == 'purchase' || name == 'return') {
                       return const SizedBox.shrink();
                     }
+                    if (isEmployeeView && name == 'image') return const SizedBox.shrink();
                     final label = col is Map ? (col['label'] ?? name) : name;
                     final value = row?[name];
                     if (value == null || value.toString().isEmpty) {
@@ -8934,6 +8976,47 @@ class _DataTableScreenState extends State<DataTableScreen> {
                         ),
                       ),
                       const Divider(height: 1),
+
+                      // Employee photo (from edit API data)
+                      if (data['data'] is Map && data['data']['image'] != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16),
+                          child: Center(
+                            child: ClipOval(
+                              child: Image.network(
+                                data['data']['image'].toString().trim(),
+                                width: 80,
+                                height: 80,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  width: 80,
+                                  height: 80,
+                                  color: getThemeColor(context)?.shade100,
+                                  child: Icon(
+                                    Icons.person,
+                                    size: 40,
+                                    color: getThemeColor(context)?.shade400,
+                                  ),
+                                ),
+                                loadingBuilder: (_, child, loadingProgress) {
+                                  if (loadingProgress == null) return child;
+                                  return SizedBox(
+                                    width: 80,
+                                    height: 80,
+                                    child: Center(
+                                      child: CircularProgressIndicator(
+                                        value: loadingProgress.expectedTotalBytes != null
+                                            ? loadingProgress.cumulativeBytesLoaded /
+                                                loadingProgress.expectedTotalBytes!
+                                            : null,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
 
                       // Form fields
                       Expanded(
