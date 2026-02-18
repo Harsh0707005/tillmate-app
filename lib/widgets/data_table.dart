@@ -4001,7 +4001,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           apiLower.contains('income-categories') ||
                           apiLower.contains('expenses/expense-data') ||
                           apiLower.contains('/expense-data') ||
-                          apiLower.contains('expense-categories'))
+                          apiLower.contains('expense-categories') ||
+                          apiLower.contains('customer'))
                       ? null
                       : Container(
                           width: 56,
@@ -8400,6 +8401,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     final title = info['title'] ?? 'Item #$id';
                     final subtitle = info['subtitle'] ?? '';
                     final imageUrl = info['imageUrl'];
+                    final isCustomerScreen = widget.apiUrl.toLowerCase().contains('customer');
 
                     return Card(
                       elevation: 2,
@@ -8413,41 +8415,43 @@ class _DataTableScreenState extends State<DataTableScreen> {
                               padding: const EdgeInsets.all(12),
                               child: Row(
                                 children: [
-                                  // Avatar / Image
-                                  Container(
-                                    width: 50,
-                                    height: 50,
-                                    decoration: BoxDecoration(
-                                      color: useThemeMode(context,
-                                          light: getThemeColor(context)?.shade100,
-                                          dark: getThemeColor(context)?.shade900),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: ClipOval(
-                                      child: imageUrl != null
-                                          ? Image.network(
-                                              imageUrl,
-                                              width: 50,
-                                              height: 50,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, __, ___) => Icon(
+                                  if (!isCustomerScreen) ...[
+                                    // Avatar / Image (hidden for customers)
+                                    Container(
+                                      width: 50,
+                                      height: 50,
+                                      decoration: BoxDecoration(
+                                        color: useThemeMode(context,
+                                            light: getThemeColor(context)?.shade100,
+                                            dark: getThemeColor(context)?.shade900),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: ClipOval(
+                                        child: imageUrl != null
+                                            ? Image.network(
+                                                imageUrl,
+                                                width: 50,
+                                                height: 50,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, __, ___) => Icon(
+                                                  Icons.description,
+                                                  color: useThemeMode(context,
+                                                      light: getThemeColor(context)?.shade700,
+                                                      dark: getThemeColor(context)?.shade300),
+                                                  size: 24,
+                                                ),
+                                              )
+                                            : Icon(
                                                 Icons.description,
                                                 color: useThemeMode(context,
                                                     light: getThemeColor(context)?.shade700,
                                                     dark: getThemeColor(context)?.shade300),
                                                 size: 24,
                                               ),
-                                            )
-                                          : Icon(
-                                              Icons.description,
-                                              color: useThemeMode(context,
-                                                  light: getThemeColor(context)?.shade700,
-                                                  dark: getThemeColor(context)?.shade300),
-                                              size: 24,
-                                            ),
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 12),
+                                    const SizedBox(width: 12),
+                                  ],
                                   // Title & Subtitle
                                   Expanded(
                                     child: Column(
