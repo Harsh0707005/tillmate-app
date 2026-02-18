@@ -21,6 +21,7 @@ import 'package:salepro/widgets/summary_box.dart' as sb;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:fl_chart/fl_chart.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class CustomViewScreen extends StatefulWidget {
   final String apiUrl;
@@ -44,11 +45,156 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   int? _cashflowTouchedBarIndex;
   /// Selected bar index in profit chart; when non-null, show tooltip on tap.
   int? _profitTouchedBarIndex;
+  /// Dashboard filters (only used when apiUrl is dashboard)
+  int _dashboardWarehouseId = 0;
+  String _dashboardDateRangeKey = 'month'; // 'today' | 'last7' | 'month' | 'year'
+  bool _isFilteringDashboard = false;
 
   @override
   void initState() {
     super.initState();
     fetchData();
+  }
+
+  /// Convert date range key to start and end dates
+  Map<String, String> _getDateRangeFromKey(String key) {
+    final now = DateTime.now();
+    String startDate, endDate;
+    
+    switch (key) {
+      case 'today':
+        startDate = endDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        break;
+      case 'last7':
+        final sevenDaysAgo = now.subtract(const Duration(days: 7));
+        startDate = '${sevenDaysAgo.year}-${sevenDaysAgo.month.toString().padLeft(2, '0')}-${sevenDaysAgo.day.toString().padLeft(2, '0')}';
+        endDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        break;
+      case 'month':
+        startDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-01';
+        endDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        break;
+      case 'year':
+        startDate = '${now.year}-01-01';
+        endDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        break;
+      default:
+        // Default to month
+        startDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-01';
+        endDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    }
+    
+    return {'start': startDate, 'end': endDate};
+  }
+
+  /// Fetch filtered dashboard data
+  Future<void> fetchFilteredDashboardData({int? warehouseId, String? dateRangeKey}) async {
+    if (!widget.apiUrl.contains('dashboard')) return;
+    
+    // Use provided values or fall back to state
+    final effectiveWarehouseId = warehouseId ?? _dashboardWarehouseId;
+    final effectiveDateRangeKey = dateRangeKey ?? _dashboardDateRangeKey;
+    
+    print('[DASHBOARD FILTER] Starting filter fetch - warehouseId: $effectiveWarehouseId, dateRange: $effectiveDateRangeKey');
+    
+    setState(() {
+      _isFilteringDashboard = true;
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+      String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
+      String token = prefs.getString(AppKeys.loginKey) ?? "";
+
+      final dateRange = _getDateRangeFromKey(effectiveDateRangeKey);
+      final startDate = dateRange['start']!;
+      final endDate = dateRange['end']!;
+
+      final base = serverUrl.endsWith('/') ? serverUrl : '$serverUrl/';
+      final url = '${base}api/dashboard-filter/$startDate/$endDate/$effectiveWarehouseId?token=$spToken';
+      print('[DASHBOARD FILTER] Requesting: $url (warehouseId=$effectiveWarehouseId, start=$startDate, end=$endDate)');
+
+      String? logId;
+      final startTime = DateTime.now();
+
+      if (mounted) {
+        logId = context.read<DebugProvider>().logRequest(
+          method: 'GET',
+          url: url,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Accept': 'application/json',
+          },
+        );
+      }
+
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json'
+        },
+      );
+
+      final duration = DateTime.now().difference(startTime);
+
+      if (mounted && logId != null) {
+        context.read<DebugProvider>().logResponse(
+          id: logId,
+          statusCode: response.statusCode,
+          responseBody: response.body,
+          duration: duration,
+        );
+      }
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body);
+        print('[DASHBOARD FILTER] Response success=${responseData['success']}, hasData=${responseData['data'] != null}');
+
+        if (responseData['success'] == true && responseData['data'] != null) {
+          final filteredData = responseData['data'] as Map<String, dynamic>;
+          print('[DASHBOARD FILTER] Filtered data: $filteredData');
+
+          if (viewData != null && viewData!['data'] != null) {
+            // Create a new map so Flutter detects the state change and rebuilds
+            final existingData = viewData!['data'] as Map<String, dynamic>;
+            final newData = <String, dynamic>{
+              ...existingData,
+              ...filteredData,
+            };
+            final newViewData = Map<String, dynamic>.from(viewData!);
+            newViewData['data'] = newData;
+            // Merge top-level sections returned by the filter (sales_channel, payment_methods)
+            for (final key in ['sales_channel', 'payment_methods']) {
+              if (responseData[key] != null) {
+                newViewData[key] = responseData[key];
+              }
+            }
+
+            if (mounted) {
+              setState(() {
+                viewData = newViewData;
+                _isFilteringDashboard = false;
+              });
+              print('[DASHBOARD FILTER] State updated with new viewData.data: ${viewData!['data']}');
+            } else {
+              setState(() => _isFilteringDashboard = false);
+            }
+          } else {
+            if (mounted) setState(() => _isFilteringDashboard = false);
+          }
+        } else {
+          if (mounted) setState(() => _isFilteringDashboard = false);
+        }
+      } else {
+        print('[DASHBOARD FILTER] Non-200 status: ${response.statusCode}, body: ${response.body}');
+        if (mounted) setState(() => _isFilteringDashboard = false);
+      }
+    } catch (e) {
+      print('[DASHBOARD FILTER] Error: $e');
+      if (mounted) setState(() => _isFilteringDashboard = false);
+    }
   }
 
   Future<void> fetchData({bool repeat = false}) async {
@@ -1446,6 +1592,16 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       return const Center(child: Text('No dashboard data available'));
     }
 
+    final userName = viewData!['user_name']?.toString() ?? '';
+    final firstName = userName.trim().isEmpty ? 'there' : userName.split(' ').first;
+    final warehousesList = viewData!['warehouses'] as List<dynamic>? ?? [];
+    
+    // Debug: Log warehouses to help diagnose dropdown issues
+    print('[DASHBOARD] Warehouses received: ${warehousesList.length}');
+    for (var i = 0; i < warehousesList.length && i < 3; i++) {
+      print('[DASHBOARD] Warehouse $i: ${warehousesList[i]} (type: ${warehousesList[i].runtimeType})');
+    }
+
     return RefreshIndicator(
       onRefresh: () => fetchData(repeat: true),
       child: SingleChildScrollView(
@@ -1454,8 +1610,36 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            _buildDashboardHeader(
+              firstName: firstName,
+              warehouses: warehousesList,
+              selectedWarehouseId: _dashboardWarehouseId,
+              selectedDateKey: _dashboardDateRangeKey,
+              onWarehouseChanged: (id) {
+                print('[DASHBOARD] Warehouse changed to: $id');
+                setState(() {
+                  _dashboardWarehouseId = id;
+                });
+                // Use the new id directly to avoid any timing issues
+                fetchFilteredDashboardData(warehouseId: id);
+              },
+              onDateRangeChanged: (key) {
+                print('[DASHBOARD] Date range changed to: $key');
+                setState(() {
+                  _dashboardDateRangeKey = key;
+                });
+                // Use the new key directly to avoid any timing issues
+                fetchFilteredDashboardData(dateRangeKey: key);
+              },
+            ),
+            if (_isFilteringDashboard)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.0),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            const SizedBox(height: 20),
             // Dashboard Cards Grid (2 columns)
-            _buildDashboardCardsGrid(data, currency, decimal),
+            _buildDashboardCardsGrid(data, currency, decimal, _dashboardDateRangeKey),
             const SizedBox(height: 20),
             // Sales Channel Card
             if (salesChannel != null) _buildSalesChannelCard(salesChannel, currency, decimal),
@@ -1489,7 +1673,232 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  Widget _buildDashboardCardsGrid(Map<String, dynamic> data, String currency, int decimal) {
+  static const String _calendlyUrl = 'https://calendly.com/hello-usetillmate';
+
+  List<DropdownMenuItem<int>> _buildWarehouseDropdownItems(BuildContext context, List<dynamic> warehouses) {
+    final textStyle = TextStyle(
+      fontSize: 14,
+      fontFamily: getThemeFont(context),
+      color: useThemeMode(context, light: const Color(0xFF030712), dark: Colors.white),
+    );
+    final list = <DropdownMenuItem<int>>[
+      DropdownMenuItem<int>(value: 0, child: Text('All Warehouse', style: textStyle)),
+    ];
+    
+    print('[DASHBOARD] Building warehouse dropdown from ${warehouses.length} warehouses');
+    
+    for (final w in warehouses) {
+      int? id;
+      String name = '';
+      
+      // Handle both Map and object types (from JSON decode)
+      if (w is Map<String, dynamic>) {
+        id = w['id'] is int ? w['id'] as int : int.tryParse(w['id']?.toString() ?? '');
+        name = w['name']?.toString() ?? '';
+      } else {
+        // Try to access as object properties (JSON objects from Laravel)
+        try {
+          // Convert to Map if possible
+          final wMap = w as Map<String, dynamic>?;
+          if (wMap != null) {
+            id = wMap['id'] is int ? wMap['id'] as int : int.tryParse(wMap['id']?.toString() ?? '');
+            name = wMap['name']?.toString() ?? '';
+          } else {
+            // Try dynamic access
+            final idValue = (w as dynamic).id;
+            id = idValue is int ? idValue : int.tryParse(idValue?.toString() ?? '');
+            name = (w as dynamic).name?.toString() ?? '';
+          }
+        } catch (e) {
+          print('[DASHBOARD] Error parsing warehouse: $e, warehouse: $w');
+          continue;
+        }
+      }
+      
+      if (id == null || id == 0) {
+        print('[DASHBOARD] Skipping warehouse with invalid id: $id');
+        continue;
+      }
+      
+      print('[DASHBOARD] Adding warehouse: id=$id, name=$name');
+      list.add(DropdownMenuItem<int>(value: id, child: Text(name.isEmpty ? 'Warehouse $id' : name, style: textStyle)));
+    }
+    
+    print('[DASHBOARD] Total dropdown items: ${list.length}');
+    return list;
+  }
+
+  List<DropdownMenuItem<String>> _buildDateRangeDropdownItems(BuildContext context, List<Map<String, String>> options) {
+    final textStyle = TextStyle(
+      fontSize: 14,
+      fontFamily: getThemeFont(context),
+      color: useThemeMode(context, light: const Color(0xFF030712), dark: Colors.white),
+    );
+    final list = <DropdownMenuItem<String>>[];
+    for (final o in options) {
+      list.add(DropdownMenuItem<String>(
+        value: o['key'] ?? '',
+        child: Text(o['label'] ?? '', style: textStyle),
+      ));
+    }
+    return list;
+  }
+
+  Widget _buildDashboardHeader({
+    required String firstName,
+    required List<dynamic> warehouses,
+    required int selectedWarehouseId,
+    required String selectedDateKey,
+    required ValueChanged<int> onWarehouseChanged,
+    required ValueChanged<String> onDateRangeChanged,
+  }) {
+    final dateOptions = <Map<String, String>>[
+      {'key': 'today', 'label': 'Today'},
+      {'key': 'last7', 'label': 'Last 7 Days'},
+      {'key': 'month', 'label': 'This Month'},
+      {'key': 'year', 'label': 'This Year'},
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Welcome + Book a Setup row
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Welcome back, ${firstName.isEmpty || firstName == 'there' ? 'there' : '${firstName[0].toUpperCase()}${firstName.length > 1 ? firstName.substring(1).toLowerCase() : ''}'}!',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: getThemeFont(context),
+                      color: useThemeMode(context, light: const Color(0xFF030712), dark: Colors.white),
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    "Let's take a moment to assess the current state of your business",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: getThemeFont(context),
+                      color: useThemeMode(context, light: const Color(0xFF707070), dark: Colors.white70),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Material(
+              color: const Color(0xFF2D71F8),
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () async {
+                  final uri = Uri.parse(_calendlyUrl);
+                  if (await canLaunchUrl(uri)) {
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  child: Text(
+                    'Book a Setup',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: getThemeFont(context),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        // All locations + Date range filters
+        Row(
+          children: [
+            // All locations dropdown
+            Expanded(
+              child: Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: useThemeMode(context, light: Colors.white, dark: getThemeColor(context)?.shade800),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 1.5,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<int>(
+                    value: selectedWarehouseId,
+                    isExpanded: true,
+                    icon: Icon(Icons.keyboard_arrow_down, color: useThemeMode(context, light: const Color(0xFF030712), dark: Colors.white70)),
+                    items: _buildWarehouseDropdownItems(context, warehouses),
+                    onChanged: (v) {
+                      print('[DASHBOARD] Dropdown onChanged called with value: $v');
+                      onWarehouseChanged(v ?? 0);
+                    },
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Date range dropdown
+            Expanded(
+              child: Container(
+                height: 48,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: useThemeMode(context, light: Colors.white, dark: getThemeColor(context)?.shade800),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.03),
+                      blurRadius: 1.5,
+                      offset: const Offset(0, 1),
+                    ),
+                  ],
+                ),
+                child: DropdownButtonHideUnderline(
+                  child: DropdownButton<String>(
+                    value: selectedDateKey,
+                    isExpanded: true,
+                    icon: Icon(Icons.keyboard_arrow_down, color: useThemeMode(context, light: const Color(0xFF030712), dark: Colors.white70)),
+                    items: _buildDateRangeDropdownItems(context, dateOptions),
+                    onChanged: (v) => onDateRangeChanged(v ?? 'month'),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static const Map<String, String> _periodLabels = {
+    'today': "Today's Sales",
+    'last7': 'Sales (Last 7 Days)',
+    'month': 'Sales (This Month)',
+    'year': 'Sales (This Year)',
+  };
+
+  Widget _buildDashboardCardsGrid(Map<String, dynamic> data, String currency, int decimal, [String dateRangeKey = 'month']) {
     // Helper function to safely convert to double
     double toDouble(dynamic value) {
       if (value == null) return 0.0;
@@ -1499,37 +1908,23 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       return 0.0;
     }
 
-    // Log each metric before conversion
-    print('[DASHBOARD CARDS] Converting metrics:');
-    final todaysSalesRaw = data['todays_sales'];
-    final todaysSalesConverted = toDouble(todaysSalesRaw);
-    print('[DASHBOARD CARDS] todays_sales: raw=$todaysSalesRaw, converted=$todaysSalesConverted');
-    
-    final mtdSalesRaw = data['mtd_sales'];
-    final mtdSalesConverted = toDouble(mtdSalesRaw);
-    print('[DASHBOARD CARDS] mtd_sales: raw=$mtdSalesRaw, converted=$mtdSalesConverted');
-    
-    final walletBalanceRaw = data['wallet_balance'];
-    final walletBalanceConverted = toDouble(walletBalanceRaw);
-    print('[DASHBOARD CARDS] wallet_balance: raw=$walletBalanceRaw, converted=$walletBalanceConverted');
-    
-    final expenseRaw = data['expense'];
-    final expenseConverted = toDouble(expenseRaw);
-    print('[DASHBOARD CARDS] expense: raw=$expenseRaw, converted=$expenseConverted');
-    
-    final profitRaw = data['profit'];
-    final profitConverted = toDouble(profitRaw);
-    print('[DASHBOARD CARDS] profit: raw=$profitRaw, converted=$profitConverted');
-    
-    final stockValueRaw = data['stock_value'];
-    final stockValueConverted = toDouble(stockValueRaw);
-    print('[DASHBOARD CARDS] stock_value: raw=$stockValueRaw, converted=$stockValueConverted');
+    final todaysSalesConverted = toDouble(data['todays_sales']);
+    final periodSalesConverted = toDouble(data['period_sales']);
+    final mtdSalesConverted = toDouble(data['mtd_sales']);
+    final walletBalanceConverted = toDouble(data['wallet_balance']);
+    final expenseConverted = toDouble(data['expense']);
+    final profitConverted = toDouble(data['profit']);
+    final stockValueConverted = toDouble(data['stock_value']);
+
+    // First card: when date range is "today" show today's sales; otherwise show period sales
+    final firstCardValue = dateRangeKey == 'today' ? todaysSalesConverted : (periodSalesConverted > 0 ? periodSalesConverted : todaysSalesConverted);
+    final firstCardTitle = _periodLabels[dateRangeKey] ?? 'Period Sales';
 
     final cards = [
       {
-        'title': "Today's Sales",
-        'value': todaysSalesConverted,
-        'key': 'todays_sales',
+        'title': firstCardTitle,
+        'value': firstCardValue,
+        'key': dateRangeKey == 'today' ? 'todays_sales' : 'period_sales',
       },
       {
         'title': 'MTD Sales',
