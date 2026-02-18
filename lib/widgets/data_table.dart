@@ -8329,7 +8329,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
     }
     if (imageUrl == null && apiLower.contains('supplier') && row['image'] != null) {
       final iv = row['image'].toString().trim();
-      if (iv.isNotEmpty && iv != 'null' && !iv.contains('<') && !iv.contains('http')) {
+      if (iv.isNotEmpty && iv != 'null' && (iv.startsWith('http://') || iv.startsWith('https://'))) {
+        imageUrl = iv;
+      } else if (iv.isNotEmpty && iv != 'null' && !iv.contains('<')) {
         String cs = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
         if (cs.endsWith('/api')) cs = cs.substring(0, cs.length - 4);
         imageUrl = '$cs/images/supplier/$iv';
@@ -8703,7 +8705,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
 
   /// Slide-up detail view for a row
-  void _showViewBottomSheet(dynamic rowId) {
+  Future<void> _showViewBottomSheet(dynamic rowId) async {
     if (jsonData == null || jsonData!['rows'] == null) return;
 
     final rows = jsonData!['rows'] as List;
@@ -8721,11 +8723,27 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
     final cols = jsonData!['columns'] as List;
     final isEmployeeView = widget.apiUrl.toLowerCase().contains('employee');
-    final employeeImageUrl = isEmployeeView && row!['image'] != null
-        ? (row['image'].toString().trim().isNotEmpty && row['image'].toString() != 'null'
-            ? row['image'].toString().trim()
-            : null)
-        : null;
+    final isSupplierView = widget.apiUrl.toLowerCase().contains('supplier');
+
+    // Get image URL for employee or supplier
+    String? imageUrl;
+    if (row!['image'] != null) {
+      final imageValue = row['image'].toString().trim();
+      if (imageValue.isNotEmpty && imageValue != 'null') {
+        if (imageValue.startsWith('http://') || imageValue.startsWith('https://')) {
+          // Full URL (like employee API returns)
+          imageUrl = imageValue;
+        } else if (isEmployeeView || isSupplierView) {
+          // Filename - construct full URL
+          final prefs = await SharedPreferences.getInstance();
+          String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
+          if (!serverUrl.endsWith('/')) serverUrl = '$serverUrl/';
+          if (serverUrl.endsWith('/api/')) serverUrl = serverUrl.substring(0, serverUrl.length - 4);
+          final imageDir = isEmployeeView ? 'employee' : 'supplier';
+          imageUrl = '$serverUrl/images/$imageDir/$imageValue';
+        }
+      }
+    }
 
     showDialog(
       context: context,
@@ -8771,13 +8789,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   ],
                 ),
               ),
-              if (employeeImageUrl != null)
+              if (imageUrl != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Center(
                     child: ClipOval(
                       child: Image.network(
-                        employeeImageUrl,
+                        imageUrl,
                         width: 80,
                         height: 80,
                         fit: BoxFit.cover,
@@ -8786,7 +8804,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           height: 80,
                           color: getThemeColor(context)?.shade100,
                           child: Icon(
-                            Icons.person,
+                            isEmployeeView ? Icons.person : Icons.business,
                             size: 40,
                             color: getThemeColor(context)?.shade400,
                           ),
@@ -8821,7 +8839,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     if (name == 'options' || name == 'sale' || name == 'purchase' || name == 'return') {
                       return const SizedBox.shrink();
                     }
-                    if (isEmployeeView && name == 'image') return const SizedBox.shrink();
+                    if ((isEmployeeView || isSupplierView) && name == 'image') return const SizedBox.shrink();
                     final label = col is Map ? (col['label'] ?? name) : name;
                     final value = row?[name];
                     if (value == null || value.toString().isEmpty) {
