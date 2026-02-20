@@ -18,10 +18,10 @@ import 'package:salepro/utils/is_dark.dart';
 import 'package:salepro/widgets/drawer.dart';
 import 'package:salepro/widgets/profile_menu_button.dart';
 import 'package:salepro/widgets/summary_box.dart' as sb;
+import 'package:salepro/widgets/webview_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:fl_chart/fl_chart.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class CustomViewScreen extends StatefulWidget {
   final String apiUrl;
@@ -1800,10 +1800,17 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
                 onTap: () async {
-                  final uri = Uri.parse(_calendlyUrl);
-                  if (await canLaunchUrl(uri)) {
-                    await launchUrl(uri, mode: LaunchMode.externalApplication);
-                  }
+                  if (!mounted) return;
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const WebviewScreen(
+                        title: 'Book a Setup',
+                        url: _calendlyUrl,
+                        useAuthWrapper: false,
+                        showBackOnlyAppBar: true,
+                      ),
+                    ),
+                  );
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),

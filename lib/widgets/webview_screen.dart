@@ -11,10 +11,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class WebviewScreen extends StatefulWidget {
-  const WebviewScreen({super.key, required this.url, required this.title});
+  const WebviewScreen({
+    super.key,
+    required this.url,
+    required this.title,
+    this.fullScreen = false,
+    this.useAuthWrapper = true,
+    this.showBackOnlyAppBar = false,
+  });
 
   final String title;
   final String url;
+  final bool fullScreen;
+  final bool useAuthWrapper;
+  final bool showBackOnlyAppBar;
 
   @override
   State<WebviewScreen> createState() => _WebviewScreenState();
@@ -75,19 +85,61 @@ class _WebviewScreenState extends State<WebviewScreen> {
           },
         ),
       );
-    controller!.loadRequest(
-      Uri.parse(
-        '$serverUrl/webview/auth?redirect=${Uri.encodeComponent(widget.url)}',
-      ),
-      headers: {
-        'Authorization': 'Bearer $token',
-      },
-    );
+    if (widget.useAuthWrapper) {
+      controller!.loadRequest(
+        Uri.parse(
+          '$serverUrl/webview/auth?redirect=${Uri.encodeComponent(widget.url)}',
+        ),
+        headers: {
+          'Authorization': 'Bearer $token',
+        },
+      );
+    } else {
+      controller!.loadRequest(Uri.parse(widget.url));
+    }
     setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
+    final body = controller == null
+        ? Center(
+            child: CircularProgressIndicator.adaptive(),
+          )
+        : widget.fullScreen
+            ? SizedBox.expand(
+                child: WebViewWidget(
+                  controller: controller!,
+                ),
+              )
+            : SafeArea(
+                // Don't add horizontal padding so webview uses full width on tablets
+                left: false,
+                right: false,
+                child: SizedBox.expand(
+                  child: WebViewWidget(
+                    controller: controller!,
+                  ),
+                ),
+              );
+
+    if (widget.showBackOnlyAppBar) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+          title: Text(widget.title),
+        ),
+        body: body,
+      );
+    }
+
+    if (widget.fullScreen) {
+      return Scaffold(body: body);
+    }
+
     return Scaffold(
       appBar: AppBar(
         actions: const [PosMenuButton(), ProfileMenuButton()],
@@ -106,20 +158,7 @@ class _WebviewScreenState extends State<WebviewScreen> {
         ),
       ),
       drawer: const AppDrawer(),
-      body: controller == null
-          ? Center(
-              child: CircularProgressIndicator.adaptive(),
-            )
-          : SafeArea(
-              // Don't add horizontal padding so webview uses full width on tablets
-              left: false,
-              right: false,
-              child: SizedBox.expand(
-                child: WebViewWidget(
-                  controller: controller!,
-                ),
-              ),
-            ),
+      body: body,
     );
   }
 }
