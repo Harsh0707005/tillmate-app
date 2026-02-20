@@ -18,10 +18,12 @@ import 'package:salepro/utils/is_dark.dart';
 import 'package:salepro/widgets/drawer.dart';
 import 'package:salepro/widgets/profile_menu_button.dart';
 import 'package:salepro/widgets/summary_box.dart' as sb;
-import 'package:salepro/widgets/webview_screen.dart';
+// import 'package:salepro/widgets/webview_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:fl_chart/fl_chart.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class CustomViewScreen extends StatefulWidget {
   final String apiUrl;
@@ -1708,7 +1710,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  static const String _calendlyUrl = 'https://calendly.com/hello-usetillmate';
+  static const String _whatsappCommunityUrl = 'https://chat.whatsapp.com/JrSgWukioAGCVuyoYZpa3b';
 
   List<DropdownMenuItem<int>> _buildWarehouseDropdownItems(BuildContext context, List<dynamic> warehouses) {
     final textStyle = TextStyle(
@@ -1797,7 +1799,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Welcome + Book a Setup row
+        // Welcome + Join WhatsApp Community row
         Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -1830,33 +1832,51 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             ),
             const SizedBox(width: 12),
             Material(
-              color: const Color(0xFF2D71F8),
+              color: const Color(0xFF25D366),
               borderRadius: BorderRadius.circular(10),
               child: InkWell(
                 borderRadius: BorderRadius.circular(10),
                 onTap: () async {
                   if (!mounted) return;
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const WebviewScreen(
-                        title: 'Book a Setup',
-                        url: _calendlyUrl,
-                        useAuthWrapper: false,
-                        showBackOnlyAppBar: true,
-                      ),
-                    ),
+                  // WebView flow kept for reference; external link handling is preferred.
+                  // await Navigator.of(context).push(
+                  //   MaterialPageRoute(
+                  //     builder: (_) => const WebviewScreen(
+                  //       title: 'Join our Whatsapp Community',
+                  //       url: _whatsappCommunityUrl,
+                  //       useAuthWrapper: false,
+                  //       showBackOnlyAppBar: true,
+                  //     ),
+                  //   ),
+                  // );
+
+                  final communityUri = Uri.parse(_whatsappCommunityUrl);
+                  await launchUrl(
+                    communityUri,
+                    mode: LaunchMode.externalApplication,
                   );
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  child: Text(
-                    'Book a Setup',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: getThemeFont(context),
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const FaIcon(
+                        FontAwesomeIcons.whatsapp,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Join our Whatsapp Community',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          fontFamily: getThemeFont(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
