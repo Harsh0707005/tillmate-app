@@ -8,16 +8,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dynamic_icon_plus/flutter_dynamic_icon_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/constants/theme_colors.dart';
-import 'package:salepro/constants/theme_fonts.dart';
-import 'package:salepro/providers/theme_provider.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/show_success_snack_bar.dart';
-import 'package:salepro/widgets/drawer.dart';
-import 'package:salepro/widgets/pos_menu_button.dart';
-import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/constants/theme_colors.dart';
+import 'package:tillmate/constants/theme_fonts.dart';
+import 'package:tillmate/providers/theme_provider.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/show_success_snack_bar.dart';
+import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/pos_menu_button.dart';
+import 'package:tillmate/widgets/profile_menu_button.dart';
 
 class ThemeSettingsScreen extends StatelessWidget {
   const ThemeSettingsScreen({super.key});

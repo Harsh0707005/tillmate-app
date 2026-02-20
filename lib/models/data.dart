@@ -5,8 +5,8 @@
   File Name: data
 */
 
-import 'package:salepro/models/mappable.dart';
-import 'package:salepro/utils/create_model_from_map.dart';
+import 'package:tillmate/models/mappable.dart';
+import 'package:tillmate/utils/create_model_from_map.dart';
 
 class Data<T extends Mappable> {
   final bool requirePagination;

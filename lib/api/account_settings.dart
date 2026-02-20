@@ -6,10 +6,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
-import 'package:salepro/api/client.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/models/general_setting.dart';
-import 'package:salepro/models/message.dart';
+import 'package:tillmate/api/client.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/models/general_setting.dart';
+import 'package:tillmate/models/message.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AccountSettingsAPI {

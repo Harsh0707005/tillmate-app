@@ -6,8 +6,8 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/utils/get_theme_font.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/utils/get_theme_font.dart';
 
 void showSnackBar(String? message, BuildContext context,
     {String type = "success"}) {

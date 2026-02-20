@@ -5,7 +5,7 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:salepro/api/client.dart';
+import 'package:tillmate/api/client.dart';
 
 /// Check if username is available (Step 1)
 Future<Map<String, dynamic>> checkUsernameAvailability(

@@ -6,8 +6,8 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
 
 class AppButton extends StatelessWidget {
   const AppButton({

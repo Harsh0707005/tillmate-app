@@ -7,8 +7,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/constants/theme_fonts.dart';
-import 'package:salepro/providers/theme_provider.dart';
+import 'package:tillmate/constants/theme_fonts.dart';
+import 'package:tillmate/providers/theme_provider.dart';
 
 String? getThemeFont(BuildContext context, {type = 'watch'}) {
   return themeFonts[getThemeFontKey(context, type: type)];

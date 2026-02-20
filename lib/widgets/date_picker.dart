@@ -12,13 +12,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:intl/intl.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/utils/get_screensize.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/get_theme_font.dart';
-import 'package:salepro/utils/is_dark.dart';
-import 'package:salepro/widgets/button.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/utils/get_screensize.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/get_theme_font.dart';
+import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/widgets/button.dart';
 
 class AppDatePicker extends StatefulWidget {
   const AppDatePicker({

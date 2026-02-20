@@ -4,12 +4,12 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/api/digital_items.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/models/digital_item.dart';
-import 'package:salepro/utils/show_success_snack_bar.dart' show showSnackBar;
-import 'package:salepro/utils/currency_converter.dart';
+import 'package:tillmate/api/digital_items.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/models/digital_item.dart';
+import 'package:tillmate/utils/show_success_snack_bar.dart' show showSnackBar;
+import 'package:tillmate/utils/currency_converter.dart';
 
 class TopupModal extends StatefulWidget {
   final TopupProduct topupProduct;

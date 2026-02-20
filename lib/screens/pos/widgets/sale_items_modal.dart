@@ -7,10 +7,10 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/utils/is_dark.dart';
 import 'package:intl/intl.dart';
-import 'package:salepro/constants/keys.dart';
+import 'package:tillmate/constants/keys.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SaleItemsModal extends StatefulWidget {

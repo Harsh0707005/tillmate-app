@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:salepro/api/departments.dart';
-import 'package:salepro/utils/show_success_snack_bar.dart';
+import 'package:tillmate/api/departments.dart';
+import 'package:tillmate/utils/show_success_snack_bar.dart';
 
 class AddEditDepartmentScreen extends StatefulWidget {
   final int? departmentId;

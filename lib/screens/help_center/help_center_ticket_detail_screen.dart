@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:salepro/api/help_center.dart';
+import 'package:tillmate/api/help_center.dart';
 
 const Color _kTextPrimary = Color(0xFF030712);
 const Color _kTextMuted = Color(0xFF6A7282);

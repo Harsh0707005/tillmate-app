@@ -6,7 +6,7 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/screens/pos/pos_screen.dart';
+import 'package:tillmate/screens/pos/pos_screen.dart';
 
 /// POS button with #404040 background. Use in AppBar actions.
 class PosMenuButton extends StatelessWidget {

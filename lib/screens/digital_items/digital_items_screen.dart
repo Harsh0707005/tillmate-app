@@ -6,17 +6,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:salepro/api/digital_items.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/models/digital_item.dart';
-import 'package:salepro/screens/digital_items/widgets/gift_card_grid.dart';
-import 'package:salepro/screens/digital_items/widgets/topup_grid.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/widgets/drawer.dart';
-import 'package:salepro/widgets/pos_menu_button.dart';
-import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:tillmate/api/digital_items.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/models/digital_item.dart';
+import 'package:tillmate/screens/digital_items/widgets/gift_card_grid.dart';
+import 'package:tillmate/screens/digital_items/widgets/topup_grid.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/pos_menu_button.dart';
+import 'package:tillmate/widgets/profile_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DigitalItemsScreen extends StatefulWidget {

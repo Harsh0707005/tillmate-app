@@ -6,7 +6,7 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/widgets/webview_screen.dart';
+import 'package:tillmate/widgets/webview_screen.dart';
 
 class WalletWebviewScreen extends StatelessWidget {
   const WalletWebviewScreen({super.key});

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/api/client.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/providers/common_data_provider.dart';
-import 'package:salepro/widgets/drawer.dart';
-import 'package:salepro/widgets/pos_menu_button.dart';
-import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:tillmate/api/client.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
+import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/pos_menu_button.dart';
+import 'package:tillmate/widgets/profile_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 

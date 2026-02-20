@@ -6,10 +6,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/providers/common_data_provider.dart';
-import 'package:salepro/screens/wallet_transactions_screen.dart';
-import 'package:salepro/widgets/webview_screen.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
+import 'package:tillmate/screens/wallet_transactions_screen.dart';
+import 'package:tillmate/widgets/webview_screen.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';

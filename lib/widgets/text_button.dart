@@ -5,7 +5,7 @@
   File Name: text_button
 */
 
-import 'package:salepro/constants/spacing.dart';
+import 'package:tillmate/constants/spacing.dart';
 import 'package:flutter/material.dart';
 
 class AppTextButton extends StatelessWidget {

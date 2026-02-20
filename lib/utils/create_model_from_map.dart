@@ -5,7 +5,7 @@
   File Name: create_model_from_map
 */
 
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/mappable.dart';
 
 List<T> createModelFromMap<T extends Mappable>(
   List data,

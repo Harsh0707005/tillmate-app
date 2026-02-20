@@ -7,14 +7,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
-import 'package:salepro/api/digital_items.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/screens/pos/widgets/cash_payment_modal.dart';
-import 'package:salepro/screens/pos/widgets/card_payment_modal.dart';
-import 'package:salepro/screens/pos/widgets/qr_payment_modal.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/api/digital_items.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/screens/pos/widgets/cash_payment_modal.dart';
+import 'package:tillmate/screens/pos/widgets/card_payment_modal.dart';
+import 'package:tillmate/screens/pos/widgets/qr_payment_modal.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 class CheckoutBottomSheet extends StatefulWidget {
   final List<Map<String, dynamic>> cart;

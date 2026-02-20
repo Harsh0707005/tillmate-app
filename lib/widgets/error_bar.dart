@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/providers/theme_provider.dart';
+import 'package:tillmate/providers/theme_provider.dart';
 
 class ErrorBar {
   static void show(BuildContext context, String errorMessage) {

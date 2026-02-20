@@ -5,15 +5,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/providers/common_data_provider.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/widgets/pos_menu_button.dart';
-import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/widgets/pos_menu_button.dart';
+import 'package:tillmate/widgets/profile_menu_button.dart';
 
 class WalletTransactionsScreen extends StatefulWidget {
   const WalletTransactionsScreen({super.key});

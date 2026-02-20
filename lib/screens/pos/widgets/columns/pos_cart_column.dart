@@ -6,9 +6,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 /// Bluish color matching the Complete Sale button for loading indicator
 const _kCompleteSaleBlue = Color(0xFF2D71F8);

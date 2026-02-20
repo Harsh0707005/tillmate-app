@@ -5,8 +5,8 @@
   File Name: create_select_input_data
 */
 
-import 'package:salepro/models/data.dart';
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/data.dart';
+import 'package:tillmate/models/mappable.dart';
 
 List<Map<String, dynamic>> selectData<T extends Mappable>(List<T> data,
     {String labelField = "name",

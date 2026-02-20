@@ -7,12 +7,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/widgets/button.dart';
-import 'package:salepro/widgets/file_picker.dart';
-import 'package:salepro/widgets/form.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/widgets/button.dart';
+import 'package:tillmate/widgets/file_picker.dart';
+import 'package:tillmate/widgets/form.dart';
 
 class ImportData extends StatelessWidget {
   const ImportData({

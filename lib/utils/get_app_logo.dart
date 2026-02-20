@@ -7,9 +7,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/constants/theme_colors.dart';
-import 'package:salepro/providers/theme_provider.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/theme_colors.dart';
+import 'package:tillmate/providers/theme_provider.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 String? getAppLogo(BuildContext context) {
   return useThemeMode(

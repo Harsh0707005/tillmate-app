@@ -4,13 +4,13 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/utils/get_theme_color.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/widgets/pos_menu_button.dart';
-import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/widgets/pos_menu_button.dart';
+import 'package:tillmate/widgets/profile_menu_button.dart';
 import 'package:intl/intl.dart';
 
 class ProductReportScreen extends StatefulWidget {

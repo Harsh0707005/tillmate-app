@@ -4,10 +4,10 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/screens/auth/login.dart';
-import 'package:salepro/utils/control_loading.dart';
-import 'package:salepro/widgets/webview_screen.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/screens/auth/login.dart';
+import 'package:tillmate/utils/control_loading.dart';
+import 'package:tillmate/widgets/webview_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Profile icon button that shows a dropdown with Profile and Logout.

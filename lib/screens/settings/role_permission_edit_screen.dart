@@ -3,8 +3,8 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/api/role_permissions.dart';
-import 'package:salepro/widgets/toast_overlay.dart';
+import 'package:tillmate/api/role_permissions.dart';
+import 'package:tillmate/widgets/toast_overlay.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
 const Color _kBorderLight = Color(0xFFE5E7EB);

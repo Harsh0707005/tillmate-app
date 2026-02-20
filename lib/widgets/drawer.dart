@@ -17,13 +17,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/models/nav_link.dart';
-import 'package:salepro/providers/common_data_provider.dart';
-import 'package:salepro/utils/get_app_logo.dart';
-import 'package:salepro/utils/get_nav_link.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/models/nav_link.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
+import 'package:tillmate/utils/get_app_logo.dart';
+import 'package:tillmate/utils/get_nav_link.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 /// Web sidebar color palette (from sidebar.blade.php)
 class _WebSidebarColors {

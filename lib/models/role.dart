@@ -5,7 +5,7 @@
   File Name: role
 */
 
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/mappable.dart';
 
 class Role implements Mappable {
   final int id;

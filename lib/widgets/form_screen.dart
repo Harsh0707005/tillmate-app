@@ -10,15 +10,15 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/providers/common_data_provider.dart';
-import 'package:salepro/screens/debug_screen.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
-import 'package:salepro/widgets/app_loader.dart';
-import 'package:salepro/widgets/drawer.dart';
-import 'package:salepro/widgets/form.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
+import 'package:tillmate/screens/debug_screen.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/widgets/app_loader.dart';
+import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/form.dart';
 
 class FormScreen extends StatelessWidget {
   const FormScreen({

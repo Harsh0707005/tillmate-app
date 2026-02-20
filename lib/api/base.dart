@@ -12,11 +12,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:salepro/api/client.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/models/data.dart';
-import 'package:salepro/models/mappable.dart';
-import 'package:salepro/models/message.dart';
+import 'package:tillmate/api/client.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/models/data.dart';
+import 'package:tillmate/models/mappable.dart';
+import 'package:tillmate/models/message.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 abstract class BaseAPI<T extends Mappable> {

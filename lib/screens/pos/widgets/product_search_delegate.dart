@@ -7,8 +7,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 class ProductSearchDelegate extends SearchDelegate<Map<String, dynamic>?> {
   final String serverUrl;

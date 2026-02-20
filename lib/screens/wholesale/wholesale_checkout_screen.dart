@@ -4,14 +4,14 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/services/wholesale_cart_service.dart';
-import 'package:salepro/utils/get_theme_color.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/services/wholesale_cart_service.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
-import 'package:salepro/api/client.dart';
+import 'package:tillmate/api/client.dart';
 import 'dart:convert';
 
 class WholesaleCheckoutScreen extends StatefulWidget {

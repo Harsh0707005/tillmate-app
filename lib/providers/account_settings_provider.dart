@@ -4,9 +4,9 @@
 */
 
 import 'package:flutter/foundation.dart';
-import 'package:salepro/api/account_settings.dart';
-import 'package:salepro/models/general_setting.dart';
-import 'package:salepro/models/message.dart';
+import 'package:tillmate/api/account_settings.dart';
+import 'package:tillmate/models/general_setting.dart';
+import 'package:tillmate/models/message.dart';
 
 class AccountSettingsProvider with ChangeNotifier, DiagnosticableTreeMixin {
   GeneralSetting? _settings;

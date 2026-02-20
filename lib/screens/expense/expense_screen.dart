@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
-import 'package:salepro/widgets/data_table.dart';
-import 'package:salepro/widgets/drawer.dart';
-import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/widgets/data_table.dart';
+import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/profile_menu_button.dart';
 
 class ExpenseScreen extends StatefulWidget {
   const ExpenseScreen({super.key, this.initialTabIndex = 0});

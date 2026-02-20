@@ -6,13 +6,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
-import 'package:salepro/screens/pos/widgets/category_tabs.dart';
-import 'package:salepro/screens/pos/widgets/product_grid.dart';
-import 'package:salepro/screens/pos/widgets/pos_inline_search.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
+import 'package:tillmate/screens/pos/widgets/category_tabs.dart';
+import 'package:tillmate/screens/pos/widgets/product_grid.dart';
+import 'package:tillmate/screens/pos/widgets/pos_inline_search.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 class POSProductColumn extends StatelessWidget {
   final TabController tabController;

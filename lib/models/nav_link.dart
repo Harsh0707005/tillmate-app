@@ -6,7 +6,7 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/nav_links.dart';
+import 'package:tillmate/constants/nav_links.dart';
 
 class NavLink {
   final String title;

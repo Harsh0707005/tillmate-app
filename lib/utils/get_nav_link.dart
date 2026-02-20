@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/nav_links.dart';
-import 'package:salepro/models/nav_link.dart';
-import 'package:salepro/screens/digital_items/digital_items_screen.dart';
-import 'package:salepro/screens/expense/expense_screen.dart';
-import 'package:salepro/screens/income/income_screen.dart';
-import 'package:salepro/screens/wallet_webview_screen.dart';
-import 'package:salepro/screens/wholesale/wholesale_screen.dart';
-import 'package:salepro/widgets/dynamic_form_screen.dart';
-import 'package:salepro/widgets/data_table.dart';
-import 'package:salepro/widgets/tabbed_data_table.dart';
-import 'package:salepro/widgets/custom_view_screen.dart';
-import 'package:salepro/widgets/under_development.dart';
-import 'package:salepro/widgets/webview_screen.dart';
+import 'package:tillmate/constants/nav_links.dart';
+import 'package:tillmate/models/nav_link.dart';
+import 'package:tillmate/screens/digital_items/digital_items_screen.dart';
+import 'package:tillmate/screens/expense/expense_screen.dart';
+import 'package:tillmate/screens/income/income_screen.dart';
+import 'package:tillmate/screens/wallet_webview_screen.dart';
+import 'package:tillmate/screens/wholesale/wholesale_screen.dart';
+import 'package:tillmate/widgets/dynamic_form_screen.dart';
+import 'package:tillmate/widgets/data_table.dart';
+import 'package:tillmate/widgets/tabbed_data_table.dart';
+import 'package:tillmate/widgets/custom_view_screen.dart';
+import 'package:tillmate/widgets/under_development.dart';
+import 'package:tillmate/widgets/webview_screen.dart';
 
 Widget getNavScreen(BuildContext context, NavLink nav) {
   // Case 1: If it's a custom action (logout etc.)

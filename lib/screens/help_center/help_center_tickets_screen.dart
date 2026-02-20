@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:salepro/api/help_center.dart';
-import 'package:salepro/screens/help_center/help_center_create_ticket_screen.dart';
-import 'package:salepro/screens/help_center/help_center_ticket_detail_screen.dart';
+import 'package:tillmate/api/help_center.dart';
+import 'package:tillmate/screens/help_center/help_center_create_ticket_screen.dart';
+import 'package:tillmate/screens/help_center/help_center_ticket_detail_screen.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2563EB);
 const Color _kTextPrimary = Color(0xFF030712);

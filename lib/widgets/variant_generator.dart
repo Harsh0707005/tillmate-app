@@ -6,13 +6,13 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
-import 'package:salepro/widgets/button.dart';
-import 'package:salepro/widgets/input.dart';
-import 'package:salepro/widgets/tags_input.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/widgets/button.dart';
+import 'package:tillmate/widgets/input.dart';
+import 'package:tillmate/widgets/tags_input.dart';
 
 class AppVariantGenerator extends StatefulWidget {
   final Map<String, dynamic> field;

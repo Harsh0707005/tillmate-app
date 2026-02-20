@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/providers/debug_provider.dart';
-import 'package:salepro/constants/colors.dart';
+import 'package:tillmate/providers/debug_provider.dart';
+import 'package:tillmate/constants/colors.dart';
 import 'package:intl/intl.dart';
 
 class DebugScreen extends StatelessWidget {

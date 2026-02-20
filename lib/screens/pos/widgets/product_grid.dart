@@ -4,12 +4,12 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
-import 'package:salepro/utils/html_utils.dart';
-import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/utils/html_utils.dart';
+import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
 class ProductGrid extends StatelessWidget {

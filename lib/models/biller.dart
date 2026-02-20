@@ -5,7 +5,7 @@
   File Name: biller
 */
 
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/mappable.dart';
 
 class Biller implements Mappable {
   final int id;

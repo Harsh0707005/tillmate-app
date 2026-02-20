@@ -6,8 +6,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 class ReceiptScreen extends StatelessWidget {
   final String saleId;

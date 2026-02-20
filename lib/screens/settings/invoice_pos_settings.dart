@@ -4,8 +4,8 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/api/invoice_pos_settings.dart';
-import 'package:salepro/widgets/drawer.dart';
+import 'package:tillmate/api/invoice_pos_settings.dart';
+import 'package:tillmate/widgets/drawer.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
 const Color _kBorderLight = Color(0xFFE5E7EB);

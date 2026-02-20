@@ -11,16 +11,16 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/api/client.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/models/message.dart';
-import 'package:salepro/providers/common_data_provider.dart';
-import 'package:salepro/utils/create_select_input_data.dart';
-import 'package:salepro/widgets/checkbox.dart';
-import 'package:salepro/widgets/input.dart';
-import 'package:salepro/widgets/toast_overlay.dart';
-import 'package:salepro/widgets/select.dart';
+import 'package:tillmate/api/client.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/models/message.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
+import 'package:tillmate/utils/create_select_input_data.dart';
+import 'package:tillmate/widgets/checkbox.dart';
+import 'package:tillmate/widgets/input.dart';
+import 'package:tillmate/widgets/toast_overlay.dart';
+import 'package:tillmate/widgets/select.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void _showModalLoading(BuildContext context) {

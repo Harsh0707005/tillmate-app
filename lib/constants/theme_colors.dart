@@ -8,7 +8,7 @@
 // ignore_for_file: constant_identifier_names
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
+import 'package:tillmate/constants/colors.dart';
 
 const THEME_COLOR = 'salepro_theme_color';
 

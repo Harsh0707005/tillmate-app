@@ -6,18 +6,18 @@
 */
 
 import 'package:flutter/foundation.dart';
-import 'package:salepro/api/auth.dart';
-import 'package:salepro/api/client.dart';
-import 'package:salepro/models/biller.dart';
-import 'package:salepro/models/customer_group.dart';
-import 'package:salepro/models/general_setting.dart';
-import 'package:salepro/models/warehouse.dart';
-import 'package:salepro/api/get_registration_data.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/models/role.dart';
-import 'package:salepro/models/user.dart';
-import 'package:salepro/utils/create_model_from_map.dart';
-import 'package:salepro/utils/create_select_input_data.dart';
+import 'package:tillmate/api/auth.dart';
+import 'package:tillmate/api/client.dart';
+import 'package:tillmate/models/biller.dart';
+import 'package:tillmate/models/customer_group.dart';
+import 'package:tillmate/models/general_setting.dart';
+import 'package:tillmate/models/warehouse.dart';
+import 'package:tillmate/api/get_registration_data.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/models/role.dart';
+import 'package:tillmate/models/user.dart';
+import 'package:tillmate/utils/create_model_from_map.dart';
+import 'package:tillmate/utils/create_select_input_data.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class CommonDataProvider with ChangeNotifier, DiagnosticableTreeMixin {

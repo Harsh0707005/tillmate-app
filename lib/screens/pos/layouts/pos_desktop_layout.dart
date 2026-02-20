@@ -5,12 +5,12 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
-import 'package:salepro/screens/pos/widgets/columns/pos_cart_column.dart';
-import 'package:salepro/screens/pos/widgets/columns/pos_payment_column.dart';
-import 'package:salepro/screens/pos/widgets/columns/pos_product_column.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
+import 'package:tillmate/screens/pos/widgets/columns/pos_cart_column.dart';
+import 'package:tillmate/screens/pos/widgets/columns/pos_payment_column.dart';
+import 'package:tillmate/screens/pos/widgets/columns/pos_product_column.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 class POSDesktopLayout extends StatelessWidget {
   // Product Column Props

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/utils/get_app_logo.dart';
-import 'package:salepro/widgets/drawer.dart';
-import 'package:salepro/widgets/pos_menu_button.dart';
-import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/utils/get_app_logo.dart';
+import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/pos_menu_button.dart';
+import 'package:tillmate/widgets/profile_menu_button.dart';
 
 class UnderDevelopmentScreen extends StatelessWidget {
   const UnderDevelopmentScreen({super.key});

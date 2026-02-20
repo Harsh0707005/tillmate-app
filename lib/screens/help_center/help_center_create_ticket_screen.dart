@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/api/help_center.dart';
-import 'package:salepro/providers/common_data_provider.dart';
+import 'package:tillmate/api/help_center.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2563EB);
 

@@ -4,11 +4,11 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/services/wholesale_cart_service.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/screens/wholesale/wholesale_checkout_screen.dart'; // Will create this next
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/services/wholesale_cart_service.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/screens/wholesale/wholesale_checkout_screen.dart'; // Will create this next
 
 class WholesaleCartScreen extends StatefulWidget {
   const WholesaleCartScreen({super.key});

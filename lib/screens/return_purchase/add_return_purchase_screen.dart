@@ -1,16 +1,16 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/screens/pos/widgets/product_search_delegate.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
-import 'package:salepro/utils/show_success_snack_bar.dart';
-import 'package:salepro/widgets/button.dart';
-import 'package:salepro/widgets/input.dart';
-import 'package:salepro/widgets/select.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/screens/pos/widgets/product_search_delegate.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/utils/show_success_snack_bar.dart';
+import 'package:tillmate/widgets/button.dart';
+import 'package:tillmate/widgets/input.dart';
+import 'package:tillmate/widgets/select.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AddReturnPurchaseScreen extends StatefulWidget {

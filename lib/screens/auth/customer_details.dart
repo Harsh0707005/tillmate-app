@@ -6,11 +6,11 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/models/message.dart';
-import 'package:salepro/widgets/form.dart';
-import 'package:salepro/widgets/input.dart';
-import 'package:salepro/widgets/select.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/models/message.dart';
+import 'package:tillmate/widgets/form.dart';
+import 'package:tillmate/widgets/input.dart';
+import 'package:tillmate/widgets/select.dart';
 
 class CustomerDetails extends StatelessWidget {
   const CustomerDetails(

@@ -7,7 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/providers/common_data_provider.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
 
 class Loading {
   static Future<void> start(BuildContext context) async {

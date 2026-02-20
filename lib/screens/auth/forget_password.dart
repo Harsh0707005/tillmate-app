@@ -7,16 +7,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
-import 'package:salepro/api/auth.dart';
-import 'package:salepro/constants/hero_tags.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/screens/auth/login.dart';
-import 'package:salepro/utils/get_app_logo.dart';
-import 'package:salepro/utils/get_theme_font.dart';
-import 'package:salepro/utils/control_loading.dart';
-import 'package:salepro/utils/show_success_snack_bar.dart';
-import 'package:salepro/widgets/button.dart';
-import 'package:salepro/widgets/input.dart';
+import 'package:tillmate/api/auth.dart';
+import 'package:tillmate/constants/hero_tags.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/screens/auth/login.dart';
+import 'package:tillmate/utils/get_app_logo.dart';
+import 'package:tillmate/utils/get_theme_font.dart';
+import 'package:tillmate/utils/control_loading.dart';
+import 'package:tillmate/utils/show_success_snack_bar.dart';
+import 'package:tillmate/widgets/button.dart';
+import 'package:tillmate/widgets/input.dart';
 
 class ForgetPasswordScreen extends StatefulWidget {
   const ForgetPasswordScreen({super.key});

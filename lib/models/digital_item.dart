@@ -3,7 +3,7 @@
   File Name: digital_item
 */
 
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/mappable.dart';
 
 /// Model for Gift Card data
 class GiftCard implements Mappable {

@@ -5,8 +5,8 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/models/warehouse.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/models/warehouse.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'client.dart';

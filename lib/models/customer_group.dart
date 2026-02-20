@@ -5,7 +5,7 @@
   File Name: customer_group
 */
 
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/mappable.dart';
 
 class CustomerGroup implements Mappable {
   final int id;

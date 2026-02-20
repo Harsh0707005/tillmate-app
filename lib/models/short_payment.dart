@@ -5,7 +5,7 @@
   File Name: short_payment
 */
 
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/mappable.dart';
 
 class ShortPayment implements Mappable {
   final int id;

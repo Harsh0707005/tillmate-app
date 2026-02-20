@@ -6,9 +6,9 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
+import 'package:tillmate/constants/colors.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:salepro/constants/spacing.dart';
+import 'package:tillmate/constants/spacing.dart';
 
 ThemeData lightTheme(
     {MaterialColor? color = AppColors.greyscaleSwatch, String? font}) {

@@ -7,15 +7,15 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/hero_tags.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/providers/common_data_provider.dart';
-import 'package:salepro/screens/auth/login.dart';
-import 'package:salepro/screens/auth/setup_app.dart';
-import 'package:salepro/utils/get_app_logo.dart';
-import 'package:salepro/widgets/custom_view_screen.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/hero_tags.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
+import 'package:tillmate/screens/auth/login.dart';
+import 'package:tillmate/screens/auth/setup_app.dart';
+import 'package:tillmate/utils/get_app_logo.dart';
+import 'package:tillmate/widgets/custom_view_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class WelcomeScreen extends StatefulWidget {

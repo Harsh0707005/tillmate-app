@@ -9,11 +9,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/screens/pos/utils/pos_layout_config.dart';
-import 'package:salepro/screens/pos/widgets/add_customer_bottom_sheet.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
+import 'package:tillmate/screens/pos/widgets/add_customer_bottom_sheet.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 class POSPaymentColumn extends StatefulWidget {
   final double grandTotal;

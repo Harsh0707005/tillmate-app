@@ -167,7 +167,7 @@ POST /api/sales
    - Example: `/api/sales/sale-data`
 
 2. **Check imports:**
-   - Verify `import 'package:salepro/screens/sale/add_sale_screen.dart';` exists in data_table.dart
+   - Verify `import 'package:tillmate/screens/sale/add_sale_screen.dart';` exists in data_table.dart
 
 3. **Check condition:**
    - Line 4018 in data_table.dart should include: `widget.apiUrl.toLowerCase().contains('sale-data')`

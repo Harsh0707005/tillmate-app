@@ -8,14 +8,14 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:salepro/api/account_settings.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/providers/account_settings_provider.dart';
-import 'package:salepro/providers/common_data_provider.dart';
-import 'package:salepro/widgets/drawer.dart';
-import 'package:salepro/widgets/pos_menu_button.dart';
-import 'package:salepro/widgets/profile_menu_button.dart';
+import 'package:tillmate/api/account_settings.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/providers/account_settings_provider.dart';
+import 'package:tillmate/providers/common_data_provider.dart';
+import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/pos_menu_button.dart';
+import 'package:tillmate/widgets/profile_menu_button.dart';
 
 // Design tokens to match web account settings (Geist, #2D71F8, etc.)
 const Color _kPrimaryBlue = Color(0xFF2D71F8);

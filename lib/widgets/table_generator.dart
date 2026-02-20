@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:salepro/api/client.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/keys.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/utils/formula_evaluator.dart';
-import 'package:salepro/utils/get_theme_color.dart';
-import 'package:salepro/utils/get_theme_font.dart';
-import 'package:salepro/utils/is_dark.dart';
+import 'package:tillmate/api/client.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/utils/formula_evaluator.dart';
+import 'package:tillmate/utils/get_theme_color.dart';
+import 'package:tillmate/utils/get_theme_font.dart';
+import 'package:tillmate/utils/is_dark.dart';
 
 /// A dynamic table generator widget that supports:
 /// - Product search with autocomplete

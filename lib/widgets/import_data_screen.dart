@@ -6,10 +6,10 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/widgets/app_loader.dart';
-import 'package:salepro/widgets/drawer.dart';
-import 'package:salepro/widgets/form.dart';
-import 'package:salepro/widgets/import_data.dart';
+import 'package:tillmate/widgets/app_loader.dart';
+import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/form.dart';
+import 'package:tillmate/widgets/import_data.dart';
 
 class ImportDataScreen extends StatelessWidget {
   const ImportDataScreen({

@@ -6,10 +6,10 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/utils/get_screensize.dart';
-import 'package:salepro/widgets/app_table_scroller.dart';
-import 'package:salepro/widgets/sortable_table.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/utils/get_screensize.dart';
+import 'package:tillmate/widgets/app_table_scroller.dart';
+import 'package:tillmate/widgets/sortable_table.dart';
 
 class AppTable extends StatelessWidget {
   const AppTable({

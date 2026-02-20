@@ -5,7 +5,7 @@
   File Name: user
 */
 
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/mappable.dart';
 
 class User implements Mappable {
   final int id;

@@ -5,7 +5,7 @@
   File Name: general_setting
 */
 
-import 'package:salepro/models/mappable.dart';
+import 'package:tillmate/models/mappable.dart';
 
 class GeneralSetting implements Mappable {
   final int id;

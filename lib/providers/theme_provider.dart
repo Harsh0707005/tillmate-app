@@ -6,9 +6,9 @@
 */
 
 import 'package:flutter/foundation.dart';
-import 'package:salepro/constants/theme_appearence.dart';
-import 'package:salepro/constants/theme_colors.dart';
-import 'package:salepro/constants/theme_fonts.dart';
+import 'package:tillmate/constants/theme_appearence.dart';
+import 'package:tillmate/constants/theme_colors.dart';
+import 'package:tillmate/constants/theme_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeProvider with ChangeNotifier, DiagnosticableTreeMixin {

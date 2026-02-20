@@ -4,11 +4,11 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:salepro/constants/colors.dart';
-import 'package:salepro/constants/spacing.dart';
-import 'package:salepro/models/digital_item.dart';
-import 'package:salepro/screens/digital_items/widgets/topup_modal.dart';
-import 'package:salepro/utils/pos_layout_utils.dart';
+import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/models/digital_item.dart';
+import 'package:tillmate/screens/digital_items/widgets/topup_modal.dart';
+import 'package:tillmate/utils/pos_layout_utils.dart';
 
 class TopupGrid extends StatelessWidget {
   final List<TopupProduct> topupProducts;
