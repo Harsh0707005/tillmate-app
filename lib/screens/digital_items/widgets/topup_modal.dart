@@ -8,19 +8,26 @@ import 'package:salepro/api/digital_items.dart';
 import 'package:salepro/constants/colors.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/models/digital_item.dart';
-import 'package:salepro/utils/show_success_snack_bar.dart';
+import 'package:salepro/utils/show_success_snack_bar.dart' show showSnackBar;
 import 'package:salepro/utils/currency_converter.dart';
 
 class TopupModal extends StatefulWidget {
   final TopupProduct topupProduct;
   final WalletBalance? walletBalance;
   final String? token;
+  /// When true, purchase directly (standalone Digital Items screen).
+  /// When false, return cart item to caller (POS add to cart).
+  final bool standaloneMode;
+  /// Called after successful standalone purchase - e.g. to refresh wallet.
+  final VoidCallback? onPurchaseComplete;
 
   const TopupModal({
     super.key,
     required this.topupProduct,
     this.walletBalance,
     this.token,
+    this.standaloneMode = false,
+    this.onPurchaseComplete,
   });
 
   @override
@@ -218,37 +225,70 @@ class _TopupModalState extends State<TopupModal> {
       // Convert USD to JMD using exchange rate API
       final conversion = await CurrencyConverter.convertUsdToJmd(usdAmount);
 
-      // Return topup data to POS screen for cart addition
-      final cartItem = {
-        'type': 'topup',
-        'skuId': sku.skuId,
-        'productId': widget.topupProduct.productId,
-        'productName': widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
-        'operatorName': widget.topupProduct.operatorName,
-        'amount': conversion.jmdAmount,  // JMD amount for display in cart
-        'originalUsdAmount': conversion.usdAmount,  // Original USD amount
-        'jmdRate': conversion.jmdRate,  // Exchange rate used
-        'isFallbackRate': conversion.isFallback,  // Whether fallback rate was used
-        'mobileNumber': _mobileController.text,
-        'recipientEmail': _emailController.text,
-        'countryCode': widget.topupProduct.countryCode,
-        'minValue': sku.minAmount,
-        'maxValue': sku.maxAmount,
-        'currency': 'USD',  // Original currency is always USD
-        'displayCurrency': 'JMD',  // Display currency for cart
-      };
+      if (widget.standaloneMode) {
+        // Standalone Digital Items screen: purchase directly via API
+        final skuId = sku.skuId ?? widget.topupProduct.productId!;
+        final result = await _api.sendTopup(
+          token: widget.token,
+          skuId: skuId,
+          productId: widget.topupProduct.productId!,
+          productName: widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
+          mobileNumber: _mobileController.text,
+          email: _emailController.text,
+          amount: conversion.usdAmount,  // API expects USD
+          countryCode: widget.topupProduct.countryCode,
+          minValue: sku.minAmount,
+          maxValue: sku.maxAmount,
+          currency: 'USD',
+        );
 
-      if (!mounted) return;
-      Navigator.of(context).pop(cartItem);
+        if (!mounted) return;
+
+        if (result.success) {
+          showSnackBar('Mobile topup sent successfully.', context, type: 'success');
+          widget.onPurchaseComplete?.call();
+          Navigator.of(context).pop();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result.message ?? 'Purchase failed'),
+              backgroundColor: Colors.red,
+            ),
+          );
+          setState(() => _isSubmitting = false);
+        }
+      } else {
+        // POS mode: return cart item to caller
+        final cartItem = {
+          'type': 'topup',
+          'skuId': sku.skuId,
+          'productId': widget.topupProduct.productId,
+          'productName': widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
+          'operatorName': widget.topupProduct.operatorName,
+          'amount': conversion.jmdAmount,  // JMD amount for display in cart
+          'originalUsdAmount': conversion.usdAmount,  // Original USD amount
+          'jmdRate': conversion.jmdRate,  // Exchange rate used
+          'isFallbackRate': conversion.isFallback,  // Whether fallback rate was used
+          'mobileNumber': _mobileController.text,
+          'recipientEmail': _emailController.text,
+          'countryCode': widget.topupProduct.countryCode,
+          'minValue': sku.minAmount,
+          'maxValue': sku.maxAmount,
+          'currency': 'USD',  // Original currency is always USD
+          'displayCurrency': 'JMD',  // Display currency for cart
+        };
+
+        if (!mounted) return;
+        Navigator.of(context).pop(cartItem);
+      }
     } catch (e) {
-      debugPrint('[TopupModal] Error converting currency: $e');
+      debugPrint('[TopupModal] Error: $e');
 
       if (!mounted) return;
 
-      // Show error and allow retry
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error converting currency: $e'),
+          content: Text('Error: $e'),
           backgroundColor: Colors.red,
         ),
       );
@@ -445,7 +485,7 @@ class _TopupModalState extends State<TopupModal> {
                       ],
                     ),
                   ),
-                // Add to Cart Button
+                // Purchase / Add to Cart Button
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -471,9 +511,9 @@ class _TopupModalState extends State<TopupModal> {
                                   AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           )
-                        : const Text(
-                            'Add to Cart',
-                            style: TextStyle(
+                        : Text(
+                            widget.standaloneMode ? 'Purchase' : 'Add to Cart',
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                             ),

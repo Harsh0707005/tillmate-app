@@ -16,6 +16,10 @@ class TopupGrid extends StatelessWidget {
   final WalletBalance? walletBalance;
   final String? token;
   final List<Country> countries;
+  /// When true, purchase directly (standalone Digital Items screen). When false, return to caller (POS).
+  final bool standaloneMode;
+  /// Called after successful standalone purchase - e.g. to refresh wallet.
+  final VoidCallback? onPurchaseComplete;
 
   const TopupGrid({
     super.key,
@@ -24,6 +28,8 @@ class TopupGrid extends StatelessWidget {
     this.walletBalance,
     this.token,
     this.countries = const [],
+    this.standaloneMode = false,
+    this.onPurchaseComplete,
   });
 
   @override
@@ -76,6 +82,8 @@ class TopupGrid extends StatelessWidget {
             token: token,
             countries: countries,
             isCompact: isCompact,
+            standaloneMode: standaloneMode,
+            onPurchaseComplete: onPurchaseComplete,
           );
         },
       ),
@@ -96,6 +104,8 @@ class TopupCard extends StatelessWidget {
   final String? token;
   final List<Country> countries;
   final bool isCompact;
+  final bool standaloneMode;
+  final VoidCallback? onPurchaseComplete;
 
   const TopupCard({
     super.key,
@@ -104,6 +114,8 @@ class TopupCard extends StatelessWidget {
     this.token,
     this.countries = const [],
     this.isCompact = false,
+    this.standaloneMode = false,
+    this.onPurchaseComplete,
   });
 
   @override
@@ -206,6 +218,8 @@ class TopupCard extends StatelessWidget {
           topupProduct: topupProduct,
           walletBalance: walletBalance,
           token: token,
+          standaloneMode: standaloneMode,
+          onPurchaseComplete: onPurchaseComplete,
         ),
       ),
     );

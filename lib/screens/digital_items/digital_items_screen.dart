@@ -99,6 +99,13 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
     await _loadData();
   }
 
+  Future<void> _refreshWalletBalance() async {
+    final balance = await _api.getWalletBalance(token: _token);
+    if (mounted) {
+      setState(() => _walletBalance = balance);
+    }
+  }
+
   Future<void> _loadData() async {
     print('[DigitalItemsScreen] _loadData - Tab: ${_tabController.index}, Page: $_currentPage');
     setState(() => _isLoading = true);
@@ -423,6 +430,8 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                               walletBalance: _walletBalance,
                               token: _token,
                               countries: _countries,
+                              standaloneMode: true,
+                              onPurchaseComplete: _refreshWalletBalance,
                             ),
                           ]
                         : [
@@ -433,6 +442,8 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                               walletBalance: _walletBalance,
                               token: _token,
                               countries: _countries,
+                              standaloneMode: true,
+                              onPurchaseComplete: _refreshWalletBalance,
                             ),
                           ],
                   ),
