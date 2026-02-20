@@ -2,7 +2,8 @@
     <application
         android:label="Tillmate"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher">
 
         <service
             android:name="com.solusibejo.flutter_dynamic_icon_plus.FlutterDynamicIconPlusService"
@@ -36,7 +37,7 @@
         <activity-alias
             android:label="Tillmate"
             android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/blue"
+            android:roundIcon="@mipmap/ic_launcher"
             android:name=".blue"
             android:exported="true"
             android:enabled="false"
@@ -57,7 +58,7 @@
         <activity-alias
             android:label="Tillmate"
             android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/green"
+            android:roundIcon="@mipmap/ic_launcher"
             android:name=".green"
             android:exported="true"
             android:enabled="false"
@@ -78,7 +79,7 @@
         <activity-alias
             android:label="Tillmate"
             android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/indigo"
+            android:roundIcon="@mipmap/ic_launcher"
             android:name=".indigo"
             android:exported="true"
             android:enabled="false"
@@ -99,7 +100,7 @@
         <activity-alias
             android:label="Tillmate"
             android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/orange"
+            android:roundIcon="@mipmap/ic_launcher"
             android:name=".orange"
             android:exported="true"
             android:enabled="false"
@@ -120,7 +121,7 @@
         <activity-alias
             android:label="Tillmate"
             android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/purple"
+            android:roundIcon="@mipmap/ic_launcher"
             android:name=".purple"
             android:exported="true"
             android:enabled="false"
@@ -141,7 +142,7 @@
         <activity-alias
             android:label="Tillmate"
             android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/rose"
+            android:roundIcon="@mipmap/ic_launcher"
             android:name=".rose"
             android:exported="true"
             android:enabled="false"
