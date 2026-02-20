@@ -15,6 +15,7 @@ import 'package:salepro/constants/hero_tags.dart';
 import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/models/message.dart';
 import 'package:salepro/screens/auth/login.dart';
+import 'package:salepro/screens/auth/tenant_signup_screen.dart';
 import 'package:salepro/utils/control_loading.dart';
 import 'package:salepro/utils/get_app_logo.dart';
 import 'package:salepro/utils/get_theme_color.dart';
@@ -150,6 +151,26 @@ class _SetupScreenState extends State<SetupScreen> {
                           title: "Continue",
                           bgColor: const Color(0xFF406ff0),
                           textColor: Colors.white,
+                        ),
+                        const SizedBox(height: 24),
+                        InkWell(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (ctx) => const TenantSignupScreen(),
+                              ),
+                            );
+                          },
+                          child: Center(
+                            child: Text(
+                              "Don't have a store? Create new account",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
                     ),

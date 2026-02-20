@@ -16,6 +16,7 @@ import 'package:salepro/constants/spacing.dart';
 import 'package:salepro/models/message.dart';
 import 'package:salepro/providers/common_data_provider.dart';
 import 'package:salepro/screens/auth/forget_password.dart';
+import 'package:salepro/screens/auth/tenant_signup_screen.dart';
 import 'package:salepro/utils/control_loading.dart';
 import 'package:salepro/utils/get_app_logo.dart';
 import 'package:salepro/utils/get_theme_color.dart';
@@ -212,7 +213,6 @@ MaterialPageRoute(
                           bgColor: const Color(0xFF406ff0),
                           textColor: Colors.white,
                         ),
-                        // Registration from app disabled - no "Register Now" link
                         const SizedBox(
                           height: AppSpacing.kDefaultPadding * 4,
                         ),
@@ -239,6 +239,26 @@ MaterialPageRoute(
                         const SizedBox(
                           height: AppSpacing.kDefaultPadding * 2,
                         ),
+                        InkWell(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (ctx) => const TenantSignupScreen(),
+                              ),
+                            );
+                          },
+                          child: Center(
+                            child: Text(
+                              "Don't have a store? Create new account",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                       ],
                     ),
                   ),
