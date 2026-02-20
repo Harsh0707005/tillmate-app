@@ -1,4 +1,4 @@
-package com.salepro.app
+package com.tillmate.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
