@@ -1664,15 +1664,15 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             const SizedBox(height: 20),
             // Top Products Section
             _buildTopProductsSection(viewData!, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
-            const SizedBox(height: 20),
-            // Stock Status Cards
-            _buildStockStatusCards(viewData!),
-            const SizedBox(height: 20),
-            // Status Cards (Open Purchase Orders, Pending Refunds, Unpaid Invoices, Register Status)
-            _buildStatusCards(viewData!, currency, decimal),
-            const SizedBox(height: 20),
-            // Customer Insights and Top Spenders
-            _buildCustomerSection(viewData!, currency, decimal),
+            // const SizedBox(height: 20),
+            // // Stock Status Cards
+            // _buildStockStatusCards(viewData!),
+            // const SizedBox(height: 20),
+            // // Status Cards (Open Purchase Orders, Pending Refunds, Unpaid Invoices, Register Status)
+            // _buildStatusCards(viewData!, currency, decimal),
+            // const SizedBox(height: 20),
+            // // Customer Insights and Top Spenders
+            // _buildCustomerSection(viewData!, currency, decimal),
           ],
         ),
       ),
