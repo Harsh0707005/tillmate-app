@@ -47,7 +47,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   int? _profitTouchedBarIndex;
   /// Dashboard filters (only used when apiUrl is dashboard)
   int _dashboardWarehouseId = 0;
-  String _dashboardDateRangeKey = 'month'; // 'today' | 'last7' | 'month' | 'year'
+  String _dashboardDateRangeKey = 'last7'; // 'today' | 'last7' | 'month' | 'year'
   bool _isFilteringDashboard = false;
 
   @override
@@ -79,8 +79,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         endDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
         break;
       default:
-        // Default to month
-        startDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-01';
+        // Default to last7
+        final sevenDaysAgo = now.subtract(const Duration(days: 7));
+        startDate = '${sevenDaysAgo.year}-${sevenDaysAgo.month.toString().padLeft(2, '0')}-${sevenDaysAgo.day.toString().padLeft(2, '0')}';
         endDate = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
     }
     
@@ -166,8 +167,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             };
             final newViewData = Map<String, dynamic>.from(viewData!);
             newViewData['data'] = newData;
-            // Merge top-level sections returned by the filter (sales_channel, payment_methods, sales_summary, cashflow_chart, profit_chart, top_physical_products, top_digital_products)
-            for (final key in ['sales_channel', 'payment_methods', 'sales_summary', 'cashflow_chart', 'profit_chart', 'top_physical_products', 'top_digital_products']) {
+            // Merge top-level sections returned by the filter
+            for (final key in ['sales_channel', 'payment_methods', 'sales_summary', 'cashflow_chart', 'profit_chart', 'top_physical_products', 'top_digital_products', 'low_stock_count', 'out_of_stock_count', 'stock_count']) {
               if (responseData[key] != null) {
                 newViewData[key] = responseData[key];
               }
@@ -1643,11 +1644,11 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 child: Center(child: CircularProgressIndicator()),
               ),
             const SizedBox(height: 20),
-            // Dashboard Cards Grid (2 columns)
-            _buildDashboardCardsGrid(data, currency, decimal, _dashboardDateRangeKey),
+            // Dashboard Cards Grid (2 columns) - includes Stock Count and Out of Stock SKU
+            _buildDashboardCardsGrid(viewData!, currency, decimal, _dashboardDateRangeKey),
             const SizedBox(height: 20),
-            // Sales Channel Card
-            if (salesChannel != null) _buildSalesChannelCard(salesChannel, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
+            // Sales Channel Card - COMMENTED OUT (not deleted)
+            // if (salesChannel != null) _buildSalesChannelCard(salesChannel, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Payment Methods Card
             if (paymentMethods != null) _buildPaymentMethodsCard(paymentMethods, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
@@ -1892,7 +1893,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                     isExpanded: true,
                     icon: Icon(Icons.keyboard_arrow_down, color: useThemeMode(context, light: const Color(0xFF030712), dark: Colors.white70)),
                     items: _buildDateRangeDropdownItems(context, dateOptions),
-                    onChanged: (v) => onDateRangeChanged(v ?? 'month'),
+                    onChanged: (v) => onDateRangeChanged(v ?? 'last7'),
                   ),
                 ),
               ),
@@ -1910,7 +1911,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     'year': 'Sales (This Year)',
   };
 
-  Widget _buildDashboardCardsGrid(Map<String, dynamic> data, String currency, int decimal, [String dateRangeKey = 'month']) {
+  Widget _buildDashboardCardsGrid(Map<String, dynamic> viewData, String currency, int decimal, [String dateRangeKey = 'last7']) {
+    final data = viewData['data'] as Map<String, dynamic>? ?? {};
     // Helper function to safely convert to double
     double toDouble(dynamic value) {
       if (value == null) return 0.0;
@@ -1927,6 +1929,12 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     final expenseConverted = toDouble(data['expense']);
     final profitConverted = toDouble(data['profit']);
     final stockValueConverted = toDouble(data['stock_value']);
+    final stockCount = (data['stock_count'] ?? viewData['stock_count'] ?? 0) is int
+        ? (data['stock_count'] ?? viewData['stock_count'] ?? 0) as int
+        : int.tryParse((data['stock_count'] ?? viewData['stock_count'] ?? 0).toString()) ?? 0;
+    final outOfStockCount = (data['out_of_stock_count'] ?? viewData['out_of_stock_count'] ?? 0) is int
+        ? (data['out_of_stock_count'] ?? viewData['out_of_stock_count'] ?? 0) as int
+        : int.tryParse((data['out_of_stock_count'] ?? viewData['out_of_stock_count'] ?? 0).toString()) ?? 0;
 
     // First card: when date range is "today" show today's sales; otherwise show period sales
     final firstCardValue = dateRangeKey == 'today' ? todaysSalesConverted : (periodSalesConverted > 0 ? periodSalesConverted : todaysSalesConverted);
@@ -1964,6 +1972,21 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         'key': 'stock_value',
         'isCurrency': false, // Stock value is not a currency amount
       },
+      {
+        'title': 'Stock Count',
+        'value': stockCount.toDouble(),
+        'key': 'stock_count',
+        'isCurrency': false,
+        'formatAsInt': true,
+      },
+      {
+        'title': 'Out of Stock SKU',
+        'value': outOfStockCount.toDouble(),
+        'key': 'out_of_stock_count',
+        'isCurrency': false,
+        'formatAsInt': true,
+        'suffix': ' SKUs',
+      },
     ];
 
     return Wrap(
@@ -1977,7 +2000,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             value: card['value'] as double,
             currency: currency,
             decimal: decimal,
-            isCurrency: card['isCurrency'] as bool? ?? true, // Default to true for currency amounts
+            isCurrency: card['isCurrency'] as bool? ?? true,
+            formatAsInt: card['formatAsInt'] as bool? ?? false,
+            suffix: card['suffix'] as String?,
           ),
         );
       }).toList(),
@@ -1990,22 +2015,23 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     required String currency,
     required int decimal,
     bool isCurrency = true,
+    bool formatAsInt = false,
+    String? suffix,
   }) {
-    // Log before formatting
-    print('[DASHBOARD CARD] Building card: $title');
-    print('[DASHBOARD CARD]   - value (double): $value');
-    print('[DASHBOARD CARD]   - currency: $currency');
-    print('[DASHBOARD CARD]   - decimal: $decimal');
-    print('[DASHBOARD CARD]   - isCurrency: $isCurrency');
-    
     // Format number with or without currency
-    final formattedValue = isCurrency 
-        ? _formatCurrency(value, currency, decimal)
-        : _formatNumber(value, decimal);
-    
-    // Log after formatting
-    print('[DASHBOARD CARD]   - formattedValue: "$formattedValue" (length: ${formattedValue.length})');
-    print('[DASHBOARD CARD]   - formattedValue bytes: ${formattedValue.codeUnits}');
+    String formattedValue;
+    if (isCurrency) {
+      formattedValue = _formatCurrency(value, currency, decimal);
+    } else if (formatAsInt) {
+      final intVal = value.toInt();
+      formattedValue = intVal.toString().replaceAllMapped(
+        RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+        (m) => '${m[1]},',
+      );
+      if (suffix != null) formattedValue = '$formattedValue$suffix';
+    } else {
+      formattedValue = _formatNumber(value, decimal);
+    }
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -2823,6 +2849,17 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               );
             },
           ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _buildLegendItem(_cashflowSalesColor, 'Sales'),
+              const SizedBox(width: 12),
+              _buildLegendItem(_cashflowStockInColor, 'Stock in'),
+              const SizedBox(width: 12),
+              _buildLegendItem(_cashflowExpensesColor, 'Expenses'),
+            ],
+          ),
         ],
       ),
     );
@@ -2951,6 +2988,11 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
+  /// Colors for cashflow chart: Blue (sales), Green (stock in/purchases), Orange (expenses)
+  static const _cashflowSalesColor = Color(0xFF2D71F8);
+  static const _cashflowStockInColor = Color(0xFF049228);
+  static const _cashflowExpensesColor = Color(0xFFFF8C42);
+
   Widget _buildCashflowBarChart(
     List<dynamic> dates,
     List<dynamic> sales,
@@ -2961,11 +3003,13 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     if (dates.isEmpty) {
       return const Center(child: Text('No data available'));
     }
+    final effectiveMaxY = maxValue > 0 ? maxValue : 1.0;
 
     return BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
-        maxY: maxValue,
+        maxY: effectiveMaxY,
+        minY: 0,
         // Keep fl_chart touch handling disabled so scrolling isn't blocked.
         barTouchData: BarTouchData(enabled: false),
         titlesData: FlTitlesData(
@@ -2997,7 +3041,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               showTitles: true,
               reservedSize: 40,
               getTitlesWidget: (value, meta) {
-                if (value == 0 || value == maxValue) {
+                if (value == 0 || value == effectiveMaxY) {
                   return Text(
                     _formatCurrency(value, '\$', 0),
                     style: const TextStyle(
@@ -3020,7 +3064,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          horizontalInterval: maxValue / 4,
+          horizontalInterval: effectiveMaxY > 0 ? effectiveMaxY / 4 : 1,
           getDrawingHorizontalLine: (value) {
             return FlLine(
               color: const Color(0xFFE5E7EB),
@@ -3038,24 +3082,27 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
 
             return BarChartGroupData(
               x: index,
-              groupVertically: false,
+              barsSpace: 4,
               barRods: [
                 BarChartRodData(
+                  fromY: 0,
                   toY: salesValue,
-                  color: const Color(0xFF2D71F8),
-                  width: 8,
+                  color: _cashflowSalesColor,
+                  width: 6,
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
                 ),
                 BarChartRodData(
+                  fromY: 0,
                   toY: purchasesValue,
-                  color: const Color(0xFF049228),
-                  width: 8,
+                  color: _cashflowStockInColor,
+                  width: 6,
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
                 ),
                 BarChartRodData(
+                  fromY: 0,
                   toY: expensesValue,
-                  color: const Color(0xFFD54033),
-                  width: 8,
+                  color: _cashflowExpensesColor,
+                  width: 6,
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
                 ),
               ],
@@ -3182,14 +3229,22 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildLegendItem(const Color(0xFF2D71F8), 'Sales'),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               _buildLegendItem(const Color(0xFFFF8075), 'Expenses'),
+              const SizedBox(width: 12),
+              _buildLegendItem(const Color(0xFF22C55E), 'Profit'),
             ],
           ),
         ],
       ),
     );
   }
+
+  /// Colors for profit chart: Blue (sales), Orange (expenses), Green (profit)
+  static const _profitSalesColor = Color(0xFF2D71F8);
+  static const _profitExpensesColor = Color(0xFFFF8075);
+  static const _profitProfitColor = Color(0xFF22C55E);
+  static const _profitLossColor = Color(0xFFEF4444);
 
   Widget _buildProfitBarChart(
     List<dynamic> dates,
@@ -3201,14 +3256,12 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     if (dates.isEmpty) {
       return const Center(child: Text('No data available'));
     }
-
-    // Calculate center line (zero line) - it's at maxAbsValue / 2
-    final centerY = maxAbsValue / 2;
+    final effectiveMaxY = maxAbsValue > 0 ? maxAbsValue : 1.0;
 
     return BarChart(
       BarChartData(
         alignment: BarChartAlignment.spaceAround,
-        maxY: maxAbsValue,
+        maxY: effectiveMaxY,
         minY: 0,
         // Keep fl_chart touch handling disabled so scrolling isn't blocked.
         barTouchData: BarTouchData(enabled: false),
@@ -3249,7 +3302,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         gridData: FlGridData(
           show: true,
           drawVerticalLine: false,
-          horizontalInterval: maxAbsValue / 4,
+          horizontalInterval: effectiveMaxY > 0 ? effectiveMaxY / 4 : 1,
           getDrawingHorizontalLine: (value) {
             return FlLine(
               color: const Color(0xFFE5E7EB),
@@ -3263,31 +3316,34 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
           (index) {
             final salesValue = index < sales.length ? _toDouble(sales[index]) : 0.0;
             final expensesValue = index < expenses.length ? _toDouble(expenses[index]) : 0.0;
-            
-            // Sales bars go up from center, expenses go down from center
-            // Height is proportional to maxAbsValue
-            final salesHeight = (salesValue / maxAbsValue) * centerY;
-            final expensesHeight = (expensesValue / maxAbsValue) * centerY;
+            final profitValue = index < profits.length ? _toDouble(profits[index]) : 0.0;
+            final profitAbs = profitValue.abs();
+            final profitColor = profitValue >= 0 ? _profitProfitColor : _profitLossColor;
 
             return BarChartGroupData(
               x: index,
-              groupVertically: false,
+              barsSpace: 4,
               barRods: [
-                // Sales bar (upward, blue) - from center to center + height
                 BarChartRodData(
-                  fromY: centerY,
-                  toY: centerY + salesHeight,
-                  color: const Color(0xFF2D71F8),
-                  width: 16,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                  fromY: 0,
+                  toY: salesValue,
+                  color: _profitSalesColor,
+                  width: 6,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
                 ),
-                // Expenses bar (downward, red) - from center - height to center
                 BarChartRodData(
-                  fromY: centerY - expensesHeight,
-                  toY: centerY,
-                  color: const Color(0xFFFF8075),
-                  width: 16,
-                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(4)),
+                  fromY: 0,
+                  toY: expensesValue,
+                  color: _profitExpensesColor,
+                  width: 6,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
+                ),
+                BarChartRodData(
+                  fromY: 0,
+                  toY: profitAbs,
+                  color: profitColor,
+                  width: 6,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(2)),
                 ),
               ],
             );
@@ -3518,7 +3574,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   Widget _buildStockStatusCards(Map<String, dynamic> viewData) {
     final slowMoving = viewData['slow_moving_count'] ?? 0;
     final lowStock = viewData['low_stock_count'] ?? 0;
-    final outOfStock = viewData['out_of_stock_count'] ?? 0;
+    // Out of Stock SKU moved to dashboard cards grid above
 
     return Column(
       children: [
@@ -3583,37 +3639,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        // Out of Stock SKUs - Full Width
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE8E8E9), width: 1),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                'Out of Stock SKUs',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF161924),
-                ),
-              ),
-              Text(
-                '$outOfStock SKUs',
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w500,
-                  color: Color(0xFF030712),
-                ),
-              ),
-            ],
-          ),
-        ),
+        // Out of Stock SKUs - REMOVED (moved to dashboard cards grid above)
+        // const SizedBox(height: 16),
+        // Container(...Out of Stock...),
       ],
     );
   }
