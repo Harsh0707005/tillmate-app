@@ -18,6 +18,7 @@ class CartBottomSheet extends StatelessWidget {
   final double grandTotal;
   final Function(int, int) onUpdateQuantity;
   final Function(int) onRemoveItem;
+  final Function(int)? onMarkupTap;
   final VoidCallback onClearCart;
   final VoidCallback onCheckout;
 
@@ -30,6 +31,7 @@ class CartBottomSheet extends StatelessWidget {
     required this.grandTotal,
     required this.onUpdateQuantity,
     required this.onRemoveItem,
+    this.onMarkupTap,
     required this.onClearCart,
     required this.onCheckout,
   });
@@ -131,6 +133,7 @@ class CartBottomSheet extends StatelessWidget {
                         item: item,
                         onUpdateQuantity: (qty) => onUpdateQuantity(index, qty),
                         onRemove: () => onRemoveItem(index),
+                        onMarkupTap: onMarkupTap != null ? () => onMarkupTap!(index) : null,
                       );
                     },
                   ),
@@ -265,11 +268,13 @@ class _CartItem extends StatelessWidget {
   final Map<String, dynamic> item;
   final Function(int) onUpdateQuantity;
   final VoidCallback onRemove;
+  final VoidCallback? onMarkupTap;
 
   const _CartItem({
     required this.item,
     required this.onUpdateQuantity,
     required this.onRemove,
+    this.onMarkupTap,
   });
 
   @override
@@ -279,8 +284,9 @@ class _CartItem extends StatelessWidget {
 
     final name = item['name'] ?? 'Unknown Product';
     final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+    final markup = double.tryParse(item['markup']?.toString() ?? '0') ?? 0.0;
     final quantity = item['quantity'] ?? 1;
-    final subtotal = price * quantity;
+    final subtotal = (price + markup) * quantity;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -313,12 +319,42 @@ class _CartItem extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '\$${price.toStringAsFixed(2)} each',
+                  '\$${price.toStringAsFixed(2)} each${markup > 0 ? ' + \$${markup.toStringAsFixed(2)} markup' : ''}',
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.greyscaleColor[400],
                   ),
                 ),
+                if (onMarkupTap != null && item['isDigitalItem'] != true) ...[
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: onMarkupTap,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: markup > 0
+                            ? const Color(0xFF2D71F8).withOpacity(0.15)
+                            : (isDark ? AppColors.greyscaleColor[600] : AppColors.greyscaleColor[100]),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: markup > 0
+                              ? const Color(0xFF2D71F8).withOpacity(0.5)
+                              : (isDark ? AppColors.greyscaleColor[500]! : AppColors.greyscaleColor[300]!),
+                        ),
+                      ),
+                      child: Text(
+                        markup > 0 ? 'Markup: \$${markup.toStringAsFixed(2)}' : 'Add Markup',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: markup > 0
+                              ? const Color(0xFF2D71F8)
+                              : (isDark ? AppColors.greyscaleColor[400] : AppColors.greyscaleColor[500]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 // Quantity Controls
                 Row(

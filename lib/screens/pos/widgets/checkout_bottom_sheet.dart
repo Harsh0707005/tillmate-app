@@ -331,7 +331,9 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
 
       // Build items array (only regular items) in the format the API expects
       final items = regularItems.map((item) {
-        final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+        final basePrice = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+        final markup = double.tryParse(item['markup']?.toString() ?? '0') ?? 0.0;
+        final price = basePrice + markup;  // Effective selling price (like web POS)
         final quantity = item['quantity'] ?? 1;
         final itemDiscount = double.tryParse(item['discount']?.toString() ?? '0') ?? 0.0;
 

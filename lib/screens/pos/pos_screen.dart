@@ -35,6 +35,7 @@ import 'package:salepro/screens/pos/widgets/recent_transactions_modal.dart';
 import 'package:salepro/screens/pos/widgets/cash_register_details_modal.dart';
 import 'package:salepro/screens/pos/widgets/today_sale_profit_modal.dart';
 import 'package:salepro/screens/pos/widgets/sale_success_modal.dart';
+import 'package:salepro/screens/pos/widgets/markup_modal.dart';
 import 'package:salepro/screens/pos/widgets/product_grid.dart';
 import 'package:salepro/screens/pos/widgets/category_tabs.dart';
 import 'package:salepro/screens/digital_items/widgets/gift_card_modal.dart';
@@ -601,6 +602,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           ...product,
           'name': cleanName,  // Use cleaned name
           'quantity': 1,
+          'markup': 0.0,  // Per-unit markup, like web POS
         };
         _cart.add(cleanProduct);
       }
@@ -646,6 +648,38 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     });
   }
 
+  void _updateCartItemMarkup(int index, double markup) {
+    if (index < 0 || index >= _cart.length) return;
+    setState(() {
+      _cart[index]['markup'] = markup;
+      _calculateTotals();
+    });
+  }
+
+  void _showMarkupModal(int index) {
+    final item = _cart[index];
+    final name = item['name'] ?? 'Unknown Product';
+    final currentMarkup = double.tryParse(item['markup']?.toString() ?? '0') ?? 0.0;
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: MarkupModal(
+          productName: name,
+          currentMarkup: currentMarkup,
+          onSave: (markupAmount) {
+            Navigator.pop(context);
+            _updateCartItemMarkup(index, markupAmount);
+          },
+          onCancel: () => Navigator.pop(context),
+        ),
+      ),
+    );
+  }
+
   void _addDigitalItemToCart(Map<String, dynamic> digitalItem) {
     setState(() {
       // Add digital item to cart with quantity 1
@@ -660,6 +694,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       _cart.add({
         ...digitalItem,
         'quantity': 1,
+        'markup': 0.0,
         'isDigitalItem': true,
         'id': 'digital_${DateTime.now().millisecondsSinceEpoch}', // Unique ID for each digital item
         'name': digitalItem['productName'] ?? 'Digital Item',
@@ -1282,9 +1317,10 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     for (final item in _cart) {
       final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
       final quantity = item['quantity'] ?? 1;
+      final markup = double.tryParse(item['markup']?.toString() ?? '0') ?? 0.0;
 
-      // Calculate item subtotal
-      final itemSubtotal = price * quantity;
+      // Calculate item subtotal (include markup per unit, like web POS)
+      final itemSubtotal = (price + markup) * quantity;
       subtotal += itemSubtotal;
 
       // Calculate item tax using tax_rate as percentage (like web does)
@@ -1309,7 +1345,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       }
 
       if (taxRate > 0) {
-        final itemTax = itemSubtotal * (taxRate / 100);
+        // Tax on effective selling price (price + markup)
+        final itemTax = (price + markup) * quantity * (taxRate / 100);
         itemTaxTotal += itemTax;
         debugPrint('POS Calc: ${item['name']} - price: $price, qty: $quantity, taxRate: $taxRate%, itemTax: $itemTax');
       }
@@ -1368,6 +1405,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           grandTotal: _grandTotal,
           onUpdateQuantity: _updateCartItemQuantity,
           onRemoveItem: _removeFromCart,
+          onMarkupTap: _showMarkupModal,
           onClearCart: _clearCart,
           onCheckout: () {
             Navigator.pop(context);
@@ -1745,6 +1783,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           'price': double.tryParse(saleItem['net_unit_price']?.toString() ??
                                     saleItem['price']?.toString() ?? '0') ?? 0.0,
           'quantity': quantity,
+          'markup': 0.0,
           'image': image,
           'unit': saleItem['unit_name'] ?? saleItem['unit'] ?? 'pc',
           'tax_rate': double.tryParse(saleItem['tax_rate']?.toString() ?? '0') ?? 0.0,
@@ -1983,7 +2022,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
       // Build items array (only regular items)
       final items = regularItems.map((item) {
-        final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+        final basePrice = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+        final markup = double.tryParse(item['markup']?.toString() ?? '0') ?? 0.0;
+        final price = basePrice + markup;  // Effective selling price (like web POS)
         final quantity = item['quantity'] ?? 1;
         final itemDiscount = double.tryParse(item['discount']?.toString() ?? '0') ?? 0.0;
 
@@ -2650,6 +2691,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     grandTotal: _grandTotal,
                     onUpdateQuantity: _updateCartItemQuantity,
                     onRemoveItem: _removeFromCart,
+                    onMarkupTap: _showMarkupModal,
                     onClearCart: _clearCart,
                     // Quick Actions
                     onRecentTransactions: _showRecentTransactionsModal,

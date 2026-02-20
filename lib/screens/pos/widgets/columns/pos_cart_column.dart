@@ -24,6 +24,7 @@ class POSCartColumn extends StatefulWidget {
   final double grandTotal;
   final Function(int index, int quantity) onUpdateQuantity;
   final Function(int index) onRemoveItem;
+  final Function(int index)? onMarkupTap;
   final VoidCallback onClearCart;
   final VoidCallback? onCustomerTap;
 
@@ -45,6 +46,7 @@ class POSCartColumn extends StatefulWidget {
     required this.grandTotal,
     required this.onUpdateQuantity,
     required this.onRemoveItem,
+    this.onMarkupTap,
     required this.onClearCart,
     this.onCustomerTap,
     this.onRecentTransactions,
@@ -239,8 +241,10 @@ class _POSCartColumnState extends State<POSCartColumn> {
   ) {
     final name = item['name'] ?? 'Unknown Product';
     final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
+    final markup = double.tryParse(item['markup']?.toString() ?? '0') ?? 0.0;
     final quantity = item['quantity'] ?? 1;
     final imageUrl = item['image']?.toString();
+    final isDigitalItem = item['isDigitalItem'] == true;
 
     // Debug: Log cart item image
     debugPrint('Cart Item: $name, imageUrl = $imageUrl');
@@ -325,7 +329,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '\$${price.toStringAsFixed(2)}',
+                  '\$${price.toStringAsFixed(2)}${markup > 0 ? ' + \$${markup.toStringAsFixed(2)} markup' : ''}',
                   style: TextStyle(
                     fontFamily: 'Geist',
                     fontSize: 14,
@@ -334,6 +338,37 @@ class _POSCartColumnState extends State<POSCartColumn> {
                     letterSpacing: -0.14,
                   ),
                 ),
+                if (!isDigitalItem && widget.onMarkupTap != null) ...[
+                  const SizedBox(height: 6),
+                  GestureDetector(
+                    onTap: () => widget.onMarkupTap!(index),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: markup > 0
+                            ? const Color(0xFF2D71F8).withOpacity(0.15)
+                            : (isDark ? AppColors.greyscaleColor[600] : AppColors.greyscaleColor[100]),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: markup > 0
+                              ? const Color(0xFF2D71F8).withOpacity(0.5)
+                              : (isDark ? AppColors.greyscaleColor[500]! : AppColors.greyscaleColor[300]!),
+                        ),
+                      ),
+                      child: Text(
+                        markup > 0 ? 'Markup: \$${markup.toStringAsFixed(2)}' : 'Add Markup',
+                        style: TextStyle(
+                          fontFamily: 'Geist',
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                          color: markup > 0
+                              ? const Color(0xFF2D71F8)
+                              : (isDark ? AppColors.greyscaleColor[400] : AppColors.greyscaleColor[500]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

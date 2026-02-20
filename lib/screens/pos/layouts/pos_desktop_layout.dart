@@ -53,6 +53,7 @@ class POSDesktopLayout extends StatelessWidget {
   final double grandTotal;
   final Function(int index, int quantity) onUpdateQuantity;
   final Function(int index) onRemoveItem;
+  final Function(int index)? onMarkupTap;
   final VoidCallback onClearCart;
 
   // Payment Column Props
@@ -111,6 +112,7 @@ class POSDesktopLayout extends StatelessWidget {
     required this.grandTotal,
     required this.onUpdateQuantity,
     required this.onRemoveItem,
+    this.onMarkupTap,
     required this.onClearCart,
     // Payment Column
     this.paymentOptions = const ['cash', 'card', 'credit_sale', 'wallet'],
@@ -191,6 +193,7 @@ class POSDesktopLayout extends StatelessWidget {
               grandTotal: grandTotal,
               onUpdateQuantity: onUpdateQuantity,
               onRemoveItem: onRemoveItem,
+              onMarkupTap: onMarkupTap,
               onClearCart: onClearCart,
               onCustomerTap: onCustomerTap,
               onRecentTransactions: onRecentTransactions,

@@ -878,7 +878,10 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
           return _buildStatCards(widget);
         case 'line_chart':
           final chartData = widget['data'] as Map<String, dynamic>? ?? {};
-          return _buildLineChart(chartData);
+          return _buildLineChart(
+            chartData,
+            chartTitle: widget['title']?.toString(),
+          );
         case 'bar_chart':
           final chartData = widget['data'] as Map<String, dynamic>? ?? {};
           return _buildBarChart(chartData);
@@ -1437,7 +1440,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  Widget _buildLineChart(Map<String, dynamic> chartData) {
+  Widget _buildLineChart(Map<String, dynamic> chartData, {String? chartTitle}) {
     final labels = (chartData['labels'] as List?)?.cast<String>() ?? [];
     final datasets =
         (chartData['datasets'] as List?)?.cast<Map<String, dynamic>>() ?? [];
@@ -1458,13 +1461,39 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       return 0;
     }).toList();
 
-    if (data.isEmpty) {
+    // For payment-method trend charts (e.g. "Total Transaction Amount"),
+    // remove methods that were intentionally removed from payment methods card.
+    final lowerTitle = (chartTitle ?? chartData['title']?.toString() ?? '').toLowerCase();
+    final shouldFilterPaymentMethods = lowerTitle.contains('total transaction amount') ||
+        lowerTitle.contains('payment method') ||
+        labels.any((l) {
+          final x = l.toLowerCase().trim();
+          return x == 'qr' || x == 'wallet' || x == 'credit/iou' || x == 'credit iou' || x == 'others';
+        });
+
+    final filteredLabels = <String>[];
+    final filteredData = <num>[];
+    if (shouldFilterPaymentMethods) {
+      for (int i = 0; i < labels.length && i < data.length; i++) {
+        final key = labels[i].toLowerCase().trim();
+        if (key == 'qr' || key == 'wallet' || key == 'credit/iou' || key == 'credit iou' || key == 'others') {
+          continue;
+        }
+        filteredLabels.add(labels[i]);
+        filteredData.add(data[i]);
+      }
+    } else {
+      filteredLabels.addAll(labels);
+      filteredData.addAll(data);
+    }
+
+    if (filteredData.isEmpty) {
       return const Center(child: Text('No data available for chart'));
     }
 
     // Calculate max value, ensure it's not zero to avoid infinity
-    final maxValue = data.isEmpty ? 0 : data.reduce((a, b) => a > b ? a : b);
-    final minValue = data.isEmpty ? 0 : data.reduce((a, b) => a < b ? a : b);
+    final maxValue = filteredData.isEmpty ? 0 : filteredData.reduce((a, b) => a > b ? a : b);
+    final minValue = filteredData.isEmpty ? 0 : filteredData.reduce((a, b) => a < b ? a : b);
     final maxY = (maxValue > 0 ? maxValue : 100).toDouble() * 1.2;
     final minY = (minValue < 0 ? minValue : 0).toDouble();
 
@@ -1482,9 +1511,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 sideTitles: SideTitles(
                   showTitles: true,
                   getTitlesWidget: (value, meta) {
-                    if (value.toInt() >= 0 && value.toInt() < labels.length) {
+                    if (value.toInt() >= 0 && value.toInt() < filteredLabels.length) {
                       return Text(
-                        labels[value.toInt()],
+                        filteredLabels[value.toInt()],
                         style: const TextStyle(fontSize: 10),
                       );
                     }
@@ -1507,8 +1536,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             lineBarsData: [
               LineChartBarData(
                 spots: List.generate(
-                  data.length,
-                  (index) => FlSpot(index.toDouble(), data[index].toDouble()),
+                  filteredData.length,
+                  (index) => FlSpot(index.toDouble(), filteredData[index].toDouble()),
                 ),
                 isCurved: true,
                 color: const Color(0xFF733686),
@@ -2296,16 +2325,19 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         
         if (selectedData == null) return const SizedBox.shrink();
 
-        final total = _toDouble(selectedData['total']);
+        // final total = _toDouble(selectedData['total']);
         final transactions = selectedData['transactions'] ?? 0;
         final cash = _toDouble(selectedData['cash']);
         final cards = _toDouble(selectedData['cards']);
-        final qr = _toDouble(selectedData['qr']);
-        final creditIou = _toDouble(selectedData['credit_iou']);
-        final wallet = _toDouble(selectedData['wallet']);
-        final others = _toDouble(selectedData['others']);
+        // final qr = _toDouble(selectedData['qr']);
+        // final creditIou = _toDouble(selectedData['credit_iou']);
+        // final wallet = _toDouble(selectedData['wallet']);
+        // final others = _toDouble(selectedData['others']);
 
-        final maxPayment = [cash, cards, qr, creditIou, wallet, others].reduce((a, b) => a > b ? a : b);
+        // Keep payment methods card aligned with active methods only (Cash + Cards).
+        final total = cash + cards;
+        // final maxPayment = [cash, cards, qr, creditIou, wallet, others].reduce((a, b) => a > b ? a : b);
+        final maxPayment = [cash, cards].reduce((a, b) => a > b ? a : b);
 
         return Container(
           padding: const EdgeInsets.all(20),
@@ -2398,25 +2430,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   ),
                   Expanded(
                     flex: (cards / maxPayment * 100).round().clamp(0, 100),
-                    child: Container(color: const Color(0xFF049228)),
-                  ),
-                  Expanded(
-                    flex: (qr / maxPayment * 100).round().clamp(0, 100),
-                    child: Container(color: const Color(0xFFE99F00)),
-                  ),
-                  Expanded(
-                    flex: (wallet / maxPayment * 100).round().clamp(0, 100),
-                    child: Container(color: const Color(0xFFD54033)),
-                  ),
-                  Expanded(
-                    flex: (creditIou / maxPayment * 100).round().clamp(0, 100),
-                    child: Container(color: const Color(0xFFA5DA08)),
-                  ),
-                  Expanded(
-                    flex: (others / maxPayment * 100).round().clamp(0, 100),
                     child: Container(
                       decoration: const BoxDecoration(
-                        color: Color(0xFF4A5565),
+                        color: Color(0xFF049228),
                         borderRadius: BorderRadius.only(
                           topRight: Radius.circular(4),
                           bottomRight: Radius.circular(4),
@@ -2424,6 +2440,30 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                       ),
                     ),
                   ),
+                  // Expanded(
+                  //   flex: (qr / maxPayment * 100).round().clamp(0, 100),
+                  //   child: Container(color: const Color(0xFFE99F00)),
+                  // ),
+                  // Expanded(
+                  //   flex: (wallet / maxPayment * 100).round().clamp(0, 100),
+                  //   child: Container(color: const Color(0xFFD54033)),
+                  // ),
+                  // Expanded(
+                  //   flex: (creditIou / maxPayment * 100).round().clamp(0, 100),
+                  //   child: Container(color: const Color(0xFFA5DA08)),
+                  // ),
+                  // Expanded(
+                  //   flex: (others / maxPayment * 100).round().clamp(0, 100),
+                  //   child: Container(
+                  //     decoration: const BoxDecoration(
+                  //       color: Color(0xFF4A5565),
+                  //       borderRadius: BorderRadius.only(
+                  //         topRight: Radius.circular(4),
+                  //         bottomRight: Radius.circular(4),
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ] else ...[
                   // Show empty progress bar when no payments
                   Expanded(
@@ -2447,10 +2487,10 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                     child: Column(
                       children: [
                         _buildPaymentMethodItem('Cash', cash, const Color(0xFF2D71F8), currency, decimal),
-                        const SizedBox(height: 16),
-                        _buildPaymentMethodItem('QR', qr, const Color(0xFFE99F00), currency, decimal),
-                        const SizedBox(height: 16),
-                        _buildPaymentMethodItem('Wallet', wallet, const Color(0xFFD54033), currency, decimal),
+                        // const SizedBox(height: 16),
+                        // _buildPaymentMethodItem('QR', qr, const Color(0xFFE99F00), currency, decimal),
+                        // const SizedBox(height: 16),
+                        // _buildPaymentMethodItem('Wallet', wallet, const Color(0xFFD54033), currency, decimal),
                       ],
                     ),
                   ),
@@ -2459,10 +2499,10 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                     child: Column(
                       children: [
                         _buildPaymentMethodItem('Cards', cards, const Color(0xFF049228), currency, decimal),
-                        const SizedBox(height: 16),
-                        _buildPaymentMethodItem('Credit/IOU', creditIou, const Color(0xFFA5DA08), currency, decimal),
-                        const SizedBox(height: 16),
-                        _buildPaymentMethodItem('Others', others, const Color(0xFF4A5565), currency, decimal),
+                        // const SizedBox(height: 16),
+                        // _buildPaymentMethodItem('Credit/IOU', creditIou, const Color(0xFFA5DA08), currency, decimal),
+                        // const SizedBox(height: 16),
+                        // _buildPaymentMethodItem('Others', others, const Color(0xFF4A5565), currency, decimal),
                       ],
                     ),
                   ),
