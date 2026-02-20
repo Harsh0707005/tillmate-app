@@ -111,8 +111,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       final startDate = dateRange['start']!;
       final endDate = dateRange['end']!;
 
-      final base = serverUrl.endsWith('/') ? serverUrl : '$serverUrl/';
-      final url = '${base}api/dashboard-filter/$startDate/$endDate/$effectiveWarehouseId?token=$spToken';
+      // Build URL like fetchData: serverUrl is the API base (e.g. https://x.com/api)
+      final cleanUrl = serverUrl.endsWith('/') ? serverUrl.substring(0, serverUrl.length - 1) : serverUrl;
+      final url = '$cleanUrl/dashboard-filter/$startDate/$endDate/$effectiveWarehouseId?token=$spToken';
       print('[DASHBOARD FILTER] Requesting: $url (warehouseId=$effectiveWarehouseId, start=$startDate, end=$endDate)');
 
       String? logId;
@@ -165,8 +166,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             };
             final newViewData = Map<String, dynamic>.from(viewData!);
             newViewData['data'] = newData;
-            // Merge top-level sections returned by the filter (sales_channel, payment_methods)
-            for (final key in ['sales_channel', 'payment_methods']) {
+            // Merge top-level sections returned by the filter (sales_channel, payment_methods, sales_summary, cashflow_chart, profit_chart, top_physical_products, top_digital_products)
+            for (final key in ['sales_channel', 'payment_methods', 'sales_summary', 'cashflow_chart', 'profit_chart', 'top_physical_products', 'top_digital_products']) {
               if (responseData[key] != null) {
                 newViewData[key] = responseData[key];
               }
@@ -211,8 +212,12 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
     String token = prefs.getString(AppKeys.loginKey) ?? "";
 
-    final url =
+    String url =
         "$serverUrl${widget.apiUrl.split('?')[0]}?token=$spToken${widget.apiUrl.split('?').length > 1 ? "&${widget.apiUrl.split('?')[1]}" : ""}";
+    // Pass timeframe for dashboard so sales channel, payment methods, etc. match the selected filter
+    if (widget.apiUrl.toLowerCase().contains('dashboard')) {
+      url = '$url&timeframe=$_dashboardDateRangeKey';
+    }
 
     // CACHE DISABLED - Always fetch fresh data
     // // Load cached data first if available (unless it's a refresh)
@@ -1642,22 +1647,22 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             _buildDashboardCardsGrid(data, currency, decimal, _dashboardDateRangeKey),
             const SizedBox(height: 20),
             // Sales Channel Card
-            if (salesChannel != null) _buildSalesChannelCard(salesChannel, currency, decimal),
+            if (salesChannel != null) _buildSalesChannelCard(salesChannel, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Payment Methods Card
-            if (paymentMethods != null) _buildPaymentMethodsCard(paymentMethods, currency, decimal),
+            if (paymentMethods != null) _buildPaymentMethodsCard(paymentMethods, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Sales Summary Card
-            if (salesSummary != null) _buildSalesSummaryCard(salesSummary, currency, decimal),
+            if (salesSummary != null) _buildSalesSummaryCard(salesSummary, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Cashflow Chart
-            if (cashflowChart != null) _buildCashflowChart(cashflowChart, currency, decimal),
+            if (cashflowChart != null) _buildCashflowChart(cashflowChart, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Profit Overview Chart
-            if (viewData!['profit_chart'] != null) _buildProfitChart(viewData!['profit_chart'] as Map<String, dynamic>, currency, decimal),
+            if (viewData!['profit_chart'] != null) _buildProfitChart(viewData!['profit_chart'] as Map<String, dynamic>, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Top Products Section
-            _buildTopProductsSection(viewData!, currency, decimal),
+            _buildTopProductsSection(viewData!, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Stock Status Cards
             _buildStockStatusCards(viewData!),
@@ -2103,6 +2108,17 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     return '$formattedInteger${decimalPart.isNotEmpty ? '.$decimalPart' : ''}';
   }
 
+  /// Returns human-readable label for dashboard date range key
+  String _getTimeframeLabel(String dateRangeKey) {
+    switch (dateRangeKey) {
+      case 'today': return 'Today';
+      case 'last7': return 'Last 7 Days';
+      case 'month': return 'This Month';
+      case 'year': return 'This Year';
+      default: return 'This Month';
+    }
+  }
+
   // Helper to convert dynamic to double
   double _toDouble(dynamic value) {
     if (value == null) return 0.0;
@@ -2112,7 +2128,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     return 0.0;
   }
 
-  Widget _buildSalesChannelCard(Map<String, dynamic> salesChannel, String currency, int decimal) {
+  Widget _buildSalesChannelCard(Map<String, dynamic> salesChannel, String currency, int decimal, String timeframeLabel) {
     final retail = _toDouble(salesChannel['retail']);
     final digital = _toDouble(salesChannel['digital_items']);
     final oneTime = _toDouble(salesChannel['one_time_payments']);
@@ -2142,7 +2158,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               ),
               const Spacer(),
               Text(
-                'Last 7 days',
+                timeframeLabel,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
@@ -2234,7 +2250,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     return serverUrl;
   }
   
-  Widget _buildPaymentMethodsCard(Map<String, dynamic> paymentMethods, String currency, int decimal) {
+  Widget _buildPaymentMethodsCard(Map<String, dynamic> paymentMethods, String currency, int decimal, String timeframeLabel) {
     return StatefulBuilder(
       builder: (context, setState) {
         // Get data based on selected tab
@@ -2287,7 +2303,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   ),
                   const Spacer(),
                   Text(
-                    'Last 7 days',
+                    timeframeLabel,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -2517,7 +2533,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
   
-  Widget _buildSalesSummaryCard(Map<String, dynamic> salesSummary, String currency, int decimal) {
+  Widget _buildSalesSummaryCard(Map<String, dynamic> salesSummary, String currency, int decimal, String timeframeLabel) {
     return StatefulBuilder(
       builder: (context, setState) {
         // Tab state: 0 = Retail, 1 = Digital Items, 2 = Combined
@@ -2566,7 +2582,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   ),
                   const Spacer(),
                   Text(
-                    'Last 7 days',
+                    timeframeLabel,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -2698,7 +2714,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  Widget _buildCashflowChart(Map<String, dynamic> cashflowChart, String currency, int decimal) {
+  Widget _buildCashflowChart(Map<String, dynamic> cashflowChart, String currency, int decimal, String timeframeLabel) {
     final dates = cashflowChart['dates'] as List<dynamic>? ?? [];
     final sales = cashflowChart['sales'] as List<dynamic>? ?? [];
     final purchases = cashflowChart['purchases'] as List<dynamic>? ?? [];
@@ -2716,13 +2732,26 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Cashflow Chart',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF030712),
-            ),
+          Row(
+            children: [
+              const Text(
+                'Cashflow Chart',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                timeframeLabel,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 20),
           LayoutBuilder(
@@ -3037,7 +3066,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  Widget _buildProfitChart(Map<String, dynamic> profitChart, String currency, int decimal) {
+  Widget _buildProfitChart(Map<String, dynamic> profitChart, String currency, int decimal, String timeframeLabel) {
     final dates = profitChart['dates'] as List<dynamic>? ?? [];
     final sales = profitChart['sales'] as List<dynamic>? ?? [];
     final expenses = profitChart['expenses'] as List<dynamic>? ?? [];
@@ -3055,13 +3084,26 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Profit Overview',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: Color(0xFF030712),
-            ),
+          Row(
+            children: [
+              const Text(
+                'Profit Overview',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF030712),
+                ),
+              ),
+              const Spacer(),
+              Text(
+                timeframeLabel,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 20),
           LayoutBuilder(
@@ -3279,7 +3321,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  Widget _buildTopProductsSection(Map<String, dynamic> viewData, String currency, int decimal) {
+  Widget _buildTopProductsSection(Map<String, dynamic> viewData, String currency, int decimal, String timeframeLabel) {
     final topPhysical = viewData['top_physical_products'] as List<dynamic>? ?? [];
     final topDigital = viewData['top_digital_products'] as List<dynamic>? ?? [];
 
@@ -3290,6 +3332,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
           topPhysical,
           currency,
           decimal,
+          timeframeLabel: timeframeLabel,
           isPhysical: true,
         ),
         const SizedBox(height: 20),
@@ -3298,13 +3341,14 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
           topDigital,
           currency,
           decimal,
+          timeframeLabel: timeframeLabel,
           isPhysical: false,
         ),
       ],
     );
   }
 
-  Widget _buildTopProductsCard(String title, List<dynamic> products, String currency, int decimal, {required bool isPhysical}) {
+  Widget _buildTopProductsCard(String title, List<dynamic> products, String currency, int decimal, {required String timeframeLabel, required bool isPhysical}) {
     final rankColors = [
       const Color(0xFFE99F00), // Gold for #1
       const Color(0xFF2D71F8), // Blue for #2
@@ -3340,7 +3384,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   ),
                   const Spacer(),
                   Text(
-                    'Last 7 days',
+                    timeframeLabel,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -3355,7 +3399,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Center(
                     child: Text(
-                      'No ${isPhysical ? 'physical' : 'digital'} products sold in the last 7 days',
+                      'No ${isPhysical ? 'physical' : 'digital'} products sold in $timeframeLabel',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade600,
