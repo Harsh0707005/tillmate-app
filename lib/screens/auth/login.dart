@@ -249,7 +249,7 @@ MaterialPageRoute(
                           },
                           child: Center(
                             child: Text(
-                              "Don't have a store? Create new account",
+                              "Don't have an account? Create new account",
                               style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
