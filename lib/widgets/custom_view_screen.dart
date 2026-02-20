@@ -2711,7 +2711,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text(
-                            'Margin',
+                            'Net Profit',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
