@@ -3384,7 +3384,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     return Column(
       children: [
         _buildTopProductsCard(
-          'Top Physical Products',
+          'Top Retail Products',
           topPhysical,
           currency,
           decimal,
