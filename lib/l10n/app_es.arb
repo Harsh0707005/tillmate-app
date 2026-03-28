@@ -708,7 +708,7 @@
   "embeddedBarcode": "Embedded Barcode",
   "minimumQtyWhichMustBeSoldInADayIfNotYouWillBeNotifiedOnDashboardButYouHaveToSetUpTheCronJobProperlyForThatFollowTheDocumentationInThatRegard": "Minimum qty which must be sold in a day. If not, you will be notified on dashboard. But you have to set up the cron job properly for that. Follow the documentation in that regard.",
   "depositedBalance": "Deposited Balance",
-  "totalDue": "Total Due",
+  "totalDue": "Total a pagar",
   "clearDue": "Clear Due",
   "bothCustomerAndSupplier": "Both Customer and Supplier",
   "checkThisIfThisProductWillBeUsedInWeightScaleMachine": "Check this if this product will be used in weight scale machine.",
@@ -1228,7 +1228,7 @@
   "saving": "Saving",
   "multiplePayment": "Multiple Payment",
   "finalizeSaleMultiplePayment": "Finalize Sale(Multiple Payment)",
-  "cashReceived": "Cash Received",
+  "cashReceived": "Efectivo recibido",
   "addMorePayment": "Add More Payment",
   "received": "Received",
   "productionStatus": "Production Status",
@@ -1338,5 +1338,50 @@
   "posProcessingSale": "Procesando venta...",
   "posReferenceNumber": "Número de referencia",
   "posPriceEachWithMarkup": "{price} c/u{markupPart}",
-  "posMobileTopupBadge": "Recarga móvil"
+  "posMobileTopupBadge": "Recarga móvil",
+  "posCashPaymentTitle": "Pago en efectivo",
+  "posEnterAmountReceived": "Ingrese el monto recibido",
+  "posAddNotesOptional": "Agregar notas (opcional)...",
+  "posExact": "Exacto",
+  "posAmountShort": "Falta",
+  "posCompleteOrder": "Completar pedido",
+  "posCompletePaymentQrCard": "Completar pago - QR/Tarjeta",
+  "posCompletePaymentQr": "Completar pago - QR",
+  "posQrShort": "QR",
+  "posOfflineTerminal": "Terminal fuera de línea",
+  "posPowertranzNotConfigured": "Powertranz no está configurado",
+  "posGrandTotalAllCaps": "TOTAL GENERAL",
+  "posAmountToCharge": "MONTO A COBRAR",
+  "posNotesLabel": "Notas",
+  "posOptionalReferenceOrNote": "Referencia o nota opcional...",
+  "posConfirmPayment": "Confirmar pago",
+  "posGeneratingQr": "Generando código QR...",
+  "posQrCodeExpired": "Código QR vencido",
+  "posQrExpiredBody": "El código QR ha vencido. Genere uno nuevo para continuar.",
+  "posGenerateNewQrCode": "Generar nuevo código QR",
+  "posWaitingForPayment": "Esperando el pago",
+  "posQrUnavailable": "QR no disponible",
+  "posSupportedByPrefix": "Con tecnología de ",
+  "posQrExpiringSoon": "El código QR vence pronto",
+  "posScanOrShareQr": "Escanee o comparta este código QR para completar el pago",
+  "posChooseOtherMethods": "Elegir otros métodos",
+  "posRetry": "Reintentar",
+  "posTransactionHeldFor": "Transacción en espera para {customerName}",
+  "@posTransactionHeldFor": {
+    "placeholders": {
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "posFailedToHoldTransaction": "No se pudo poner la transacción en espera",
+  "posOrderRestoredFor": "Pedido restaurado para {customerName}",
+  "@posOrderRestoredFor": {
+    "placeholders": {
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "posFailedToRestoreOrder": "No se pudo restaurar el pedido"
 }

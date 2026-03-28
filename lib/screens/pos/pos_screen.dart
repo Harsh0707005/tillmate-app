@@ -1761,7 +1761,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           _clearCart();
 
           if (mounted) {
-            _showCartToast('Transaction held for $customerName');
+            final loc = AppLocalizations.of(context);
+            _showCartToast(loc.posTransactionHeldFor(customerName));
           }
         } else {
           throw Exception(responseData['message'] ?? 'Failed to hold transaction');
@@ -1774,7 +1775,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       debugPrint('Error holding transaction: $e');
       if (mounted) {
         Navigator.of(context).pop(); // Dismiss loading if still showing
-        _showErrorToast('Failed to hold transaction');
+        final loc = AppLocalizations.of(context);
+        _showErrorToast(loc.posFailedToHoldTransaction);
       }
     }
   }
@@ -1898,13 +1900,15 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         Navigator.of(context).pop(); // Close modal
 
         final customerName = _selectedCustomer?['name'] ?? 'Walk-in Customer';
-        _showCartToast('Order restored for $customerName');
+        final loc = AppLocalizations.of(context);
+        _showCartToast(loc.posOrderRestoredFor(customerName));
       }
     } catch (e) {
       debugPrint('Error restoring transaction: $e');
       if (mounted) {
         Navigator.of(context).pop(); // Dismiss loading
-        _showErrorToast('Failed to restore order');
+        final loc = AppLocalizations.of(context);
+        _showErrorToast(loc.posFailedToRestoreOrder);
       }
     }
   }

@@ -1431,5 +1431,50 @@
       }
     }
   },
-  "posMobileTopupBadge": "Mobile Topup"
+  "posMobileTopupBadge": "Mobile Topup",
+  "posCashPaymentTitle": "Cash Payment",
+  "posEnterAmountReceived": "Enter amount received",
+  "posAddNotesOptional": "Add notes (optional)...",
+  "posExact": "Exact",
+  "posAmountShort": "Amount Short",
+  "posCompleteOrder": "Complete Order",
+  "posCompletePaymentQrCard": "Complete Payment - QR/Card",
+  "posCompletePaymentQr": "Complete Payment - QR",
+  "posQrShort": "QR",
+  "posOfflineTerminal": "Offline Terminal",
+  "posPowertranzNotConfigured": "Powertranz not configured",
+  "posGrandTotalAllCaps": "GRAND TOTAL",
+  "posAmountToCharge": "AMOUNT TO CHARGE",
+  "posNotesLabel": "Notes",
+  "posOptionalReferenceOrNote": "Optional reference or note...",
+  "posConfirmPayment": "Confirm Payment",
+  "posGeneratingQr": "Generating QR Code...",
+  "posQrCodeExpired": "QR Code Expired",
+  "posQrExpiredBody": "The QR code has expired. Generate a new one to continue.",
+  "posGenerateNewQrCode": "Generate New QR Code",
+  "posWaitingForPayment": "Waiting for Payment",
+  "posQrUnavailable": "QR unavailable",
+  "posSupportedByPrefix": "Supported by ",
+  "posQrExpiringSoon": "QR code expiring soon",
+  "posScanOrShareQr": "Scan or share this QR Code to complete payment",
+  "posChooseOtherMethods": "Choose Other Methods",
+  "posRetry": "Retry",
+  "posTransactionHeldFor": "Transaction held for {customerName}",
+  "@posTransactionHeldFor": {
+    "placeholders": {
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "posFailedToHoldTransaction": "Failed to hold transaction",
+  "posOrderRestoredFor": "Order restored for {customerName}",
+  "@posOrderRestoredFor": {
+    "placeholders": {
+      "customerName": {
+        "type": "String"
+      }
+    }
+  },
+  "posFailedToRestoreOrder": "Failed to restore order"
 }

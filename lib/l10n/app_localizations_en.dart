@@ -4112,4 +4112,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posMobileTopupBadge => 'Mobile Topup';
+
+  @override
+  String get posCashPaymentTitle => 'Cash Payment';
+
+  @override
+  String get posEnterAmountReceived => 'Enter amount received';
+
+  @override
+  String get posAddNotesOptional => 'Add notes (optional)...';
+
+  @override
+  String get posExact => 'Exact';
+
+  @override
+  String get posAmountShort => 'Amount Short';
+
+  @override
+  String get posCompleteOrder => 'Complete Order';
+
+  @override
+  String get posCompletePaymentQrCard => 'Complete Payment - QR/Card';
+
+  @override
+  String get posCompletePaymentQr => 'Complete Payment - QR';
+
+  @override
+  String get posQrShort => 'QR';
+
+  @override
+  String get posOfflineTerminal => 'Offline Terminal';
+
+  @override
+  String get posPowertranzNotConfigured => 'Powertranz not configured';
+
+  @override
+  String get posGrandTotalAllCaps => 'GRAND TOTAL';
+
+  @override
+  String get posAmountToCharge => 'AMOUNT TO CHARGE';
+
+  @override
+  String get posNotesLabel => 'Notes';
+
+  @override
+  String get posOptionalReferenceOrNote => 'Optional reference or note...';
+
+  @override
+  String get posConfirmPayment => 'Confirm Payment';
+
+  @override
+  String get posGeneratingQr => 'Generating QR Code...';
+
+  @override
+  String get posQrCodeExpired => 'QR Code Expired';
+
+  @override
+  String get posQrExpiredBody =>
+      'The QR code has expired. Generate a new one to continue.';
+
+  @override
+  String get posGenerateNewQrCode => 'Generate New QR Code';
+
+  @override
+  String get posWaitingForPayment => 'Waiting for Payment';
+
+  @override
+  String get posQrUnavailable => 'QR unavailable';
+
+  @override
+  String get posSupportedByPrefix => 'Supported by ';
+
+  @override
+  String get posQrExpiringSoon => 'QR code expiring soon';
+
+  @override
+  String get posScanOrShareQr =>
+      'Scan or share this QR Code to complete payment';
+
+  @override
+  String get posChooseOtherMethods => 'Choose Other Methods';
+
+  @override
+  String get posRetry => 'Retry';
+
+  @override
+  String posTransactionHeldFor(String customerName) {
+    return 'Transaction held for $customerName';
+  }
+
+  @override
+  String get posFailedToHoldTransaction => 'Failed to hold transaction';
+
+  @override
+  String posOrderRestoredFor(String customerName) {
+    return 'Order restored for $customerName';
+  }
+
+  @override
+  String get posFailedToRestoreOrder => 'Failed to restore order';
 }

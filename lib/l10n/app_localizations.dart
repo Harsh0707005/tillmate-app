@@ -8140,6 +8140,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mobile Topup'**
   String get posMobileTopupBadge;
+
+  /// No description provided for @posCashPaymentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Payment'**
+  String get posCashPaymentTitle;
+
+  /// No description provided for @posEnterAmountReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter amount received'**
+  String get posEnterAmountReceived;
+
+  /// No description provided for @posAddNotesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Add notes (optional)...'**
+  String get posAddNotesOptional;
+
+  /// No description provided for @posExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get posExact;
+
+  /// No description provided for @posAmountShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount Short'**
+  String get posAmountShort;
+
+  /// No description provided for @posCompleteOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Order'**
+  String get posCompleteOrder;
+
+  /// No description provided for @posCompletePaymentQrCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Payment - QR/Card'**
+  String get posCompletePaymentQrCard;
+
+  /// No description provided for @posCompletePaymentQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Payment - QR'**
+  String get posCompletePaymentQr;
+
+  /// No description provided for @posQrShort.
+  ///
+  /// In en, this message translates to:
+  /// **'QR'**
+  String get posQrShort;
+
+  /// No description provided for @posOfflineTerminal.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline Terminal'**
+  String get posOfflineTerminal;
+
+  /// No description provided for @posPowertranzNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Powertranz not configured'**
+  String get posPowertranzNotConfigured;
+
+  /// No description provided for @posGrandTotalAllCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'GRAND TOTAL'**
+  String get posGrandTotalAllCaps;
+
+  /// No description provided for @posAmountToCharge.
+  ///
+  /// In en, this message translates to:
+  /// **'AMOUNT TO CHARGE'**
+  String get posAmountToCharge;
+
+  /// No description provided for @posNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get posNotesLabel;
+
+  /// No description provided for @posOptionalReferenceOrNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional reference or note...'**
+  String get posOptionalReferenceOrNote;
+
+  /// No description provided for @posConfirmPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Payment'**
+  String get posConfirmPayment;
+
+  /// No description provided for @posGeneratingQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating QR Code...'**
+  String get posGeneratingQr;
+
+  /// No description provided for @posQrCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Code Expired'**
+  String get posQrCodeExpired;
+
+  /// No description provided for @posQrExpiredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The QR code has expired. Generate a new one to continue.'**
+  String get posQrExpiredBody;
+
+  /// No description provided for @posGenerateNewQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate New QR Code'**
+  String get posGenerateNewQrCode;
+
+  /// No description provided for @posWaitingForPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Payment'**
+  String get posWaitingForPayment;
+
+  /// No description provided for @posQrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'QR unavailable'**
+  String get posQrUnavailable;
+
+  /// No description provided for @posSupportedByPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Supported by '**
+  String get posSupportedByPrefix;
+
+  /// No description provided for @posQrExpiringSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code expiring soon'**
+  String get posQrExpiringSoon;
+
+  /// No description provided for @posScanOrShareQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan or share this QR Code to complete payment'**
+  String get posScanOrShareQr;
+
+  /// No description provided for @posChooseOtherMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Other Methods'**
+  String get posChooseOtherMethods;
+
+  /// No description provided for @posRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get posRetry;
+
+  /// No description provided for @posTransactionHeldFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction held for {customerName}'**
+  String posTransactionHeldFor(String customerName);
+
+  /// No description provided for @posFailedToHoldTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to hold transaction'**
+  String get posFailedToHoldTransaction;
+
+  /// No description provided for @posOrderRestoredFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Order restored for {customerName}'**
+  String posOrderRestoredFor(String customerName);
+
+  /// No description provided for @posFailedToRestoreOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore order'**
+  String get posFailedToRestoreOrder;
 }
 
 class _AppLocalizationsDelegate

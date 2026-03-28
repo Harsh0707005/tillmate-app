@@ -9,6 +9,7 @@ import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class CashPaymentModal extends StatefulWidget {
   final double grandTotal;
@@ -90,6 +91,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
     final mq = MediaQuery.of(context);
@@ -152,7 +154,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
-                                    'Cash Payment',
+                                    loc.posCashPaymentTitle,
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700,
@@ -161,7 +163,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
-                                    'Enter amount received',
+                                    loc.posEnterAmountReceived,
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: AppColors.greyscaleColor[400],
@@ -205,7 +207,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                           minLines: 2,
                           textAlignVertical: TextAlignVertical.top,
                           decoration: InputDecoration(
-                            hintText: 'Add notes (optional)...',
+                            hintText: loc.posAddNotesOptional,
                             hintStyle: TextStyle(color: AppColors.greyscaleColor[400]),
                             filled: true,
                             fillColor: isDark
@@ -247,7 +249,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    'Total Due',
+                                    loc.totalDue,
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
@@ -283,7 +285,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                               child: Column(
                                 children: [
                                   Text(
-                                    'Cash Received',
+                                    loc.cashReceived,
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w500,
@@ -306,7 +308,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                             // Quick Amount Buttons
                             Row(
                               children: [
-                                _QuickAmountButton(label: 'Exact', onTap: _setExactAmount),
+                                _QuickAmountButton(label: loc.posExact, onTap: _setExactAmount),
                                 const SizedBox(width: 6),
                                 _QuickAmountButton(label: '+\$5', onTap: () => _addQuickAmount(5)),
                                 const SizedBox(width: 6),
@@ -332,7 +334,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'Change',
+                                      loc.change,
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
@@ -361,7 +363,7 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'Amount Short',
+                                      loc.posAmountShort,
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w600,
@@ -452,8 +454,8 @@ class _CashPaymentModalState extends State<CashPaymentModal> {
                           children: [
                             const Icon(FontAwesomeIcons.check, size: 18),
                             const SizedBox(width: 8),
-                            const Text(
-                              'Complete Order',
+                            Text(
+                              loc.posCompleteOrder,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,

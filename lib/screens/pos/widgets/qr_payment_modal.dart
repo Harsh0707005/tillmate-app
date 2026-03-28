@@ -12,6 +12,7 @@ import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class QrPaymentModal extends StatefulWidget {
   final double grandTotal;
@@ -230,6 +231,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
     final mq = MediaQuery.of(context);
@@ -259,7 +261,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Complete Payment - QR',
+                    loc.posCompletePaymentQr,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
@@ -292,7 +294,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                       OutlinedButton.icon(
                         onPressed: _regenerateQr,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('Retry'),
+                        label: Text(loc.posRetry),
                       ),
                     ]
                     // Loading state
@@ -301,7 +303,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                       const CircularProgressIndicator(),
                       const SizedBox(height: 24),
                       Text(
-                        'Generating QR Code...',
+                        loc.posGeneratingQr,
                         style: TextStyle(color: AppColors.greyscaleColor[500], fontSize: 14),
                       ),
                     ]
@@ -310,7 +312,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                       Icon(Icons.timer_off_outlined, size: 64, color: AppColors.orangeColor[500]),
                       const SizedBox(height: 16),
                       Text(
-                        'QR Code Expired',
+                        loc.posQrCodeExpired,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w600,
@@ -319,7 +321,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'The QR code has expired. Generate a new one to continue.',
+                        loc.posQrExpiredBody,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.greyscaleColor[500],
@@ -332,7 +334,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                         child: ElevatedButton.icon(
                           onPressed: _regenerateQr,
                           icon: const Icon(Icons.refresh),
-                          label: const Text('Generate New QR Code'),
+                          label: Text(loc.posGenerateNewQrCode),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: themeColor?.shade500 ?? const Color(0xFF2D71F8),
                             foregroundColor: Colors.white,
@@ -345,7 +347,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                     // Active QR state
                     else ...[
                       Text(
-                        'Waiting for Payment',
+                        loc.posWaitingForPayment,
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.w600,
@@ -395,7 +397,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                                         Icon(Icons.qr_code_2, size: 80, color: AppColors.greyscaleColor[400]),
                                         const SizedBox(height: 8),
                                         Text(
-                                          'QR unavailable',
+                                          loc.posQrUnavailable,
                                           style: TextStyle(color: AppColors.greyscaleColor[500], fontSize: 12),
                                         ),
                                       ],
@@ -411,7 +413,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Supported by ',
+                            loc.posSupportedByPrefix,
                             style: TextStyle(color: AppColors.greyscaleColor[500], fontSize: 14),
                           ),
                           Text(
@@ -439,7 +441,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                       if (_timeLeft <= 30) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'QR code expiring soon',
+                          loc.posQrExpiringSoon,
                           style: TextStyle(
                             color: AppColors.roseColor[500],
                             fontSize: 12,
@@ -449,7 +451,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                       ],
                       const SizedBox(height: 16),
                       Text(
-                        'Scan or share this QR Code to complete payment',
+                        loc.posScanOrShareQr,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.greyscaleColor[500],
@@ -475,7 +477,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'GRAND TOTAL',
+                    loc.posGrandTotalAllCaps,
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -501,7 +503,7 @@ class _QrPaymentModalState extends State<QrPaymentModal> {
                 child: OutlinedButton.icon(
                   onPressed: widget.onCancel,
                   icon: const Icon(Icons.arrow_back, size: 18),
-                  label: const Text('Choose Other Methods'),
+                  label: Text(loc.posChooseOtherMethods),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

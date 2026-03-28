@@ -2037,7 +2037,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get depositedBalance => 'Deposited Balance';
 
   @override
-  String get totalDue => 'Total Due';
+  String get totalDue => 'Total a pagar';
 
   @override
   String get clearDue => 'Clear Due';
@@ -3678,7 +3678,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get finalizeSaleMultiplePayment => 'Finalize Sale(Multiple Payment)';
 
   @override
-  String get cashReceived => 'Cash Received';
+  String get cashReceived => 'Efectivo recibido';
 
   @override
   String get addMorePayment => 'Add More Payment';
@@ -4120,4 +4120,104 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get posMobileTopupBadge => 'Recarga móvil';
+
+  @override
+  String get posCashPaymentTitle => 'Pago en efectivo';
+
+  @override
+  String get posEnterAmountReceived => 'Ingrese el monto recibido';
+
+  @override
+  String get posAddNotesOptional => 'Agregar notas (opcional)...';
+
+  @override
+  String get posExact => 'Exacto';
+
+  @override
+  String get posAmountShort => 'Falta';
+
+  @override
+  String get posCompleteOrder => 'Completar pedido';
+
+  @override
+  String get posCompletePaymentQrCard => 'Completar pago - QR/Tarjeta';
+
+  @override
+  String get posCompletePaymentQr => 'Completar pago - QR';
+
+  @override
+  String get posQrShort => 'QR';
+
+  @override
+  String get posOfflineTerminal => 'Terminal fuera de línea';
+
+  @override
+  String get posPowertranzNotConfigured => 'Powertranz no está configurado';
+
+  @override
+  String get posGrandTotalAllCaps => 'TOTAL GENERAL';
+
+  @override
+  String get posAmountToCharge => 'MONTO A COBRAR';
+
+  @override
+  String get posNotesLabel => 'Notas';
+
+  @override
+  String get posOptionalReferenceOrNote => 'Referencia o nota opcional...';
+
+  @override
+  String get posConfirmPayment => 'Confirmar pago';
+
+  @override
+  String get posGeneratingQr => 'Generando código QR...';
+
+  @override
+  String get posQrCodeExpired => 'Código QR vencido';
+
+  @override
+  String get posQrExpiredBody =>
+      'El código QR ha vencido. Genere uno nuevo para continuar.';
+
+  @override
+  String get posGenerateNewQrCode => 'Generar nuevo código QR';
+
+  @override
+  String get posWaitingForPayment => 'Esperando el pago';
+
+  @override
+  String get posQrUnavailable => 'QR no disponible';
+
+  @override
+  String get posSupportedByPrefix => 'Con tecnología de ';
+
+  @override
+  String get posQrExpiringSoon => 'El código QR vence pronto';
+
+  @override
+  String get posScanOrShareQr =>
+      'Escanee o comparta este código QR para completar el pago';
+
+  @override
+  String get posChooseOtherMethods => 'Elegir otros métodos';
+
+  @override
+  String get posRetry => 'Reintentar';
+
+  @override
+  String posTransactionHeldFor(String customerName) {
+    return 'Transacción en espera para $customerName';
+  }
+
+  @override
+  String get posFailedToHoldTransaction =>
+      'No se pudo poner la transacción en espera';
+
+  @override
+  String posOrderRestoredFor(String customerName) {
+    return 'Pedido restaurado para $customerName';
+  }
+
+  @override
+  String get posFailedToRestoreOrder => 'No se pudo restaurar el pedido';
 }

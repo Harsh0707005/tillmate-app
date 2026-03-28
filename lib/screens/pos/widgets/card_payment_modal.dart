@@ -9,6 +9,7 @@ import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class CardPaymentModal extends StatefulWidget {
   final double grandTotal;
@@ -118,6 +119,7 @@ class _SelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -130,7 +132,7 @@ class _SelectionScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Complete Payment - QR/Card',
+                loc.posCompletePaymentQrCard,
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -161,11 +163,11 @@ class _SelectionScreen extends StatelessWidget {
               Expanded(
                 child: _OptionCard(
                   icon: FontAwesomeIcons.qrcode,
-                  label: 'QR',
+                  label: loc.posQrShort,
                   isDark: isDark,
                   themeColor: themeColor,
                   enabled: powertranzConfigured,
-                  disabledHint: 'Powertranz not configured',
+                  disabledHint: loc.posPowertranzNotConfigured,
                   onTap: onQr,
                 ),
               ),
@@ -174,7 +176,7 @@ class _SelectionScreen extends StatelessWidget {
               Expanded(
                 child: _OptionCard(
                   icon: FontAwesomeIcons.cashRegister,
-                  label: 'Offline Terminal',
+                  label: loc.posOfflineTerminal,
                   isDark: isDark,
                   themeColor: themeColor,
                   onTap: onOfflineTerminal,
@@ -205,7 +207,7 @@ class _SelectionScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'GRAND TOTAL',
+                loc.posGrandTotalAllCaps,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -350,6 +352,7 @@ class _OfflineNotesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -370,7 +373,7 @@ class _OfflineNotesScreen extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                'Offline Terminal',
+                loc.posOfflineTerminal,
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
@@ -416,7 +419,7 @@ class _OfflineNotesScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(
-                      'AMOUNT TO CHARGE',
+                      loc.posAmountToCharge,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -450,7 +453,7 @@ class _OfflineNotesScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    'Notes',
+                    loc.posNotesLabel,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -468,7 +471,7 @@ class _OfflineNotesScreen extends StatelessWidget {
                   fontSize: 14,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Optional reference or note...',
+                  hintText: loc.posOptionalReferenceOrNote,
                   hintStyle:
                       TextStyle(color: AppColors.greyscaleColor[400], fontSize: 14),
                   filled: true,
@@ -527,9 +530,9 @@ class _OfflineNotesScreen extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: onConfirm,
               icon: const Icon(Icons.check, size: 18),
-              label: const Text(
-                'Confirm Payment',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              label: Text(
+                loc.posConfirmPayment,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: themeColor?.shade500 ?? const Color(0xFF2D71F8),
