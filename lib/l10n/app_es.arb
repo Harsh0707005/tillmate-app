@@ -1383,5 +1383,86 @@
       }
     }
   },
-  "posFailedToRestoreOrder": "No se pudo restaurar el pedido"
+  "posFailedToRestoreOrder": "No se pudo restaurar el pedido",
+  "dashboardNoDataAvailable": "No hay datos del tablero disponibles",
+  "dashboardWelcomeBack": "¡Bienvenido de nuevo, {name}!",
+  "@dashboardWelcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardWelcomeGuestName": "amigo",
+  "dashboardSubtitleAssessBusiness": "Tomémonos un momento para evaluar el estado actual de su negocio",
+  "dashboardJoinWhatsappCommunity": "Únase a nuestra comunidad de WhatsApp",
+  "dashboardFilterToday": "Hoy",
+  "dashboardFilterLast7Days": "Últimos 7 días",
+  "dashboardFilterThisMonth": "Este mes",
+  "dashboardFilterThisYear": "Este año",
+  "dashboardAllWarehouses": "Todos los almacenes",
+  "dashboardWarehouseNumber": "Almacén {id}",
+  "@dashboardWarehouseNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTodaysSales": "Ventas de hoy",
+  "dashboardSalesLast7Days": "Ventas (últimos 7 días)",
+  "dashboardSalesThisMonth": "Ventas (este mes)",
+  "dashboardSalesThisYear": "Ventas (este año)",
+  "dashboardPeriodSales": "Ventas del periodo",
+  "dashboardMtdSales": "Ventas MTD",
+  "dashboardWalletBalance": "Saldo de billetera",
+  "dashboardTotalExpenses": "Gastos totales",
+  "dashboardNetProfit": "Beneficio neto",
+  "dashboardStockValue": "Valor del inventario",
+  "dashboardStockCount": "Unidades en inventario",
+  "dashboardOutOfStockSku": "SKU sin existencias",
+  "dashboardSkusSuffix": " SKU",
+  "dashboardSalesSummary": "Resumen de ventas",
+  "dashboardTabRetail": "Minorista",
+  "dashboardTabDigitalItems": "Artículos digitales",
+  "dashboardTabCombined": "Combinado",
+  "dashboardSalesTitle": "Ventas",
+  "dashboardTransactions": "Transacciones",
+  "dashboardCashflowChart": "Flujo de efectivo",
+  "dashboardChartSales": "Ventas",
+  "dashboardChartStockIn": "Entrada de stock",
+  "dashboardChartExpenses": "Gastos",
+  "dashboardChartProfit": "Beneficio",
+  "dashboardProfitOverview": "Resumen de rentabilidad",
+  "dashboardPaymentMethods": "Métodos de pago",
+  "dashboardTabAll": "Todos",
+  "dashboardTabDigital": "Digital",
+  "dashboardCash": "Efectivo",
+  "dashboardCards": "Tarjetas",
+  "dashboardTransactionSingular": "transacción",
+  "dashboardTransactionPlural": "transacciones",
+  "dashboardTopRetailProducts": "Principales productos minoristas",
+  "dashboardTopDigitalProducts": "Principales productos digitales",
+  "dashboardNoPhysicalProductsSold": "No se vendieron productos físicos en {timeframe}",
+  "@dashboardNoPhysicalProductsSold": {
+    "placeholders": {
+      "timeframe": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNoDigitalProductsSold": "No se vendieron productos digitales en {timeframe}",
+  "@dashboardNoDigitalProductsSold": {
+    "placeholders": {
+      "timeframe": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNoChartData": "No hay datos disponibles",
+  "dashboardSalesChannel": "Canal de ventas",
+  "dashboardChannelRetail": "Minorista",
+  "dashboardChannelDigitalItems": "Artículos digitales",
+  "dashboardOneTimePayments": "Pagos únicos",
+  "dashboardRecurringPayments": "Pagos recurrentes"
 }

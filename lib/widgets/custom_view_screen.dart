@@ -18,6 +18,7 @@ import 'package:tillmate/utils/get_theme_font.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/widgets/drawer.dart';
 import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/widgets/summary_box.dart' as sb;
 // import 'package:tillmate/widgets/webview_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1601,6 +1602,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   }
 
   Widget _buildDashboardView() {
+    final loc = AppLocalizations.of(context);
     final data = viewData!['data'] as Map<String, dynamic>?;
     // Fix currency - if it's "1" or numeric, default to "J$" (Jamaican Dollars)
     final rawCurrency = viewData!['currency'];
@@ -1628,7 +1630,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     }
 
     if (data == null) {
-      return const Center(child: Text('No dashboard data available'));
+      return Center(child: Text(loc.dashboardNoDataAvailable));
     }
 
     final userName = viewData!['user_name']?.toString() ?? '';
@@ -1650,6 +1652,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildDashboardHeader(
+              loc: loc,
               firstName: firstName,
               warehouses: warehousesList,
               selectedWarehouseId: _dashboardWarehouseId,
@@ -1678,25 +1681,25 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               ),
             const SizedBox(height: 20),
             // Dashboard Cards Grid (2 columns) - includes Stock Count and Out of Stock SKU
-            _buildDashboardCardsGrid(viewData!, currency, decimal, _dashboardDateRangeKey),
+            _buildDashboardCardsGrid(viewData!, currency, decimal, _dashboardDateRangeKey, loc),
             const SizedBox(height: 20),
             // Sales Channel Card - COMMENTED OUT (not deleted)
             // if (salesChannel != null) _buildSalesChannelCard(salesChannel, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Payment Methods Card
-            if (paymentMethods != null) _buildPaymentMethodsCard(paymentMethods, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
+            if (paymentMethods != null) _buildPaymentMethodsCard(paymentMethods, currency, decimal, _getTimeframeLabel(loc, _dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Sales Summary Card
-            if (salesSummary != null) _buildSalesSummaryCard(salesSummary, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
+            if (salesSummary != null) _buildSalesSummaryCard(salesSummary, currency, decimal, _getTimeframeLabel(loc, _dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Cashflow Chart
-            if (cashflowChart != null) _buildCashflowChart(cashflowChart, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
+            if (cashflowChart != null) _buildCashflowChart(cashflowChart, currency, decimal, _getTimeframeLabel(loc, _dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Profit Overview Chart
-            if (viewData!['profit_chart'] != null) _buildProfitChart(viewData!['profit_chart'] as Map<String, dynamic>, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
+            if (viewData!['profit_chart'] != null) _buildProfitChart(viewData!['profit_chart'] as Map<String, dynamic>, currency, decimal, _getTimeframeLabel(loc, _dashboardDateRangeKey)),
             const SizedBox(height: 20),
             // Top Products Section
-            _buildTopProductsSection(viewData!, currency, decimal, _getTimeframeLabel(_dashboardDateRangeKey)),
+            _buildTopProductsSection(viewData!, currency, decimal, _getTimeframeLabel(loc, _dashboardDateRangeKey), loc),
             // const SizedBox(height: 20),
             // // Stock Status Cards
             // _buildStockStatusCards(viewData!),
@@ -1714,14 +1717,14 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
 
   static const String _whatsappCommunityUrl = 'https://chat.whatsapp.com/JrSgWukioAGCVuyoYZpa3b';
 
-  List<DropdownMenuItem<int>> _buildWarehouseDropdownItems(BuildContext context, List<dynamic> warehouses) {
+  List<DropdownMenuItem<int>> _buildWarehouseDropdownItems(BuildContext context, List<dynamic> warehouses, AppLocalizations loc) {
     final textStyle = TextStyle(
       fontSize: 14,
       fontFamily: getThemeFont(context),
       color: useThemeMode(context, light: const Color(0xFF030712), dark: Colors.white),
     );
     final list = <DropdownMenuItem<int>>[
-      DropdownMenuItem<int>(value: 0, child: Text('All Warehouse', style: textStyle)),
+      DropdownMenuItem<int>(value: 0, child: Text(loc.dashboardAllWarehouses, style: textStyle)),
     ];
     
     print('[DASHBOARD] Building warehouse dropdown from ${warehouses.length} warehouses');
@@ -1760,7 +1763,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       }
       
       print('[DASHBOARD] Adding warehouse: id=$id, name=$name');
-      list.add(DropdownMenuItem<int>(value: id, child: Text(name.isEmpty ? 'Warehouse $id' : name, style: textStyle)));
+      list.add(DropdownMenuItem<int>(value: id, child: Text(name.isEmpty ? loc.dashboardWarehouseNumber(id) : name, style: textStyle)));
     }
     
     print('[DASHBOARD] Total dropdown items: ${list.length}');
@@ -1784,6 +1787,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   }
 
   Widget _buildDashboardHeader({
+    required AppLocalizations loc,
     required String firstName,
     required List<dynamic> warehouses,
     required int selectedWarehouseId,
@@ -1792,11 +1796,14 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     required ValueChanged<String> onDateRangeChanged,
   }) {
     final dateOptions = <Map<String, String>>[
-      {'key': 'today', 'label': 'Today'},
-      {'key': 'last7', 'label': 'Last 7 Days'},
-      {'key': 'month', 'label': 'This Month'},
-      {'key': 'year', 'label': 'This Year'},
+      {'key': 'today', 'label': loc.dashboardFilterToday},
+      {'key': 'last7', 'label': loc.dashboardFilterLast7Days},
+      {'key': 'month', 'label': loc.dashboardFilterThisMonth},
+      {'key': 'year', 'label': loc.dashboardFilterThisYear},
     ];
+    final displayName = firstName == 'there'
+        ? loc.dashboardWelcomeGuestName
+        : '${firstName[0].toUpperCase()}${firstName.length > 1 ? firstName.substring(1).toLowerCase() : ''}';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1810,7 +1817,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Welcome back, ${firstName.isEmpty || firstName == 'there' ? 'there' : '${firstName[0].toUpperCase()}${firstName.length > 1 ? firstName.substring(1).toLowerCase() : ''}'}!',
+                    loc.dashboardWelcomeBack(displayName),
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w500,
@@ -1821,7 +1828,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    "Let's take a moment to assess the current state of your business",
+                    loc.dashboardSubtitleAssessBusiness,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -1870,7 +1877,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Join our Whatsapp Community',
+                        loc.dashboardJoinWhatsappCommunity,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 14,
@@ -1911,7 +1918,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                     value: selectedWarehouseId,
                     isExpanded: true,
                     icon: Icon(Icons.keyboard_arrow_down, color: useThemeMode(context, light: const Color(0xFF030712), dark: Colors.white70)),
-                    items: _buildWarehouseDropdownItems(context, warehouses),
+                    items: _buildWarehouseDropdownItems(context, warehouses, loc),
                     onChanged: (v) {
                       print('[DASHBOARD] Dropdown onChanged called with value: $v');
                       onWarehouseChanged(v ?? 0);
@@ -1955,14 +1962,14 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  static const Map<String, String> _periodLabels = {
-    'today': "Today's Sales",
-    'last7': 'Sales (Last 7 Days)',
-    'month': 'Sales (This Month)',
-    'year': 'Sales (This Year)',
-  };
+  Map<String, String> _periodSalesTitles(AppLocalizations loc) => {
+        'today': loc.dashboardTodaysSales,
+        'last7': loc.dashboardSalesLast7Days,
+        'month': loc.dashboardSalesThisMonth,
+        'year': loc.dashboardSalesThisYear,
+      };
 
-  Widget _buildDashboardCardsGrid(Map<String, dynamic> viewData, String currency, int decimal, [String dateRangeKey = 'last7']) {
+  Widget _buildDashboardCardsGrid(Map<String, dynamic> viewData, String currency, int decimal, String dateRangeKey, AppLocalizations loc) {
     final data = viewData['data'] as Map<String, dynamic>? ?? {};
     // Helper function to safely convert to double
     double toDouble(dynamic value) {
@@ -1989,7 +1996,8 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
 
     // First card: when date range is "today" show today's sales; otherwise show period sales
     final firstCardValue = dateRangeKey == 'today' ? todaysSalesConverted : (periodSalesConverted > 0 ? periodSalesConverted : todaysSalesConverted);
-    final firstCardTitle = _periodLabels[dateRangeKey] ?? 'Period Sales';
+    final periodTitles = _periodSalesTitles(loc);
+    final firstCardTitle = periodTitles[dateRangeKey] ?? loc.dashboardPeriodSales;
 
     final cards = [
       {
@@ -1998,45 +2006,45 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         'key': dateRangeKey == 'today' ? 'todays_sales' : 'period_sales',
       },
       {
-        'title': 'MTD Sales',
+        'title': loc.dashboardMtdSales,
         'value': mtdSalesConverted,
         'key': 'mtd_sales',
       },
       {
-        'title': 'Wallet Balance',
+        'title': loc.dashboardWalletBalance,
         'value': walletBalanceConverted,
         'key': 'wallet_balance',
       },
       {
-        'title': 'Total Expenses',
+        'title': loc.dashboardTotalExpenses,
         'value': expenseConverted,
         'key': 'expense',
       },
       {
-        'title': 'Net Profit',
+        'title': loc.dashboardNetProfit,
         'value': profitConverted,
         'key': 'profit',
       },
       {
-        'title': 'Stock Value',
+        'title': loc.dashboardStockValue,
         'value': stockValueConverted,
         'key': 'stock_value',
         'isCurrency': false, // Stock value is not a currency amount
       },
       {
-        'title': 'Stock Count',
+        'title': loc.dashboardStockCount,
         'value': stockCount.toDouble(),
         'key': 'stock_count',
         'isCurrency': false,
         'formatAsInt': true,
       },
       {
-        'title': 'Out of Stock SKU',
+        'title': loc.dashboardOutOfStockSku,
         'value': outOfStockCount.toDouble(),
         'key': 'out_of_stock_count',
         'isCurrency': false,
         'formatAsInt': true,
-        'suffix': ' SKUs',
+        'suffix': loc.dashboardSkusSuffix,
       },
     ];
 
@@ -2186,13 +2194,18 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   }
 
   /// Returns human-readable label for dashboard date range key
-  String _getTimeframeLabel(String dateRangeKey) {
+  String _getTimeframeLabel(AppLocalizations loc, String dateRangeKey) {
     switch (dateRangeKey) {
-      case 'today': return 'Today';
-      case 'last7': return 'Last 7 Days';
-      case 'month': return 'This Month';
-      case 'year': return 'This Year';
-      default: return 'This Month';
+      case 'today':
+        return loc.dashboardFilterToday;
+      case 'last7':
+        return loc.dashboardFilterLast7Days;
+      case 'month':
+        return loc.dashboardFilterThisMonth;
+      case 'year':
+        return loc.dashboardFilterThisYear;
+      default:
+        return loc.dashboardFilterThisMonth;
     }
   }
 
@@ -2206,6 +2219,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   }
 
   Widget _buildSalesChannelCard(Map<String, dynamic> salesChannel, String currency, int decimal, String timeframeLabel) {
+    final loc = AppLocalizations.of(context);
     final retail = _toDouble(salesChannel['retail']);
     final digital = _toDouble(salesChannel['digital_items']);
     final oneTime = _toDouble(salesChannel['one_time_payments']);
@@ -2225,9 +2239,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         children: [
           Row(
             children: [
-              const Text(
-                'Sales Channel',
-                style: TextStyle(
+              Text(
+                loc.dashboardSalesChannel,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: Color(0xFF030712),
@@ -2245,13 +2259,13 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          _buildChannelItem('Retail', retail, maxValue, currency, decimal),
+          _buildChannelItem(loc.dashboardChannelRetail, retail, maxValue, currency, decimal),
           const SizedBox(height: 22),
-          _buildChannelItem('Digital Items', digital, maxValue, currency, decimal),
+          _buildChannelItem(loc.dashboardChannelDigitalItems, digital, maxValue, currency, decimal),
           const SizedBox(height: 22),
-          _buildChannelItem('One Time Payments', oneTime, maxValue, currency, decimal),
+          _buildChannelItem(loc.dashboardOneTimePayments, oneTime, maxValue, currency, decimal),
           const SizedBox(height: 22),
-          _buildChannelItem('Recurring Payments', recurring, maxValue, currency, decimal),
+          _buildChannelItem(loc.dashboardRecurringPayments, recurring, maxValue, currency, decimal),
         ],
       ),
     );
@@ -2330,6 +2344,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   Widget _buildPaymentMethodsCard(Map<String, dynamic> paymentMethods, String currency, int decimal, String timeframeLabel) {
     return StatefulBuilder(
       builder: (context, setState) {
+        final loc = AppLocalizations.of(context);
         // Get data based on selected tab
         Map<String, dynamic>? selectedData;
         if (_paymentMethodsTab == 0) {
@@ -2373,9 +2388,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             children: [
               Row(
                 children: [
-                  const Text(
-                    'Payment Methods',
-                    style: TextStyle(
+                  Text(
+                    loc.dashboardPaymentMethods,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF030712),
@@ -2395,7 +2410,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               const SizedBox(height: 20),
               // Tab selector
               _buildTabSelector(
-                tabs: ['All', 'Retail', 'Digital'],
+                tabs: [loc.dashboardTabAll, loc.dashboardTabRetail, loc.dashboardTabDigital],
                 selectedIndex: _paymentMethodsTab,
                 onTabChanged: (index) {
                   setState(() {
@@ -2418,7 +2433,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '$transactions ${transactions == 1 ? 'transaction' : 'transactions'}',
+                      '$transactions ${transactions == 1 ? loc.dashboardTransactionSingular : loc.dashboardTransactionPlural}',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -2508,7 +2523,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   Expanded(
                     child: Column(
                       children: [
-                        _buildPaymentMethodItem('Cash', cash, const Color(0xFF2D71F8), currency, decimal),
+                        _buildPaymentMethodItem(loc.dashboardCash, cash, const Color(0xFF2D71F8), currency, decimal),
                         // const SizedBox(height: 16),
                         // _buildPaymentMethodItem('QR', qr, const Color(0xFFE99F00), currency, decimal),
                         // const SizedBox(height: 16),
@@ -2520,7 +2535,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   Expanded(
                     child: Column(
                       children: [
-                        _buildPaymentMethodItem('Cards', cards, const Color(0xFF049228), currency, decimal),
+                        _buildPaymentMethodItem(loc.dashboardCards, cards, const Color(0xFF049228), currency, decimal),
                         // const SizedBox(height: 16),
                         // _buildPaymentMethodItem('Credit/IOU', creditIou, const Color(0xFFA5DA08), currency, decimal),
                         // const SizedBox(height: 16),
@@ -2624,6 +2639,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   Widget _buildSalesSummaryCard(Map<String, dynamic> salesSummary, String currency, int decimal, String timeframeLabel) {
     return StatefulBuilder(
       builder: (context, setState) {
+        final loc = AppLocalizations.of(context);
         // Tab state: 0 = Retail, 1 = Digital Items, 2 = Combined
         int selectedTab = _salesSummaryTab;
         
@@ -2660,9 +2676,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
             children: [
               Row(
                 children: [
-                  const Text(
-                    'Sales Summary',
-                    style: TextStyle(
+                  Text(
+                    loc.dashboardSalesSummary,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF030712),
@@ -2682,7 +2698,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               const SizedBox(height: 20),
               // Tab selector
               _buildTabSelector(
-                tabs: ['Retail', 'Digital Items', 'Combined'],
+                tabs: [loc.dashboardTabRetail, loc.dashboardTabDigitalItems, loc.dashboardTabCombined],
                 selectedIndex: selectedTab,
                 onTabChanged: (index) {
                   setState(() {
@@ -2704,9 +2720,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Sales',
-                      style: TextStyle(
+                    Text(
+                      loc.dashboardSalesTitle,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: Color(0xFF161924),
@@ -2739,9 +2755,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Transactions',
-                            style: TextStyle(
+                          Text(
+                            loc.dashboardTransactions,
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                               color: Color(0xFF161924),
@@ -2772,9 +2788,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Net Profit',
-                            style: TextStyle(
+                          Text(
+                            loc.dashboardNetProfit,
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                               color: Color(0xFF161924),
@@ -2803,6 +2819,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   }
 
   Widget _buildCashflowChart(Map<String, dynamic> cashflowChart, String currency, int decimal, String timeframeLabel) {
+    final loc = AppLocalizations.of(context);
     final dates = cashflowChart['dates'] as List<dynamic>? ?? [];
     final sales = cashflowChart['sales'] as List<dynamic>? ?? [];
     final purchases = cashflowChart['purchases'] as List<dynamic>? ?? [];
@@ -2822,9 +2839,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         children: [
           Row(
             children: [
-              const Text(
-                'Cashflow Chart',
-                style: TextStyle(
+              Text(
+                loc.dashboardCashflowChart,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: Color(0xFF030712),
@@ -2869,6 +2886,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                         purchases,
                         expenses,
                         maxValue,
+                        loc.dashboardNoChartData,
                       ),
                     ),
                   ),
@@ -2890,6 +2908,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                       top: -12,
                       child: IgnorePointer(
                         child: _buildCashflowTooltip(
+                          loc: loc,
                           dateLabel: fullDates.length > _cashflowTouchedBarIndex!
                               ? fullDates[_cashflowTouchedBarIndex!].toString()
                               : dates[_cashflowTouchedBarIndex!].toString(),
@@ -2915,11 +2934,11 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegendItem(_cashflowSalesColor, 'Sales'),
+              _buildLegendItem(_cashflowSalesColor, loc.dashboardChartSales),
               const SizedBox(width: 12),
-              _buildLegendItem(_cashflowStockInColor, 'Stock in'),
+              _buildLegendItem(_cashflowStockInColor, loc.dashboardChartStockIn),
               const SizedBox(width: 12),
-              _buildLegendItem(_cashflowExpensesColor, 'Expenses'),
+              _buildLegendItem(_cashflowExpensesColor, loc.dashboardChartExpenses),
             ],
           ),
         ],
@@ -2929,6 +2948,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
 
   /// Floating tooltip for cashflow chart (matches web: date, sales, stock in, expenses).
   Widget _buildCashflowTooltip({
+    required AppLocalizations loc,
     required String dateLabel,
     required double sales,
     required double purchases,
@@ -2964,9 +2984,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            _tooltipRow('Sales', sales, currency, decimal),
-            _tooltipRow('Stock in', purchases, currency, decimal),
-            _tooltipRow('Expenses', expenses, currency, decimal),
+            _tooltipRow(loc.dashboardChartSales, sales, currency, decimal),
+            _tooltipRow(loc.dashboardChartStockIn, purchases, currency, decimal),
+            _tooltipRow(loc.dashboardChartExpenses, expenses, currency, decimal),
           ],
         ),
       ),
@@ -2975,6 +2995,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
 
   /// Floating tooltip for profit chart (matches web: date, sales, expenses, profit).
   Widget _buildProfitTooltip({
+    required AppLocalizations loc,
     required String dateLabel,
     required double sales,
     required double expenses,
@@ -3010,9 +3031,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            _tooltipRow('Sales', sales, currency, decimal),
-            _tooltipRow('Expenses', expenses, currency, decimal),
-            _tooltipRow('Profit', profit, currency, decimal),
+            _tooltipRow(loc.dashboardChartSales, sales, currency, decimal),
+            _tooltipRow(loc.dashboardChartExpenses, expenses, currency, decimal),
+            _tooltipRow(loc.dashboardChartProfit, profit, currency, decimal),
           ],
         ),
       ),
@@ -3061,9 +3082,10 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     List<dynamic> purchases,
     List<dynamic> expenses,
     double maxValue,
+    String noDataMessage,
   ) {
     if (dates.isEmpty) {
-      return const Center(child: Text('No data available'));
+      return Center(child: Text(noDataMessage));
     }
     final effectiveMaxY = maxValue > 0 ? maxValue : 1.0;
 
@@ -3176,6 +3198,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
   }
 
   Widget _buildProfitChart(Map<String, dynamic> profitChart, String currency, int decimal, String timeframeLabel) {
+    final loc = AppLocalizations.of(context);
     final dates = profitChart['dates'] as List<dynamic>? ?? [];
     final sales = profitChart['sales'] as List<dynamic>? ?? [];
     final expenses = profitChart['expenses'] as List<dynamic>? ?? [];
@@ -3195,9 +3218,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
         children: [
           Row(
             children: [
-              const Text(
-                'Profit Overview',
-                style: TextStyle(
+              Text(
+                loc.dashboardProfitOverview,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                   color: Color(0xFF030712),
@@ -3242,6 +3265,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                         expenses,
                         profits,
                         maxAbsValue,
+                        loc.dashboardNoChartData,
                       ),
                     ),
                   ),
@@ -3264,6 +3288,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                       top: -12,
                       child: IgnorePointer(
                         child: _buildProfitTooltip(
+                          loc: loc,
                           dateLabel: fullDates.length > _profitTouchedBarIndex!
                               ? fullDates[_profitTouchedBarIndex!].toString()
                               : dates[_profitTouchedBarIndex!].toString(),
@@ -3290,11 +3315,11 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildLegendItem(const Color(0xFF2D71F8), 'Sales'),
+              _buildLegendItem(const Color(0xFF2D71F8), loc.dashboardChartSales),
               const SizedBox(width: 12),
-              _buildLegendItem(const Color(0xFFFF8075), 'Expenses'),
+              _buildLegendItem(const Color(0xFFFF8075), loc.dashboardChartExpenses),
               const SizedBox(width: 12),
-              _buildLegendItem(const Color(0xFF22C55E), 'Profit'),
+              _buildLegendItem(const Color(0xFF22C55E), loc.dashboardChartProfit),
             ],
           ),
         ],
@@ -3314,9 +3339,10 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     List<dynamic> expenses,
     List<dynamic> profits,
     double maxAbsValue,
+    String noDataMessage,
   ) {
     if (dates.isEmpty) {
-      return const Center(child: Text('No data available'));
+      return Center(child: Text(noDataMessage));
     }
     final effectiveMaxY = maxAbsValue > 0 ? maxAbsValue : 1.0;
 
@@ -3439,26 +3465,28 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  Widget _buildTopProductsSection(Map<String, dynamic> viewData, String currency, int decimal, String timeframeLabel) {
+  Widget _buildTopProductsSection(Map<String, dynamic> viewData, String currency, int decimal, String timeframeLabel, AppLocalizations loc) {
     final topPhysical = viewData['top_physical_products'] as List<dynamic>? ?? [];
     final topDigital = viewData['top_digital_products'] as List<dynamic>? ?? [];
 
     return Column(
       children: [
         _buildTopProductsCard(
-          'Top Retail Products',
+          loc.dashboardTopRetailProducts,
           topPhysical,
           currency,
           decimal,
+          loc: loc,
           timeframeLabel: timeframeLabel,
           isPhysical: true,
         ),
         const SizedBox(height: 20),
         _buildTopProductsCard(
-          'Top Digital Products',
+          loc.dashboardTopDigitalProducts,
           topDigital,
           currency,
           decimal,
+          loc: loc,
           timeframeLabel: timeframeLabel,
           isPhysical: false,
         ),
@@ -3466,7 +3494,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
     );
   }
 
-  Widget _buildTopProductsCard(String title, List<dynamic> products, String currency, int decimal, {required String timeframeLabel, required bool isPhysical}) {
+  Widget _buildTopProductsCard(String title, List<dynamic> products, String currency, int decimal, {required AppLocalizations loc, required String timeframeLabel, required bool isPhysical}) {
     final rankColors = [
       const Color(0xFFE99F00), // Gold for #1
       const Color(0xFF2D71F8), // Blue for #2
@@ -3517,7 +3545,9 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Center(
                     child: Text(
-                      'No ${isPhysical ? 'physical' : 'digital'} products sold in $timeframeLabel',
+                      isPhysical
+                          ? loc.dashboardNoPhysicalProductsSold(timeframeLabel)
+                          : loc.dashboardNoDigitalProductsSold(timeframeLabel),
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey.shade600,

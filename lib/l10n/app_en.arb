@@ -1476,5 +1476,86 @@
       }
     }
   },
-  "posFailedToRestoreOrder": "Failed to restore order"
+  "posFailedToRestoreOrder": "Failed to restore order",
+  "dashboardNoDataAvailable": "No dashboard data available",
+  "dashboardWelcomeBack": "Welcome back, {name}!",
+  "@dashboardWelcomeBack": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardWelcomeGuestName": "there",
+  "dashboardSubtitleAssessBusiness": "Let's take a moment to assess the current state of your business",
+  "dashboardJoinWhatsappCommunity": "Join our Whatsapp Community",
+  "dashboardFilterToday": "Today",
+  "dashboardFilterLast7Days": "Last 7 Days",
+  "dashboardFilterThisMonth": "This Month",
+  "dashboardFilterThisYear": "This Year",
+  "dashboardAllWarehouses": "All Warehouse",
+  "dashboardWarehouseNumber": "Warehouse {id}",
+  "@dashboardWarehouseNumber": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "dashboardTodaysSales": "Today's Sales",
+  "dashboardSalesLast7Days": "Sales (Last 7 Days)",
+  "dashboardSalesThisMonth": "Sales (This Month)",
+  "dashboardSalesThisYear": "Sales (This Year)",
+  "dashboardPeriodSales": "Period Sales",
+  "dashboardMtdSales": "MTD Sales",
+  "dashboardWalletBalance": "Wallet Balance",
+  "dashboardTotalExpenses": "Total Expenses",
+  "dashboardNetProfit": "Net Profit",
+  "dashboardStockValue": "Stock Value",
+  "dashboardStockCount": "Stock Count",
+  "dashboardOutOfStockSku": "Out of Stock SKU",
+  "dashboardSkusSuffix": " SKUs",
+  "dashboardSalesSummary": "Sales Summary",
+  "dashboardTabRetail": "Retail",
+  "dashboardTabDigitalItems": "Digital Items",
+  "dashboardTabCombined": "Combined",
+  "dashboardSalesTitle": "Sales",
+  "dashboardTransactions": "Transactions",
+  "dashboardCashflowChart": "Cashflow Chart",
+  "dashboardChartSales": "Sales",
+  "dashboardChartStockIn": "Stock in",
+  "dashboardChartExpenses": "Expenses",
+  "dashboardChartProfit": "Profit",
+  "dashboardProfitOverview": "Profit Overview",
+  "dashboardPaymentMethods": "Payment Methods",
+  "dashboardTabAll": "All",
+  "dashboardTabDigital": "Digital",
+  "dashboardCash": "Cash",
+  "dashboardCards": "Cards",
+  "dashboardTransactionSingular": "transaction",
+  "dashboardTransactionPlural": "transactions",
+  "dashboardTopRetailProducts": "Top Retail Products",
+  "dashboardTopDigitalProducts": "Top Digital Products",
+  "dashboardNoPhysicalProductsSold": "No physical products sold in {timeframe}",
+  "@dashboardNoPhysicalProductsSold": {
+    "placeholders": {
+      "timeframe": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNoDigitalProductsSold": "No digital products sold in {timeframe}",
+  "@dashboardNoDigitalProductsSold": {
+    "placeholders": {
+      "timeframe": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardNoChartData": "No data available",
+  "dashboardSalesChannel": "Sales Channel",
+  "dashboardChannelRetail": "Retail",
+  "dashboardChannelDigitalItems": "Digital Items",
+  "dashboardOneTimePayments": "One Time Payments",
+  "dashboardRecurringPayments": "Recurring Payments"
 }

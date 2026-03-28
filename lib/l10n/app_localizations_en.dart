@@ -4211,4 +4211,172 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posFailedToRestoreOrder => 'Failed to restore order';
+
+  @override
+  String get dashboardNoDataAvailable => 'No dashboard data available';
+
+  @override
+  String dashboardWelcomeBack(String name) {
+    return 'Welcome back, $name!';
+  }
+
+  @override
+  String get dashboardWelcomeGuestName => 'there';
+
+  @override
+  String get dashboardSubtitleAssessBusiness =>
+      'Let\'s take a moment to assess the current state of your business';
+
+  @override
+  String get dashboardJoinWhatsappCommunity => 'Join our Whatsapp Community';
+
+  @override
+  String get dashboardFilterToday => 'Today';
+
+  @override
+  String get dashboardFilterLast7Days => 'Last 7 Days';
+
+  @override
+  String get dashboardFilterThisMonth => 'This Month';
+
+  @override
+  String get dashboardFilterThisYear => 'This Year';
+
+  @override
+  String get dashboardAllWarehouses => 'All Warehouse';
+
+  @override
+  String dashboardWarehouseNumber(int id) {
+    return 'Warehouse $id';
+  }
+
+  @override
+  String get dashboardTodaysSales => 'Today\'s Sales';
+
+  @override
+  String get dashboardSalesLast7Days => 'Sales (Last 7 Days)';
+
+  @override
+  String get dashboardSalesThisMonth => 'Sales (This Month)';
+
+  @override
+  String get dashboardSalesThisYear => 'Sales (This Year)';
+
+  @override
+  String get dashboardPeriodSales => 'Period Sales';
+
+  @override
+  String get dashboardMtdSales => 'MTD Sales';
+
+  @override
+  String get dashboardWalletBalance => 'Wallet Balance';
+
+  @override
+  String get dashboardTotalExpenses => 'Total Expenses';
+
+  @override
+  String get dashboardNetProfit => 'Net Profit';
+
+  @override
+  String get dashboardStockValue => 'Stock Value';
+
+  @override
+  String get dashboardStockCount => 'Stock Count';
+
+  @override
+  String get dashboardOutOfStockSku => 'Out of Stock SKU';
+
+  @override
+  String get dashboardSkusSuffix => ' SKUs';
+
+  @override
+  String get dashboardSalesSummary => 'Sales Summary';
+
+  @override
+  String get dashboardTabRetail => 'Retail';
+
+  @override
+  String get dashboardTabDigitalItems => 'Digital Items';
+
+  @override
+  String get dashboardTabCombined => 'Combined';
+
+  @override
+  String get dashboardSalesTitle => 'Sales';
+
+  @override
+  String get dashboardTransactions => 'Transactions';
+
+  @override
+  String get dashboardCashflowChart => 'Cashflow Chart';
+
+  @override
+  String get dashboardChartSales => 'Sales';
+
+  @override
+  String get dashboardChartStockIn => 'Stock in';
+
+  @override
+  String get dashboardChartExpenses => 'Expenses';
+
+  @override
+  String get dashboardChartProfit => 'Profit';
+
+  @override
+  String get dashboardProfitOverview => 'Profit Overview';
+
+  @override
+  String get dashboardPaymentMethods => 'Payment Methods';
+
+  @override
+  String get dashboardTabAll => 'All';
+
+  @override
+  String get dashboardTabDigital => 'Digital';
+
+  @override
+  String get dashboardCash => 'Cash';
+
+  @override
+  String get dashboardCards => 'Cards';
+
+  @override
+  String get dashboardTransactionSingular => 'transaction';
+
+  @override
+  String get dashboardTransactionPlural => 'transactions';
+
+  @override
+  String get dashboardTopRetailProducts => 'Top Retail Products';
+
+  @override
+  String get dashboardTopDigitalProducts => 'Top Digital Products';
+
+  @override
+  String dashboardNoPhysicalProductsSold(String timeframe) {
+    return 'No physical products sold in $timeframe';
+  }
+
+  @override
+  String dashboardNoDigitalProductsSold(String timeframe) {
+    return 'No digital products sold in $timeframe';
+  }
+
+  @override
+  String get dashboardNoChartData => 'No data available';
+
+  @override
+  String get dashboardSalesChannel => 'Sales Channel';
+
+  @override
+  String get dashboardChannelRetail => 'Retail';
+
+  @override
+  String get dashboardChannelDigitalItems => 'Digital Items';
+
+  @override
+  String get dashboardOneTimePayments => 'One Time Payments';
+
+  @override
+  String get dashboardRecurringPayments => 'Recurring Payments';
 }

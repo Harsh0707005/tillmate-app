@@ -4220,4 +4220,173 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get posFailedToRestoreOrder => 'No se pudo restaurar el pedido';
+
+  @override
+  String get dashboardNoDataAvailable => 'No hay datos del tablero disponibles';
+
+  @override
+  String dashboardWelcomeBack(String name) {
+    return '¡Bienvenido de nuevo, $name!';
+  }
+
+  @override
+  String get dashboardWelcomeGuestName => 'amigo';
+
+  @override
+  String get dashboardSubtitleAssessBusiness =>
+      'Tomémonos un momento para evaluar el estado actual de su negocio';
+
+  @override
+  String get dashboardJoinWhatsappCommunity =>
+      'Únase a nuestra comunidad de WhatsApp';
+
+  @override
+  String get dashboardFilterToday => 'Hoy';
+
+  @override
+  String get dashboardFilterLast7Days => 'Últimos 7 días';
+
+  @override
+  String get dashboardFilterThisMonth => 'Este mes';
+
+  @override
+  String get dashboardFilterThisYear => 'Este año';
+
+  @override
+  String get dashboardAllWarehouses => 'Todos los almacenes';
+
+  @override
+  String dashboardWarehouseNumber(int id) {
+    return 'Almacén $id';
+  }
+
+  @override
+  String get dashboardTodaysSales => 'Ventas de hoy';
+
+  @override
+  String get dashboardSalesLast7Days => 'Ventas (últimos 7 días)';
+
+  @override
+  String get dashboardSalesThisMonth => 'Ventas (este mes)';
+
+  @override
+  String get dashboardSalesThisYear => 'Ventas (este año)';
+
+  @override
+  String get dashboardPeriodSales => 'Ventas del periodo';
+
+  @override
+  String get dashboardMtdSales => 'Ventas MTD';
+
+  @override
+  String get dashboardWalletBalance => 'Saldo de billetera';
+
+  @override
+  String get dashboardTotalExpenses => 'Gastos totales';
+
+  @override
+  String get dashboardNetProfit => 'Beneficio neto';
+
+  @override
+  String get dashboardStockValue => 'Valor del inventario';
+
+  @override
+  String get dashboardStockCount => 'Unidades en inventario';
+
+  @override
+  String get dashboardOutOfStockSku => 'SKU sin existencias';
+
+  @override
+  String get dashboardSkusSuffix => ' SKU';
+
+  @override
+  String get dashboardSalesSummary => 'Resumen de ventas';
+
+  @override
+  String get dashboardTabRetail => 'Minorista';
+
+  @override
+  String get dashboardTabDigitalItems => 'Artículos digitales';
+
+  @override
+  String get dashboardTabCombined => 'Combinado';
+
+  @override
+  String get dashboardSalesTitle => 'Ventas';
+
+  @override
+  String get dashboardTransactions => 'Transacciones';
+
+  @override
+  String get dashboardCashflowChart => 'Flujo de efectivo';
+
+  @override
+  String get dashboardChartSales => 'Ventas';
+
+  @override
+  String get dashboardChartStockIn => 'Entrada de stock';
+
+  @override
+  String get dashboardChartExpenses => 'Gastos';
+
+  @override
+  String get dashboardChartProfit => 'Beneficio';
+
+  @override
+  String get dashboardProfitOverview => 'Resumen de rentabilidad';
+
+  @override
+  String get dashboardPaymentMethods => 'Métodos de pago';
+
+  @override
+  String get dashboardTabAll => 'Todos';
+
+  @override
+  String get dashboardTabDigital => 'Digital';
+
+  @override
+  String get dashboardCash => 'Efectivo';
+
+  @override
+  String get dashboardCards => 'Tarjetas';
+
+  @override
+  String get dashboardTransactionSingular => 'transacción';
+
+  @override
+  String get dashboardTransactionPlural => 'transacciones';
+
+  @override
+  String get dashboardTopRetailProducts => 'Principales productos minoristas';
+
+  @override
+  String get dashboardTopDigitalProducts => 'Principales productos digitales';
+
+  @override
+  String dashboardNoPhysicalProductsSold(String timeframe) {
+    return 'No se vendieron productos físicos en $timeframe';
+  }
+
+  @override
+  String dashboardNoDigitalProductsSold(String timeframe) {
+    return 'No se vendieron productos digitales en $timeframe';
+  }
+
+  @override
+  String get dashboardNoChartData => 'No hay datos disponibles';
+
+  @override
+  String get dashboardSalesChannel => 'Canal de ventas';
+
+  @override
+  String get dashboardChannelRetail => 'Minorista';
+
+  @override
+  String get dashboardChannelDigitalItems => 'Artículos digitales';
+
+  @override
+  String get dashboardOneTimePayments => 'Pagos únicos';
+
+  @override
+  String get dashboardRecurringPayments => 'Pagos recurrentes';
 }

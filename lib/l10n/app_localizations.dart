@@ -8326,6 +8326,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to restore order'**
   String get posFailedToRestoreOrder;
+
+  /// No description provided for @dashboardNoDataAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No dashboard data available'**
+  String get dashboardNoDataAvailable;
+
+  /// No description provided for @dashboardWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back, {name}!'**
+  String dashboardWelcomeBack(String name);
+
+  /// No description provided for @dashboardWelcomeGuestName.
+  ///
+  /// In en, this message translates to:
+  /// **'there'**
+  String get dashboardWelcomeGuestName;
+
+  /// No description provided for @dashboardSubtitleAssessBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s take a moment to assess the current state of your business'**
+  String get dashboardSubtitleAssessBusiness;
+
+  /// No description provided for @dashboardJoinWhatsappCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Join our Whatsapp Community'**
+  String get dashboardJoinWhatsappCommunity;
+
+  /// No description provided for @dashboardFilterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dashboardFilterToday;
+
+  /// No description provided for @dashboardFilterLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 Days'**
+  String get dashboardFilterLast7Days;
+
+  /// No description provided for @dashboardFilterThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This Month'**
+  String get dashboardFilterThisMonth;
+
+  /// No description provided for @dashboardFilterThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This Year'**
+  String get dashboardFilterThisYear;
+
+  /// No description provided for @dashboardAllWarehouses.
+  ///
+  /// In en, this message translates to:
+  /// **'All Warehouse'**
+  String get dashboardAllWarehouses;
+
+  /// No description provided for @dashboardWarehouseNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouse {id}'**
+  String dashboardWarehouseNumber(int id);
+
+  /// No description provided for @dashboardTodaysSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Sales'**
+  String get dashboardTodaysSales;
+
+  /// No description provided for @dashboardSalesLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (Last 7 Days)'**
+  String get dashboardSalesLast7Days;
+
+  /// No description provided for @dashboardSalesThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (This Month)'**
+  String get dashboardSalesThisMonth;
+
+  /// No description provided for @dashboardSalesThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales (This Year)'**
+  String get dashboardSalesThisYear;
+
+  /// No description provided for @dashboardPeriodSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Period Sales'**
+  String get dashboardPeriodSales;
+
+  /// No description provided for @dashboardMtdSales.
+  ///
+  /// In en, this message translates to:
+  /// **'MTD Sales'**
+  String get dashboardMtdSales;
+
+  /// No description provided for @dashboardWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Balance'**
+  String get dashboardWalletBalance;
+
+  /// No description provided for @dashboardTotalExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Expenses'**
+  String get dashboardTotalExpenses;
+
+  /// No description provided for @dashboardNetProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Profit'**
+  String get dashboardNetProfit;
+
+  /// No description provided for @dashboardStockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Value'**
+  String get dashboardStockValue;
+
+  /// No description provided for @dashboardStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock Count'**
+  String get dashboardStockCount;
+
+  /// No description provided for @dashboardOutOfStockSku.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Stock SKU'**
+  String get dashboardOutOfStockSku;
+
+  /// No description provided for @dashboardSkusSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **' SKUs'**
+  String get dashboardSkusSuffix;
+
+  /// No description provided for @dashboardSalesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Summary'**
+  String get dashboardSalesSummary;
+
+  /// No description provided for @dashboardTabRetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get dashboardTabRetail;
+
+  /// No description provided for @dashboardTabDigitalItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Items'**
+  String get dashboardTabDigitalItems;
+
+  /// No description provided for @dashboardTabCombined.
+  ///
+  /// In en, this message translates to:
+  /// **'Combined'**
+  String get dashboardTabCombined;
+
+  /// No description provided for @dashboardSalesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get dashboardSalesTitle;
+
+  /// No description provided for @dashboardTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions'**
+  String get dashboardTransactions;
+
+  /// No description provided for @dashboardCashflowChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashflow Chart'**
+  String get dashboardCashflowChart;
+
+  /// No description provided for @dashboardChartSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get dashboardChartSales;
+
+  /// No description provided for @dashboardChartStockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock in'**
+  String get dashboardChartStockIn;
+
+  /// No description provided for @dashboardChartExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get dashboardChartExpenses;
+
+  /// No description provided for @dashboardChartProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit'**
+  String get dashboardChartProfit;
+
+  /// No description provided for @dashboardProfitOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit Overview'**
+  String get dashboardProfitOverview;
+
+  /// No description provided for @dashboardPaymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Methods'**
+  String get dashboardPaymentMethods;
+
+  /// No description provided for @dashboardTabAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get dashboardTabAll;
+
+  /// No description provided for @dashboardTabDigital.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital'**
+  String get dashboardTabDigital;
+
+  /// No description provided for @dashboardCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get dashboardCash;
+
+  /// No description provided for @dashboardCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards'**
+  String get dashboardCards;
+
+  /// No description provided for @dashboardTransactionSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'transaction'**
+  String get dashboardTransactionSingular;
+
+  /// No description provided for @dashboardTransactionPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'transactions'**
+  String get dashboardTransactionPlural;
+
+  /// No description provided for @dashboardTopRetailProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Retail Products'**
+  String get dashboardTopRetailProducts;
+
+  /// No description provided for @dashboardTopDigitalProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Digital Products'**
+  String get dashboardTopDigitalProducts;
+
+  /// No description provided for @dashboardNoPhysicalProductsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'No physical products sold in {timeframe}'**
+  String dashboardNoPhysicalProductsSold(String timeframe);
+
+  /// No description provided for @dashboardNoDigitalProductsSold.
+  ///
+  /// In en, this message translates to:
+  /// **'No digital products sold in {timeframe}'**
+  String dashboardNoDigitalProductsSold(String timeframe);
+
+  /// No description provided for @dashboardNoChartData.
+  ///
+  /// In en, this message translates to:
+  /// **'No data available'**
+  String get dashboardNoChartData;
+
+  /// No description provided for @dashboardSalesChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Channel'**
+  String get dashboardSalesChannel;
+
+  /// No description provided for @dashboardChannelRetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retail'**
+  String get dashboardChannelRetail;
+
+  /// No description provided for @dashboardChannelDigitalItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Items'**
+  String get dashboardChannelDigitalItems;
+
+  /// No description provided for @dashboardOneTimePayments.
+  ///
+  /// In en, this message translates to:
+  /// **'One Time Payments'**
+  String get dashboardOneTimePayments;
+
+  /// No description provided for @dashboardRecurringPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring Payments'**
+  String get dashboardRecurringPayments;
 }
 
 class _AppLocalizationsDelegate
