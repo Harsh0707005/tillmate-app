@@ -755,7 +755,7 @@
   "numberOfWarehouses": "Number of Locations",
   "numberOfInvoices": "Number of Invoices",
   "numberOfUserAccount": "Number of User Account",
-  "numberOfEmployees": "Number of Employees",
+  "numberOfEmployees": "Número de empleados",
   "infinity": "Infinity",
   "features": "Features",
   "unlimited": "Unlimited",
@@ -1585,5 +1585,326 @@
   "digitalCityOptional": "Ciudad (opcional)",
   "digitalCustomerCreatedSuccess": "Cliente creado correctamente",
   "digitalFailedLoadCustomerGroups": "No se pudieron cargar los grupos de clientes",
-  "digitalFailedCreateCustomer": "No se pudo crear el cliente"
+  "digitalFailedCreateCustomer": "No se pudo crear el cliente",
+  "hrmSearchDepartmentsHint": "Buscar departamentos...",
+  "hrmNoDepartmentsYet": "Aún no hay departamentos",
+  "hrmNoDepartmentsFound": "No se encontraron departamentos",
+  "hrmTapPlusAddDepartment": "Pulse + para añadir un departamento.",
+  "hrmTryDifferentSearchTerm": "Pruebe con otro término de búsqueda.",
+  "hrmEditDepartment": "Editar departamento",
+  "hrmDepartmentNameHint": "Nombre del departamento",
+  "hrmNameRequired": "El nombre es obligatorio",
+  "hrmDepartmentCreatedSuccess": "Departamento creado correctamente",
+  "hrmDepartmentUpdatedSuccess": "Departamento actualizado correctamente",
+  "hrmDepartmentSaveFailed": "No se pudo guardar el departamento",
+  "hrmDepartmentDeletedSuccess": "Departamento eliminado correctamente",
+  "hrmDepartmentDeleteFailed": "No se pudo eliminar el departamento",
+  "hrmDeleteDepartmentTitle": "Eliminar departamento",
+  "hrmDeleteDepartmentConfirm": "¿Seguro que desea eliminar \"{name}\"?",
+  "@hrmDeleteDepartmentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmThisDepartment": "este departamento",
+  "hrmServerUrlMissing": "Falta la URL del servidor",
+  "hrmSomeDataFailedToLoad": "No se pudieron cargar algunos datos:\n{errors}",
+  "@hrmSomeDataFailedToLoad": {
+    "placeholders": {
+      "errors": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmFailedToLoadOptions": "Error al cargar opciones: {error}",
+  "@hrmFailedToLoadOptions": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmSelectDepartment": "Seleccione un departamento",
+  "hrmRolePasswordRequired": "El rol y la contraseña son obligatorios para la cuenta de usuario",
+  "hrmEmployeeAddedSuccess": "Empleado añadido correctamente",
+  "hrmFailedToAddEmployee": "No se pudo añadir el empleado",
+  "hrmFailedToAddEmployeeWithStatus": "No se pudo añadir el empleado ({status})",
+  "@hrmFailedToAddEmployeeWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmErrorGeneric": "Error: {error}",
+  "@hrmErrorGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmFailedToPickImage": "No se pudo elegir la imagen: {error}",
+  "@hrmFailedToPickImage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmEmployeePhoto": "Foto del empleado",
+  "hrmAddPhoto": "Añadir foto",
+  "hrmImageFormatsHint": "PNG, JPG, JPEG, GIF",
+  "hrmFullNameRequired": "Nombre completo *",
+  "hrmEmailRequired": "Correo electrónico *",
+  "hrmPhoneRequired": "Teléfono *",
+  "hrmDepartmentRequired": "Departamento *",
+  "hrmAddUser": "Añadir usuario",
+  "hrmUsernameRequired": "Nombre de usuario *",
+  "hrmPasswordRequired": "Contraseña *",
+  "hrmRoleRequired": "Rol *",
+  "hrmSubmitting": "Enviando...",
+  "hrmChooseDate": "Elegir fecha",
+  "hrmEmployeeRequired": "Empleado *",
+  "hrmAccountRequired": "Cuenta *",
+  "hrmAmountRequired": "Importe *",
+  "hrmMethodRequired": "Método *",
+  "hrmPleaseSelectEmployee": "Seleccione un empleado",
+  "hrmPleaseSelectAccount": "Seleccione una cuenta",
+  "hrmPleaseSelectPayingMethod": "Seleccione un método de pago",
+  "hrmPayrollAddedSuccess": "Nómina añadida correctamente",
+  "hrmFailedToAddPayroll": "No se pudo añadir la nómina",
+  "hrmFailedToAddPayrollWithStatus": "No se pudo añadir la nómina ({status})",
+  "@hrmFailedToAddPayrollWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmPayMethodCash": "Efectivo",
+  "hrmPayMethodCheque": "Cheque",
+  "hrmPayMethodCreditCard": "Tarjeta de crédito",
+  "hrmFetchLabelDepartments": "Departamentos",
+  "hrmFetchLabelRoles": "Roles",
+  "hrmFetchLabelWarehouses": "Almacenes",
+  "hrmFetchLabelBillers": "Facturadores",
+  "hrmFetchLabelEmployees": "Empleados",
+  "hrmFetchLabelAccounts": "Cuentas",
+  "hrmEditEmployee": "Editar empleado",
+  "hrmEmployeeUpdatedSuccess": "Empleado actualizado correctamente",
+  "hrmFailedToUpdateEmployee": "No se pudo actualizar el empleado",
+  "hrmValidationFailed": "Error de validación",
+  "hrmNoPermissionEditEmployees": "No tiene permiso para editar empleados",
+  "hrmFailedToUpdateEmployeeStatus": "No se pudo actualizar el empleado. Estado: {status}",
+  "@hrmFailedToUpdateEmployeeStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmSaveChanges": "Guardar cambios",
+  "hrmFailedToLoadEmployeeData": "No se pudieron cargar los datos del empleado",
+  "hrmFailedToLoadEmployeeDataRetry": "No se pudieron cargar los datos del empleado. Inténtelo de nuevo.",
+  "hrmErrorUpdatingEmployee": "Error al actualizar el empleado: {error}",
+  "@hrmErrorUpdatingEmployee": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmErrorLoadingEmployeeData": "Error al cargar los datos del empleado: {error}",
+  "@hrmErrorLoadingEmployeeData": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmEmployeeIdLine": "ID: {id}",
+  "@hrmEmployeeIdLine": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmStaffIdLine": "ID de personal: {id}",
+  "@hrmStaffIdLine": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmEmployeeNumber": "Empleado n.º {id}",
+  "@hrmEmployeeNumber": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogSearchByNameOrId": "Buscar por nombre o ID",
+  "catalogNoProductsFound": "No se encontraron productos",
+  "catalogNoDataFound": "No hay datos",
+  "catalogParentLine": "Padre: {name}",
+  "@catalogParentLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogCategoryProductCount": "{count} productos",
+  "@catalogCategoryProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogPleaseSelectCustomerGroup": "Seleccione un grupo de clientes",
+  "catalogCustomerAddedSuccess": "Cliente añadido correctamente",
+  "catalogFailedAddCustomer": "No se pudo añadir el cliente",
+  "catalogRequestFailedWithStatus": "Error en la solicitud ({status})",
+  "@catalogRequestFailedWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogCustomerGroupRequired": "Grupo de clientes *",
+  "catalogNameRequired": "Nombre *",
+  "catalogTaxNumber": "NIF / IVA",
+  "catalogSupplierPhotoTitle": "Foto del proveedor / empresa",
+  "catalogCompanyNameRequired": "Nombre de empresa *",
+  "catalogVatNumber": "NIF / IVA",
+  "catalogAddressRequired": "Dirección *",
+  "catalogCityRequired": "Ciudad *",
+  "catalogSupplierAddedSuccess": "Proveedor añadido correctamente",
+  "catalogFailedAddSupplier": "No se pudo añadir el proveedor",
+  "catalogCategoryNameRequired": "Nombre de categoría *",
+  "catalogParentCategoryHint": "Categoría padre",
+  "catalogCategoryAddedSuccess": "Categoría añadida correctamente",
+  "catalogFailedAddCategory": "No se pudo añadir la categoría",
+  "listOpsSearchSales": "Buscar ventas...",
+  "listOpsSearchCoupons": "Buscar cupones...",
+  "listOpsSearchRefunds": "Buscar devoluciones...",
+  "listOpsFilter": "Filtrar",
+  "listOpsExport": "Exportar",
+  "listOpsImport": "Importar",
+  "listOpsFilterSalesTitle": "Filtrar ventas",
+  "listOpsFilterRefundsTitle": "Filtrar devoluciones",
+  "listOpsDateRange": "Rango de fechas",
+  "listOpsLocationWarehouse": "Ubicación (almacén)",
+  "listOpsSaleStatus": "Estado de la venta",
+  "listOpsPaymentStatus": "Estado del pago",
+  "listOpsPaymentMethod": "Método de pago",
+  "listOpsSaleType": "Tipo de venta",
+  "listOpsApply": "Aplicar",
+  "listOpsAll": "Todos",
+  "listOpsAllWarehouses": "Todos los almacenes",
+  "listOpsReturned": "Devuelto",
+  "listOpsProcessing": "En proceso",
+  "listOpsCooked": "Preparado",
+  "listOpsDue": "Pendiente de pago",
+  "listOpsPartial": "Parcial",
+  "listOpsPaid": "Pagado",
+  "listOpsPos": "TPV",
+  "listOpsECommerce": "Comercio electrónico",
+  "listOpsPesapal": "Pesapal",
+  "listOpsExportPdf": "PDF",
+  "listOpsExportCsv": "CSV",
+  "listOpsExportExcelXlsx": "Excel (XLSX)",
+  "listOpsExportPdfMenu": "Exportar PDF",
+  "listOpsExportCsvMenu": "Exportar CSV",
+  "listOpsExportExcelCsvMenu": "Exportar Excel (CSV)",
+  "listOpsSalesExport": "Exportación de ventas",
+  "listOpsCouponsExport": "Exportación de cupones",
+  "listOpsSaleRefundsExport": "Exportación de devoluciones de venta",
+  "listOpsCouponsSubtitleAll": "Todos los cupones",
+  "listOpsRefundsSubtitleAll": "Todas las devoluciones",
+  "listOpsSearchPrefix": "Búsqueda: {query}",
+  "@listOpsSearchPrefix": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsNoCouponsToExport": "No hay cupones para exportar",
+  "listOpsExportFailedStatus": "Error al exportar ({status})",
+  "@listOpsExportFailedStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsExportFailed": "Error al exportar: {error}",
+  "@listOpsExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsPdfExportFailed": "Error al exportar PDF: {error}",
+  "@listOpsPdfExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsAddRefund": "Añadir devolución",
+  "listOpsAddRefundDialogTitle": "Añadir devolución",
+  "listOpsSaleReference": "Referencia de venta",
+  "listOpsSaleReferenceHint": "p. ej. sr-20260101-123456",
+  "listOpsContinue": "Continuar",
+  "listOpsFailedResolveSaleReference": "No se pudo resolver la referencia de venta",
+  "listOpsMissingSaleId": "No se pudo abrir el formulario de devolución (falta el ID de venta)",
+  "listOpsAddRefundFailed": "Error al añadir la devolución: {error}",
+  "@listOpsAddRefundFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsExportSalesSheetTitle": "Exportar ventas",
+  "listOpsExportRowAsPdf": "Exportar como PDF",
+  "listOpsExportRowAsCsv": "Exportar como CSV",
+  "listOpsExportRowAsExcelXlsx": "Exportar como Excel (XLSX)",
+  "listOpsNoRefundsToExport": "No hay devoluciones para exportar",
+  "listOpsSelectCustomerTitle": "Seleccionar cliente",
+  "listOpsSearchCustomersHint": "Buscar por nombre, teléfono, correo...",
+  "listOpsTypeToSearchCustomers": "Escriba para buscar clientes",
+  "listOpsSelectCustomerPlaceholder": "Seleccione un cliente...",
+  "listOpsPleaseSelectCustomer": "Seleccione un cliente",
+  "listOpsPleaseSelectCsvFile": "Seleccione un archivo CSV",
+  "listOpsPleaseSelectWarehouseAndBiller": "Seleccione almacén y cajero",
+  "listOpsUploadCsvRequired": "Archivo CSV *",
+  "listOpsUploadCsvButtonHint": "Subir archivo CSV",
+  "listOpsAttachDocumentOptional": "Adjuntar documento (opcional)",
+  "listOpsAttachDocumentHint": "Adjuntar documento",
+  "listOpsNoTax": "Sin impuesto",
+  "listOpsDownloadSampleCsv": "Descargar CSV de ejemplo",
+  "listOpsImportSuccessDefault": "Importado",
+  "listOpsImportFailedMessage": "Error al importar",
+  "listOpsImportFailed": "Error al importar: {error}",
+  "@listOpsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsUpload": "Subir"
 }

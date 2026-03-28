@@ -2182,7 +2182,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get numberOfUserAccount => 'Number of User Account';
 
   @override
-  String get numberOfEmployees => 'Number of Employees';
+  String get numberOfEmployees => 'Número de empleados';
 
   @override
   String get infinity => 'Infinity';
@@ -4563,4 +4563,561 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get digitalFailedCreateCustomer => 'No se pudo crear el cliente';
+
+  @override
+  String get hrmSearchDepartmentsHint => 'Buscar departamentos...';
+
+  @override
+  String get hrmNoDepartmentsYet => 'Aún no hay departamentos';
+
+  @override
+  String get hrmNoDepartmentsFound => 'No se encontraron departamentos';
+
+  @override
+  String get hrmTapPlusAddDepartment => 'Pulse + para añadir un departamento.';
+
+  @override
+  String get hrmTryDifferentSearchTerm =>
+      'Pruebe con otro término de búsqueda.';
+
+  @override
+  String get hrmEditDepartment => 'Editar departamento';
+
+  @override
+  String get hrmDepartmentNameHint => 'Nombre del departamento';
+
+  @override
+  String get hrmNameRequired => 'El nombre es obligatorio';
+
+  @override
+  String get hrmDepartmentCreatedSuccess => 'Departamento creado correctamente';
+
+  @override
+  String get hrmDepartmentUpdatedSuccess =>
+      'Departamento actualizado correctamente';
+
+  @override
+  String get hrmDepartmentSaveFailed => 'No se pudo guardar el departamento';
+
+  @override
+  String get hrmDepartmentDeletedSuccess =>
+      'Departamento eliminado correctamente';
+
+  @override
+  String get hrmDepartmentDeleteFailed => 'No se pudo eliminar el departamento';
+
+  @override
+  String get hrmDeleteDepartmentTitle => 'Eliminar departamento';
+
+  @override
+  String hrmDeleteDepartmentConfirm(String name) {
+    return '¿Seguro que desea eliminar \"$name\"?';
+  }
+
+  @override
+  String get hrmThisDepartment => 'este departamento';
+
+  @override
+  String get hrmServerUrlMissing => 'Falta la URL del servidor';
+
+  @override
+  String hrmSomeDataFailedToLoad(String errors) {
+    return 'No se pudieron cargar algunos datos:\n$errors';
+  }
+
+  @override
+  String hrmFailedToLoadOptions(String error) {
+    return 'Error al cargar opciones: $error';
+  }
+
+  @override
+  String get hrmSelectDepartment => 'Seleccione un departamento';
+
+  @override
+  String get hrmRolePasswordRequired =>
+      'El rol y la contraseña son obligatorios para la cuenta de usuario';
+
+  @override
+  String get hrmEmployeeAddedSuccess => 'Empleado añadido correctamente';
+
+  @override
+  String get hrmFailedToAddEmployee => 'No se pudo añadir el empleado';
+
+  @override
+  String hrmFailedToAddEmployeeWithStatus(String status) {
+    return 'No se pudo añadir el empleado ($status)';
+  }
+
+  @override
+  String hrmErrorGeneric(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String hrmFailedToPickImage(String error) {
+    return 'No se pudo elegir la imagen: $error';
+  }
+
+  @override
+  String get hrmEmployeePhoto => 'Foto del empleado';
+
+  @override
+  String get hrmAddPhoto => 'Añadir foto';
+
+  @override
+  String get hrmImageFormatsHint => 'PNG, JPG, JPEG, GIF';
+
+  @override
+  String get hrmFullNameRequired => 'Nombre completo *';
+
+  @override
+  String get hrmEmailRequired => 'Correo electrónico *';
+
+  @override
+  String get hrmPhoneRequired => 'Teléfono *';
+
+  @override
+  String get hrmDepartmentRequired => 'Departamento *';
+
+  @override
+  String get hrmAddUser => 'Añadir usuario';
+
+  @override
+  String get hrmUsernameRequired => 'Nombre de usuario *';
+
+  @override
+  String get hrmPasswordRequired => 'Contraseña *';
+
+  @override
+  String get hrmRoleRequired => 'Rol *';
+
+  @override
+  String get hrmSubmitting => 'Enviando...';
+
+  @override
+  String get hrmChooseDate => 'Elegir fecha';
+
+  @override
+  String get hrmEmployeeRequired => 'Empleado *';
+
+  @override
+  String get hrmAccountRequired => 'Cuenta *';
+
+  @override
+  String get hrmAmountRequired => 'Importe *';
+
+  @override
+  String get hrmMethodRequired => 'Método *';
+
+  @override
+  String get hrmPleaseSelectEmployee => 'Seleccione un empleado';
+
+  @override
+  String get hrmPleaseSelectAccount => 'Seleccione una cuenta';
+
+  @override
+  String get hrmPleaseSelectPayingMethod => 'Seleccione un método de pago';
+
+  @override
+  String get hrmPayrollAddedSuccess => 'Nómina añadida correctamente';
+
+  @override
+  String get hrmFailedToAddPayroll => 'No se pudo añadir la nómina';
+
+  @override
+  String hrmFailedToAddPayrollWithStatus(String status) {
+    return 'No se pudo añadir la nómina ($status)';
+  }
+
+  @override
+  String get hrmPayMethodCash => 'Efectivo';
+
+  @override
+  String get hrmPayMethodCheque => 'Cheque';
+
+  @override
+  String get hrmPayMethodCreditCard => 'Tarjeta de crédito';
+
+  @override
+  String get hrmFetchLabelDepartments => 'Departamentos';
+
+  @override
+  String get hrmFetchLabelRoles => 'Roles';
+
+  @override
+  String get hrmFetchLabelWarehouses => 'Almacenes';
+
+  @override
+  String get hrmFetchLabelBillers => 'Facturadores';
+
+  @override
+  String get hrmFetchLabelEmployees => 'Empleados';
+
+  @override
+  String get hrmFetchLabelAccounts => 'Cuentas';
+
+  @override
+  String get hrmEditEmployee => 'Editar empleado';
+
+  @override
+  String get hrmEmployeeUpdatedSuccess => 'Empleado actualizado correctamente';
+
+  @override
+  String get hrmFailedToUpdateEmployee => 'No se pudo actualizar el empleado';
+
+  @override
+  String get hrmValidationFailed => 'Error de validación';
+
+  @override
+  String get hrmNoPermissionEditEmployees =>
+      'No tiene permiso para editar empleados';
+
+  @override
+  String hrmFailedToUpdateEmployeeStatus(String status) {
+    return 'No se pudo actualizar el empleado. Estado: $status';
+  }
+
+  @override
+  String get hrmSaveChanges => 'Guardar cambios';
+
+  @override
+  String get hrmFailedToLoadEmployeeData =>
+      'No se pudieron cargar los datos del empleado';
+
+  @override
+  String get hrmFailedToLoadEmployeeDataRetry =>
+      'No se pudieron cargar los datos del empleado. Inténtelo de nuevo.';
+
+  @override
+  String hrmErrorUpdatingEmployee(String error) {
+    return 'Error al actualizar el empleado: $error';
+  }
+
+  @override
+  String hrmErrorLoadingEmployeeData(String error) {
+    return 'Error al cargar los datos del empleado: $error';
+  }
+
+  @override
+  String hrmEmployeeIdLine(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String hrmStaffIdLine(String id) {
+    return 'ID de personal: $id';
+  }
+
+  @override
+  String hrmEmployeeNumber(String id) {
+    return 'Empleado n.º $id';
+  }
+
+  @override
+  String get catalogSearchByNameOrId => 'Buscar por nombre o ID';
+
+  @override
+  String get catalogNoProductsFound => 'No se encontraron productos';
+
+  @override
+  String get catalogNoDataFound => 'No hay datos';
+
+  @override
+  String catalogParentLine(String name) {
+    return 'Padre: $name';
+  }
+
+  @override
+  String catalogCategoryProductCount(String count) {
+    return '$count productos';
+  }
+
+  @override
+  String get catalogPleaseSelectCustomerGroup =>
+      'Seleccione un grupo de clientes';
+
+  @override
+  String get catalogCustomerAddedSuccess => 'Cliente añadido correctamente';
+
+  @override
+  String get catalogFailedAddCustomer => 'No se pudo añadir el cliente';
+
+  @override
+  String catalogRequestFailedWithStatus(String status) {
+    return 'Error en la solicitud ($status)';
+  }
+
+  @override
+  String get catalogCustomerGroupRequired => 'Grupo de clientes *';
+
+  @override
+  String get catalogNameRequired => 'Nombre *';
+
+  @override
+  String get catalogTaxNumber => 'NIF / IVA';
+
+  @override
+  String get catalogSupplierPhotoTitle => 'Foto del proveedor / empresa';
+
+  @override
+  String get catalogCompanyNameRequired => 'Nombre de empresa *';
+
+  @override
+  String get catalogVatNumber => 'NIF / IVA';
+
+  @override
+  String get catalogAddressRequired => 'Dirección *';
+
+  @override
+  String get catalogCityRequired => 'Ciudad *';
+
+  @override
+  String get catalogSupplierAddedSuccess => 'Proveedor añadido correctamente';
+
+  @override
+  String get catalogFailedAddSupplier => 'No se pudo añadir el proveedor';
+
+  @override
+  String get catalogCategoryNameRequired => 'Nombre de categoría *';
+
+  @override
+  String get catalogParentCategoryHint => 'Categoría padre';
+
+  @override
+  String get catalogCategoryAddedSuccess => 'Categoría añadida correctamente';
+
+  @override
+  String get catalogFailedAddCategory => 'No se pudo añadir la categoría';
+
+  @override
+  String get listOpsSearchSales => 'Buscar ventas...';
+
+  @override
+  String get listOpsSearchCoupons => 'Buscar cupones...';
+
+  @override
+  String get listOpsSearchRefunds => 'Buscar devoluciones...';
+
+  @override
+  String get listOpsFilter => 'Filtrar';
+
+  @override
+  String get listOpsExport => 'Exportar';
+
+  @override
+  String get listOpsImport => 'Importar';
+
+  @override
+  String get listOpsFilterSalesTitle => 'Filtrar ventas';
+
+  @override
+  String get listOpsFilterRefundsTitle => 'Filtrar devoluciones';
+
+  @override
+  String get listOpsDateRange => 'Rango de fechas';
+
+  @override
+  String get listOpsLocationWarehouse => 'Ubicación (almacén)';
+
+  @override
+  String get listOpsSaleStatus => 'Estado de la venta';
+
+  @override
+  String get listOpsPaymentStatus => 'Estado del pago';
+
+  @override
+  String get listOpsPaymentMethod => 'Método de pago';
+
+  @override
+  String get listOpsSaleType => 'Tipo de venta';
+
+  @override
+  String get listOpsApply => 'Aplicar';
+
+  @override
+  String get listOpsAll => 'Todos';
+
+  @override
+  String get listOpsAllWarehouses => 'Todos los almacenes';
+
+  @override
+  String get listOpsReturned => 'Devuelto';
+
+  @override
+  String get listOpsProcessing => 'En proceso';
+
+  @override
+  String get listOpsCooked => 'Preparado';
+
+  @override
+  String get listOpsDue => 'Pendiente de pago';
+
+  @override
+  String get listOpsPartial => 'Parcial';
+
+  @override
+  String get listOpsPaid => 'Pagado';
+
+  @override
+  String get listOpsPos => 'TPV';
+
+  @override
+  String get listOpsECommerce => 'Comercio electrónico';
+
+  @override
+  String get listOpsPesapal => 'Pesapal';
+
+  @override
+  String get listOpsExportPdf => 'PDF';
+
+  @override
+  String get listOpsExportCsv => 'CSV';
+
+  @override
+  String get listOpsExportExcelXlsx => 'Excel (XLSX)';
+
+  @override
+  String get listOpsExportPdfMenu => 'Exportar PDF';
+
+  @override
+  String get listOpsExportCsvMenu => 'Exportar CSV';
+
+  @override
+  String get listOpsExportExcelCsvMenu => 'Exportar Excel (CSV)';
+
+  @override
+  String get listOpsSalesExport => 'Exportación de ventas';
+
+  @override
+  String get listOpsCouponsExport => 'Exportación de cupones';
+
+  @override
+  String get listOpsSaleRefundsExport => 'Exportación de devoluciones de venta';
+
+  @override
+  String get listOpsCouponsSubtitleAll => 'Todos los cupones';
+
+  @override
+  String get listOpsRefundsSubtitleAll => 'Todas las devoluciones';
+
+  @override
+  String listOpsSearchPrefix(String query) {
+    return 'Búsqueda: $query';
+  }
+
+  @override
+  String get listOpsNoCouponsToExport => 'No hay cupones para exportar';
+
+  @override
+  String listOpsExportFailedStatus(String status) {
+    return 'Error al exportar ($status)';
+  }
+
+  @override
+  String listOpsExportFailed(String error) {
+    return 'Error al exportar: $error';
+  }
+
+  @override
+  String listOpsPdfExportFailed(String error) {
+    return 'Error al exportar PDF: $error';
+  }
+
+  @override
+  String get listOpsAddRefund => 'Añadir devolución';
+
+  @override
+  String get listOpsAddRefundDialogTitle => 'Añadir devolución';
+
+  @override
+  String get listOpsSaleReference => 'Referencia de venta';
+
+  @override
+  String get listOpsSaleReferenceHint => 'p. ej. sr-20260101-123456';
+
+  @override
+  String get listOpsContinue => 'Continuar';
+
+  @override
+  String get listOpsFailedResolveSaleReference =>
+      'No se pudo resolver la referencia de venta';
+
+  @override
+  String get listOpsMissingSaleId =>
+      'No se pudo abrir el formulario de devolución (falta el ID de venta)';
+
+  @override
+  String listOpsAddRefundFailed(String error) {
+    return 'Error al añadir la devolución: $error';
+  }
+
+  @override
+  String get listOpsExportSalesSheetTitle => 'Exportar ventas';
+
+  @override
+  String get listOpsExportRowAsPdf => 'Exportar como PDF';
+
+  @override
+  String get listOpsExportRowAsCsv => 'Exportar como CSV';
+
+  @override
+  String get listOpsExportRowAsExcelXlsx => 'Exportar como Excel (XLSX)';
+
+  @override
+  String get listOpsNoRefundsToExport => 'No hay devoluciones para exportar';
+
+  @override
+  String get listOpsSelectCustomerTitle => 'Seleccionar cliente';
+
+  @override
+  String get listOpsSearchCustomersHint =>
+      'Buscar por nombre, teléfono, correo...';
+
+  @override
+  String get listOpsTypeToSearchCustomers => 'Escriba para buscar clientes';
+
+  @override
+  String get listOpsSelectCustomerPlaceholder => 'Seleccione un cliente...';
+
+  @override
+  String get listOpsPleaseSelectCustomer => 'Seleccione un cliente';
+
+  @override
+  String get listOpsPleaseSelectCsvFile => 'Seleccione un archivo CSV';
+
+  @override
+  String get listOpsPleaseSelectWarehouseAndBiller =>
+      'Seleccione almacén y cajero';
+
+  @override
+  String get listOpsUploadCsvRequired => 'Archivo CSV *';
+
+  @override
+  String get listOpsUploadCsvButtonHint => 'Subir archivo CSV';
+
+  @override
+  String get listOpsAttachDocumentOptional => 'Adjuntar documento (opcional)';
+
+  @override
+  String get listOpsAttachDocumentHint => 'Adjuntar documento';
+
+  @override
+  String get listOpsNoTax => 'Sin impuesto';
+
+  @override
+  String get listOpsDownloadSampleCsv => 'Descargar CSV de ejemplo';
+
+  @override
+  String get listOpsImportSuccessDefault => 'Importado';
+
+  @override
+  String get listOpsImportFailedMessage => 'Error al importar';
+
+  @override
+  String listOpsImportFailed(String error) {
+    return 'Error al importar: $error';
+  }
+
+  @override
+  String get listOpsUpload => 'Subir';
 }

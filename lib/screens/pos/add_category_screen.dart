@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
-import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/button.dart';
@@ -97,6 +97,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final loc = AppLocalizations.of(context)!;
 
     setState(() {
       isLoading = true;
@@ -142,12 +143,12 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
         setState(() => isLoading = false);
         if (response.statusCode == 200 || response.statusCode == 201) {
            final data = jsonDecode(response.body);
-           showSnackBar(data['message'] ?? "Category added successfully", context, type: "success");
+           showSnackBar(data['message'] ?? loc.catalogCategoryAddedSuccess, context, type: "success");
            Navigator.pop(context);
         } else {
            try {
               final error = jsonDecode(response.body);
-              String msg = error['message'] ?? "Failed to add category";
+              String msg = error['message'] ?? loc.catalogFailedAddCategory;
               if (error['errors'] != null && error['errors'] is Map) {
                  final Map<String, dynamic> errs = error['errors'];
                  setState(() {
@@ -157,20 +158,21 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
               }
               showSnackBar(msg, context, type: "error");
            } catch (_) {
-              showSnackBar("Failed with status: ${response.statusCode}", context, type: "error");
+              showSnackBar(loc.catalogRequestFailedWithStatus('${response.statusCode}'), context, type: "error");
            }
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => isLoading = false);
-        showSnackBar("Error: $e", context, type: "error");
+        showSnackBar(loc.hrmErrorGeneric('$e'), context, type: "error");
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (isInitializing) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -181,7 +183,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            "Add Category",
+            loc.addCategory,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 18,
@@ -194,14 +196,14 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
           
           SimpleAppInput(
             controller: nameController,
-            hintText: "Category Name *",
+            hintText: loc.catalogCategoryNameRequired,
             prefixIcon: Icons.category,
             errors: formErrors['name'],
             compact: true,
           ),
 
           AppSelect(
-            hintText: "Parent Category",
+            hintText: loc.catalogParentCategoryHint,
             value: selectedParentId,
             items: parentCategories.map((c) => <String, dynamic>{
               'label': c['name']?.toString() ?? '',
@@ -216,7 +218,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
           const SizedBox(height: 20),
 
           AppButton(
-            title: isLoading ? "Submitting..." : "Add Category",
+            title: isLoading ? loc.hrmSubmitting : loc.addCategory,
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8),
             textColor: Colors.white,

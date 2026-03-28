@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
-import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/button.dart';
@@ -46,6 +46,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final loc = AppLocalizations.of(context)!;
 
     setState(() {
       isLoading = true;
@@ -112,12 +113,12 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
         setState(() => isLoading = false);
         if (response.statusCode == 200 || response.statusCode == 201) {
            final data = jsonDecode(response.body);
-           showSnackBar(data['message'] ?? "Supplier added successfully", context, type: "success");
+           showSnackBar(data['message'] ?? loc.catalogSupplierAddedSuccess, context, type: "success");
            Navigator.pop(context);
         } else {
            try {
               final error = jsonDecode(response.body);
-              String msg = error['message'] ?? "Failed to add supplier";
+              String msg = error['message'] ?? loc.catalogFailedAddSupplier;
               if (error['errors'] != null && error['errors'] is Map) {
                  final Map<String, dynamic> errs = error['errors'];
                  setState(() {
@@ -134,7 +135,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => isLoading = false);
-        showSnackBar("Error: $e", context, type: "error");
+        showSnackBar(loc.hrmErrorGeneric('$e'), context, type: "error");
       }
     }
   }
@@ -147,19 +148,21 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
       }
     } catch (e) {
       if (mounted) {
-        showSnackBar("Failed to pick image: $e", context, type: "error");
+        final loc = AppLocalizations.of(context)!;
+        showSnackBar(loc.hrmFailedToPickImage('$e'), context, type: "error");
       }
     }
   }
 
   Widget _buildSupplierImageSection() {
+    final loc = AppLocalizations.of(context)!;
     final hasImage = _supplierImagePath != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          "Supplier / Company Photo",
+          loc.catalogSupplierPhotoTitle,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -223,7 +226,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "Add photo",
+                        loc.hrmAddPhoto,
                         style: TextStyle(
                           fontSize: 12,
                           color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[400]),
@@ -235,7 +238,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          "PNG, JPG, JPEG, GIF",
+          loc.hrmImageFormatsHint,
           style: TextStyle(
             fontSize: 11,
             color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[500]),
@@ -247,13 +250,14 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            "Add Supplier",
+            loc.addSupplier,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 18,
@@ -269,7 +273,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
           
           SimpleAppInput(
             controller: nameController,
-            hintText: "Name *",
+            hintText: loc.catalogNameRequired,
             prefixIcon: Icons.person,
             errors: formErrors['name'],
             compact: true,
@@ -277,7 +281,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
 
           SimpleAppInput(
              controller: companyController,
-             hintText: "Company Name *",
+             hintText: loc.catalogCompanyNameRequired,
              prefixIcon: Icons.business,
              errors: formErrors['company_name'],
              compact: true,
@@ -285,7 +289,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
           
           SimpleAppInput(
             controller: emailController,
-            hintText: "Email *",
+            hintText: loc.hrmEmailRequired,
             prefixIcon: Icons.email,
             keyboardType: TextInputType.emailAddress,
             errors: formErrors['email'],
@@ -294,7 +298,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
           
           SimpleAppInput(
             controller: phoneController,
-            hintText: "Phone Number *",
+            hintText: loc.hrmPhoneRequired,
             prefixIcon: Icons.phone,
             keyboardType: TextInputType.phone,
             errors: formErrors['phone_number'],
@@ -303,14 +307,14 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
           
           SimpleAppInput(
             controller: taxController,
-            hintText: "VAT Number",
+            hintText: loc.catalogVatNumber,
             prefixIcon: Icons.receipt,
             compact: true,
           ),
           
           SimpleAppInput(
             controller: addressController,
-            hintText: "Address *",
+            hintText: loc.catalogAddressRequired,
             prefixIcon: Icons.location_on,
             errors: formErrors['address'],
             compact: true,
@@ -318,7 +322,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
 
           SimpleAppInput(
             controller: cityController,
-            hintText: "City *",
+            hintText: loc.catalogCityRequired,
             prefixIcon: Icons.location_city,
             errors: formErrors['city'],
             compact: true,
@@ -326,21 +330,21 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
 
           SimpleAppInput(
             controller: stateController,
-            hintText: "State",
+            hintText: loc.state,
             prefixIcon: Icons.map,
             compact: true,
           ),
           
           SimpleAppInput(
             controller: zipController,
-            hintText: "Postal Code",
+            hintText: loc.postalCode,
             prefixIcon: Icons.markunread_mailbox,
             compact: true,
           ),
 
           SimpleAppInput(
             controller: countryController,
-            hintText: "Country",
+            hintText: loc.country,
             prefixIcon: Icons.flag,
             compact: true,
           ),
@@ -348,7 +352,7 @@ class _AddSupplierScreenState extends State<AddSupplierScreen> {
           const SizedBox(height: 20),
 
           AppButton(
-            title: isLoading ? "Submitting..." : "Add Supplier",
+            title: isLoading ? loc.hrmSubmitting : loc.addSupplier,
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8),
             textColor: Colors.white,

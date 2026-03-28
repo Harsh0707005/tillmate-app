@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
-import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/button.dart';
@@ -104,8 +104,9 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final loc = AppLocalizations.of(context)!;
     if (selectedGroupId == null) {
-      showSnackBar("Please select a customer group", context, type: "error");
+      showSnackBar(loc.catalogPleaseSelectCustomerGroup, context, type: "error");
       return;
     }
 
@@ -159,12 +160,12 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         setState(() => isLoading = false);
         if (response.statusCode == 200 || response.statusCode == 201) {
            final data = jsonDecode(response.body);
-           showSnackBar(data['message'] ?? "Customer added successfully", context, type: "success");
+           showSnackBar(data['message'] ?? loc.catalogCustomerAddedSuccess, context, type: "success");
            Navigator.pop(context);
         } else {
            try {
               final error = jsonDecode(response.body);
-              String msg = error['message'] ?? "Failed to add customer";
+              String msg = error['message'] ?? loc.catalogFailedAddCustomer;
               if (error['errors'] != null && error['errors'] is Map) {
                  final Map<String, dynamic> errs = error['errors'];
                  setState(() {
@@ -174,20 +175,21 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
               }
               showSnackBar(msg, context, type: "error");
            } catch (_) {
-              showSnackBar("Failed with status: ${response.statusCode}", context, type: "error");
+              showSnackBar(loc.catalogRequestFailedWithStatus('${response.statusCode}'), context, type: "error");
            }
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => isLoading = false);
-        showSnackBar("Error: $e", context, type: "error");
+        showSnackBar(loc.hrmErrorGeneric('$e'), context, type: "error");
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (isInitializing) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -198,7 +200,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            "Add Customer",
+            loc.addCustomer,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 18,
@@ -210,7 +212,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           const SizedBox(height: 12),
           
           AppSelect(
-            hintText: "Customer Group *",
+            hintText: loc.catalogCustomerGroupRequired,
             value: selectedGroupId,
             items: customerGroups.map((g) => <String, dynamic>{
               'label': g['name']?.toString() ?? '',
@@ -225,7 +227,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
 
           SimpleAppInput(
             controller: nameController,
-            hintText: "Name *",
+            hintText: loc.catalogNameRequired,
             prefixIcon: Icons.person,
             errors: formErrors['customer_name'],
             compact: true,
@@ -233,14 +235,14 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
 
           SimpleAppInput(
              controller: companyController,
-             hintText: "Company Name",
+             hintText: loc.companyName,
              prefixIcon: Icons.business,
              compact: true,
           ),
           
           SimpleAppInput(
             controller: emailController,
-            hintText: "Email",
+            hintText: loc.email,
             prefixIcon: Icons.email,
             keyboardType: TextInputType.emailAddress,
             errors: formErrors['email'],
@@ -249,7 +251,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           
           SimpleAppInput(
             controller: phoneController,
-            hintText: "Phone Number *",
+            hintText: loc.hrmPhoneRequired,
             prefixIcon: Icons.phone,
             keyboardType: TextInputType.phone,
             errors: formErrors['phone_number'],
@@ -258,42 +260,42 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           
           SimpleAppInput(
             controller: taxController,
-            hintText: "Tax Number",
+            hintText: loc.catalogTaxNumber,
             prefixIcon: Icons.receipt,
             compact: true,
           ),
           
           SimpleAppInput(
             controller: addressController,
-            hintText: "Address",
+            hintText: loc.address,
             prefixIcon: Icons.location_on,
             compact: true,
           ),
 
           SimpleAppInput(
             controller: cityController,
-            hintText: "City",
+            hintText: loc.city,
             prefixIcon: Icons.location_city,
             compact: true,
           ),
 
           SimpleAppInput(
             controller: stateController,
-            hintText: "State",
+            hintText: loc.state,
             prefixIcon: Icons.map,
             compact: true,
           ),
           
           SimpleAppInput(
             controller: zipController,
-            hintText: "Postal Code",
+            hintText: loc.postalCode,
             prefixIcon: Icons.markunread_mailbox,
             compact: true,
           ),
 
           SimpleAppInput(
             controller: countryController,
-            hintText: "Country",
+            hintText: loc.country,
             prefixIcon: Icons.flag,
             compact: true,
           ),
@@ -301,7 +303,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           const SizedBox(height: 20),
 
           AppButton(
-            title: isLoading ? "Submitting..." : "Add Customer",
+            title: isLoading ? loc.hrmSubmitting : loc.addCustomer,
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8),
             textColor: Colors.white,

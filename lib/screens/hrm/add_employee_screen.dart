@@ -2,12 +2,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
-import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/button.dart';
@@ -78,11 +78,14 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
 
       if (serverUrl.isEmpty) {
         if (mounted) {
-           showSnackBar("Server URL is missing", context, type: "error");
-           setState(() => isInitializing = false);
+          final loc = AppLocalizations.of(context)!;
+          showSnackBar(loc.hrmServerUrlMissing, context, type: "error");
+          setState(() => isInitializing = false);
         }
         return;
       }
+
+      final loc = AppLocalizations.of(context)!;
 
       // Helper to fetch data
       Future<List<Map<String, dynamic>>> fetchList(String endpoint, String label) async {
@@ -139,10 +142,10 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
       }
 
       final results = await Future.wait([
-        fetchList('employees/departments', 'Departments'),
-        fetchList('employees/roles', 'Roles'),
-        fetchList('employees/warehouses', 'Warehouses'),
-        fetchList('employees/billers', 'Billers'),
+        fetchList('employees/departments', loc.hrmFetchLabelDepartments),
+        fetchList('employees/roles', loc.hrmFetchLabelRoles),
+        fetchList('employees/warehouses', loc.hrmFetchLabelWarehouses),
+        fetchList('employees/billers', loc.hrmFetchLabelBillers),
       ]);
 
       if (mounted) {
@@ -159,13 +162,14 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
         });
 
         if (errors.isNotEmpty) {
-           showSnackBar("Some data failed to load:\n${errors.join('\n')}", context, type: "error");
+          showSnackBar(loc.hrmSomeDataFailedToLoad(errors.join('\n')), context, type: "error");
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => isInitializing = false);
-        showSnackBar("Failed to load options: $e", context, type: "error");
+        final loc = AppLocalizations.of(context)!;
+        showSnackBar(loc.hrmFailedToLoadOptions('$e'), context, type: "error");
       }
     }
   }
@@ -173,13 +177,15 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final loc = AppLocalizations.of(context)!;
+
     if (selectedDepartmentId == null) {
-      showSnackBar("Please select a department", context, type: "error");
+      showSnackBar(loc.hrmSelectDepartment, context, type: "error");
       return;
     }
 
     if (hasUser && (selectedRoleId == null || passwordController.text.isEmpty)) {
-      showSnackBar("Role and Password are required for user account", context, type: "error");
+      showSnackBar(loc.hrmRolePasswordRequired, context, type: "error");
       return;
     }
 
@@ -261,12 +267,12 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
         
         if (response.statusCode == 200 || response.statusCode == 201) {
           final data = jsonDecode(response.body);
-          showSnackBar(data['message'] ?? "Employee added successfully", context, type: "success");
+          showSnackBar(data['message'] ?? loc.hrmEmployeeAddedSuccess, context, type: "success");
           Navigator.pop(context); // Close modal
         } else {
           try {
             final error = jsonDecode(response.body);
-            String errorMsg = error['message'] ?? "Failed to add employee";
+            String errorMsg = error['message'] ?? loc.hrmFailedToAddEmployee;
             
             if (error['errors'] != null) {
               final Map<String, dynamic> errors = error['errors'];
@@ -277,14 +283,14 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             }
             showSnackBar(errorMsg, context, type: "error");
           } catch (_) {
-            showSnackBar("Failed to add employee (${response.statusCode})", context, type: "error");
+            showSnackBar(loc.hrmFailedToAddEmployeeWithStatus('${response.statusCode}'), context, type: "error");
           }
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => isLoading = false);
-        showSnackBar("Error: $e", context, type: "error");
+        showSnackBar(loc.hrmErrorGeneric('$e'), context, type: "error");
       }
     }
   }
@@ -297,19 +303,21 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
       }
     } catch (e) {
       if (mounted) {
-        showSnackBar("Failed to pick image: $e", context, type: "error");
+        final loc = AppLocalizations.of(context)!;
+        showSnackBar(loc.hrmFailedToPickImage('$e'), context, type: "error");
       }
     }
   }
 
   Widget _buildEmployeeImageSection() {
+    final loc = AppLocalizations.of(context)!;
     final hasImage = _employeeImagePath != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          "Employee Photo",
+          loc.hrmEmployeePhoto,
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -373,7 +381,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "Add photo",
+                        loc.hrmAddPhoto,
                         style: TextStyle(
                           fontSize: 12,
                           color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[400]),
@@ -385,7 +393,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
         ),
         const SizedBox(height: 4),
         Text(
-          "PNG, JPG, JPEG, GIF",
+          loc.hrmImageFormatsHint,
           style: TextStyle(
             fontSize: 11,
             color: useThemeMode(context, light: Colors.grey[600], dark: Colors.grey[500]),
@@ -397,6 +405,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (isInitializing) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -407,7 +416,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            "Add Employee",
+            loc.addEmployee,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 18,
@@ -423,7 +432,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           
           SimpleAppInput(
             controller: nameController,
-            hintText: "Full Name *",
+            hintText: loc.hrmFullNameRequired,
             prefixIcon: Icons.person,
             errors: formErrors['name'],
             compact: true,
@@ -431,7 +440,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           
           SimpleAppInput(
             controller: emailController,
-            hintText: "Email *",
+            hintText: loc.hrmEmailRequired,
             prefixIcon: Icons.email,
             keyboardType: TextInputType.emailAddress,
             errors: formErrors['email'],
@@ -440,7 +449,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           
           SimpleAppInput(
             controller: phoneController,
-            hintText: "Phone Number *",
+            hintText: loc.hrmPhoneRequired,
             prefixIcon: Icons.phone,
             keyboardType: TextInputType.phone,
             errors: formErrors['phone_number'],
@@ -448,7 +457,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           ),
 
           AppSelect(
-            hintText: "Department *",
+            hintText: loc.hrmDepartmentRequired,
             value: selectedDepartmentId,
             items: departments.map((d) => <String, dynamic>{
               'label': d['name']?.toString() ?? '',
@@ -463,7 +472,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           
           SimpleAppInput(
             controller: addressController,
-            hintText: "Address",
+            hintText: loc.address,
             prefixIcon: Icons.location_on,
             compact: true,
           ),
@@ -473,7 +482,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
               Expanded(
                 child: SimpleAppInput(
                   controller: cityController,
-                  hintText: "City",
+                  hintText: loc.city,
                   prefixIcon: Icons.location_city,
                   compact: true,
                 ),
@@ -482,7 +491,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
               Expanded(
                 child: SimpleAppInput(
                   controller: countryController,
-                  hintText: "Country",
+                  hintText: loc.country,
                   prefixIcon: Icons.flag,
                   compact: true,
                 ),
@@ -505,7 +514,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             child: Column(
               children: [
                 AppCheckBox(
-                  hintText: "Add User",
+                  hintText: loc.hrmAddUser,
                   value: hasUser,
                   onChanged: (val) => setState(() => hasUser = val ?? false),
                   fontSize: 14,
@@ -515,7 +524,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                   const SizedBox(height: AppSpacing.kDefaultPadding),
                   SimpleAppInput(
                     controller: usernameController, 
-                    hintText: "Username *",
+                    hintText: loc.hrmUsernameRequired,
                     prefixIcon: Icons.person_outline,
                     errors: formErrors['username'],
                     compact: true,
@@ -523,7 +532,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                   
                   SimpleAppInput(
                     controller: passwordController,
-                    hintText: "Password *",
+                    hintText: loc.hrmPasswordRequired,
                     prefixIcon: Icons.lock,
                     obscureText: true,
                     errors: formErrors['password'],
@@ -531,7 +540,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                   ).animate().fadeIn(),
                   
                   AppSelect(
-                    hintText: "Role *",
+                    hintText: loc.hrmRoleRequired,
                     value: selectedRoleId,
                     items: roles.map((r) => <String, dynamic>{
                       'label': r['name']?.toString() ?? '',
@@ -550,7 +559,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           const SizedBox(height: 20),
 
           AppButton(
-            title: isLoading ? "Submitting..." : "Submit",
+            title: isLoading ? loc.hrmSubmitting : loc.submit2,
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8), // Match the Add Payroll button color
             textColor: Colors.white,

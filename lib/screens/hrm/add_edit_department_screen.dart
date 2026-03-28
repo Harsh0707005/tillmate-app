@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/api/departments.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 
@@ -58,9 +59,10 @@ class _AddEditDepartmentScreenState extends State<AddEditDepartmentScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEdit ? 'Edit Department' : 'Add Department'),
+        title: Text(isEdit ? loc.hrmEditDepartment : loc.addDepartment),
         elevation: 0,
       ),
       body: Form(
@@ -70,14 +72,14 @@ class _AddEditDepartmentScreenState extends State<AddEditDepartmentScreen> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                hintText: 'Department name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: loc.name,
+                hintText: loc.hrmDepartmentNameHint,
+                border: const OutlineInputBorder(),
               ),
               textCapitalization: TextCapitalization.words,
               validator: (v) {
-                if (v == null || v.trim().isEmpty) return 'Name is required';
+                if (v == null || v.trim().isEmpty) return loc.hrmNameRequired;
                 return null;
               },
             ),
@@ -90,7 +92,7 @@ class _AddEditDepartmentScreenState extends State<AddEditDepartmentScreen> {
                       width: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Text(isEdit ? 'Update' : 'Create'),
+                  : Text(isEdit ? loc.update : loc.create),
             ),
           ],
         ),

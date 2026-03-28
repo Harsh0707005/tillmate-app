@@ -4553,4 +4553,556 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get digitalFailedCreateCustomer => 'Failed to create customer';
+
+  @override
+  String get hrmSearchDepartmentsHint => 'Search departments...';
+
+  @override
+  String get hrmNoDepartmentsYet => 'No departments yet';
+
+  @override
+  String get hrmNoDepartmentsFound => 'No departments found';
+
+  @override
+  String get hrmTapPlusAddDepartment => 'Tap + to add a department.';
+
+  @override
+  String get hrmTryDifferentSearchTerm => 'Try a different search term.';
+
+  @override
+  String get hrmEditDepartment => 'Edit Department';
+
+  @override
+  String get hrmDepartmentNameHint => 'Department name';
+
+  @override
+  String get hrmNameRequired => 'Name is required';
+
+  @override
+  String get hrmDepartmentCreatedSuccess => 'Department created successfully';
+
+  @override
+  String get hrmDepartmentUpdatedSuccess => 'Department updated successfully';
+
+  @override
+  String get hrmDepartmentSaveFailed => 'Failed to save department';
+
+  @override
+  String get hrmDepartmentDeletedSuccess => 'Department deleted successfully';
+
+  @override
+  String get hrmDepartmentDeleteFailed => 'Failed to delete department';
+
+  @override
+  String get hrmDeleteDepartmentTitle => 'Delete Department';
+
+  @override
+  String hrmDeleteDepartmentConfirm(String name) {
+    return 'Are you sure you want to delete \"$name\"?';
+  }
+
+  @override
+  String get hrmThisDepartment => 'this department';
+
+  @override
+  String get hrmServerUrlMissing => 'Server URL is missing';
+
+  @override
+  String hrmSomeDataFailedToLoad(String errors) {
+    return 'Some data failed to load:\n$errors';
+  }
+
+  @override
+  String hrmFailedToLoadOptions(String error) {
+    return 'Failed to load options: $error';
+  }
+
+  @override
+  String get hrmSelectDepartment => 'Please select a department';
+
+  @override
+  String get hrmRolePasswordRequired =>
+      'Role and Password are required for user account';
+
+  @override
+  String get hrmEmployeeAddedSuccess => 'Employee added successfully';
+
+  @override
+  String get hrmFailedToAddEmployee => 'Failed to add employee';
+
+  @override
+  String hrmFailedToAddEmployeeWithStatus(String status) {
+    return 'Failed to add employee ($status)';
+  }
+
+  @override
+  String hrmErrorGeneric(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String hrmFailedToPickImage(String error) {
+    return 'Failed to pick image: $error';
+  }
+
+  @override
+  String get hrmEmployeePhoto => 'Employee Photo';
+
+  @override
+  String get hrmAddPhoto => 'Add photo';
+
+  @override
+  String get hrmImageFormatsHint => 'PNG, JPG, JPEG, GIF';
+
+  @override
+  String get hrmFullNameRequired => 'Full Name *';
+
+  @override
+  String get hrmEmailRequired => 'Email *';
+
+  @override
+  String get hrmPhoneRequired => 'Phone Number *';
+
+  @override
+  String get hrmDepartmentRequired => 'Department *';
+
+  @override
+  String get hrmAddUser => 'Add User';
+
+  @override
+  String get hrmUsernameRequired => 'Username *';
+
+  @override
+  String get hrmPasswordRequired => 'Password *';
+
+  @override
+  String get hrmRoleRequired => 'Role *';
+
+  @override
+  String get hrmSubmitting => 'Submitting...';
+
+  @override
+  String get hrmChooseDate => 'Choose Date';
+
+  @override
+  String get hrmEmployeeRequired => 'Employee *';
+
+  @override
+  String get hrmAccountRequired => 'Account *';
+
+  @override
+  String get hrmAmountRequired => 'Amount *';
+
+  @override
+  String get hrmMethodRequired => 'Method *';
+
+  @override
+  String get hrmPleaseSelectEmployee => 'Please select an employee';
+
+  @override
+  String get hrmPleaseSelectAccount => 'Please select an account';
+
+  @override
+  String get hrmPleaseSelectPayingMethod => 'Please select a paying method';
+
+  @override
+  String get hrmPayrollAddedSuccess => 'Payroll added successfully';
+
+  @override
+  String get hrmFailedToAddPayroll => 'Failed to add payroll';
+
+  @override
+  String hrmFailedToAddPayrollWithStatus(String status) {
+    return 'Failed to add payroll ($status)';
+  }
+
+  @override
+  String get hrmPayMethodCash => 'Cash';
+
+  @override
+  String get hrmPayMethodCheque => 'Cheque';
+
+  @override
+  String get hrmPayMethodCreditCard => 'Credit Card';
+
+  @override
+  String get hrmFetchLabelDepartments => 'Departments';
+
+  @override
+  String get hrmFetchLabelRoles => 'Roles';
+
+  @override
+  String get hrmFetchLabelWarehouses => 'Warehouses';
+
+  @override
+  String get hrmFetchLabelBillers => 'Billers';
+
+  @override
+  String get hrmFetchLabelEmployees => 'Employees';
+
+  @override
+  String get hrmFetchLabelAccounts => 'Accounts';
+
+  @override
+  String get hrmEditEmployee => 'Edit Employee';
+
+  @override
+  String get hrmEmployeeUpdatedSuccess => 'Employee updated successfully';
+
+  @override
+  String get hrmFailedToUpdateEmployee => 'Failed to update employee';
+
+  @override
+  String get hrmValidationFailed => 'Validation failed';
+
+  @override
+  String get hrmNoPermissionEditEmployees =>
+      'You do not have permission to edit employees';
+
+  @override
+  String hrmFailedToUpdateEmployeeStatus(String status) {
+    return 'Failed to update employee. Status: $status';
+  }
+
+  @override
+  String get hrmSaveChanges => 'Save Changes';
+
+  @override
+  String get hrmFailedToLoadEmployeeData => 'Failed to load employee data';
+
+  @override
+  String get hrmFailedToLoadEmployeeDataRetry =>
+      'Failed to load employee data. Please try again.';
+
+  @override
+  String hrmErrorUpdatingEmployee(String error) {
+    return 'Error updating employee: $error';
+  }
+
+  @override
+  String hrmErrorLoadingEmployeeData(String error) {
+    return 'Error loading employee data: $error';
+  }
+
+  @override
+  String hrmEmployeeIdLine(String id) {
+    return 'ID: $id';
+  }
+
+  @override
+  String hrmStaffIdLine(String id) {
+    return 'Staff ID: $id';
+  }
+
+  @override
+  String hrmEmployeeNumber(String id) {
+    return 'Employee #$id';
+  }
+
+  @override
+  String get catalogSearchByNameOrId => 'Search by name or ID';
+
+  @override
+  String get catalogNoProductsFound => 'No products found';
+
+  @override
+  String get catalogNoDataFound => 'No data found';
+
+  @override
+  String catalogParentLine(String name) {
+    return 'Parent: $name';
+  }
+
+  @override
+  String catalogCategoryProductCount(String count) {
+    return '$count products';
+  }
+
+  @override
+  String get catalogPleaseSelectCustomerGroup =>
+      'Please select a customer group';
+
+  @override
+  String get catalogCustomerAddedSuccess => 'Customer added successfully';
+
+  @override
+  String get catalogFailedAddCustomer => 'Failed to add customer';
+
+  @override
+  String catalogRequestFailedWithStatus(String status) {
+    return 'Request failed ($status)';
+  }
+
+  @override
+  String get catalogCustomerGroupRequired => 'Customer Group *';
+
+  @override
+  String get catalogNameRequired => 'Name *';
+
+  @override
+  String get catalogTaxNumber => 'Tax Number';
+
+  @override
+  String get catalogSupplierPhotoTitle => 'Supplier / Company Photo';
+
+  @override
+  String get catalogCompanyNameRequired => 'Company Name *';
+
+  @override
+  String get catalogVatNumber => 'VAT Number';
+
+  @override
+  String get catalogAddressRequired => 'Address *';
+
+  @override
+  String get catalogCityRequired => 'City *';
+
+  @override
+  String get catalogSupplierAddedSuccess => 'Supplier added successfully';
+
+  @override
+  String get catalogFailedAddSupplier => 'Failed to add supplier';
+
+  @override
+  String get catalogCategoryNameRequired => 'Category Name *';
+
+  @override
+  String get catalogParentCategoryHint => 'Parent Category';
+
+  @override
+  String get catalogCategoryAddedSuccess => 'Category added successfully';
+
+  @override
+  String get catalogFailedAddCategory => 'Failed to add category';
+
+  @override
+  String get listOpsSearchSales => 'Search sales...';
+
+  @override
+  String get listOpsSearchCoupons => 'Search coupons...';
+
+  @override
+  String get listOpsSearchRefunds => 'Search refunds...';
+
+  @override
+  String get listOpsFilter => 'Filter';
+
+  @override
+  String get listOpsExport => 'Export';
+
+  @override
+  String get listOpsImport => 'Import';
+
+  @override
+  String get listOpsFilterSalesTitle => 'Filter Sales';
+
+  @override
+  String get listOpsFilterRefundsTitle => 'Filter Refunds';
+
+  @override
+  String get listOpsDateRange => 'Date Range';
+
+  @override
+  String get listOpsLocationWarehouse => 'Location (Warehouse)';
+
+  @override
+  String get listOpsSaleStatus => 'Sale Status';
+
+  @override
+  String get listOpsPaymentStatus => 'Payment Status';
+
+  @override
+  String get listOpsPaymentMethod => 'Payment Method';
+
+  @override
+  String get listOpsSaleType => 'Sale Type';
+
+  @override
+  String get listOpsApply => 'Apply';
+
+  @override
+  String get listOpsAll => 'All';
+
+  @override
+  String get listOpsAllWarehouses => 'All Warehouses';
+
+  @override
+  String get listOpsReturned => 'Returned';
+
+  @override
+  String get listOpsProcessing => 'Processing';
+
+  @override
+  String get listOpsCooked => 'Cooked';
+
+  @override
+  String get listOpsDue => 'Due';
+
+  @override
+  String get listOpsPartial => 'Partial';
+
+  @override
+  String get listOpsPaid => 'Paid';
+
+  @override
+  String get listOpsPos => 'POS';
+
+  @override
+  String get listOpsECommerce => 'eCommerce';
+
+  @override
+  String get listOpsPesapal => 'Pesapal';
+
+  @override
+  String get listOpsExportPdf => 'PDF';
+
+  @override
+  String get listOpsExportCsv => 'CSV';
+
+  @override
+  String get listOpsExportExcelXlsx => 'Excel (XLSX)';
+
+  @override
+  String get listOpsExportPdfMenu => 'Export PDF';
+
+  @override
+  String get listOpsExportCsvMenu => 'Export CSV';
+
+  @override
+  String get listOpsExportExcelCsvMenu => 'Export Excel (CSV)';
+
+  @override
+  String get listOpsSalesExport => 'Sales Export';
+
+  @override
+  String get listOpsCouponsExport => 'Coupons Export';
+
+  @override
+  String get listOpsSaleRefundsExport => 'Sale Refunds Export';
+
+  @override
+  String get listOpsCouponsSubtitleAll => 'All coupons';
+
+  @override
+  String get listOpsRefundsSubtitleAll => 'All refunds';
+
+  @override
+  String listOpsSearchPrefix(String query) {
+    return 'Search: $query';
+  }
+
+  @override
+  String get listOpsNoCouponsToExport => 'No coupons to export';
+
+  @override
+  String listOpsExportFailedStatus(String status) {
+    return 'Export failed ($status)';
+  }
+
+  @override
+  String listOpsExportFailed(String error) {
+    return 'Export failed: $error';
+  }
+
+  @override
+  String listOpsPdfExportFailed(String error) {
+    return 'PDF export failed: $error';
+  }
+
+  @override
+  String get listOpsAddRefund => 'Add Refund';
+
+  @override
+  String get listOpsAddRefundDialogTitle => 'Add Refund';
+
+  @override
+  String get listOpsSaleReference => 'Sale Reference';
+
+  @override
+  String get listOpsSaleReferenceHint => 'e.g. sr-20260101-123456';
+
+  @override
+  String get listOpsContinue => 'Continue';
+
+  @override
+  String get listOpsFailedResolveSaleReference =>
+      'Failed to resolve sale reference';
+
+  @override
+  String get listOpsMissingSaleId =>
+      'Could not open refund form (missing sale id)';
+
+  @override
+  String listOpsAddRefundFailed(String error) {
+    return 'Add refund failed: $error';
+  }
+
+  @override
+  String get listOpsExportSalesSheetTitle => 'Export Sales';
+
+  @override
+  String get listOpsExportRowAsPdf => 'Export as PDF';
+
+  @override
+  String get listOpsExportRowAsCsv => 'Export as CSV';
+
+  @override
+  String get listOpsExportRowAsExcelXlsx => 'Export as Excel (XLSX)';
+
+  @override
+  String get listOpsNoRefundsToExport => 'No refunds to export';
+
+  @override
+  String get listOpsSelectCustomerTitle => 'Select Customer';
+
+  @override
+  String get listOpsSearchCustomersHint => 'Search name, phone, email...';
+
+  @override
+  String get listOpsTypeToSearchCustomers => 'Type to search customers';
+
+  @override
+  String get listOpsSelectCustomerPlaceholder => 'Select customer...';
+
+  @override
+  String get listOpsPleaseSelectCustomer => 'Please select a customer';
+
+  @override
+  String get listOpsPleaseSelectCsvFile => 'Please select a CSV file';
+
+  @override
+  String get listOpsPleaseSelectWarehouseAndBiller =>
+      'Please select warehouse and biller';
+
+  @override
+  String get listOpsUploadCsvRequired => 'Upload CSV file *';
+
+  @override
+  String get listOpsUploadCsvButtonHint => 'Upload CSV file';
+
+  @override
+  String get listOpsAttachDocumentOptional => 'Attach Document (optional)';
+
+  @override
+  String get listOpsAttachDocumentHint => 'Attach document';
+
+  @override
+  String get listOpsNoTax => 'No Tax';
+
+  @override
+  String get listOpsDownloadSampleCsv => 'Download Sample CSV';
+
+  @override
+  String get listOpsImportSuccessDefault => 'Imported';
+
+  @override
+  String get listOpsImportFailedMessage => 'Import failed';
+
+  @override
+  String listOpsImportFailed(String error) {
+    return 'Import failed: $error';
+  }
+
+  @override
+  String get listOpsUpload => 'Upload';
 }

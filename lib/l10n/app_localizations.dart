@@ -8950,6 +8950,1008 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to create customer'**
   String get digitalFailedCreateCustomer;
+
+  /// No description provided for @hrmSearchDepartmentsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search departments...'**
+  String get hrmSearchDepartmentsHint;
+
+  /// No description provided for @hrmNoDepartmentsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No departments yet'**
+  String get hrmNoDepartmentsYet;
+
+  /// No description provided for @hrmNoDepartmentsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No departments found'**
+  String get hrmNoDepartmentsFound;
+
+  /// No description provided for @hrmTapPlusAddDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap + to add a department.'**
+  String get hrmTapPlusAddDepartment;
+
+  /// No description provided for @hrmTryDifferentSearchTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search term.'**
+  String get hrmTryDifferentSearchTerm;
+
+  /// No description provided for @hrmEditDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Department'**
+  String get hrmEditDepartment;
+
+  /// No description provided for @hrmDepartmentNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Department name'**
+  String get hrmDepartmentNameHint;
+
+  /// No description provided for @hrmNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get hrmNameRequired;
+
+  /// No description provided for @hrmDepartmentCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Department created successfully'**
+  String get hrmDepartmentCreatedSuccess;
+
+  /// No description provided for @hrmDepartmentUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Department updated successfully'**
+  String get hrmDepartmentUpdatedSuccess;
+
+  /// No description provided for @hrmDepartmentSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save department'**
+  String get hrmDepartmentSaveFailed;
+
+  /// No description provided for @hrmDepartmentDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Department deleted successfully'**
+  String get hrmDepartmentDeletedSuccess;
+
+  /// No description provided for @hrmDepartmentDeleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete department'**
+  String get hrmDepartmentDeleteFailed;
+
+  /// No description provided for @hrmDeleteDepartmentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Department'**
+  String get hrmDeleteDepartmentTitle;
+
+  /// No description provided for @hrmDeleteDepartmentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete \"{name}\"?'**
+  String hrmDeleteDepartmentConfirm(String name);
+
+  /// No description provided for @hrmThisDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'this department'**
+  String get hrmThisDepartment;
+
+  /// No description provided for @hrmServerUrlMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Server URL is missing'**
+  String get hrmServerUrlMissing;
+
+  /// No description provided for @hrmSomeDataFailedToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Some data failed to load:\n{errors}'**
+  String hrmSomeDataFailedToLoad(String errors);
+
+  /// No description provided for @hrmFailedToLoadOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load options: {error}'**
+  String hrmFailedToLoadOptions(String error);
+
+  /// No description provided for @hrmSelectDepartment.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a department'**
+  String get hrmSelectDepartment;
+
+  /// No description provided for @hrmRolePasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Role and Password are required for user account'**
+  String get hrmRolePasswordRequired;
+
+  /// No description provided for @hrmEmployeeAddedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee added successfully'**
+  String get hrmEmployeeAddedSuccess;
+
+  /// No description provided for @hrmFailedToAddEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add employee'**
+  String get hrmFailedToAddEmployee;
+
+  /// No description provided for @hrmFailedToAddEmployeeWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add employee ({status})'**
+  String hrmFailedToAddEmployeeWithStatus(String status);
+
+  /// No description provided for @hrmErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String hrmErrorGeneric(String error);
+
+  /// No description provided for @hrmFailedToPickImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to pick image: {error}'**
+  String hrmFailedToPickImage(String error);
+
+  /// No description provided for @hrmEmployeePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee Photo'**
+  String get hrmEmployeePhoto;
+
+  /// No description provided for @hrmAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get hrmAddPhoto;
+
+  /// No description provided for @hrmImageFormatsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PNG, JPG, JPEG, GIF'**
+  String get hrmImageFormatsHint;
+
+  /// No description provided for @hrmFullNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name *'**
+  String get hrmFullNameRequired;
+
+  /// No description provided for @hrmEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email *'**
+  String get hrmEmailRequired;
+
+  /// No description provided for @hrmPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number *'**
+  String get hrmPhoneRequired;
+
+  /// No description provided for @hrmDepartmentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Department *'**
+  String get hrmDepartmentRequired;
+
+  /// No description provided for @hrmAddUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Add User'**
+  String get hrmAddUser;
+
+  /// No description provided for @hrmUsernameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Username *'**
+  String get hrmUsernameRequired;
+
+  /// No description provided for @hrmPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password *'**
+  String get hrmPasswordRequired;
+
+  /// No description provided for @hrmRoleRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Role *'**
+  String get hrmRoleRequired;
+
+  /// No description provided for @hrmSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting...'**
+  String get hrmSubmitting;
+
+  /// No description provided for @hrmChooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Date'**
+  String get hrmChooseDate;
+
+  /// No description provided for @hrmEmployeeRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee *'**
+  String get hrmEmployeeRequired;
+
+  /// No description provided for @hrmAccountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Account *'**
+  String get hrmAccountRequired;
+
+  /// No description provided for @hrmAmountRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount *'**
+  String get hrmAmountRequired;
+
+  /// No description provided for @hrmMethodRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Method *'**
+  String get hrmMethodRequired;
+
+  /// No description provided for @hrmPleaseSelectEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an employee'**
+  String get hrmPleaseSelectEmployee;
+
+  /// No description provided for @hrmPleaseSelectAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select an account'**
+  String get hrmPleaseSelectAccount;
+
+  /// No description provided for @hrmPleaseSelectPayingMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a paying method'**
+  String get hrmPleaseSelectPayingMethod;
+
+  /// No description provided for @hrmPayrollAddedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Payroll added successfully'**
+  String get hrmPayrollAddedSuccess;
+
+  /// No description provided for @hrmFailedToAddPayroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add payroll'**
+  String get hrmFailedToAddPayroll;
+
+  /// No description provided for @hrmFailedToAddPayrollWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add payroll ({status})'**
+  String hrmFailedToAddPayrollWithStatus(String status);
+
+  /// No description provided for @hrmPayMethodCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get hrmPayMethodCash;
+
+  /// No description provided for @hrmPayMethodCheque.
+  ///
+  /// In en, this message translates to:
+  /// **'Cheque'**
+  String get hrmPayMethodCheque;
+
+  /// No description provided for @hrmPayMethodCreditCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit Card'**
+  String get hrmPayMethodCreditCard;
+
+  /// No description provided for @hrmFetchLabelDepartments.
+  ///
+  /// In en, this message translates to:
+  /// **'Departments'**
+  String get hrmFetchLabelDepartments;
+
+  /// No description provided for @hrmFetchLabelRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get hrmFetchLabelRoles;
+
+  /// No description provided for @hrmFetchLabelWarehouses.
+  ///
+  /// In en, this message translates to:
+  /// **'Warehouses'**
+  String get hrmFetchLabelWarehouses;
+
+  /// No description provided for @hrmFetchLabelBillers.
+  ///
+  /// In en, this message translates to:
+  /// **'Billers'**
+  String get hrmFetchLabelBillers;
+
+  /// No description provided for @hrmFetchLabelEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get hrmFetchLabelEmployees;
+
+  /// No description provided for @hrmFetchLabelAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get hrmFetchLabelAccounts;
+
+  /// No description provided for @hrmEditEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Employee'**
+  String get hrmEditEmployee;
+
+  /// No description provided for @hrmEmployeeUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee updated successfully'**
+  String get hrmEmployeeUpdatedSuccess;
+
+  /// No description provided for @hrmFailedToUpdateEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update employee'**
+  String get hrmFailedToUpdateEmployee;
+
+  /// No description provided for @hrmValidationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Validation failed'**
+  String get hrmValidationFailed;
+
+  /// No description provided for @hrmNoPermissionEditEmployees.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have permission to edit employees'**
+  String get hrmNoPermissionEditEmployees;
+
+  /// No description provided for @hrmFailedToUpdateEmployeeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update employee. Status: {status}'**
+  String hrmFailedToUpdateEmployeeStatus(String status);
+
+  /// No description provided for @hrmSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get hrmSaveChanges;
+
+  /// No description provided for @hrmFailedToLoadEmployeeData.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load employee data'**
+  String get hrmFailedToLoadEmployeeData;
+
+  /// No description provided for @hrmFailedToLoadEmployeeDataRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load employee data. Please try again.'**
+  String get hrmFailedToLoadEmployeeDataRetry;
+
+  /// No description provided for @hrmErrorUpdatingEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Error updating employee: {error}'**
+  String hrmErrorUpdatingEmployee(String error);
+
+  /// No description provided for @hrmErrorLoadingEmployeeData.
+  ///
+  /// In en, this message translates to:
+  /// **'Error loading employee data: {error}'**
+  String hrmErrorLoadingEmployeeData(String error);
+
+  /// No description provided for @hrmEmployeeIdLine.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: {id}'**
+  String hrmEmployeeIdLine(String id);
+
+  /// No description provided for @hrmStaffIdLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff ID: {id}'**
+  String hrmStaffIdLine(String id);
+
+  /// No description provided for @hrmEmployeeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee #{id}'**
+  String hrmEmployeeNumber(String id);
+
+  /// No description provided for @catalogSearchByNameOrId.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or ID'**
+  String get catalogSearchByNameOrId;
+
+  /// No description provided for @catalogNoProductsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found'**
+  String get catalogNoProductsFound;
+
+  /// No description provided for @catalogNoDataFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No data found'**
+  String get catalogNoDataFound;
+
+  /// No description provided for @catalogParentLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent: {name}'**
+  String catalogParentLine(String name);
+
+  /// No description provided for @catalogCategoryProductCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String catalogCategoryProductCount(String count);
+
+  /// No description provided for @catalogPleaseSelectCustomerGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a customer group'**
+  String get catalogPleaseSelectCustomerGroup;
+
+  /// No description provided for @catalogCustomerAddedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer added successfully'**
+  String get catalogCustomerAddedSuccess;
+
+  /// No description provided for @catalogFailedAddCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add customer'**
+  String get catalogFailedAddCustomer;
+
+  /// No description provided for @catalogRequestFailedWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Request failed ({status})'**
+  String catalogRequestFailedWithStatus(String status);
+
+  /// No description provided for @catalogCustomerGroupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Group *'**
+  String get catalogCustomerGroupRequired;
+
+  /// No description provided for @catalogNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name *'**
+  String get catalogNameRequired;
+
+  /// No description provided for @catalogTaxNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Number'**
+  String get catalogTaxNumber;
+
+  /// No description provided for @catalogSupplierPhotoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier / Company Photo'**
+  String get catalogSupplierPhotoTitle;
+
+  /// No description provided for @catalogCompanyNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Company Name *'**
+  String get catalogCompanyNameRequired;
+
+  /// No description provided for @catalogVatNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'VAT Number'**
+  String get catalogVatNumber;
+
+  /// No description provided for @catalogAddressRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Address *'**
+  String get catalogAddressRequired;
+
+  /// No description provided for @catalogCityRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'City *'**
+  String get catalogCityRequired;
+
+  /// No description provided for @catalogSupplierAddedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier added successfully'**
+  String get catalogSupplierAddedSuccess;
+
+  /// No description provided for @catalogFailedAddSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add supplier'**
+  String get catalogFailedAddSupplier;
+
+  /// No description provided for @catalogCategoryNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Name *'**
+  String get catalogCategoryNameRequired;
+
+  /// No description provided for @catalogParentCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent Category'**
+  String get catalogParentCategoryHint;
+
+  /// No description provided for @catalogCategoryAddedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Category added successfully'**
+  String get catalogCategoryAddedSuccess;
+
+  /// No description provided for @catalogFailedAddCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to add category'**
+  String get catalogFailedAddCategory;
+
+  /// No description provided for @listOpsSearchSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Search sales...'**
+  String get listOpsSearchSales;
+
+  /// No description provided for @listOpsSearchCoupons.
+  ///
+  /// In en, this message translates to:
+  /// **'Search coupons...'**
+  String get listOpsSearchCoupons;
+
+  /// No description provided for @listOpsSearchRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Search refunds...'**
+  String get listOpsSearchRefunds;
+
+  /// No description provided for @listOpsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get listOpsFilter;
+
+  /// No description provided for @listOpsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get listOpsExport;
+
+  /// No description provided for @listOpsImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get listOpsImport;
+
+  /// No description provided for @listOpsFilterSalesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Sales'**
+  String get listOpsFilterSalesTitle;
+
+  /// No description provided for @listOpsFilterRefundsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Refunds'**
+  String get listOpsFilterRefundsTitle;
+
+  /// No description provided for @listOpsDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get listOpsDateRange;
+
+  /// No description provided for @listOpsLocationWarehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Location (Warehouse)'**
+  String get listOpsLocationWarehouse;
+
+  /// No description provided for @listOpsSaleStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Status'**
+  String get listOpsSaleStatus;
+
+  /// No description provided for @listOpsPaymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Status'**
+  String get listOpsPaymentStatus;
+
+  /// No description provided for @listOpsPaymentMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Method'**
+  String get listOpsPaymentMethod;
+
+  /// No description provided for @listOpsSaleType.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Type'**
+  String get listOpsSaleType;
+
+  /// No description provided for @listOpsApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get listOpsApply;
+
+  /// No description provided for @listOpsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get listOpsAll;
+
+  /// No description provided for @listOpsAllWarehouses.
+  ///
+  /// In en, this message translates to:
+  /// **'All Warehouses'**
+  String get listOpsAllWarehouses;
+
+  /// No description provided for @listOpsReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned'**
+  String get listOpsReturned;
+
+  /// No description provided for @listOpsProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get listOpsProcessing;
+
+  /// No description provided for @listOpsCooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked'**
+  String get listOpsCooked;
+
+  /// No description provided for @listOpsDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due'**
+  String get listOpsDue;
+
+  /// No description provided for @listOpsPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Partial'**
+  String get listOpsPartial;
+
+  /// No description provided for @listOpsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get listOpsPaid;
+
+  /// No description provided for @listOpsPos.
+  ///
+  /// In en, this message translates to:
+  /// **'POS'**
+  String get listOpsPos;
+
+  /// No description provided for @listOpsECommerce.
+  ///
+  /// In en, this message translates to:
+  /// **'eCommerce'**
+  String get listOpsECommerce;
+
+  /// No description provided for @listOpsPesapal.
+  ///
+  /// In en, this message translates to:
+  /// **'Pesapal'**
+  String get listOpsPesapal;
+
+  /// No description provided for @listOpsExportPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF'**
+  String get listOpsExportPdf;
+
+  /// No description provided for @listOpsExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV'**
+  String get listOpsExportCsv;
+
+  /// No description provided for @listOpsExportExcelXlsx.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel (XLSX)'**
+  String get listOpsExportExcelXlsx;
+
+  /// No description provided for @listOpsExportPdfMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export PDF'**
+  String get listOpsExportPdfMenu;
+
+  /// No description provided for @listOpsExportCsvMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get listOpsExportCsvMenu;
+
+  /// No description provided for @listOpsExportExcelCsvMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Excel (CSV)'**
+  String get listOpsExportExcelCsvMenu;
+
+  /// No description provided for @listOpsSalesExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Export'**
+  String get listOpsSalesExport;
+
+  /// No description provided for @listOpsCouponsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupons Export'**
+  String get listOpsCouponsExport;
+
+  /// No description provided for @listOpsSaleRefundsExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Refunds Export'**
+  String get listOpsSaleRefundsExport;
+
+  /// No description provided for @listOpsCouponsSubtitleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All coupons'**
+  String get listOpsCouponsSubtitleAll;
+
+  /// No description provided for @listOpsRefundsSubtitleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All refunds'**
+  String get listOpsRefundsSubtitleAll;
+
+  /// No description provided for @listOpsSearchPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Search: {query}'**
+  String listOpsSearchPrefix(String query);
+
+  /// No description provided for @listOpsNoCouponsToExport.
+  ///
+  /// In en, this message translates to:
+  /// **'No coupons to export'**
+  String get listOpsNoCouponsToExport;
+
+  /// No description provided for @listOpsExportFailedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed ({status})'**
+  String listOpsExportFailedStatus(String status);
+
+  /// No description provided for @listOpsExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed: {error}'**
+  String listOpsExportFailed(String error);
+
+  /// No description provided for @listOpsPdfExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF export failed: {error}'**
+  String listOpsPdfExportFailed(String error);
+
+  /// No description provided for @listOpsAddRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Refund'**
+  String get listOpsAddRefund;
+
+  /// No description provided for @listOpsAddRefundDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Refund'**
+  String get listOpsAddRefundDialogTitle;
+
+  /// No description provided for @listOpsSaleReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale Reference'**
+  String get listOpsSaleReference;
+
+  /// No description provided for @listOpsSaleReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. sr-20260101-123456'**
+  String get listOpsSaleReferenceHint;
+
+  /// No description provided for @listOpsContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get listOpsContinue;
+
+  /// No description provided for @listOpsFailedResolveSaleReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to resolve sale reference'**
+  String get listOpsFailedResolveSaleReference;
+
+  /// No description provided for @listOpsMissingSaleId.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open refund form (missing sale id)'**
+  String get listOpsMissingSaleId;
+
+  /// No description provided for @listOpsAddRefundFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Add refund failed: {error}'**
+  String listOpsAddRefundFailed(String error);
+
+  /// No description provided for @listOpsExportSalesSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export Sales'**
+  String get listOpsExportSalesSheetTitle;
+
+  /// No description provided for @listOpsExportRowAsPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as PDF'**
+  String get listOpsExportRowAsPdf;
+
+  /// No description provided for @listOpsExportRowAsCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as CSV'**
+  String get listOpsExportRowAsCsv;
+
+  /// No description provided for @listOpsExportRowAsExcelXlsx.
+  ///
+  /// In en, this message translates to:
+  /// **'Export as Excel (XLSX)'**
+  String get listOpsExportRowAsExcelXlsx;
+
+  /// No description provided for @listOpsNoRefundsToExport.
+  ///
+  /// In en, this message translates to:
+  /// **'No refunds to export'**
+  String get listOpsNoRefundsToExport;
+
+  /// No description provided for @listOpsSelectCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Customer'**
+  String get listOpsSelectCustomerTitle;
+
+  /// No description provided for @listOpsSearchCustomersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name, phone, email...'**
+  String get listOpsSearchCustomersHint;
+
+  /// No description provided for @listOpsTypeToSearchCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Type to search customers'**
+  String get listOpsTypeToSearchCustomers;
+
+  /// No description provided for @listOpsSelectCustomerPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select customer...'**
+  String get listOpsSelectCustomerPlaceholder;
+
+  /// No description provided for @listOpsPleaseSelectCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a customer'**
+  String get listOpsPleaseSelectCustomer;
+
+  /// No description provided for @listOpsPleaseSelectCsvFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a CSV file'**
+  String get listOpsPleaseSelectCsvFile;
+
+  /// No description provided for @listOpsPleaseSelectWarehouseAndBiller.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select warehouse and biller'**
+  String get listOpsPleaseSelectWarehouseAndBiller;
+
+  /// No description provided for @listOpsUploadCsvRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload CSV file *'**
+  String get listOpsUploadCsvRequired;
+
+  /// No description provided for @listOpsUploadCsvButtonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload CSV file'**
+  String get listOpsUploadCsvButtonHint;
+
+  /// No description provided for @listOpsAttachDocumentOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach Document (optional)'**
+  String get listOpsAttachDocumentOptional;
+
+  /// No description provided for @listOpsAttachDocumentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach document'**
+  String get listOpsAttachDocumentHint;
+
+  /// No description provided for @listOpsNoTax.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tax'**
+  String get listOpsNoTax;
+
+  /// No description provided for @listOpsDownloadSampleCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Sample CSV'**
+  String get listOpsDownloadSampleCsv;
+
+  /// No description provided for @listOpsImportSuccessDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get listOpsImportSuccessDefault;
+
+  /// No description provided for @listOpsImportFailedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed'**
+  String get listOpsImportFailedMessage;
+
+  /// No description provided for @listOpsImportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Import failed: {error}'**
+  String listOpsImportFailed(String error);
+
+  /// No description provided for @listOpsUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get listOpsUpload;
 }
 
 class _AppLocalizationsDelegate

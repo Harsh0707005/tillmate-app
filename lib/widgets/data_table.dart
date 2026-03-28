@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
@@ -219,6 +220,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Future<void> _showSalesImportModal() async {
+    final loc = AppLocalizations.of(context)!;
     final provider = context.read<CommonDataProvider>();
     final warehouses = provider.wareHouses;
     final billers = provider.billers;
@@ -323,7 +325,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             children: [
                               Row(
                                 children: [
-                                  const Text('Select Customer', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                                  Text(loc.listOpsSelectCustomerTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                                   const Spacer(),
                                   IconButton(
                                     icon: const Icon(Icons.close, size: 20),
@@ -336,10 +338,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                               const SizedBox(height: 10),
                               TextField(
                                 controller: searchController,
-                                decoration: const InputDecoration(
-                                  prefixIcon: Icon(Icons.search),
-                                  hintText: 'Search name, phone, email...',
-                                  border: OutlineInputBorder(),
+                                decoration: InputDecoration(
+                                  prefixIcon: const Icon(Icons.search),
+                                  hintText: loc.listOpsSearchCustomersHint,
+                                  border: const OutlineInputBorder(),
                                   isDense: true,
                                 ),
                                 onChanged: (v) {
@@ -358,7 +360,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                 child: customerResults.isEmpty
                                     ? Center(
                                         child: Text(
-                                          'Type to search customers',
+                                          loc.listOpsTypeToSearchCustomers,
                                           style: TextStyle(color: Colors.grey.shade600),
                                         ),
                                       )
@@ -400,15 +402,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
         Future<void> submitImport(StateSetter setDialogState) async {
           if (selectedCustomerId == null) {
-            showSnackBar('Please select a customer', context, type: "error");
+            showSnackBar(loc.listOpsPleaseSelectCustomer, context, type: "error");
             return;
           }
           if (csvFile == null) {
-            showSnackBar('Please select a CSV file', context, type: "error");
+            showSnackBar(loc.listOpsPleaseSelectCsvFile, context, type: "error");
             return;
           }
           if (selectedWarehouseId == '0' || selectedBillerId == '0') {
-            showSnackBar('Please select warehouse and biller', context, type: "error");
+            showSnackBar(loc.listOpsPleaseSelectWarehouseAndBiller, context, type: "error");
             return;
           }
 
@@ -461,15 +463,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
             final resp = await http.Response.fromStream(streamed);
             final body = jsonDecode(resp.body);
             if (resp.statusCode >= 200 && resp.statusCode < 300 && body['success'] == true) {
-              if (mounted) showSnackBar(body['message']?.toString() ?? 'Imported', context);
+              if (mounted) showSnackBar(body['message']?.toString() ?? loc.listOpsImportSuccessDefault, context);
               if (Navigator.of(dialogCtx).canPop()) Navigator.pop(dialogCtx);
               fetchData(repeat: true, page: 1);
             } else {
-              final msg = body['message']?.toString() ?? 'Import failed';
+              final msg = body['message']?.toString() ?? loc.listOpsImportFailedMessage;
               if (mounted) showSnackBar(msg, context, type: "error");
             }
           } catch (e) {
-            if (mounted) showSnackBar('Import failed: $e', context, type: "error");
+            if (mounted) showSnackBar(loc.listOpsImportFailed('$e'), context, type: "error");
           } finally {
             if (mounted) setDialogState(() => isUploading = false);
           }
@@ -507,7 +509,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           Row(
                             children: [
                               Text(
-                                'Import Sale',
+                                loc.importSale,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -527,7 +529,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Customer picker
                           buildInput(
-                            label: 'Customer *',
+                            label: '${loc.customer} *',
                             child: InkWell(
                               borderRadius: BorderRadius.circular(10),
                               onTap: isUploading ? null : () => pickCustomer(setDialogState),
@@ -545,7 +547,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        selectedCustomerId == null ? 'Select customer...' : selectedCustomerLabel,
+                                        selectedCustomerId == null ? loc.listOpsSelectCustomerPlaceholder : selectedCustomerLabel,
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -559,7 +561,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Warehouse + Biller
                           buildInput(
-                            label: 'Warehouse *',
+                            label: '${loc.warehouse} *',
                             child: buildDropdown(
                               value: selectedWarehouseId,
                               items: [
@@ -570,7 +572,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           ),
                           const SizedBox(height: 12),
                           buildInput(
-                            label: 'Biller *',
+                            label: '${loc.biller} *',
                             child: buildDropdown(
                               value: selectedBillerId,
                               items: [
@@ -583,9 +585,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // CSV file
                           buildInput(
-                            label: 'Upload CSV file *',
+                            label: loc.listOpsUploadCsvRequired,
                             child: AppFilePicker(
-                              hintText: 'Upload CSV file',
+                              hintText: loc.listOpsUploadCsvButtonHint,
                               allowMultiple: false,
                               controller: csvController,
                               allowedExtensions: const ['csv'],
@@ -597,9 +599,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Optional document
                           buildInput(
-                            label: 'Attach Document (optional)',
+                            label: loc.listOpsAttachDocumentOptional,
                             child: AppFilePicker(
-                              hintText: 'Attach document',
+                              hintText: loc.listOpsAttachDocumentHint,
                               allowMultiple: false,
                               controller: docController,
                               allowedExtensions: const ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'csv', 'docx', 'xlsx', 'txt'],
@@ -611,13 +613,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Order Tax
                           buildInput(
-                            label: 'Order Tax',
+                            label: loc.orderTax,
                             child: FutureBuilder<List<Map<String, dynamic>>>(
                               future: taxesFuture,
                               builder: (context, snap) {
                                 final taxes = snap.data ?? [];
                                 final items = <DropdownMenuItem<String>>[
-                                  const DropdownMenuItem(value: '0', child: Text('No Tax')),
+                                  DropdownMenuItem(value: '0', child: Text(loc.listOpsNoTax)),
                                   ...taxes.map((t) => DropdownMenuItem(
                                         value: (t['rate'] ?? 0).toString(),
                                         child: Text((t['name'] ?? 'Tax').toString()),
@@ -635,7 +637,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Discount + Shipping
                           buildInput(
-                            label: 'Order Discount',
+                            label: loc.orderDiscount,
                             child: TextField(
                               controller: orderDiscountController,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -645,7 +647,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           ),
                           const SizedBox(height: 12),
                           buildInput(
-                            label: 'Shipping Cost',
+                            label: loc.shippingCost,
                             child: TextField(
                               controller: shippingCostController,
                               keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -657,12 +659,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Sale Status
                           buildInput(
-                            label: 'Sale Status *',
+                            label: '${loc.listOpsSaleStatus} *',
                             child: buildDropdown(
                               value: selectedSaleStatus,
-                              items: const [
-                                DropdownMenuItem(value: '1', child: Text('Completed')),
-                                DropdownMenuItem(value: '2', child: Text('Pending')),
+                              items: [
+                                DropdownMenuItem(value: '1', child: Text(loc.completed)),
+                                DropdownMenuItem(value: '2', child: Text(loc.pending)),
                               ],
                               onChanged: (v) => setDialogState(() => selectedSaleStatus = v ?? '1'),
                             ),
@@ -670,7 +672,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           const SizedBox(height: 12),
 
                           buildInput(
-                            label: 'Sale Note',
+                            label: loc.saleNote,
                             child: TextField(
                               controller: saleNoteController,
                               enabled: !isUploading,
@@ -680,7 +682,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           ),
                           const SizedBox(height: 12),
                           buildInput(
-                            label: 'Staff Note',
+                            label: loc.staffNote,
                             child: TextField(
                               controller: staffNoteController,
                               enabled: !isUploading,
@@ -704,7 +706,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     await launchUrl(sampleUrl, mode: LaunchMode.externalApplication);
                                   },
                             icon: const Icon(Icons.download_outlined),
-                            label: const Text('Download Sample CSV'),
+                            label: Text(loc.listOpsDownloadSampleCsv),
                           ),
 
                           const SizedBox(height: 6),
@@ -713,7 +715,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                               Expanded(
                                 child: OutlinedButton(
                                   onPressed: isUploading ? null : () => Navigator.pop(dialogCtx),
-                                  child: const Text('Cancel'),
+                                  child: Text(loc.cancel),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -726,7 +728,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                           width: 18,
                                           child: CircularProgressIndicator(strokeWidth: 2),
                                         )
-                                      : const Text('Upload'),
+                                      : Text(loc.listOpsUpload),
                                 ),
                               ),
                             ],
@@ -1704,6 +1706,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   void _showSalesFilterSheet() {
+    final loc = AppLocalizations.of(context)!;
     final provider = context.read<CommonDataProvider>();
     final warehouses = provider.wareHouses;
 
@@ -1788,7 +1791,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           Row(
                             children: [
                               Text(
-                                'Filter Sales',
+                                loc.listOpsFilterSalesTitle,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -1807,7 +1810,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           const Divider(height: 16),
 
                           // Date range
-                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text(loc.listOpsDateRange, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
@@ -1848,10 +1851,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Warehouse
                           buildDropdown(
-                            label: 'Location (Warehouse)',
+                            label: loc.listOpsLocationWarehouse,
                             value: tempWarehouseId,
                             items: [
-                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              DropdownMenuItem(value: '0', child: Text(loc.listOpsAllWarehouses)),
                               ...warehouses.map(
                                 (w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name)),
                               ),
@@ -1862,15 +1865,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Sale Status
                           buildDropdown(
-                            label: 'Sale Status',
+                            label: loc.listOpsSaleStatus,
                             value: tempSaleStatus,
-                            items: const [
-                              DropdownMenuItem(value: '', child: Text('All')),
-                              DropdownMenuItem(value: '1', child: Text('Completed')),
-                              DropdownMenuItem(value: '2', child: Text('Pending')),
-                              DropdownMenuItem(value: '4', child: Text('Returned')),
-                              DropdownMenuItem(value: '5', child: Text('Processing')),
-                              DropdownMenuItem(value: '6', child: Text('Cooked')),
+                            items: [
+                              DropdownMenuItem(value: '', child: Text(loc.listOpsAll)),
+                              DropdownMenuItem(value: '1', child: Text(loc.completed)),
+                              DropdownMenuItem(value: '2', child: Text(loc.pending)),
+                              DropdownMenuItem(value: '4', child: Text(loc.listOpsReturned)),
+                              DropdownMenuItem(value: '5', child: Text(loc.listOpsProcessing)),
+                              DropdownMenuItem(value: '6', child: Text(loc.listOpsCooked)),
                             ],
                             onChanged: (v) => setDialogState(() => tempSaleStatus = v ?? ''),
                           ),
@@ -1878,14 +1881,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Payment Status
                           buildDropdown(
-                            label: 'Payment Status',
+                            label: loc.listOpsPaymentStatus,
                             value: tempPaymentStatus,
-                            items: const [
-                              DropdownMenuItem(value: '', child: Text('All')),
-                              DropdownMenuItem(value: '1', child: Text('Pending')),
-                              DropdownMenuItem(value: '2', child: Text('Due')),
-                              DropdownMenuItem(value: '3', child: Text('Partial')),
-                              DropdownMenuItem(value: '4', child: Text('Paid')),
+                            items: [
+                              DropdownMenuItem(value: '', child: Text(loc.listOpsAll)),
+                              DropdownMenuItem(value: '1', child: Text(loc.pending)),
+                              DropdownMenuItem(value: '2', child: Text(loc.listOpsDue)),
+                              DropdownMenuItem(value: '3', child: Text(loc.listOpsPartial)),
+                              DropdownMenuItem(value: '4', child: Text(loc.listOpsPaid)),
                             ],
                             onChanged: (v) => setDialogState(() => tempPaymentStatus = v ?? ''),
                           ),
@@ -1893,17 +1896,17 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Payment Method
                           buildDropdown(
-                            label: 'Payment Method',
+                            label: loc.listOpsPaymentMethod,
                             value: tempPaymentMethod,
-                            items: const [
-                              DropdownMenuItem(value: '', child: Text('All')),
-                              DropdownMenuItem(value: 'Cash', child: Text('Cash')),
-                              DropdownMenuItem(value: 'Gift Card', child: Text('Gift Card')),
-                              DropdownMenuItem(value: 'Credit Card', child: Text('Credit Card')),
-                              DropdownMenuItem(value: 'Cheque', child: Text('Cheque')),
-                              DropdownMenuItem(value: 'Deposit', child: Text('Deposit')),
-                              DropdownMenuItem(value: 'Points', child: Text('Points')),
-                              DropdownMenuItem(value: 'Pesapal', child: Text('Pesapal')),
+                            items: [
+                              DropdownMenuItem(value: '', child: Text(loc.listOpsAll)),
+                              DropdownMenuItem(value: 'Cash', child: Text(loc.cash)),
+                              DropdownMenuItem(value: 'Gift Card', child: Text(loc.giftCard)),
+                              DropdownMenuItem(value: 'Credit Card', child: Text(loc.hrmPayMethodCreditCard)),
+                              DropdownMenuItem(value: 'Cheque', child: Text(loc.hrmPayMethodCheque)),
+                              DropdownMenuItem(value: 'Deposit', child: Text(loc.deposit)),
+                              DropdownMenuItem(value: 'Points', child: Text(loc.points)),
+                              DropdownMenuItem(value: 'Pesapal', child: Text(loc.listOpsPesapal)),
                             ],
                             onChanged: (v) => setDialogState(() => tempPaymentMethod = v ?? ''),
                           ),
@@ -1911,12 +1914,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Sale Type
                           buildDropdown(
-                            label: 'Sale Type',
+                            label: loc.listOpsSaleType,
                             value: tempSaleType,
-                            items: const [
-                              DropdownMenuItem(value: '', child: Text('All')),
-                              DropdownMenuItem(value: 'pos', child: Text('POS')),
-                              DropdownMenuItem(value: 'online', child: Text('eCommerce')),
+                            items: [
+                              DropdownMenuItem(value: '', child: Text(loc.listOpsAll)),
+                              DropdownMenuItem(value: 'pos', child: Text(loc.listOpsPos)),
+                              DropdownMenuItem(value: 'online', child: Text(loc.listOpsECommerce)),
                             ],
                             onChanged: (v) => setDialogState(() => tempSaleType = v ?? ''),
                           ),
@@ -1939,7 +1942,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true, page: 1);
                                   },
-                                  child: const Text('Clear'),
+                                  child: Text(loc.clear),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -1958,7 +1961,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true, page: 1);
                                   },
-                                  child: const Text('Apply'),
+                                  child: Text(loc.listOpsApply),
                                 ),
                               ),
                             ],
@@ -1977,6 +1980,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   void _showReturnSalesFilterSheet() {
+    final loc = AppLocalizations.of(context)!;
     final provider = context.read<CommonDataProvider>();
     final warehouses = provider.wareHouses;
 
@@ -2057,7 +2061,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           Row(
                             children: [
                               Text(
-                                'Filter Refunds',
+                                loc.listOpsFilterRefundsTitle,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -2076,7 +2080,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           const Divider(height: 16),
 
                           // Date range
-                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text(loc.listOpsDateRange, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
@@ -2117,10 +2121,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           // Warehouse
                           buildDropdown(
-                            label: 'Location (Warehouse)',
+                            label: loc.listOpsLocationWarehouse,
                             value: tempWarehouseId,
                             items: [
-                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              DropdownMenuItem(value: '0', child: Text(loc.listOpsAllWarehouses)),
                               ...warehouses.map(
                                 (w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name)),
                               ),
@@ -2142,7 +2146,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true, page: 1);
                                   },
-                                  child: const Text('Clear'),
+                                  child: Text(loc.clear),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -2157,7 +2161,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true, page: 1);
                                   },
-                                  child: const Text('Apply'),
+                                  child: Text(loc.listOpsApply),
                                 ),
                               ),
                             ],
@@ -2919,6 +2923,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
   /// Search bar + Add Product button in one row (scrolls with list). Used for product list only.
   Widget _buildProductSearchAndAddRow() {
+    final loc = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpacing.kDefaultPadding, 12, AppSpacing.kDefaultPadding, 12),
       child: Row(
@@ -2940,7 +2945,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search by name or ID",
+                        hintText: loc.catalogSearchByNameOrId,
                         hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                         border: InputBorder.none,
                         isDense: true,
@@ -2997,14 +3002,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.add, color: Colors.white, size: 18),
-                  SizedBox(width: 8),
+                  const Icon(Icons.add, color: Colors.white, size: 18),
+                  const SizedBox(width: 8),
                   Text(
-                    "Add Product",
-                    style: TextStyle(
+                    loc.addProduct,
+                    style: const TextStyle(
                       fontFamily: 'Public Sans',
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -3022,6 +3027,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
   /// Export sales data and share via system share sheet.
   Future<void> _exportSales(String format) async {
+    final loc = AppLocalizations.of(context)!;
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
     final token = prefs.getString(AppKeys.loginKey) ?? '';
@@ -3057,14 +3063,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
         });
 
         if (response.statusCode != 200) {
-          if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+          if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${response.statusCode}'), context, type: "error");
           return;
         }
 
         final data = jsonDecode(response.body);
         final headers = List<String>.from(data['headers'] ?? []);
         final rowsRaw = data['rows'] as List? ?? [];
-        final title = data['title'] ?? 'Sales Export';
+        final title = (data['title'] ?? loc.listOpsSalesExport).toString();
         final period = data['period'] ?? '';
 
         // Build PDF using `pdf` package
@@ -3095,7 +3101,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         final bytes = await pdfDoc.save();
         await Printing.sharePdf(bytes: bytes, filename: 'sales_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
       } catch (e) {
-        if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsPdfExportFailed('$e'), context, type: "error");
       }
       return;
     }
@@ -3116,7 +3122,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
       });
 
       if (response.statusCode != 200) {
-        if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${response.statusCode}'), context, type: "error");
         return;
       }
 
@@ -3125,14 +3131,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
       final file = File('${tmpDir.path}/sales_export_${DateTime.now().millisecondsSinceEpoch}.$ext');
       await file.writeAsBytes(response.bodyBytes);
 
-      await Share.shareXFiles([XFile(file.path)], subject: 'Sales Export');
+      await Share.shareXFiles([XFile(file.path)], subject: loc.listOpsSalesExport);
     } catch (e) {
-      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+      if (mounted) showSnackBar(loc.listOpsExportFailed('$e'), context, type: "error");
     }
   }
 
   /// Shows the export format picker bottom sheet.
   void _showExportOptions() {
+    final loc = AppLocalizations.of(context)!;
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -3150,7 +3157,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   child: Row(
                     children: [
                       Text(
-                        'Export Sales',
+                        loc.listOpsExportSalesSheetTitle,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -3170,7 +3177,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.picture_as_pdf, color: Colors.red),
-                  title: const Text('Export as PDF'),
+                  title: Text(loc.listOpsExportRowAsPdf),
                   onTap: () {
                     Navigator.pop(ctx);
                     _exportSales('pdf');
@@ -3178,7 +3185,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.table_chart, color: Color(0xFF1D6F42)),
-                  title: const Text('Export as CSV'),
+                  title: Text(loc.listOpsExportRowAsCsv),
                   onTap: () {
                     Navigator.pop(ctx);
                     _exportSales('csv');
@@ -3186,7 +3193,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 ),
                 ListTile(
                   leading: const Icon(Icons.grid_on, color: Color(0xFF1D6F42)),
-                  title: const Text('Export as Excel (XLSX)'),
+                  title: Text(loc.listOpsExportRowAsExcelXlsx),
                   onTap: () {
                     Navigator.pop(ctx);
                     _exportSales('xlsx');
@@ -3202,6 +3209,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
   /// Search bar + Add Sale button + Export button in one row (scrolls with list).
   Widget _buildSalesSearchAndActionsRow() {
+    final loc = AppLocalizations.of(context)!;
     final defaultRange = _defaultLast30DaysRange();
     final bool compact = MediaQuery.of(context).size.width < 420;
     final bool hasActiveSalesFilters =
@@ -3234,7 +3242,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search sales...",
+                        hintText: loc.listOpsSearchSales,
                         hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                         border: InputBorder.none,
                         isDense: true,
@@ -3310,7 +3318,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   if (!compact) ...[
                     const SizedBox(width: 6),
                     Text(
-                      'Filter',
+                      loc.listOpsFilter,
                       style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans'),
                     ),
                   ],
@@ -3338,26 +3346,26 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 items: [
                   PopupMenuItem(
                     value: 'pdf',
-                    child: Row(children: const [
-                      Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
-                      SizedBox(width: 8),
-                      Text('PDF'),
+                    child: Row(children: [
+                      const Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportPdf),
                     ]),
                   ),
                   PopupMenuItem(
                     value: 'csv',
-                    child: Row(children: const [
-                      Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
-                      SizedBox(width: 8),
-                      Text('CSV'),
+                    child: Row(children: [
+                      const Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportCsv),
                     ]),
                   ),
                   PopupMenuItem(
                     value: 'xlsx',
-                    child: Row(children: const [
-                      Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
-                      SizedBox(width: 8),
-                      Text('Excel (XLSX)'),
+                    child: Row(children: [
+                      const Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportExcelXlsx),
                     ]),
                   ),
                 ],
@@ -3381,7 +3389,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   if (!compact) ...[
                     const SizedBox(width: 6),
                     Text(
-                      'Export',
+                      loc.listOpsExport,
                       style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans'),
                     ),
                   ],
@@ -3412,7 +3420,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   if (!compact) ...[
                     const SizedBox(width: 6),
                     Text(
-                      'Import',
+                      loc.listOpsImport,
                       style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans'),
                     ),
                   ],
@@ -3481,14 +3489,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   BoxShadow(color: const Color.fromRGBO(16, 24, 40, 0.05), offset: const Offset(0, 5), blurRadius: 2),
                 ],
               ),
-              child: const Row(
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.add, color: Colors.white, size: 18),
-                  SizedBox(width: 6),
+                  const Icon(Icons.add, color: Colors.white, size: 18),
+                  const SizedBox(width: 6),
                   Text(
-                    "Add Sale",
-                    style: TextStyle(
+                    loc.addSale,
+                    style: const TextStyle(
                       fontFamily: 'Public Sans',
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
@@ -3504,14 +3512,31 @@ class _DataTableScreenState extends State<DataTableScreen> {
     );
   }
 
+  String _localizedListTitle(AppLocalizations loc) {
+    final api = widget.apiUrl.toLowerCase();
+    if (api.contains('customer-data')) return loc.customerList;
+    if (api.contains('supplier-data')) return loc.supplierList;
+    if (api.contains('product-data')) return loc.productList;
+    if (api.contains('category-data')) return loc.categories;
+    if (api.contains('return-sale-data') || api.contains('return-sales/return-sale-data')) {
+      return loc.saleReturnList;
+    }
+    if (api.contains('sale-data') && !api.contains('return-sale')) return loc.saleList;
+    if (api.contains('transfer-data') && !api.contains('money-transfer')) return loc.transferList;
+    if (api.contains('adjustment-data')) return loc.adjustmentList;
+    if (api.contains('coupon-data')) return loc.couponList;
+    return jsonData?['title']?.toString() ?? widget.title ?? '';
+  }
+
   Widget _buildEmptyStateMessage() {
+    final loc = AppLocalizations.of(context)!;
     final isProduct = widget.apiUrl.toLowerCase().contains('product-data');
     final hasSearch = _searchController.text.trim().isNotEmpty;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 32),
       child: Center(
         child: Text(
-          isProduct && hasSearch ? "No products found" : "No Data Found...",
+          isProduct && hasSearch ? loc.catalogNoProductsFound : loc.catalogNoDataFound,
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
@@ -3562,7 +3587,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
             }
             final row = rows[dataIndex];
             final id = row['id'] ?? index;
-            
+            final loc = AppLocalizations.of(context)!;
+
             // Check if this is a customers or suppliers screen
             final isCustomerScreen = widget.apiUrl.toLowerCase().contains('customer');
             final isSupplierScreen = widget.apiUrl.toLowerCase().contains('supplier');
@@ -3628,7 +3654,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 subtitle = stripTags(row['department_name'].toString());
               } else if (row['staff_id'] != null && row['staff_id'].toString().isNotEmpty) {
                 // Fallback to staff_id if no department
-                subtitle = 'Staff ID: ${stripTags(row['staff_id'].toString())}';
+                subtitle = loc.hrmStaffIdLine(stripTags(row['staff_id'].toString()));
               }
             } else if (isPayrollScreen) {
               // For payroll, use reference_no as title
@@ -3658,10 +3684,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
               
               // For categories, use parent_name as subtitle
               if (row['parent_name'] != null && row['parent_name'].toString().isNotEmpty) {
-                subtitle = 'Parent: ${stripTags(row['parent_name'].toString())}';
+                subtitle = loc.catalogParentLine(stripTags(row['parent_name'].toString()));
               } else if (row['number_of_products'] != null) {
                 // Fallback to product count if no parent
-                subtitle = '${row['number_of_products']} products';
+                subtitle = loc.catalogCategoryProductCount('${row['number_of_products']}');
               }
             } else if (isTransferScreen) {
               // For transfers, use reference_no as title
@@ -5094,6 +5120,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Future<void> _exportCoupons(String format) async {
+    final loc = AppLocalizations.of(context)!;
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
     final token = prefs.getString(AppKeys.loginKey) ?? '';
@@ -5119,14 +5146,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
       });
 
       if (resp.statusCode != 200) {
-        if (mounted) showSnackBar("Export failed (${resp.statusCode})", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${resp.statusCode}'), context, type: "error");
         return;
       }
 
       final body = jsonDecode(resp.body);
       final List rows = (body['data'] as List?) ?? [];
       if (rows.isEmpty) {
-        if (mounted) showSnackBar("No coupons to export", context);
+        if (mounted) showSnackBar(loc.listOpsNoCouponsToExport, context);
         return;
       }
 
@@ -5150,7 +5177,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
           final pdfDoc = pw.Document();
           final search = _searchController.text.trim();
-          final subtitle = search.isNotEmpty ? 'Search: $search' : 'All coupons';
+          final subtitle = search.isNotEmpty ? loc.listOpsSearchPrefix(search) : loc.listOpsCouponsSubtitleAll;
           pdfDoc.addPage(
             pw.MultiPage(
               pageTheme: const pw.PageTheme(
@@ -5159,7 +5186,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
               ),
               build: (ctx) => [
                 pw.Text(
-                  'Coupons Export',
+                  loc.listOpsCouponsExport,
                   style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
                 ),
                 pw.SizedBox(height: 4),
@@ -5184,7 +5211,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
             filename: 'coupons_export_${DateTime.now().millisecondsSinceEpoch}.pdf',
           );
         } catch (e) {
-          if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+          if (mounted) showSnackBar(loc.listOpsPdfExportFailed('$e'), context, type: "error");
         }
         return;
       }
@@ -5218,13 +5245,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
       final ext = 'csv'; // keep consistent with other exports
       final file = File('${tmpDir.path}/coupons_export_${DateTime.now().millisecondsSinceEpoch}.$ext');
       await file.writeAsString(lines.join('\n'));
-      await Share.shareXFiles([XFile(file.path)], subject: 'Coupons Export');
+      await Share.shareXFiles([XFile(file.path)], subject: loc.listOpsCouponsExport);
     } catch (e) {
-      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+      if (mounted) showSnackBar(loc.listOpsExportFailed('$e'), context, type: "error");
     }
   }
 
   Future<void> _exportReturnSales(String format) async {
+    final loc = AppLocalizations.of(context)!;
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
     final token = prefs.getString(AppKeys.loginKey) ?? '';
@@ -5249,14 +5277,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
       });
 
       if (resp.statusCode != 200) {
-        if (mounted) showSnackBar("Export failed (${resp.statusCode})", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${resp.statusCode}'), context, type: "error");
         return;
       }
 
       final body = jsonDecode(resp.body);
       final List rows = (body['data'] as List?) ?? [];
       if (rows.isEmpty) {
-        if (mounted) showSnackBar("No refunds to export", context);
+        if (mounted) showSnackBar(loc.listOpsNoRefundsToExport, context);
         return;
       }
 
@@ -5280,7 +5308,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
           final pdfDoc = pw.Document();
           final search = _searchController.text.trim();
-          final subtitle = search.isNotEmpty ? 'Search: $search' : 'All refunds';
+          final subtitle = search.isNotEmpty ? loc.listOpsSearchPrefix(search) : loc.listOpsRefundsSubtitleAll;
           pdfDoc.addPage(
             pw.MultiPage(
               pageTheme: const pw.PageTheme(
@@ -5288,7 +5316,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 margin: pw.EdgeInsets.all(24),
               ),
               build: (ctx) => [
-                pw.Text('Sale Refunds Export', style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
+                pw.Text(loc.listOpsSaleRefundsExport, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(height: 4),
                 pw.Text(subtitle, style: const pw.TextStyle(fontSize: 11)),
                 pw.SizedBox(height: 12),
@@ -5308,7 +5336,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
           final bytes = await pdfDoc.save();
           await Printing.sharePdf(bytes: bytes, filename: 'sale_refunds_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
         } catch (e) {
-          if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+          if (mounted) showSnackBar(loc.listOpsPdfExportFailed('$e'), context, type: "error");
         }
         return;
       }
@@ -5342,9 +5370,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
       final tmpDir = Directory.systemTemp;
       final file = File('${tmpDir.path}/sale_refunds_export_${DateTime.now().millisecondsSinceEpoch}.csv');
       await file.writeAsString(lines.join('\n'));
-      await Share.shareXFiles([XFile(file.path)], subject: 'Sale Refunds Export');
+      await Share.shareXFiles([XFile(file.path)], subject: loc.listOpsSaleRefundsExport);
     } catch (e) {
-      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+      if (mounted) showSnackBar(loc.listOpsExportFailed('$e'), context, type: "error");
     }
   }
 
@@ -5645,6 +5673,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Widget _buildReturnSaleSearchAndActionsRow() {
+    final loc = AppLocalizations.of(context)!;
     final bool compact = MediaQuery.of(context).size.width < 420;
 
     Future<void> openAddRefund() async {
@@ -5667,16 +5696,16 @@ class _DataTableScreenState extends State<DataTableScreen> {
             padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
             child: AlertDialog(
               scrollable: true,
-              title: const Text('Add Refund'),
+              title: Text(loc.listOpsAddRefundDialogTitle),
               content: TextField(
                 controller: refController,
-                decoration: const InputDecoration(
-                  labelText: 'Sale Reference',
-                  hintText: 'e.g. sr-20260101-123456',
+                decoration: InputDecoration(
+                  labelText: loc.listOpsSaleReference,
+                  hintText: loc.listOpsSaleReferenceHint,
                   floatingLabelBehavior: FloatingLabelBehavior.always,
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                   isDense: true,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 ),
                 autofocus: true,
                 textInputAction: TextInputAction.done,
@@ -5685,11 +5714,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.of(ctx).pop(refController.text.trim()),
-                  child: const Text('Continue'),
+                  child: Text(loc.listOpsContinue),
                 ),
               ],
             ),
@@ -5716,7 +5745,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
         final body = jsonDecode(resp.body);
         if (resp.statusCode != 200 || body is! Map || body['success'] != true) {
-          showSnackBar(body is Map ? (body['message'] ?? 'Failed to resolve sale reference') : 'Failed to resolve sale reference', context, type: 'error');
+          showSnackBar(
+            body is Map ? (body['message']?.toString() ?? loc.listOpsFailedResolveSaleReference) : loc.listOpsFailedResolveSaleReference,
+            context,
+            type: 'error',
+          );
           return;
         }
 
@@ -5724,12 +5757,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
         final uriNavigate = Uri.tryParse(navigateUrl);
         final saleId = uriNavigate?.queryParameters['sale_id'];
         if (saleId == null || saleId.isEmpty) {
-          showSnackBar('Could not open refund form (missing sale id)', context, type: 'error');
+          showSnackBar(loc.listOpsMissingSaleId, context, type: 'error');
           return;
         }
 
         final formApiUrl = 'return-sale/create?sale_id=$saleId';
         if (!mounted) return;
+        final formTitle = '${loc.add} ${(jsonData?['title'] ?? widget.title ?? '').toString().trim()}'.trim();
         showDialog(
           context: context,
           barrierColor: Colors.black54,
@@ -5762,7 +5796,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                       constraints: const BoxConstraints(maxWidth: 600),
                       child: DynamicFormScreen(
                         apiUrl: formApiUrl,
-                        title: "Add " + (jsonData?['title'] ?? widget.title),
+                        title: formTitle,
                         isModal: true,
                       ),
                     ),
@@ -5774,7 +5808,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         ).then((_) => fetchData(repeat: true));
       } catch (e) {
         if (mounted) await Loading.stop(context);
-        showSnackBar("Add refund failed: $e", context, type: "error");
+        showSnackBar(loc.listOpsAddRefundFailed('$e'), context, type: "error");
       } finally {
         // Don't dispose immediately: dialog exit animation may still rebuild the TextField.
         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -5804,7 +5838,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search refunds...",
+                        hintText: loc.listOpsSearchRefunds,
                         hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                         border: InputBorder.none,
                         isDense: true,
@@ -5858,7 +5892,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   const Icon(Icons.filter_list, size: 18),
                   if (!compact) ...[
                     const SizedBox(width: 8),
-                    const Text('Filter', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    Text(loc.listOpsFilter, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                   ],
                 ],
               ),
@@ -5879,9 +5913,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
               final selected = await showMenu<String>(
                 context: context,
                 position: pos,
-                items: const [
-                  PopupMenuItem(value: 'pdf', child: Text('Export PDF')),
-                  PopupMenuItem(value: 'csv', child: Text('Export CSV')),
+                items: [
+                  PopupMenuItem(value: 'pdf', child: Text(loc.listOpsExportPdfMenu)),
+                  PopupMenuItem(value: 'csv', child: Text(loc.listOpsExportCsvMenu)),
                 ],
               );
 
@@ -5902,7 +5936,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsExport, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -5931,9 +5965,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   const Icon(Icons.add, color: Colors.white, size: 18),
                   if (!compact) ...[
                     const SizedBox(width: 8),
-                    const Text(
-                      "Add Refund",
-                      style: TextStyle(
+                    Text(
+                      loc.listOpsAddRefund,
+                      style: const TextStyle(
                         fontFamily: 'Public Sans',
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -7516,6 +7550,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Widget _buildCouponSearchAndActionsRow() {
+    final loc = AppLocalizations.of(context)!;
     final bool compact = MediaQuery.of(context).size.width < 420;
 
     return Padding(
@@ -7540,7 +7575,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search coupons...",
+                        hintText: loc.listOpsSearchCoupons,
                         hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                         border: InputBorder.none,
                         isDense: true,
@@ -7591,10 +7626,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
               final selected = await showMenu<String>(
                 context: context,
                 position: pos,
-                items: const [
-                  PopupMenuItem(value: 'pdf', child: Text('Export PDF')),
-                  PopupMenuItem(value: 'csv', child: Text('Export CSV')),
-                  PopupMenuItem(value: 'xlsx', child: Text('Export Excel (CSV)')),
+                items: [
+                  PopupMenuItem(value: 'pdf', child: Text(loc.listOpsExportPdfMenu)),
+                  PopupMenuItem(value: 'csv', child: Text(loc.listOpsExportCsvMenu)),
+                  PopupMenuItem(value: 'xlsx', child: Text(loc.listOpsExportExcelCsvMenu)),
                 ],
               );
 
@@ -7615,7 +7650,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsExport, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -7687,9 +7722,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   const Icon(Icons.add, color: Colors.white, size: 18),
                   if (!compact) ...[
                     const SizedBox(width: 8),
-                    const Text(
-                      "Add Coupon",
-                      style: TextStyle(
+                    Text(
+                      loc.addCoupon,
+                      style: const TextStyle(
                         fontFamily: 'Public Sans',
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -7871,6 +7906,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Widget _buildEmployeeCard({required Map<String, dynamic> row, required String serverUrl}) {
+    final loc = AppLocalizations.of(context)!;
     final id = row['id'];
     final name = stripTags((row['name'] ?? '').toString());
     final email = stripTags((row['email'] ?? '').toString());
@@ -7971,7 +8007,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              name.isNotEmpty ? name : 'Employee #$id',
+                              name.isNotEmpty ? name : loc.hrmEmployeeNumber('$id'),
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
@@ -7980,7 +8016,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             if (employeeId.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               Text(
-                                'ID: $employeeId',
+                                loc.hrmEmployeeIdLine(employeeId),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -8169,6 +8205,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   /// Extracts title, subtitle, and image URL from a row based on current apiUrl context.
   /// Reused by both _buildListView and _buildGenericCardsView.
   Map<String, String?> _extractRowInfo(Map<String, dynamic> row, String serverUrl) {
+    final loc = AppLocalizations.of(context)!;
     final apiLower = widget.apiUrl.toLowerCase();
     final id = row['id'] ?? '';
     String title = 'Item #$id';
@@ -8192,7 +8229,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
       if (row['department_name'] != null && row['department_name'].toString().isNotEmpty) {
         subtitle = stripTags(row['department_name'].toString());
       } else if (row['staff_id'] != null && row['staff_id'].toString().isNotEmpty) {
-        subtitle = 'Staff ID: ${stripTags(row['staff_id'].toString())}';
+        subtitle = loc.hrmStaffIdLine(stripTags(row['staff_id'].toString()));
       }
     } else if (apiLower.contains('payroll')) {
       if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
@@ -8204,9 +8241,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
     } else if (apiLower.contains('categor')) {
       if (row['name'] != null) title = stripTags(row['name'].toString());
       if (row['parent_name'] != null && row['parent_name'].toString().isNotEmpty) {
-        subtitle = 'Parent: ${stripTags(row['parent_name'].toString())}';
+        subtitle = loc.catalogParentLine(stripTags(row['parent_name'].toString()));
       } else if (row['number_of_products'] != null) {
-        subtitle = '${row['number_of_products']} products';
+        subtitle = loc.catalogCategoryProductCount('${row['number_of_products']}');
       }
     } else if (apiLower.contains('transfer') && !apiLower.contains('money-transfer')) {
       if (row['reference_no'] != null) title = stripTags(row['reference_no'].toString());
@@ -8894,6 +8931,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
   /// Employee edit modal (custom implementation to avoid DynamicFormScreen rebuild issues)
   Future<void> _showEmployeeEditBottomSheet(dynamic employeeId) async {
+    final loc = AppLocalizations.of(context)!;
     final prefs = await SharedPreferences.getInstance();
     String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? defaultApiURL;
     String spToken = prefs.getString(AppKeys.saleproSetupToken) ?? "";
@@ -8980,7 +9018,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              data['title'] ?? 'Edit Employee',
+                              data['title']?.toString() ?? loc.hrmEditEmployee,
                               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                             IconButton(
@@ -9196,7 +9234,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                                     // Show success message
                                     showSnackBar(
-                                      result['message'] ?? 'Employee updated successfully',
+                                      result['message']?.toString() ?? loc.hrmEmployeeUpdatedSuccess,
                                       context,
                                       type: 'success',
                                     );
@@ -9205,7 +9243,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     fetchData(repeat: true);
                                   } else {
                                     showSnackBar(
-                                      result['message'] ?? 'Failed to update employee',
+                                      result['message']?.toString() ?? loc.hrmFailedToUpdateEmployee,
                                       context,
                                       type: 'error',
                                     );
@@ -9224,14 +9262,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     );
                                   } else {
                                     showSnackBar(
-                                      result['message'] ?? 'Validation failed',
+                                      result['message']?.toString() ?? loc.hrmValidationFailed,
                                       context,
                                       type: 'error',
                                     );
                                   }
                                 } else if (submitResponse.statusCode == 403) {
                                   showSnackBar(
-                                    'You do not have permission to edit employees',
+                                    loc.hrmNoPermissionEditEmployees,
                                     context,
                                     type: 'error',
                                   );
@@ -9240,13 +9278,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                   try {
                                     final result = jsonDecode(submitResponse.body);
                                     showSnackBar(
-                                      result['message'] ?? 'Failed to update employee. Status: ${submitResponse.statusCode}',
+                                      result['message']?.toString() ??
+                                          loc.hrmFailedToUpdateEmployeeStatus('${submitResponse.statusCode}'),
                                       context,
                                       type: 'error',
                                     );
                                   } catch (_) {
                                     showSnackBar(
-                                      'Failed to update employee. Status: ${submitResponse.statusCode}',
+                                      loc.hrmFailedToUpdateEmployeeStatus('${submitResponse.statusCode}'),
                                       context,
                                       type: 'error',
                                     );
@@ -9257,7 +9296,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                 if (mounted) Navigator.pop(dialogCtx);
 
                                 showSnackBar(
-                                  'Error updating employee: $e',
+                                  loc.hrmErrorUpdatingEmployee('$e'),
                                   context,
                                   type: 'error',
                                 );
@@ -9265,7 +9304,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                               }
                             },
                             child: Text(
-                              'Save Changes',
+                              loc.hrmSaveChanges,
                               style: TextStyle(
                                 color: useThemeMode(context,
                                     light: Colors.white, dark: Colors.black),
@@ -9284,14 +9323,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
           }
         } else {
           showSnackBar(
-            data['message'] ?? 'Failed to load employee data',
+            data['message']?.toString() ?? loc.hrmFailedToLoadEmployeeData,
             context,
             type: 'error',
           );
         }
       } else {
         showSnackBar(
-          'Failed to load employee data. Please try again.',
+          loc.hrmFailedToLoadEmployeeDataRetry,
           context,
           type: 'error',
         );
@@ -9301,7 +9340,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
       if (mounted) Navigator.pop(context);
 
       showSnackBar(
-        'Error loading employee data: $e',
+        loc.hrmErrorLoadingEmployeeData('$e'),
         context,
         type: 'error',
       );
@@ -9343,7 +9382,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     _showViewBottomSheet(rowId);
                   },
                 ),
-                if (widget.apiUrl.toLowerCase().contains('sale-data'))
+                if (widget.apiUrl.toLowerCase().contains('sale-data') &&
+                    !widget.apiUrl.toLowerCase().contains('return-sale'))
                   ListTile(
                     leading: const Icon(Icons.shopping_cart, color: Colors.black87),
                     title: const Text('View Items'),
@@ -10233,6 +10273,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     debugPrint('[DATA TABLE BUILD] apiUrl: ${widget.apiUrl}, title: ${widget.title}');
     debugPrint('[DATA TABLE BUILD] Contains sale-data? ${widget.apiUrl.toLowerCase().contains('sale-data')}');
 
@@ -10242,7 +10283,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
           mainAxisSize: MainAxisSize.max,
           children: [
             Text(
-              jsonData?['title'] ?? widget.title,
+              _localizedListTitle(loc),
             ).animate().slideX(
                   begin: -1.0,
                   end: 0.0,
@@ -10334,6 +10375,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   widget.apiUrl.toLowerCase().contains('tax-data'))
                 Builder(
                   builder: (context) {
+                    final loc = AppLocalizations.of(context)!;
                     debugPrint('[BUTTON CONTAINER] Showing button container for: ${widget.apiUrl}');
                     return Container(
                   width: double.infinity,
@@ -10405,12 +10447,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Employee",
-                                   style: TextStyle(
+                                   loc.addEmployee,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -10487,12 +10529,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Payroll",
-                                   style: TextStyle(
+                                   loc.addPayroll,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -10569,12 +10611,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Customer",
-                                   style: TextStyle(
+                                   loc.addCustomer,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -10652,12 +10694,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Supplier",
-                                   style: TextStyle(
+                                   loc.addSupplier,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -10738,12 +10780,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Category",
-                                   style: TextStyle(
+                                   loc.addCategory,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -10757,7 +10799,8 @@ class _DataTableScreenState extends State<DataTableScreen> {
                       ),
 
                       // Add Sale Button
-                      if (widget.apiUrl.toLowerCase().contains('sale-data'))
+                      if (widget.apiUrl.toLowerCase().contains('sale-data') &&
+                          !widget.apiUrl.toLowerCase().contains('return-sale'))
                       Builder(
                         builder: (context) {
                           debugPrint('[ADD SALE BUTTON] Rendering Add Sale button for apiUrl: ${widget.apiUrl}');
@@ -10827,12 +10870,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                 ),
                                 child: Row(
                                    mainAxisSize: MainAxisSize.min,
-                                   children: const [
-                                     Icon(Icons.add, color: Colors.white, size: 18),
-                                     SizedBox(width: 8),
+                                   children: [
+                                     const Icon(Icons.add, color: Colors.white, size: 18),
+                                     const SizedBox(width: 8),
                                      Text(
-                                       "Add Sale",
-                                       style: TextStyle(
+                                       loc.addSale,
+                                       style: const TextStyle(
                                          fontFamily: 'Public Sans',
                                          fontSize: 14,
                                          fontWeight: FontWeight.w500,
@@ -10911,12 +10954,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Transfer",
-                                   style: TextStyle(
+                                   loc.addTransfer,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -10993,12 +11036,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Adjustment",
-                                   style: TextStyle(
+                                   loc.addAdjustment,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -11075,12 +11118,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Coupon",
-                                   style: TextStyle(
+                                   loc.addCoupon,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -11440,7 +11483,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                               child: TextField(
                                 controller: _searchController,
                                 decoration: InputDecoration(
-                                  hintText: "Search by name or ID",
+                                  hintText: loc.catalogSearchByNameOrId,
                                   hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                                   border: InputBorder.none,
                                   isDense: true,

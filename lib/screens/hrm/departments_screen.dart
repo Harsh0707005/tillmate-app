@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/api/departments.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
@@ -94,7 +95,9 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
   }
 
   Future<void> _showDeleteConfirmModal(Map<String, dynamic> department) async {
-    final name = department['name']?.toString() ?? 'this department';
+    final loc = AppLocalizations.of(context)!;
+    final raw = department['name']?.toString().trim();
+    final name = (raw != null && raw.isNotEmpty) ? raw : loc.hrmThisDepartment;
     final confirmed = await showDialog<bool>(
       context: context,
       barrierColor: Colors.black54,
@@ -127,10 +130,10 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
     final result = await DepartmentsAPI.delete(idInt);
     if (!mounted) return;
     if (result['success'] == true) {
-      showSnackBar(result['message']?.toString() ?? 'Department deleted successfully', context, type: 'success');
+      showSnackBar(result['message']?.toString() ?? loc.hrmDepartmentDeletedSuccess, context, type: 'success');
       _load();
     } else {
-      showSnackBar(result['message']?.toString() ?? 'Failed to delete department', context, type: 'error');
+      showSnackBar(result['message']?.toString() ?? loc.hrmDepartmentDeleteFailed, context, type: 'error');
     }
   }
 
@@ -215,24 +218,27 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                       break;
                   }
                 },
-                itemBuilder: (ctx) => [
-                  const PopupMenuItem(
-                    value: 'edit',
-                    child: ListTile(
-                      leading: Icon(Icons.edit, size: 20, color: Colors.blue),
-                      title: Text('Edit'),
-                      contentPadding: EdgeInsets.zero,
+                itemBuilder: (ctx) {
+                  final loc = AppLocalizations.of(ctx)!;
+                  return [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: ListTile(
+                        leading: const Icon(Icons.edit, size: 20, color: Colors.blue),
+                        title: Text(loc.edit),
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     ),
-                  ),
-                  const PopupMenuItem(
-                    value: 'delete',
-                    child: ListTile(
-                      leading: Icon(Icons.delete, size: 20, color: Colors.red),
-                      title: Text('Delete'),
-                      contentPadding: EdgeInsets.zero,
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: ListTile(
+                        leading: const Icon(Icons.delete, size: 20, color: Colors.red),
+                        title: Text(loc.delete),
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     ),
-                  ),
-                ],
+                  ];
+                },
               ),
             ),
           ],
@@ -242,6 +248,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
   }
 
   Widget _buildCardsView() {
+    final loc = AppLocalizations.of(context)!;
     if (_filteredList.isEmpty) {
       return Center(
         child: Column(
@@ -251,8 +258,8 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
             const SizedBox(height: 16),
             Text(
               _searchController.text.isEmpty
-                  ? 'No departments yet'
-                  : 'No departments found',
+                  ? loc.hrmNoDepartmentsYet
+                  : loc.hrmNoDepartmentsFound,
               style: const TextStyle(
                 color: _kTextPrimary,
                 fontSize: 18,
@@ -262,8 +269,8 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
             const SizedBox(height: 8),
             Text(
               _searchController.text.isEmpty
-                  ? 'Tap + to add a department.'
-                  : 'Try a different search term.',
+                  ? loc.hrmTapPlusAddDepartment
+                  : loc.hrmTryDifferentSearchTerm,
               style: const TextStyle(color: _kTextMuted),
             ),
           ],
@@ -290,6 +297,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
   }
 
   Widget _buildListView() {
+    final loc = AppLocalizations.of(context)!;
     if (_filteredList.isEmpty) {
       return Center(
         child: Column(
@@ -299,8 +307,8 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
             const SizedBox(height: 16),
             Text(
               _searchController.text.isEmpty
-                  ? 'No departments yet'
-                  : 'No departments found',
+                  ? loc.hrmNoDepartmentsYet
+                  : loc.hrmNoDepartmentsFound,
               style: const TextStyle(
                 color: _kTextPrimary,
                 fontSize: 18,
@@ -310,8 +318,8 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
             const SizedBox(height: 8),
             Text(
               _searchController.text.isEmpty
-                  ? 'Tap + to add a department.'
-                  : 'Try a different search term.',
+                  ? loc.hrmTapPlusAddDepartment
+                  : loc.hrmTryDifferentSearchTerm,
               style: const TextStyle(color: _kTextMuted),
             ),
           ],
@@ -355,11 +363,12 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Departments'),
+        title: Text(loc.departments),
         elevation: 0,
         actions: kAppBarTrailingWithProfile,
       ),
@@ -386,7 +395,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                   child: TextField(
                     controller: _searchController,
                     decoration: InputDecoration(
-                      hintText: 'Search departments...',
+                      hintText: loc.hrmSearchDepartmentsHint,
                       prefixIcon: const Icon(Icons.search),
                       suffixIcon: _searchController.text.isNotEmpty
                           ? IconButton(
@@ -407,7 +416,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
                 ElevatedButton.icon(
                   onPressed: () => _showAddEditModal(),
                   icon: const Icon(Icons.add),
-                  label: const Text('Add'),
+                  label: Text(loc.add),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: useThemeMode(context,
                         light: getThemeColor(context)?.shade900,
@@ -486,16 +495,22 @@ class _DepartmentFormModalState extends State<_DepartmentFormModal> {
     }
     if (!mounted) return;
     setState(() => _saving = false);
+    final loc = AppLocalizations.of(context)!;
     if (result['success'] == true) {
-      showSnackBar(result['message']?.toString() ?? (isEdit ? 'Department updated successfully' : 'Department created successfully'), context, type: 'success');
+      showSnackBar(
+        result['message']?.toString() ?? (isEdit ? loc.hrmDepartmentUpdatedSuccess : loc.hrmDepartmentCreatedSuccess),
+        context,
+        type: 'success',
+      );
       Navigator.pop(context, true);
     } else {
-      showSnackBar(result['message']?.toString() ?? 'Failed to save department', context, type: 'error');
+      showSnackBar(result['message']?.toString() ?? loc.hrmDepartmentSaveFailed, context, type: 'error');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Padding(
       padding: EdgeInsets.only(
         left: 16,
@@ -510,7 +525,7 @@ class _DepartmentFormModalState extends State<_DepartmentFormModal> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              isEdit ? 'Edit Department' : 'Add Department',
+              isEdit ? loc.hrmEditDepartment : loc.addDepartment,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                   ),
@@ -518,14 +533,14 @@ class _DepartmentFormModalState extends State<_DepartmentFormModal> {
             const SizedBox(height: 20),
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Name',
-                hintText: 'Department name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: loc.name,
+                hintText: loc.hrmDepartmentNameHint,
+                border: const OutlineInputBorder(),
               ),
               textCapitalization: TextCapitalization.words,
               validator: (v) {
-                if (v == null || v.trim().isEmpty) return 'Name is required';
+                if (v == null || v.trim().isEmpty) return loc.hrmNameRequired;
                 return null;
               },
               autofocus: true,
@@ -536,7 +551,7 @@ class _DepartmentFormModalState extends State<_DepartmentFormModal> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: _saving ? null : () => Navigator.pop(context),
-                    child: const Text('Cancel'),
+                    child: Text(loc.cancel),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -556,7 +571,7 @@ class _DepartmentFormModalState extends State<_DepartmentFormModal> {
                             width: 20,
                             child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                           )
-                        : Text(isEdit ? 'Update' : 'Create'),
+                        : Text(isEdit ? loc.update : loc.create),
                   ),
                 ),
               ],
@@ -576,6 +591,7 @@ class _DeleteConfirmModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -583,14 +599,14 @@ class _DeleteConfirmModal extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Delete Department',
+            loc.hrmDeleteDepartmentTitle,
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
           ),
           const SizedBox(height: 16),
           Text(
-            'Are you sure you want to delete "$departmentName"?',
+            loc.hrmDeleteDepartmentConfirm(departmentName),
             style: const TextStyle(color: _kTextMuted),
           ),
           const SizedBox(height: 24),
@@ -599,7 +615,7 @@ class _DeleteConfirmModal extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
               ),
               const SizedBox(width: 12),
@@ -610,7 +626,7 @@ class _DeleteConfirmModal extends StatelessWidget {
                     backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('Delete'),
+                  child: Text(loc.delete),
                 ),
               ),
             ],

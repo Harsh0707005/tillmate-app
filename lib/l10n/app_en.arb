@@ -1678,5 +1678,326 @@
   "digitalCityOptional": "City (Optional)",
   "digitalCustomerCreatedSuccess": "Customer created successfully",
   "digitalFailedLoadCustomerGroups": "Failed to load customer groups",
-  "digitalFailedCreateCustomer": "Failed to create customer"
+  "digitalFailedCreateCustomer": "Failed to create customer",
+  "hrmSearchDepartmentsHint": "Search departments...",
+  "hrmNoDepartmentsYet": "No departments yet",
+  "hrmNoDepartmentsFound": "No departments found",
+  "hrmTapPlusAddDepartment": "Tap + to add a department.",
+  "hrmTryDifferentSearchTerm": "Try a different search term.",
+  "hrmEditDepartment": "Edit Department",
+  "hrmDepartmentNameHint": "Department name",
+  "hrmNameRequired": "Name is required",
+  "hrmDepartmentCreatedSuccess": "Department created successfully",
+  "hrmDepartmentUpdatedSuccess": "Department updated successfully",
+  "hrmDepartmentSaveFailed": "Failed to save department",
+  "hrmDepartmentDeletedSuccess": "Department deleted successfully",
+  "hrmDepartmentDeleteFailed": "Failed to delete department",
+  "hrmDeleteDepartmentTitle": "Delete Department",
+  "hrmDeleteDepartmentConfirm": "Are you sure you want to delete \"{name}\"?",
+  "@hrmDeleteDepartmentConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmThisDepartment": "this department",
+  "hrmServerUrlMissing": "Server URL is missing",
+  "hrmSomeDataFailedToLoad": "Some data failed to load:\n{errors}",
+  "@hrmSomeDataFailedToLoad": {
+    "placeholders": {
+      "errors": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmFailedToLoadOptions": "Failed to load options: {error}",
+  "@hrmFailedToLoadOptions": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmSelectDepartment": "Please select a department",
+  "hrmRolePasswordRequired": "Role and Password are required for user account",
+  "hrmEmployeeAddedSuccess": "Employee added successfully",
+  "hrmFailedToAddEmployee": "Failed to add employee",
+  "hrmFailedToAddEmployeeWithStatus": "Failed to add employee ({status})",
+  "@hrmFailedToAddEmployeeWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmErrorGeneric": "Error: {error}",
+  "@hrmErrorGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmFailedToPickImage": "Failed to pick image: {error}",
+  "@hrmFailedToPickImage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmEmployeePhoto": "Employee Photo",
+  "hrmAddPhoto": "Add photo",
+  "hrmImageFormatsHint": "PNG, JPG, JPEG, GIF",
+  "hrmFullNameRequired": "Full Name *",
+  "hrmEmailRequired": "Email *",
+  "hrmPhoneRequired": "Phone Number *",
+  "hrmDepartmentRequired": "Department *",
+  "hrmAddUser": "Add User",
+  "hrmUsernameRequired": "Username *",
+  "hrmPasswordRequired": "Password *",
+  "hrmRoleRequired": "Role *",
+  "hrmSubmitting": "Submitting...",
+  "hrmChooseDate": "Choose Date",
+  "hrmEmployeeRequired": "Employee *",
+  "hrmAccountRequired": "Account *",
+  "hrmAmountRequired": "Amount *",
+  "hrmMethodRequired": "Method *",
+  "hrmPleaseSelectEmployee": "Please select an employee",
+  "hrmPleaseSelectAccount": "Please select an account",
+  "hrmPleaseSelectPayingMethod": "Please select a paying method",
+  "hrmPayrollAddedSuccess": "Payroll added successfully",
+  "hrmFailedToAddPayroll": "Failed to add payroll",
+  "hrmFailedToAddPayrollWithStatus": "Failed to add payroll ({status})",
+  "@hrmFailedToAddPayrollWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmPayMethodCash": "Cash",
+  "hrmPayMethodCheque": "Cheque",
+  "hrmPayMethodCreditCard": "Credit Card",
+  "hrmFetchLabelDepartments": "Departments",
+  "hrmFetchLabelRoles": "Roles",
+  "hrmFetchLabelWarehouses": "Warehouses",
+  "hrmFetchLabelBillers": "Billers",
+  "hrmFetchLabelEmployees": "Employees",
+  "hrmFetchLabelAccounts": "Accounts",
+  "hrmEditEmployee": "Edit Employee",
+  "hrmEmployeeUpdatedSuccess": "Employee updated successfully",
+  "hrmFailedToUpdateEmployee": "Failed to update employee",
+  "hrmValidationFailed": "Validation failed",
+  "hrmNoPermissionEditEmployees": "You do not have permission to edit employees",
+  "hrmFailedToUpdateEmployeeStatus": "Failed to update employee. Status: {status}",
+  "@hrmFailedToUpdateEmployeeStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmSaveChanges": "Save Changes",
+  "hrmFailedToLoadEmployeeData": "Failed to load employee data",
+  "hrmFailedToLoadEmployeeDataRetry": "Failed to load employee data. Please try again.",
+  "hrmErrorUpdatingEmployee": "Error updating employee: {error}",
+  "@hrmErrorUpdatingEmployee": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmErrorLoadingEmployeeData": "Error loading employee data: {error}",
+  "@hrmErrorLoadingEmployeeData": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmEmployeeIdLine": "ID: {id}",
+  "@hrmEmployeeIdLine": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmStaffIdLine": "Staff ID: {id}",
+  "@hrmStaffIdLine": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "hrmEmployeeNumber": "Employee #{id}",
+  "@hrmEmployeeNumber": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogSearchByNameOrId": "Search by name or ID",
+  "catalogNoProductsFound": "No products found",
+  "catalogNoDataFound": "No data found",
+  "catalogParentLine": "Parent: {name}",
+  "@catalogParentLine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogCategoryProductCount": "{count} products",
+  "@catalogCategoryProductCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogPleaseSelectCustomerGroup": "Please select a customer group",
+  "catalogCustomerAddedSuccess": "Customer added successfully",
+  "catalogFailedAddCustomer": "Failed to add customer",
+  "catalogRequestFailedWithStatus": "Request failed ({status})",
+  "@catalogRequestFailedWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "catalogCustomerGroupRequired": "Customer Group *",
+  "catalogNameRequired": "Name *",
+  "catalogTaxNumber": "Tax Number",
+  "catalogSupplierPhotoTitle": "Supplier / Company Photo",
+  "catalogCompanyNameRequired": "Company Name *",
+  "catalogVatNumber": "VAT Number",
+  "catalogAddressRequired": "Address *",
+  "catalogCityRequired": "City *",
+  "catalogSupplierAddedSuccess": "Supplier added successfully",
+  "catalogFailedAddSupplier": "Failed to add supplier",
+  "catalogCategoryNameRequired": "Category Name *",
+  "catalogParentCategoryHint": "Parent Category",
+  "catalogCategoryAddedSuccess": "Category added successfully",
+  "catalogFailedAddCategory": "Failed to add category",
+  "listOpsSearchSales": "Search sales...",
+  "listOpsSearchCoupons": "Search coupons...",
+  "listOpsSearchRefunds": "Search refunds...",
+  "listOpsFilter": "Filter",
+  "listOpsExport": "Export",
+  "listOpsImport": "Import",
+  "listOpsFilterSalesTitle": "Filter Sales",
+  "listOpsFilterRefundsTitle": "Filter Refunds",
+  "listOpsDateRange": "Date Range",
+  "listOpsLocationWarehouse": "Location (Warehouse)",
+  "listOpsSaleStatus": "Sale Status",
+  "listOpsPaymentStatus": "Payment Status",
+  "listOpsPaymentMethod": "Payment Method",
+  "listOpsSaleType": "Sale Type",
+  "listOpsApply": "Apply",
+  "listOpsAll": "All",
+  "listOpsAllWarehouses": "All Warehouses",
+  "listOpsReturned": "Returned",
+  "listOpsProcessing": "Processing",
+  "listOpsCooked": "Cooked",
+  "listOpsDue": "Due",
+  "listOpsPartial": "Partial",
+  "listOpsPaid": "Paid",
+  "listOpsPos": "POS",
+  "listOpsECommerce": "eCommerce",
+  "listOpsPesapal": "Pesapal",
+  "listOpsExportPdf": "PDF",
+  "listOpsExportCsv": "CSV",
+  "listOpsExportExcelXlsx": "Excel (XLSX)",
+  "listOpsExportPdfMenu": "Export PDF",
+  "listOpsExportCsvMenu": "Export CSV",
+  "listOpsExportExcelCsvMenu": "Export Excel (CSV)",
+  "listOpsSalesExport": "Sales Export",
+  "listOpsCouponsExport": "Coupons Export",
+  "listOpsSaleRefundsExport": "Sale Refunds Export",
+  "listOpsCouponsSubtitleAll": "All coupons",
+  "listOpsRefundsSubtitleAll": "All refunds",
+  "listOpsSearchPrefix": "Search: {query}",
+  "@listOpsSearchPrefix": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsNoCouponsToExport": "No coupons to export",
+  "listOpsExportFailedStatus": "Export failed ({status})",
+  "@listOpsExportFailedStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsExportFailed": "Export failed: {error}",
+  "@listOpsExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsPdfExportFailed": "PDF export failed: {error}",
+  "@listOpsPdfExportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsAddRefund": "Add Refund",
+  "listOpsAddRefundDialogTitle": "Add Refund",
+  "listOpsSaleReference": "Sale Reference",
+  "listOpsSaleReferenceHint": "e.g. sr-20260101-123456",
+  "listOpsContinue": "Continue",
+  "listOpsFailedResolveSaleReference": "Failed to resolve sale reference",
+  "listOpsMissingSaleId": "Could not open refund form (missing sale id)",
+  "listOpsAddRefundFailed": "Add refund failed: {error}",
+  "@listOpsAddRefundFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsExportSalesSheetTitle": "Export Sales",
+  "listOpsExportRowAsPdf": "Export as PDF",
+  "listOpsExportRowAsCsv": "Export as CSV",
+  "listOpsExportRowAsExcelXlsx": "Export as Excel (XLSX)",
+  "listOpsNoRefundsToExport": "No refunds to export",
+  "listOpsSelectCustomerTitle": "Select Customer",
+  "listOpsSearchCustomersHint": "Search name, phone, email...",
+  "listOpsTypeToSearchCustomers": "Type to search customers",
+  "listOpsSelectCustomerPlaceholder": "Select customer...",
+  "listOpsPleaseSelectCustomer": "Please select a customer",
+  "listOpsPleaseSelectCsvFile": "Please select a CSV file",
+  "listOpsPleaseSelectWarehouseAndBiller": "Please select warehouse and biller",
+  "listOpsUploadCsvRequired": "Upload CSV file *",
+  "listOpsUploadCsvButtonHint": "Upload CSV file",
+  "listOpsAttachDocumentOptional": "Attach Document (optional)",
+  "listOpsAttachDocumentHint": "Attach document",
+  "listOpsNoTax": "No Tax",
+  "listOpsDownloadSampleCsv": "Download Sample CSV",
+  "listOpsImportSuccessDefault": "Imported",
+  "listOpsImportFailedMessage": "Import failed",
+  "listOpsImportFailed": "Import failed: {error}",
+  "@listOpsImportFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listOpsUpload": "Upload"
 }

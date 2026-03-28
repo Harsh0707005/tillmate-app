@@ -1,11 +1,11 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
-import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/button.dart';
@@ -38,12 +38,12 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
   // Options
   List<Map<String, dynamic>> employees = [];
   List<Map<String, dynamic>> accounts = [];
-  
-  final List<Map<String, dynamic>> payingMethods = [
-    {'label': 'Cash', 'value': '0'},
-    {'label': 'Cheque', 'value': '1'},
-    {'label': 'Credit Card', 'value': '2'},
-  ];
+
+  List<Map<String, dynamic>> _payingMethodOptions(AppLocalizations loc) => [
+        {'label': loc.hrmPayMethodCash, 'value': '0'},
+        {'label': loc.hrmPayMethodCheque, 'value': '1'},
+        {'label': loc.hrmPayMethodCreditCard, 'value': '2'},
+      ];
 
   @override
   void initState() {
@@ -63,11 +63,14 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
 
       if (serverUrl.isEmpty) {
         if (mounted) {
-           showSnackBar("Server URL is missing", context, type: "error");
-           setState(() => isInitializing = false);
+          final loc = AppLocalizations.of(context)!;
+          showSnackBar(loc.hrmServerUrlMissing, context, type: "error");
+          setState(() => isInitializing = false);
         }
         return;
       }
+
+      final loc = AppLocalizations.of(context)!;
 
       // Helper to fetch data
       Future<List<Map<String, dynamic>>> fetchList(String endpoint, String label) async {
@@ -128,8 +131,8 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
       // So GET works.
       
       // Fetch employees
-      final empResponse = await fetchList('employees/get-all', 'Employees');
-      final accResponse = await fetchList('accounts-list', 'Accounts');
+      final empResponse = await fetchList('employees/get-all', loc.hrmFetchLabelEmployees);
+      final accResponse = await fetchList('accounts-list', loc.hrmFetchLabelAccounts);
 
       if (mounted) {
         setState(() {
@@ -145,7 +148,8 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => isInitializing = false);
-        showSnackBar("Failed to load options: $e", context, type: "error");
+        final loc = AppLocalizations.of(context)!;
+        showSnackBar(loc.hrmFailedToLoadOptions('$e'), context, type: "error");
       }
     }
   }
@@ -153,16 +157,18 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final loc = AppLocalizations.of(context)!;
+
     if (selectedEmployeeId == null) {
-      showSnackBar("Please select an employee", context, type: "error");
+      showSnackBar(loc.hrmPleaseSelectEmployee, context, type: "error");
       return;
     }
     if (selectedAccountId == null) {
-      showSnackBar("Please select an account", context, type: "error");
+      showSnackBar(loc.hrmPleaseSelectAccount, context, type: "error");
       return;
     }
     if (selectedMethodId == null) {
-      showSnackBar("Please select a paying method", context, type: "error");
+      showSnackBar(loc.hrmPleaseSelectPayingMethod, context, type: "error");
       return;
     }
 
@@ -217,21 +223,22 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
         
         if (response.statusCode == 200 || response.statusCode == 201) {
           final data = jsonDecode(response.body);
-          showSnackBar(data['message'] ?? "Payroll added successfully", context, type: "success");
+          showSnackBar(data['message'] ?? loc.hrmPayrollAddedSuccess, context, type: "success");
           Navigator.pop(context); // Close modal
         } else {
           try {
             final error = jsonDecode(response.body);
-            showSnackBar(error['message'] ?? "Failed to add payroll", context, type: "error");
+            showSnackBar(error['message'] ?? loc.hrmFailedToAddPayroll, context, type: "error");
           } catch (_) {
-            showSnackBar("Failed to add payroll (${response.statusCode})", context, type: "error");
+            showSnackBar(loc.hrmFailedToAddPayrollWithStatus('${response.statusCode}'), context, type: "error");
           }
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => isLoading = false);
-        showSnackBar("Error: $e", context, type: "error");
+        final loc = AppLocalizations.of(context)!;
+        showSnackBar(loc.hrmErrorGeneric('$e'), context, type: "error");
       }
     }
   }
@@ -252,6 +259,7 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (isInitializing) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -262,7 +270,7 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            "Add Payroll",
+            loc.addPayroll,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 18,
@@ -288,7 +296,7 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
                    Icon(Icons.calendar_today, size: 20, color: Colors.grey.shade600),
                    const SizedBox(width: 10),
                    Text(
-                     selectedDate.isNotEmpty ? selectedDate : "Choose Date",
+                     selectedDate.isNotEmpty ? selectedDate : loc.hrmChooseDate,
                      style: const TextStyle(fontSize: 14),
                    ),
                 ],
@@ -297,7 +305,7 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
           ),
 
           AppSelect(
-            hintText: "Employee *",
+            hintText: loc.hrmEmployeeRequired,
             value: selectedEmployeeId,
             items: employees.map((e) => <String, dynamic>{
               'label': e['name']?.toString() ?? '',
@@ -311,7 +319,7 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
           const SizedBox(height: 12),
           
           AppSelect(
-            hintText: "Account *",
+            hintText: loc.hrmAccountRequired,
             value: selectedAccountId,
             items: accounts.map((a) => <String, dynamic>{
               'label': "${a['name']} [${a['account_no']}]",
@@ -326,16 +334,16 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
 
           SimpleAppInput(
             controller: amountController,
-            hintText: "Amount *",
+            hintText: loc.hrmAmountRequired,
             prefixIcon: Icons.money,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             compact: true,
           ),
           
           AppSelect(
-            hintText: "Method *",
+            hintText: loc.hrmMethodRequired,
             value: selectedMethodId,
-            items: payingMethods,
+            items: _payingMethodOptions(loc),
             onChange: (val) => setState(() => selectedMethodId = val),
             fancy: true,
             fontSize: 14,
@@ -345,7 +353,7 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
           
           SimpleAppInput(
             controller: noteController,
-            hintText: "Note",
+            hintText: loc.note,
             prefixIcon: Icons.note,
             compact: true,
           ),
@@ -353,7 +361,7 @@ class _AddPayrollScreenState extends State<AddPayrollScreen> {
           const SizedBox(height: 20),
 
           AppButton(
-            title: isLoading ? "Submitting..." : "Add Payroll",
+            title: isLoading ? loc.hrmSubmitting : loc.addPayroll,
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8), // Match the Add Payroll button color
             textColor: Colors.white,
