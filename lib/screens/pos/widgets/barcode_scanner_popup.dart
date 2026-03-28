@@ -46,7 +46,7 @@ class _BarcodeScannerPopupState extends State<BarcodeScannerPopup>
     );
     // After 1s, simulate flip button so front camera starts (no dependency on back camera)
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Future.delayed(const Duration(milliseconds: 1000), () {
+      Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) _controller.switchCamera();
       });
     });
