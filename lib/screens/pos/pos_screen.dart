@@ -534,10 +534,12 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   Future<void> _loadTopupProducts() async {
     setState(() => _isLoadingDigitalItems = true);
     try {
-      final uri = Uri.parse('$_serverUrl/digital-items/topup-products').replace(
+      // Use the same endpoint as the web POS (/ppn/topups equivalent for mobile API).
+      // No country filter – load ALL products, then filter client-side on search
+      // (same behaviour as web POS which loads all products in one shot).
+      final uri = Uri.parse('$_serverUrl/digital-items/topups').replace(
         queryParameters: {
           'token': _setupToken ?? '',
-          'countryCode': 'JM', // Default to Jamaica
         },
       );
 
@@ -546,8 +548,24 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
+
+        // Handle multiple possible response keys (same as DigitalItemsAPI)
+        List<dynamic> topupsJson;
+        if (data is Map && data['topupProducts'] != null) {
+          topupsJson = data['topupProducts'] as List;
+        } else if (data is Map && data['products'] != null) {
+          topupsJson = data['products'] as List;
+        } else if (data is Map && data['data'] != null) {
+          final d = data['data'];
+          topupsJson = d is List ? d : [];
+        } else if (data is List) {
+          topupsJson = data;
+        } else {
+          topupsJson = [];
+        }
+
         setState(() {
-          _topupProducts = List<Map<String, dynamic>>.from(data['topupProducts'] ?? []);
+          _topupProducts = List<Map<String, dynamic>>.from(topupsJson);
         });
         debugPrint('POS: Loaded ${_topupProducts.length} topup products');
       }
