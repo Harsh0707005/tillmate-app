@@ -9,6 +9,7 @@ import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/models/digital_item.dart';
 import 'package:tillmate/screens/digital_items/widgets/gift_card_modal.dart';
 import 'package:tillmate/utils/pos_layout_utils.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class GiftCardGrid extends StatelessWidget {
   final List<GiftCard> giftCards;
@@ -32,6 +33,7 @@ class GiftCardGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     if (giftCards.isEmpty) {
       return Center(
         child: Column(
@@ -44,7 +46,7 @@ class GiftCardGrid extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No gift cards found',
+              loc.digitalNoGiftCards,
               style: TextStyle(
                 fontSize: 16,
                 color: AppColors.greyscaleColor[400],
@@ -119,6 +121,7 @@ class GiftCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Responsive sizing
@@ -169,7 +172,7 @@ class GiftCardItem extends StatelessWidget {
           SizedBox(height: bottomSpacing),
           // Product Name
           Text(
-            giftCard.productName ?? 'Gift Card',
+            giftCard.productName ?? loc.digitalGiftCardDefaultName,
             style: TextStyle(
               fontSize: nameFontSize,
               fontWeight: FontWeight.w500,

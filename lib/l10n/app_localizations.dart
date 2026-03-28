@@ -8644,6 +8644,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Recurring Payments'**
   String get dashboardRecurringPayments;
+
+  /// No description provided for @digitalItemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Items'**
+  String get digitalItemsTitle;
+
+  /// No description provided for @digitalWalletBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Balance'**
+  String get digitalWalletBalance;
+
+  /// No description provided for @digitalTabGiftCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift Cards'**
+  String get digitalTabGiftCards;
+
+  /// No description provided for @digitalTabTopups.
+  ///
+  /// In en, this message translates to:
+  /// **'Topups'**
+  String get digitalTabTopups;
+
+  /// No description provided for @digitalSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search...'**
+  String get digitalSearchHint;
+
+  /// No description provided for @digitalAllCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'All Countries'**
+  String get digitalAllCountries;
+
+  /// No description provided for @digitalNoTopupProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No topup products found'**
+  String get digitalNoTopupProducts;
+
+  /// No description provided for @digitalNoGiftCards.
+  ///
+  /// In en, this message translates to:
+  /// **'No gift cards found'**
+  String get digitalNoGiftCards;
+
+  /// No description provided for @digitalSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get digitalSelect;
+
+  /// No description provided for @digitalTopupDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Topup'**
+  String get digitalTopupDefaultName;
+
+  /// No description provided for @digitalGiftCardDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Gift Card'**
+  String get digitalGiftCardDefaultName;
+
+  /// No description provided for @digitalMobileTopupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Topup'**
+  String get digitalMobileTopupTitle;
+
+  /// No description provided for @digitalLabelMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Number'**
+  String get digitalLabelMobileNumber;
+
+  /// No description provided for @digitalHintMobileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter mobile number'**
+  String get digitalHintMobileNumber;
+
+  /// No description provided for @digitalLabelEmailShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get digitalLabelEmailShort;
+
+  /// No description provided for @digitalHintEmailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter email address'**
+  String get digitalHintEmailAddress;
+
+  /// No description provided for @digitalLabelAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get digitalLabelAmount;
+
+  /// No description provided for @digitalHintEnterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter amount'**
+  String get digitalHintEnterAmount;
+
+  /// No description provided for @digitalEnterAmountBetweenRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter amount between {range}'**
+  String digitalEnterAmountBetweenRange(String range);
+
+  /// No description provided for @digitalFixedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed Amount'**
+  String get digitalFixedAmount;
+
+  /// No description provided for @digitalDeliveredAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered Amount:'**
+  String get digitalDeliveredAmountLabel;
+
+  /// No description provided for @digitalExchangeRateLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Rate: 1 USD = {rate} JMD'**
+  String digitalExchangeRateLine(String rate);
+
+  /// No description provided for @digitalSalesTaxLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Tax: {amount}'**
+  String digitalSalesTaxLine(String amount);
+
+  /// No description provided for @digitalPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get digitalPurchase;
+
+  /// No description provided for @digitalAddToCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Cart'**
+  String get digitalAddToCart;
+
+  /// No description provided for @digitalTopupSentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile topup sent successfully.'**
+  String get digitalTopupSentSuccess;
+
+  /// No description provided for @digitalPurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase failed'**
+  String get digitalPurchaseFailed;
+
+  /// No description provided for @digitalErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {error}'**
+  String digitalErrorGeneric(String error);
+
+  /// No description provided for @digitalAmountMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount must be at least {amount}'**
+  String digitalAmountMin(String amount);
+
+  /// No description provided for @digitalAmountMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount must be at most {amount}'**
+  String digitalAmountMax(String amount);
+
+  /// No description provided for @digitalPurchaseGiftCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase Gift Card'**
+  String get digitalPurchaseGiftCardTitle;
+
+  /// No description provided for @digitalSelectAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Amount'**
+  String get digitalSelectAmount;
+
+  /// No description provided for @digitalCustomAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Amount'**
+  String get digitalCustomAmount;
+
+  /// No description provided for @digitalRecipientDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient Details'**
+  String get digitalRecipientDetails;
+
+  /// No description provided for @digitalRecipientEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Recipient Email'**
+  String get digitalRecipientEmail;
+
+  /// No description provided for @digitalErrorConvertingCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Error converting currency: {error}'**
+  String digitalErrorConvertingCurrency(String error);
+
+  /// No description provided for @digitalGiftCardAmountInRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ({range})'**
+  String digitalGiftCardAmountInRange(String range);
+
+  /// No description provided for @digitalTaxLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax: {amount}'**
+  String digitalTaxLine(String amount);
+
+  /// No description provided for @digitalDeliversLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivers: {value}'**
+  String digitalDeliversLine(String value);
+
+  /// No description provided for @digitalAddCustomerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Customer'**
+  String get digitalAddCustomerTitle;
+
+  /// No description provided for @digitalAddCustomerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Customer'**
+  String get digitalAddCustomerButton;
+
+  /// No description provided for @digitalCustomerGroupRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Group *'**
+  String get digitalCustomerGroupRequired;
+
+  /// No description provided for @digitalSelectCustomerGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Customer Group'**
+  String get digitalSelectCustomerGroupHint;
+
+  /// No description provided for @digitalCustomerNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Name *'**
+  String get digitalCustomerNameRequired;
+
+  /// No description provided for @digitalPhoneRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number *'**
+  String get digitalPhoneRequired;
+
+  /// No description provided for @digitalEmailOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (Optional)'**
+  String get digitalEmailOptional;
+
+  /// No description provided for @digitalAddressOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Address (Optional)'**
+  String get digitalAddressOptional;
+
+  /// No description provided for @digitalCityOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'City (Optional)'**
+  String get digitalCityOptional;
+
+  /// No description provided for @digitalCustomerCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer created successfully'**
+  String get digitalCustomerCreatedSuccess;
+
+  /// No description provided for @digitalFailedLoadCustomerGroups.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load customer groups'**
+  String get digitalFailedLoadCustomerGroups;
+
+  /// No description provided for @digitalFailedCreateCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create customer'**
+  String get digitalFailedCreateCustomer;
 }
 
 class _AppLocalizationsDelegate

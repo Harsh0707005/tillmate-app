@@ -16,6 +16,7 @@ import 'package:tillmate/screens/digital_items/widgets/topup_grid.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/widgets/drawer.dart';
 import 'package:tillmate/widgets/app_bar_actions.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DigitalItemsScreen extends StatefulWidget {
@@ -189,11 +190,12 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Digital Items'),
+        title: Text(loc.digitalItemsTitle),
         elevation: 0,
         actions: kAppBarTrailingWithProfile,
         bottom: PreferredSize(
@@ -211,7 +213,7 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Wallet Balance',
+                        loc.digitalWalletBalance,
                         style: TextStyle(
                           fontSize: 12,
                           color: isDark
@@ -266,12 +268,12 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                     fontWeight: FontWeight.w500,
                   ),
                   tabs: _showGiftCardTab
-                      ? const [
-                          Tab(text: 'Gift Cards'),
-                          Tab(text: 'Topups'),
+                      ? [
+                          Tab(text: loc.digitalTabGiftCards),
+                          Tab(text: loc.digitalTabTopups),
                         ]
-                      : const [
-                          Tab(text: 'Topups'),
+                      : [
+                          Tab(text: loc.digitalTabTopups),
                         ],
                 ),
               ),
@@ -293,7 +295,7 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                   controller: _searchController,
                   onChanged: _onSearchChanged,
                   decoration: InputDecoration(
-                    hintText: 'Search...',
+                    hintText: loc.digitalSearchHint,
                     prefixIcon: Icon(
                       Icons.search,
                       color: AppColors.greyscaleColor[400],
@@ -360,7 +362,7 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                             ),
                             const SizedBox(width: 8),
                             Text(
-                              'All Countries',
+                              loc.digitalAllCountries,
                               style: TextStyle(
                                 color: AppColors.greyscaleColor[400],
                               ),
@@ -386,7 +388,7 @@ class _DigitalItemsScreenState extends State<DigitalItemsScreen>
                                   color: AppColors.greyscaleColor[400],
                                 ),
                                 const SizedBox(width: 8),
-                                const Text('All Countries'),
+                                Text(loc.digitalAllCountries),
                               ],
                             ),
                           ),

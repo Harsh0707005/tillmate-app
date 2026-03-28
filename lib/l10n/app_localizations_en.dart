@@ -4379,4 +4379,178 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardRecurringPayments => 'Recurring Payments';
+
+  @override
+  String get digitalItemsTitle => 'Digital Items';
+
+  @override
+  String get digitalWalletBalance => 'Wallet Balance';
+
+  @override
+  String get digitalTabGiftCards => 'Gift Cards';
+
+  @override
+  String get digitalTabTopups => 'Topups';
+
+  @override
+  String get digitalSearchHint => 'Search...';
+
+  @override
+  String get digitalAllCountries => 'All Countries';
+
+  @override
+  String get digitalNoTopupProducts => 'No topup products found';
+
+  @override
+  String get digitalNoGiftCards => 'No gift cards found';
+
+  @override
+  String get digitalSelect => 'Select';
+
+  @override
+  String get digitalTopupDefaultName => 'Topup';
+
+  @override
+  String get digitalGiftCardDefaultName => 'Gift Card';
+
+  @override
+  String get digitalMobileTopupTitle => 'Mobile Topup';
+
+  @override
+  String get digitalLabelMobileNumber => 'Mobile Number';
+
+  @override
+  String get digitalHintMobileNumber => 'Enter mobile number';
+
+  @override
+  String get digitalLabelEmailShort => 'Email';
+
+  @override
+  String get digitalHintEmailAddress => 'Enter email address';
+
+  @override
+  String get digitalLabelAmount => 'Amount';
+
+  @override
+  String get digitalHintEnterAmount => 'Enter amount';
+
+  @override
+  String digitalEnterAmountBetweenRange(String range) {
+    return 'Enter amount between $range';
+  }
+
+  @override
+  String get digitalFixedAmount => 'Fixed Amount';
+
+  @override
+  String get digitalDeliveredAmountLabel => 'Delivered Amount:';
+
+  @override
+  String digitalExchangeRateLine(String rate) {
+    return 'Exchange Rate: 1 USD = $rate JMD';
+  }
+
+  @override
+  String digitalSalesTaxLine(String amount) {
+    return 'Sales Tax: $amount';
+  }
+
+  @override
+  String get digitalPurchase => 'Purchase';
+
+  @override
+  String get digitalAddToCart => 'Add to Cart';
+
+  @override
+  String get digitalTopupSentSuccess => 'Mobile topup sent successfully.';
+
+  @override
+  String get digitalPurchaseFailed => 'Purchase failed';
+
+  @override
+  String digitalErrorGeneric(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String digitalAmountMin(String amount) {
+    return 'Amount must be at least $amount';
+  }
+
+  @override
+  String digitalAmountMax(String amount) {
+    return 'Amount must be at most $amount';
+  }
+
+  @override
+  String get digitalPurchaseGiftCardTitle => 'Purchase Gift Card';
+
+  @override
+  String get digitalSelectAmount => 'Select Amount';
+
+  @override
+  String get digitalCustomAmount => 'Custom Amount';
+
+  @override
+  String get digitalRecipientDetails => 'Recipient Details';
+
+  @override
+  String get digitalRecipientEmail => 'Recipient Email';
+
+  @override
+  String digitalErrorConvertingCurrency(String error) {
+    return 'Error converting currency: $error';
+  }
+
+  @override
+  String digitalGiftCardAmountInRange(String range) {
+    return 'Amount ($range)';
+  }
+
+  @override
+  String digitalTaxLine(String amount) {
+    return 'Tax: $amount';
+  }
+
+  @override
+  String digitalDeliversLine(String value) {
+    return 'Delivers: $value';
+  }
+
+  @override
+  String get digitalAddCustomerTitle => 'Add Customer';
+
+  @override
+  String get digitalAddCustomerButton => 'Add Customer';
+
+  @override
+  String get digitalCustomerGroupRequired => 'Customer Group *';
+
+  @override
+  String get digitalSelectCustomerGroupHint => 'Select Customer Group';
+
+  @override
+  String get digitalCustomerNameRequired => 'Customer Name *';
+
+  @override
+  String get digitalPhoneRequired => 'Phone Number *';
+
+  @override
+  String get digitalEmailOptional => 'Email (Optional)';
+
+  @override
+  String get digitalAddressOptional => 'Address (Optional)';
+
+  @override
+  String get digitalCityOptional => 'City (Optional)';
+
+  @override
+  String get digitalCustomerCreatedSuccess => 'Customer created successfully';
+
+  @override
+  String get digitalFailedLoadCustomerGroups =>
+      'Failed to load customer groups';
+
+  @override
+  String get digitalFailedCreateCustomer => 'Failed to create customer';
 }

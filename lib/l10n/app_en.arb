@@ -1557,5 +1557,126 @@
   "dashboardChannelRetail": "Retail",
   "dashboardChannelDigitalItems": "Digital Items",
   "dashboardOneTimePayments": "One Time Payments",
-  "dashboardRecurringPayments": "Recurring Payments"
+  "dashboardRecurringPayments": "Recurring Payments",
+  "digitalItemsTitle": "Digital Items",
+  "digitalWalletBalance": "Wallet Balance",
+  "digitalTabGiftCards": "Gift Cards",
+  "digitalTabTopups": "Topups",
+  "digitalSearchHint": "Search...",
+  "digitalAllCountries": "All Countries",
+  "digitalNoTopupProducts": "No topup products found",
+  "digitalNoGiftCards": "No gift cards found",
+  "digitalSelect": "Select",
+  "digitalTopupDefaultName": "Topup",
+  "digitalGiftCardDefaultName": "Gift Card",
+  "digitalMobileTopupTitle": "Mobile Topup",
+  "digitalLabelMobileNumber": "Mobile Number",
+  "digitalHintMobileNumber": "Enter mobile number",
+  "digitalLabelEmailShort": "Email",
+  "digitalHintEmailAddress": "Enter email address",
+  "digitalLabelAmount": "Amount",
+  "digitalHintEnterAmount": "Enter amount",
+  "digitalEnterAmountBetweenRange": "Enter amount between {range}",
+  "@digitalEnterAmountBetweenRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalFixedAmount": "Fixed Amount",
+  "digitalDeliveredAmountLabel": "Delivered Amount:",
+  "digitalExchangeRateLine": "Exchange Rate: 1 USD = {rate} JMD",
+  "@digitalExchangeRateLine": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalSalesTaxLine": "Sales Tax: {amount}",
+  "@digitalSalesTaxLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalPurchase": "Purchase",
+  "digitalAddToCart": "Add to Cart",
+  "digitalTopupSentSuccess": "Mobile topup sent successfully.",
+  "digitalPurchaseFailed": "Purchase failed",
+  "digitalErrorGeneric": "Error: {error}",
+  "@digitalErrorGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalAmountMin": "Amount must be at least {amount}",
+  "@digitalAmountMin": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalAmountMax": "Amount must be at most {amount}",
+  "@digitalAmountMax": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalPurchaseGiftCardTitle": "Purchase Gift Card",
+  "digitalSelectAmount": "Select Amount",
+  "digitalCustomAmount": "Custom Amount",
+  "digitalRecipientDetails": "Recipient Details",
+  "digitalRecipientEmail": "Recipient Email",
+  "digitalErrorConvertingCurrency": "Error converting currency: {error}",
+  "@digitalErrorConvertingCurrency": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalGiftCardAmountInRange": "Amount ({range})",
+  "@digitalGiftCardAmountInRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalTaxLine": "Tax: {amount}",
+  "@digitalTaxLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalDeliversLine": "Delivers: {value}",
+  "@digitalDeliversLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalAddCustomerTitle": "Add Customer",
+  "digitalAddCustomerButton": "Add Customer",
+  "digitalCustomerGroupRequired": "Customer Group *",
+  "digitalSelectCustomerGroupHint": "Select Customer Group",
+  "digitalCustomerNameRequired": "Customer Name *",
+  "digitalPhoneRequired": "Phone Number *",
+  "digitalEmailOptional": "Email (Optional)",
+  "digitalAddressOptional": "Address (Optional)",
+  "digitalCityOptional": "City (Optional)",
+  "digitalCustomerCreatedSuccess": "Customer created successfully",
+  "digitalFailedLoadCustomerGroups": "Failed to load customer groups",
+  "digitalFailedCreateCustomer": "Failed to create customer"
 }

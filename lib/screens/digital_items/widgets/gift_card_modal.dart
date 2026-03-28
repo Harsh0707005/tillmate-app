@@ -11,6 +11,7 @@ import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/models/digital_item.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/utils/currency_converter.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class GiftCardModal extends StatefulWidget {
   final GiftCard giftCard;
@@ -71,6 +72,8 @@ class _GiftCardModalState extends State<GiftCardModal> {
   }
 
   void _validateAmount() {
+    if (!mounted) return;
+    final loc = AppLocalizations.of(context);
     if (_useCustomAmount && _selectedVariant != null) {
       final amount = double.tryParse(_amountController.text) ?? 0;
       final min = _selectedVariant!.minFaceValue ?? 0;
@@ -78,9 +81,9 @@ class _GiftCardModalState extends State<GiftCardModal> {
 
       setState(() {
         if (amount < min) {
-          _amountError = 'Amount must be at least \$${min.toStringAsFixed(2)}';
+          _amountError = loc.digitalAmountMin('\$${min.toStringAsFixed(2)}');
         } else if (amount > max) {
-          _amountError = 'Amount must be at most \$${max.toStringAsFixed(2)}';
+          _amountError = loc.digitalAmountMax('\$${max.toStringAsFixed(2)}');
         } else {
           _amountError = null;
         }
@@ -149,6 +152,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
   Future<void> _addToCart() async {
     if (!_isFormValid || _isSubmitting) return;
 
+    final loc = AppLocalizations.of(context);
     setState(() => _isSubmitting = true);
 
     final usdAmount = _getAmount();
@@ -162,8 +166,8 @@ class _GiftCardModalState extends State<GiftCardModal> {
       final cartItem = {
         'type': 'gift_card',
         'skuId': variant.skuId,
-        'skuName': variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
-        'productName': variant.productName ?? widget.giftCard.productName ?? 'Gift Card',
+        'skuName': variant.productName ?? widget.giftCard.productName ?? loc.digitalGiftCardDefaultName,
+        'productName': variant.productName ?? widget.giftCard.productName ?? loc.digitalGiftCardDefaultName,
         'amount': conversion.jmdAmount,  // JMD amount for display in cart
         'originalUsdAmount': conversion.usdAmount,  // Original USD amount
         'jmdRate': conversion.jmdRate,  // Exchange rate used
@@ -187,9 +191,10 @@ class _GiftCardModalState extends State<GiftCardModal> {
       if (!mounted) return;
 
       // Show error and allow retry
+      final loc = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error converting currency: $e'),
+          content: Text(loc.digitalErrorConvertingCurrency(e.toString())),
           backgroundColor: Colors.red,
         ),
       );
@@ -200,6 +205,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -235,7 +241,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Purchase Gift Card',
+                  loc.digitalPurchaseGiftCardTitle,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
@@ -290,7 +296,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              widget.giftCard.productName ?? 'Gift Card',
+                              widget.giftCard.productName ?? loc.digitalGiftCardDefaultName,
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w500,
@@ -316,7 +322,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                   // Denomination Selection
                   if (widget.giftCard.variants.isNotEmpty) ...[
                     Text(
-                      'Select Amount',
+                      loc.digitalSelectAmount,
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
@@ -324,7 +330,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    _buildDenominationGrid(isDark),
+                    _buildDenominationGrid(isDark, loc),
                     const SizedBox(height: 24),
                   ],
                   // Custom Amount (if variant supports range)
@@ -355,7 +361,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                           },
                         ),
                         Text(
-                          'Custom Amount',
+                          loc.digitalCustomAmount,
                           style: TextStyle(
                             color: isDark ? Colors.white : AppColors.textPrimary,
                           ),
@@ -366,8 +372,9 @@ class _GiftCardModalState extends State<GiftCardModal> {
                       const SizedBox(height: 8),
                       _buildTextField(
                         controller: _amountController,
-                        label:
-                            'Amount (\$${_selectedVariant!.minFaceValue!.toStringAsFixed(0)} - \$${_selectedVariant!.maxFaceValue!.toStringAsFixed(0)})',
+                        label: loc.digitalGiftCardAmountInRange(
+                          '\$${_selectedVariant!.minFaceValue!.toStringAsFixed(0)} - \$${_selectedVariant!.maxFaceValue!.toStringAsFixed(0)}',
+                        ),
                         keyboardType: TextInputType.number,
                         isDark: isDark,
                       ),
@@ -386,7 +393,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                   ],
                   // Recipient Details
                   Text(
-                    'Recipient Details',
+                    loc.digitalRecipientDetails,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -396,7 +403,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                   const SizedBox(height: 12),
                   _buildTextField(
                     controller: _emailController,
-                    label: 'Recipient Email',
+                    label: loc.digitalRecipientEmail,
                     keyboardType: TextInputType.emailAddress,
                     isDark: isDark,
                     prefixIcon: Icons.email_outlined,
@@ -423,7 +430,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                           Row(
                             children: [
                               Text(
-                                'Delivered Amount: ',
+                                '${loc.digitalDeliveredAmountLabel} ',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: AppColors.greyscaleColor[400],
@@ -451,7 +458,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                           if (_jmdRate != null) ...[
                             const SizedBox(height: 8),
                             Text(
-                              'Exchange Rate: 1 USD = ${_jmdRate!.toStringAsFixed(2)} JMD',
+                              loc.digitalExchangeRateLine(_jmdRate!.toStringAsFixed(2)),
                               style: TextStyle(
                                 fontSize: 12,
                                 color: AppColors.greyscaleColor[400],
@@ -489,7 +496,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Wallet Balance',
+                          loc.digitalWalletBalance,
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.greyscaleColor[400],
@@ -532,9 +539,9 @@ class _GiftCardModalState extends State<GiftCardModal> {
                               valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                             ),
                           )
-                        : const Text(
-                            'Add to Cart',
-                            style: TextStyle(
+                        : Text(
+                            loc.digitalAddToCart,
+                            style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
                             ),
@@ -549,7 +556,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
     );
   }
 
-  Widget _buildDenominationGrid(bool isDark) {
+  Widget _buildDenominationGrid(bool isDark, AppLocalizations loc) {
     // Get unique face values from variants
     final variants = widget.giftCard.variants;
     
@@ -636,7 +643,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                 if (variant.salesTax != null && variant.salesTax! > 0) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Tax: \$${variant.salesTax!.toStringAsFixed(2)}',
+                    loc.digitalTaxLine('\$${variant.salesTax!.toStringAsFixed(2)}'),
                     style: TextStyle(
                       fontSize: 9,
                       color: isSelected
@@ -649,7 +656,7 @@ class _GiftCardModalState extends State<GiftCardModal> {
                 if (variant.formattedDeliveredAmount != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Delivers: ${variant.formattedDeliveredAmount}',
+                    loc.digitalDeliversLine(variant.formattedDeliveredAmount!),
                     style: TextStyle(
                       fontSize: 9,
                       color: isSelected
@@ -804,9 +811,10 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
     } catch (e) {
       print('[AddCustomerModal] Error loading customer groups: $e');
       if (mounted) {
+        final loc = AppLocalizations.of(context);
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Failed to load customer groups';
+          _errorMessage = loc.digitalFailedLoadCustomerGroups;
         });
       }
     }
@@ -840,14 +848,16 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
 
     if (result['success'] == true && result['customer'] != null) {
       if (mounted) {
-        showSnackBar('Customer created successfully', context);
+        final loc = AppLocalizations.of(context);
+        showSnackBar(loc.digitalCustomerCreatedSuccess, context);
         widget.onCustomerCreated(result['customer'] as Customer);
         Navigator.of(context).pop();
       }
     } else {
       if (mounted) {
+        final loc = AppLocalizations.of(context);
         setState(() {
-          _errorMessage = result['message'] ?? 'Failed to create customer';
+          _errorMessage = result['message'] ?? loc.digitalFailedCreateCustomer;
         });
       }
     }
@@ -855,6 +865,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenHeight = MediaQuery.of(context).size.height;
     final bottomPadding = MediaQuery.of(context).viewInsets.bottom;
@@ -892,7 +903,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Add Customer',
+                  loc.digitalAddCustomerTitle,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
@@ -942,7 +953,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
                         ],
                         // Customer Group Dropdown
                         Text(
-                          'Customer Group *',
+                          loc.digitalCustomerGroupRequired,
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
@@ -968,7 +979,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
                               value: _selectedGroup,
                               isExpanded: true,
                               hint: Text(
-                                'Select Customer Group',
+                                loc.digitalSelectCustomerGroupHint,
                                 style: TextStyle(color: AppColors.greyscaleColor[400]),
                               ),
                               dropdownColor: isDark
@@ -995,7 +1006,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
                         // Name
                         _buildInputField(
                           controller: _nameController,
-                          label: 'Customer Name *',
+                          label: loc.digitalCustomerNameRequired,
                           isDark: isDark,
                           prefixIcon: Icons.person_outline,
                         ),
@@ -1003,7 +1014,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
                         // Phone
                         _buildInputField(
                           controller: _phoneController,
-                          label: 'Phone Number *',
+                          label: loc.digitalPhoneRequired,
                           isDark: isDark,
                           prefixIcon: Icons.phone_outlined,
                           keyboardType: TextInputType.phone,
@@ -1012,7 +1023,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
                         // Email (optional)
                         _buildInputField(
                           controller: _emailController,
-                          label: 'Email (Optional)',
+                          label: loc.digitalEmailOptional,
                           isDark: isDark,
                           prefixIcon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
@@ -1021,7 +1032,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
                         // Address (optional)
                         _buildInputField(
                           controller: _addressController,
-                          label: 'Address (Optional)',
+                          label: loc.digitalAddressOptional,
                           isDark: isDark,
                           prefixIcon: Icons.location_on_outlined,
                         ),
@@ -1029,7 +1040,7 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
                         // City (optional)
                         _buildInputField(
                           controller: _cityController,
-                          label: 'City (Optional)',
+                          label: loc.digitalCityOptional,
                           isDark: isDark,
                           prefixIcon: Icons.location_city_outlined,
                         ),
@@ -1072,9 +1083,9 @@ class _AddCustomerModalState extends State<AddCustomerModal> {
                           valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
-                    : const Text(
-                        'Add Customer',
-                        style: TextStyle(
+                    : Text(
+                        loc.digitalAddCustomerButton,
+                        style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                         ),

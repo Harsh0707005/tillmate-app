@@ -9,6 +9,7 @@ import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/models/digital_item.dart';
 import 'package:tillmate/screens/digital_items/widgets/topup_modal.dart';
 import 'package:tillmate/utils/pos_layout_utils.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class TopupGrid extends StatelessWidget {
   final List<TopupProduct> topupProducts;
@@ -34,6 +35,7 @@ class TopupGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     if (topupProducts.isEmpty) {
       return Center(
         child: Column(
@@ -46,7 +48,7 @@ class TopupGrid extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'No topup products found',
+              loc.digitalNoTopupProducts,
               style: TextStyle(
                 fontSize: 16,
                 color: AppColors.greyscaleColor[400],
@@ -120,6 +122,7 @@ class TopupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Responsive sizing
@@ -146,7 +149,7 @@ class TopupCard extends StatelessWidget {
         children: [
           // Operator Name
           Text(
-            topupProduct.productName ?? topupProduct.operatorName ?? 'Topup',
+            topupProduct.productName ?? topupProduct.operatorName ?? loc.digitalTopupDefaultName,
             style: TextStyle(
               fontSize: nameFontSize,
               fontWeight: FontWeight.w500,
@@ -194,7 +197,7 @@ class TopupCard extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: buttonPadding),
               ),
               child: Text(
-                'Select',
+                loc.digitalSelect,
                 style: TextStyle(
                   fontSize: buttonFontSize,
                   fontWeight: FontWeight.w500,

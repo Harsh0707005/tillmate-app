@@ -4389,4 +4389,178 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dashboardRecurringPayments => 'Pagos recurrentes';
+
+  @override
+  String get digitalItemsTitle => 'Artículos digitales';
+
+  @override
+  String get digitalWalletBalance => 'Saldo de billetera';
+
+  @override
+  String get digitalTabGiftCards => 'Tarjetas regalo';
+
+  @override
+  String get digitalTabTopups => 'Recargas';
+
+  @override
+  String get digitalSearchHint => 'Buscar...';
+
+  @override
+  String get digitalAllCountries => 'Todos los países';
+
+  @override
+  String get digitalNoTopupProducts => 'No se encontraron productos de recarga';
+
+  @override
+  String get digitalNoGiftCards => 'No se encontraron tarjetas regalo';
+
+  @override
+  String get digitalSelect => 'Seleccionar';
+
+  @override
+  String get digitalTopupDefaultName => 'Recarga';
+
+  @override
+  String get digitalGiftCardDefaultName => 'Tarjeta regalo';
+
+  @override
+  String get digitalMobileTopupTitle => 'Recarga móvil';
+
+  @override
+  String get digitalLabelMobileNumber => 'Número móvil';
+
+  @override
+  String get digitalHintMobileNumber => 'Ingrese el número móvil';
+
+  @override
+  String get digitalLabelEmailShort => 'Correo';
+
+  @override
+  String get digitalHintEmailAddress => 'Ingrese el correo electrónico';
+
+  @override
+  String get digitalLabelAmount => 'Monto';
+
+  @override
+  String get digitalHintEnterAmount => 'Ingrese el monto';
+
+  @override
+  String digitalEnterAmountBetweenRange(String range) {
+    return 'Ingrese un monto entre $range';
+  }
+
+  @override
+  String get digitalFixedAmount => 'Monto fijo';
+
+  @override
+  String get digitalDeliveredAmountLabel => 'Monto entregado:';
+
+  @override
+  String digitalExchangeRateLine(String rate) {
+    return 'Tipo de cambio: 1 USD = $rate JMD';
+  }
+
+  @override
+  String digitalSalesTaxLine(String amount) {
+    return 'Impuesto de ventas: $amount';
+  }
+
+  @override
+  String get digitalPurchase => 'Comprar';
+
+  @override
+  String get digitalAddToCart => 'Añadir al carrito';
+
+  @override
+  String get digitalTopupSentSuccess => 'Recarga móvil enviada correctamente.';
+
+  @override
+  String get digitalPurchaseFailed => 'La compra falló';
+
+  @override
+  String digitalErrorGeneric(String error) {
+    return 'Error: $error';
+  }
+
+  @override
+  String digitalAmountMin(String amount) {
+    return 'El monto debe ser al menos $amount';
+  }
+
+  @override
+  String digitalAmountMax(String amount) {
+    return 'El monto debe ser como máximo $amount';
+  }
+
+  @override
+  String get digitalPurchaseGiftCardTitle => 'Comprar tarjeta regalo';
+
+  @override
+  String get digitalSelectAmount => 'Seleccionar monto';
+
+  @override
+  String get digitalCustomAmount => 'Monto personalizado';
+
+  @override
+  String get digitalRecipientDetails => 'Datos del destinatario';
+
+  @override
+  String get digitalRecipientEmail => 'Correo del destinatario';
+
+  @override
+  String digitalErrorConvertingCurrency(String error) {
+    return 'Error al convertir moneda: $error';
+  }
+
+  @override
+  String digitalGiftCardAmountInRange(String range) {
+    return 'Monto ($range)';
+  }
+
+  @override
+  String digitalTaxLine(String amount) {
+    return 'Impuesto: $amount';
+  }
+
+  @override
+  String digitalDeliversLine(String value) {
+    return 'Entrega: $value';
+  }
+
+  @override
+  String get digitalAddCustomerTitle => 'Añadir cliente';
+
+  @override
+  String get digitalAddCustomerButton => 'Añadir cliente';
+
+  @override
+  String get digitalCustomerGroupRequired => 'Grupo de clientes *';
+
+  @override
+  String get digitalSelectCustomerGroupHint => 'Seleccione grupo de clientes';
+
+  @override
+  String get digitalCustomerNameRequired => 'Nombre del cliente *';
+
+  @override
+  String get digitalPhoneRequired => 'Teléfono *';
+
+  @override
+  String get digitalEmailOptional => 'Correo (opcional)';
+
+  @override
+  String get digitalAddressOptional => 'Dirección (opcional)';
+
+  @override
+  String get digitalCityOptional => 'Ciudad (opcional)';
+
+  @override
+  String get digitalCustomerCreatedSuccess => 'Cliente creado correctamente';
+
+  @override
+  String get digitalFailedLoadCustomerGroups =>
+      'No se pudieron cargar los grupos de clientes';
+
+  @override
+  String get digitalFailedCreateCustomer => 'No se pudo crear el cliente';
 }

@@ -10,6 +10,7 @@ import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/models/digital_item.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart' show showSnackBar;
 import 'package:tillmate/utils/currency_converter.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class TopupModal extends StatefulWidget {
   final TopupProduct topupProduct;
@@ -119,6 +120,8 @@ class _TopupModalState extends State<TopupModal> {
   }
 
   void _validateAmount() {
+    if (!mounted) return;
+    final loc = AppLocalizations.of(context);
     if (_selectedSku != null) {
       final amount = double.tryParse(_amountController.text) ?? 0;
       final min = _selectedSku!.minAmount ?? 0;
@@ -133,9 +136,9 @@ class _TopupModalState extends State<TopupModal> {
 
       setState(() {
         if (amount < min) {
-          _amountError = 'Amount must be at least \$${min.toStringAsFixed(2)}';
+          _amountError = loc.digitalAmountMin('\$${min.toStringAsFixed(2)}');
         } else if (amount > max) {
-          _amountError = 'Amount must be at most \$${max.toStringAsFixed(2)}';
+          _amountError = loc.digitalAmountMax('\$${max.toStringAsFixed(2)}');
         } else {
           _amountError = null;
         }
@@ -216,6 +219,7 @@ class _TopupModalState extends State<TopupModal> {
   Future<void> _addToCart() async {
     if (!_isFormValid || _isSubmitting) return;
 
+    final loc = AppLocalizations.of(context);
     setState(() => _isSubmitting = true);
 
     final usdAmount = _getAmount();
@@ -232,7 +236,7 @@ class _TopupModalState extends State<TopupModal> {
           token: widget.token,
           skuId: skuId,
           productId: widget.topupProduct.productId!,
-          productName: widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
+          productName: widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? loc.digitalTopupDefaultName,
           mobileNumber: _mobileController.text,
           email: _emailController.text,
           amount: conversion.usdAmount,  // API expects USD
@@ -245,13 +249,13 @@ class _TopupModalState extends State<TopupModal> {
         if (!mounted) return;
 
         if (result.success) {
-          showSnackBar('Mobile topup sent successfully.', context, type: 'success');
+          showSnackBar(loc.digitalTopupSentSuccess, context, type: 'success');
           widget.onPurchaseComplete?.call();
           Navigator.of(context).pop();
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(result.message ?? 'Purchase failed'),
+              content: Text(result.message ?? loc.digitalPurchaseFailed),
               backgroundColor: Colors.red,
             ),
           );
@@ -263,7 +267,7 @@ class _TopupModalState extends State<TopupModal> {
           'type': 'topup',
           'skuId': sku.skuId,
           'productId': widget.topupProduct.productId,
-          'productName': widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? 'Topup',
+          'productName': widget.topupProduct.productName ?? widget.topupProduct.operatorName ?? loc.digitalTopupDefaultName,
           'operatorName': widget.topupProduct.operatorName,
           'amount': conversion.jmdAmount,  // JMD amount for display in cart
           'originalUsdAmount': conversion.usdAmount,  // Original USD amount
@@ -286,9 +290,10 @@ class _TopupModalState extends State<TopupModal> {
 
       if (!mounted) return;
 
+      final loc = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error: $e'),
+          content: Text(loc.digitalErrorGeneric(e.toString())),
           backgroundColor: Colors.red,
         ),
       );
@@ -299,6 +304,7 @@ class _TopupModalState extends State<TopupModal> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final screenHeight = MediaQuery.of(context).size.height;
 
@@ -335,7 +341,7 @@ class _TopupModalState extends State<TopupModal> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Mobile Topup',
+                  loc.digitalMobileTopupTitle,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w500,
@@ -385,7 +391,7 @@ class _TopupModalState extends State<TopupModal> {
                                     Text(
                                       widget.topupProduct.productName ??
                                           widget.topupProduct.operatorName ??
-                                          'Topup',
+                                          loc.digitalTopupDefaultName,
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
@@ -422,9 +428,9 @@ class _TopupModalState extends State<TopupModal> {
                         const SizedBox(height: 24),
                         // Mobile Number
                         _buildInputGroup(
-                          label: 'Mobile Number',
+                          label: loc.digitalLabelMobileNumber,
                           controller: _mobileController,
-                          hint: 'Enter mobile number',
+                          hint: loc.digitalHintMobileNumber,
                           keyboardType: TextInputType.phone,
                           prefixIcon: Icons.phone_outlined,
                           isDark: isDark,
@@ -432,16 +438,16 @@ class _TopupModalState extends State<TopupModal> {
                         const SizedBox(height: 16),
                         // Email
                         _buildInputGroup(
-                          label: 'Email',
+                          label: loc.digitalLabelEmailShort,
                           controller: _emailController,
-                          hint: 'Enter email address',
+                          hint: loc.digitalHintEmailAddress,
                           keyboardType: TextInputType.emailAddress,
                           prefixIcon: Icons.email_outlined,
                           isDark: isDark,
                         ),
                         const SizedBox(height: 16),
                         // Amount
-                        _buildAmountSection(isDark),
+                        _buildAmountSection(isDark, loc),
                       ],
                     ),
                   ),
@@ -468,7 +474,7 @@ class _TopupModalState extends State<TopupModal> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Wallet Balance',
+                          loc.digitalWalletBalance,
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.greyscaleColor[400],
@@ -512,7 +518,7 @@ class _TopupModalState extends State<TopupModal> {
                             ),
                           )
                         : Text(
-                            widget.standaloneMode ? 'Purchase' : 'Add to Cart',
+                            widget.standaloneMode ? loc.digitalPurchase : loc.digitalAddToCart,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w500,
@@ -528,7 +534,7 @@ class _TopupModalState extends State<TopupModal> {
     );
   }
 
-  Widget _buildAmountSection(bool isDark) {
+  Widget _buildAmountSection(bool isDark, AppLocalizations loc) {
     // Determine amount UI mode: fixed (single), fixed options (multiple), or range input
     final hasFixedAmounts = _skus.any(
       (sku) => sku.isFixedDenomination == true || sku.faceValue != null,
@@ -549,7 +555,7 @@ class _TopupModalState extends State<TopupModal> {
             Row(
               children: [
                 Text(
-                  'Delivered Amount: ',
+                  '${loc.digitalDeliveredAmountLabel} ',
                   style: TextStyle(
                     fontSize: 14,
                     color: AppColors.greyscaleColor[400],
@@ -577,7 +583,7 @@ class _TopupModalState extends State<TopupModal> {
             if (_jmdRate != null) ...[
               const SizedBox(height: 4),
               Text(
-                'Exchange Rate: 1 USD = ${_jmdRate!.toStringAsFixed(2)} JMD',
+                loc.digitalExchangeRateLine(_jmdRate!.toStringAsFixed(2)),
                 style: TextStyle(
                   fontSize: 11,
                   color: AppColors.greyscaleColor[400],
@@ -588,7 +594,7 @@ class _TopupModalState extends State<TopupModal> {
           ],
           const SizedBox(height: 8),
           Text(
-            'Sales Tax: \$${salesTax.toStringAsFixed(2)}',
+            loc.digitalSalesTaxLine('\$${salesTax.toStringAsFixed(2)}'),
             style: TextStyle(
               fontSize: 14,
               color: AppColors.greyscaleColor[400],
@@ -614,7 +620,7 @@ class _TopupModalState extends State<TopupModal> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Amount',
+            loc.digitalLabelAmount,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -646,9 +652,9 @@ class _TopupModalState extends State<TopupModal> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Fixed Amount',
-                      style: TextStyle(
+                    Text(
+                      loc.digitalFixedAmount,
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: Colors.grey,
@@ -679,7 +685,7 @@ class _TopupModalState extends State<TopupModal> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Amount',
+            loc.digitalLabelAmount,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -757,14 +763,14 @@ class _TopupModalState extends State<TopupModal> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildInputGroup(
-          label: 'Amount',
+          label: loc.digitalLabelAmount,
           controller: _amountController,
-          hint: hint ?? 'Enter amount',
+          hint: hint ?? loc.digitalHintEnterAmount,
           keyboardType: TextInputType.number,
           prefixIcon: Icons.attach_money,
           isDark: isDark,
           helperText:
-              hint != null ? 'Enter amount between $hint' : null,
+              hint != null ? loc.digitalEnterAmountBetweenRange(hint) : null,
           errorText: _amountError,
         ),
         _buildPricingInfo(),

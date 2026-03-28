@@ -1464,5 +1464,126 @@
   "dashboardChannelRetail": "Minorista",
   "dashboardChannelDigitalItems": "Artículos digitales",
   "dashboardOneTimePayments": "Pagos únicos",
-  "dashboardRecurringPayments": "Pagos recurrentes"
+  "dashboardRecurringPayments": "Pagos recurrentes",
+  "digitalItemsTitle": "Artículos digitales",
+  "digitalWalletBalance": "Saldo de billetera",
+  "digitalTabGiftCards": "Tarjetas regalo",
+  "digitalTabTopups": "Recargas",
+  "digitalSearchHint": "Buscar...",
+  "digitalAllCountries": "Todos los países",
+  "digitalNoTopupProducts": "No se encontraron productos de recarga",
+  "digitalNoGiftCards": "No se encontraron tarjetas regalo",
+  "digitalSelect": "Seleccionar",
+  "digitalTopupDefaultName": "Recarga",
+  "digitalGiftCardDefaultName": "Tarjeta regalo",
+  "digitalMobileTopupTitle": "Recarga móvil",
+  "digitalLabelMobileNumber": "Número móvil",
+  "digitalHintMobileNumber": "Ingrese el número móvil",
+  "digitalLabelEmailShort": "Correo",
+  "digitalHintEmailAddress": "Ingrese el correo electrónico",
+  "digitalLabelAmount": "Monto",
+  "digitalHintEnterAmount": "Ingrese el monto",
+  "digitalEnterAmountBetweenRange": "Ingrese un monto entre {range}",
+  "@digitalEnterAmountBetweenRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalFixedAmount": "Monto fijo",
+  "digitalDeliveredAmountLabel": "Monto entregado:",
+  "digitalExchangeRateLine": "Tipo de cambio: 1 USD = {rate} JMD",
+  "@digitalExchangeRateLine": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalSalesTaxLine": "Impuesto de ventas: {amount}",
+  "@digitalSalesTaxLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalPurchase": "Comprar",
+  "digitalAddToCart": "Añadir al carrito",
+  "digitalTopupSentSuccess": "Recarga móvil enviada correctamente.",
+  "digitalPurchaseFailed": "La compra falló",
+  "digitalErrorGeneric": "Error: {error}",
+  "@digitalErrorGeneric": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalAmountMin": "El monto debe ser al menos {amount}",
+  "@digitalAmountMin": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalAmountMax": "El monto debe ser como máximo {amount}",
+  "@digitalAmountMax": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalPurchaseGiftCardTitle": "Comprar tarjeta regalo",
+  "digitalSelectAmount": "Seleccionar monto",
+  "digitalCustomAmount": "Monto personalizado",
+  "digitalRecipientDetails": "Datos del destinatario",
+  "digitalRecipientEmail": "Correo del destinatario",
+  "digitalErrorConvertingCurrency": "Error al convertir moneda: {error}",
+  "@digitalErrorConvertingCurrency": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalGiftCardAmountInRange": "Monto ({range})",
+  "@digitalGiftCardAmountInRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalTaxLine": "Impuesto: {amount}",
+  "@digitalTaxLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalDeliversLine": "Entrega: {value}",
+  "@digitalDeliversLine": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "digitalAddCustomerTitle": "Añadir cliente",
+  "digitalAddCustomerButton": "Añadir cliente",
+  "digitalCustomerGroupRequired": "Grupo de clientes *",
+  "digitalSelectCustomerGroupHint": "Seleccione grupo de clientes",
+  "digitalCustomerNameRequired": "Nombre del cliente *",
+  "digitalPhoneRequired": "Teléfono *",
+  "digitalEmailOptional": "Correo (opcional)",
+  "digitalAddressOptional": "Dirección (opcional)",
+  "digitalCityOptional": "Ciudad (opcional)",
+  "digitalCustomerCreatedSuccess": "Cliente creado correctamente",
+  "digitalFailedLoadCustomerGroups": "No se pudieron cargar los grupos de clientes",
+  "digitalFailedCreateCustomer": "No se pudo crear el cliente"
 }
