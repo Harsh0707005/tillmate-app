@@ -980,6 +980,40 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     }
   }
 
+  /// POST `/sales/sendmail` — same payload as web POS email receipt (`sale_id`, `email`).
+  Future<String?> _sendSaleReceiptEmail({
+    required String saleId,
+    required String email,
+  }) async {
+    try {
+      final uri = Uri.parse('$_serverUrl/sales/sendmail').replace(
+        queryParameters: {'token': _setupToken ?? ''},
+      );
+      final saleIdJson = int.tryParse(saleId);
+      final response = await http.post(
+        uri,
+        headers: _buildHeaders(),
+        body: jsonEncode({
+          'sale_id': saleIdJson ?? saleId,
+          'email': email,
+        }),
+      );
+
+      final data = response.body.isNotEmpty
+          ? jsonDecode(response.body) as Map<String, dynamic>
+          : <String, dynamic>{};
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        return null;
+      }
+
+      return data['error_message']?.toString() ?? 'Failed to send email.';
+    } catch (e) {
+      debugPrint('POS: send receipt email error: $e');
+      return e.toString();
+    }
+  }
+
   void _showSaleSuccessModal({
     String? saleId,
     required String paymentMethod,
@@ -992,12 +1026,20 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     final capturedTax = _tax;
     final capturedGrandTotal = _grandTotal;
     final capturedOrderNumber = _orderNumber;
+    final capturedSaleId = saleId;
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => SaleSuccessModal(
         orderNumber: capturedOrderNumber,
+        saleId: capturedSaleId,
+        onSendEmailReceipt: capturedSaleId != null && capturedSaleId.isNotEmpty
+            ? (email) => _sendSaleReceiptEmail(
+                  saleId: capturedSaleId,
+                  email: email,
+                )
+            : null,
         onPrintReceipt: () {
           Navigator.pop(context); // Close success modal
           _openPrintReceipt(
