@@ -10,8 +10,7 @@ import 'package:tillmate/screens/help_center/help_center_create_ticket_screen.da
 import 'package:tillmate/screens/help_center/help_center_search_screen.dart';
 import 'package:tillmate/screens/help_center/help_center_tickets_screen.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2563EB);
 const Color _kBorderLight = Color(0xFFE5E7EB);
@@ -60,8 +59,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
               ),
             ),
           ),
-          const PosMenuButton(),
-          const ProfileMenuButton(),
+          ...kAppBarTrailingWithProfile,
         ],
       ),
       drawer: const AppDrawer(),

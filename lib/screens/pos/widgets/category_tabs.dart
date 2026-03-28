@@ -8,6 +8,7 @@ import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class CategoryTabs extends StatelessWidget {
   final TabController tabController;
@@ -40,6 +41,7 @@ class CategoryTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
+    final loc = AppLocalizations.of(context)!;
 
     return Column(
       children: [
@@ -82,10 +84,10 @@ class CategoryTabs extends StatelessWidget {
               fontSize: 13,
               fontWeight: FontWeight.w500,
             ),
-            tabs: const [
-              Tab(text: 'Featured'),
-              Tab(text: 'Categories'),
-              Tab(text: 'Digital Items'),
+            tabs: [
+              Tab(text: loc.featured),
+              Tab(text: loc.categories),
+              Tab(text: loc.posDigitalItems),
             ],
           ),
         ),
@@ -93,7 +95,7 @@ class CategoryTabs extends StatelessWidget {
         // Breadcrumb Navigation (shown when viewing products from a category)
         if (activeTab == 'categories' && isViewingCategoryProducts && selectedCategory != null)
           _CategoryBreadcrumb(
-            categoryName: selectedCategory!['name'] ?? 'Category',
+            categoryName: selectedCategory!['name'] ?? loc.category,
             onBackToCategories: onBackToCategories,
           ),
 
@@ -120,7 +122,7 @@ class CategoryTabs extends StatelessWidget {
               children: [
                 Expanded(
                   child: _UnderlineTab(
-                    label: 'Mobile Topups',
+                    label: loc.posMobileTopups,
                     isSelected: digitalSubTab == 'topups',
                     onTap: () => onDigitalSubTabChanged('topups'),
                   ),
@@ -155,7 +157,7 @@ class CategoryTabs extends StatelessWidget {
                 controller: digitalItemsSearchController,
                 onChanged: onDigitalItemsSearchChanged,
                 decoration: InputDecoration(
-                  hintText: 'Search mobile topups...',
+                  hintText: loc.posSearchMobileTopupsHint,
                   hintStyle: TextStyle(
                     color: AppColors.greyscaleColor[400],
                     fontSize: 14,
@@ -199,6 +201,7 @@ class _CategoryBreadcrumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final themeColor = getThemeColor(context);
+    final loc = AppLocalizations.of(context)!;
 
     return Container(
       margin: const EdgeInsets.only(
@@ -221,7 +224,7 @@ class _CategoryBreadcrumb extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  'CATEGORIES',
+                  loc.categories.toUpperCase(),
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,

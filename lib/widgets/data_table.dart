@@ -51,8 +51,7 @@ import '../widgets/toast_overlay.dart';
 import 'add_product_step_modal.dart';
 import 'dynamic_form_screen.dart';
 import '../widgets/drawer.dart';
-import '../widgets/pos_menu_button.dart';
-import '../widgets/profile_menu_button.dart';
+import '../widgets/app_bar_actions.dart';
 import '../screens/hrm/add_employee_screen.dart';
 import '../screens/hrm/add_payroll_screen.dart';
 import '../screens/hrm/add_customer_screen.dart';
@@ -10311,8 +10310,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeInOut,
                 ),
-          const PosMenuButton(),
-          const ProfileMenuButton(),
+          ...kAppBarTrailingWithProfile,
         ],
       ),
       drawer: widget.isEmbedded ? null : const AppDrawer(),

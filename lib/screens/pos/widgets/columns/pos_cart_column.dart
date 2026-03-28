@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
 import 'package:tillmate/utils/is_dark.dart';
 
@@ -87,9 +88,9 @@ class _POSCartColumnState extends State<POSCartColumn> {
             child: Stack(
               children: [
                 if (widget.cart.isEmpty)
-                  _buildEmptyCart(isDark)
+                  _buildEmptyCart(context, isDark)
                 else
-                  _buildCartList(isDark),
+                  _buildCartList(context, isDark),
                 if (widget.isSearchingByBarcode)
                   Positioned.fill(
                     child: Container(
@@ -106,7 +107,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'Finding product...',
+                              AppLocalizations.of(context).posFindingProduct,
                               style: TextStyle(
                                 color: isDark
                                     ? Colors.white
@@ -125,13 +126,14 @@ class _POSCartColumnState extends State<POSCartColumn> {
           ),
 
           // Cart Summary + Quick Action Cards
-          _buildCartSummary(isDark),
+          _buildCartSummary(context, isDark),
         ],
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context, bool isDark) {
+    final loc = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -151,7 +153,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Order #${widget.orderNumber}',
+                loc.posOrderNumber(widget.orderNumber),
                 style: TextStyle(
                   fontFamily: 'Geist',
                   fontSize: 18,
@@ -169,7 +171,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                       child: Text(
-                        'Clear',
+                        loc.clear,
                         style: TextStyle(
                           fontFamily: 'Geist',
                           fontSize: 12,
@@ -187,7 +189,8 @@ class _POSCartColumnState extends State<POSCartColumn> {
     );
   }
 
-  Widget _buildEmptyCart(bool isDark) {
+  Widget _buildEmptyCart(BuildContext context, bool isDark) {
+    final loc = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -199,7 +202,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Cart is empty',
+            loc.posCartIsEmpty,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 16,
@@ -209,7 +212,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Add products to get started',
+            loc.posAddProductsToGetStarted,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 14,
@@ -221,7 +224,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
     );
   }
 
-  Widget _buildCartList(bool isDark) {
+  Widget _buildCartList(BuildContext context, bool isDark) {
     return ListView.separated(
       padding: const EdgeInsets.all(16),
       itemCount: widget.cart.length,
@@ -239,7 +242,8 @@ class _POSCartColumnState extends State<POSCartColumn> {
     int index,
     bool isDark,
   ) {
-    final name = item['name'] ?? 'Unknown Product';
+    final loc = AppLocalizations.of(context);
+    final name = item['name'] ?? loc.posUnknownProduct;
     final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
     final markup = double.tryParse(item['markup']?.toString() ?? '0') ?? 0.0;
     final quantity = item['quantity'] ?? 1;
@@ -329,7 +333,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '\$${price.toStringAsFixed(2)}${markup > 0 ? ' + \$${markup.toStringAsFixed(2)} markup' : ''}',
+                  '\$${price.toStringAsFixed(2)}${markup > 0 ? ' ${loc.posPlusMarkupAmount('\$${markup.toStringAsFixed(2)}')}' : ''}',
                   style: TextStyle(
                     fontFamily: 'Geist',
                     fontSize: 14,
@@ -356,7 +360,9 @@ class _POSCartColumnState extends State<POSCartColumn> {
                         ),
                       ),
                       child: Text(
-                        markup > 0 ? 'Markup: \$${markup.toStringAsFixed(2)}' : 'Add Markup',
+                        markup > 0
+                            ? loc.posMarkupAmount('\$${markup.toStringAsFixed(2)}')
+                            : loc.posAddMarkup,
                         style: TextStyle(
                           fontFamily: 'Geist',
                           fontSize: 11,
@@ -462,7 +468,8 @@ class _POSCartColumnState extends State<POSCartColumn> {
     );
   }
 
-  Widget _buildCartSummary(bool isDark) {
+  Widget _buildCartSummary(BuildContext context, bool isDark) {
+    final loc = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -476,11 +483,11 @@ class _POSCartColumnState extends State<POSCartColumn> {
       ),
       child: Column(
         children: [
-          _buildSummaryRow('Subtotal', widget.subtotal, isDark, isRegular: true),
+          _buildSummaryRow(loc.subtotal, widget.subtotal, isDark, isRegular: true),
           const SizedBox(height: 12),
-          _buildSummaryRow('Discount', widget.discount, isDark, isRegular: true),
+          _buildSummaryRow(loc.discount, widget.discount, isDark, isRegular: true),
           const SizedBox(height: 12),
-          _buildSummaryRow('Tax', widget.tax, isDark, isRegular: true),
+          _buildSummaryRow(loc.tax, widget.tax, isDark, isRegular: true),
           const SizedBox(height: 16),
           Container(
             height: 1,
@@ -489,17 +496,17 @@ class _POSCartColumnState extends State<POSCartColumn> {
                 : AppColors.greyscaleColor[200],
           ),
           const SizedBox(height: 16),
-          _buildSummaryRow('Grand Total', widget.grandTotal, isDark, isTotal: true),
+          _buildSummaryRow(loc.grandTotal, widget.grandTotal, isDark, isTotal: true),
 
           // Quick Action Cards
           const SizedBox(height: 16),
-          _buildQuickActionCards(isDark),
+          _buildQuickActionCards(context, isDark),
         ],
       ),
     );
   }
 
-  Widget _buildQuickActionCards(bool isDark) {
+  Widget _buildQuickActionCards(BuildContext context, bool isDark) {
     final screenHeight = MediaQuery.of(context).size.height;
     final isSmallScreen = screenHeight < 750;
 
@@ -539,7 +546,7 @@ class _POSCartColumnState extends State<POSCartColumn> {
 
         // Action cards grid
         AnimatedCrossFade(
-          firstChild: _buildActionCardsGrid(isDark),
+          firstChild: _buildActionCardsGrid(context, isDark),
           secondChild: const SizedBox.shrink(),
           crossFadeState: (!isSmallScreen || _actionCardsExpanded)
               ? CrossFadeState.showFirst
@@ -550,12 +557,13 @@ class _POSCartColumnState extends State<POSCartColumn> {
     );
   }
 
-  Widget _buildActionCardsGrid(bool isDark) {
+  Widget _buildActionCardsGrid(BuildContext context, bool isDark) {
+    final loc = AppLocalizations.of(context);
     final actions = [
-      (Icons.receipt_long, 'Transactions', widget.onRecentTransactions),
-      (Icons.print, 'Last Receipt', widget.onPrintLastReceipt),
-      (Icons.point_of_sale, 'Register', widget.onRegisterDetails),
-      (Icons.trending_up, "Today's Sale", widget.onTodaySales),
+      (Icons.receipt_long, loc.posTransactions, widget.onRecentTransactions),
+      (Icons.print, loc.posLastReceipt, widget.onPrintLastReceipt),
+      (Icons.point_of_sale, loc.posRegister, widget.onRegisterDetails),
+      (Icons.trending_up, loc.todaySale, widget.onTodaySales),
     ];
 
     return Row(

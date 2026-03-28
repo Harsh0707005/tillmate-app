@@ -5,8 +5,7 @@ import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 
 const Color _kTextPrimary = Color(0xFF030712);
 const Color _kTextMuted = Color(0xFF6A7282);
@@ -362,7 +361,7 @@ class _DepartmentsScreenState extends State<DepartmentsScreen> {
       appBar: AppBar(
         title: const Text('Departments'),
         elevation: 0,
-        actions: const [PosMenuButton(), ProfileMenuButton()],
+        actions: kAppBarTrailingWithProfile,
       ),
       drawer: const AppDrawer(),
       body: Column(

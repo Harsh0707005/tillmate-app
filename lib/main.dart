@@ -7,6 +7,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:tillmate/constants/theme_appearence.dart';
 import 'package:tillmate/constants/colors.dart';
@@ -14,6 +15,7 @@ import 'package:tillmate/constants/theme_colors.dart';
 import 'package:tillmate/constants/theme_fonts.dart';
 import 'package:tillmate/providers/common_data_provider.dart';
 import 'package:tillmate/providers/debug_provider.dart';
+import 'package:tillmate/providers/locale_provider.dart';
 import 'package:tillmate/providers/theme_provider.dart';
 import 'package:tillmate/screens/auth/welcome.dart';
 import 'package:tillmate/themes/dark_theme.dart';
@@ -21,6 +23,7 @@ import 'package:tillmate/themes/light_theme.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,6 +40,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider(create: (_) => CommonDataProvider()),
         ChangeNotifierProvider(create: (_) => DebugProvider()),
+        ChangeNotifierProvider(create: (_) => LocaleProvider()),
       ],
       child: const SaleProApp(),
     ),
@@ -86,9 +90,19 @@ class _SaleProAppState extends State<SaleProApp> {
         context.watch<CommonDataProvider>().generalSetting?.isRTL ?? false;
     final textDirection = isRTL ? TextDirection.rtl : TextDirection.ltr;
 
+    final locale = context.watch<LocaleProvider>().locale;
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: "Salepro POS",
+      locale: locale,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       // Apply RTL to the entire app using builder
       builder: (context, child) {
         return Directionality(

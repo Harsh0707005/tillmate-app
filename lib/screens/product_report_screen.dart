@@ -10,8 +10,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tillmate/constants/keys.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart' show Share, XFile;
 import 'package:pdf/pdf.dart';
@@ -416,7 +415,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product Report'),
-        actions: const [PosMenuButton(), ProfileMenuButton()],
+        actions: kAppBarTrailingWithProfile,
       ),
       body: Column(
         children: [

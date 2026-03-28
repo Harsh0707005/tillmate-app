@@ -7,8 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:tillmate/api/role_permissions.dart';
 import 'package:tillmate/screens/settings/role_permission_edit_screen.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 import 'package:tillmate/widgets/toast_overlay.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
@@ -177,7 +176,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
       appBar: AppBar(
         title: const Text('Role Permissions'),
         elevation: 0,
-        actions: const [PosMenuButton(), ProfileMenuButton()],
+        actions: kAppBarTrailingWithProfile,
       ),
       drawer: const AppDrawer(),
       body: _loading

@@ -10,8 +10,7 @@ import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/pos_layout_utils.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:tillmate/api/client.dart';
@@ -157,7 +156,7 @@ class _WholesaleScreenState extends State<WholesaleScreen>
       appBar: AppBar(
         title: const Text('Wholesale'),
         elevation: 0,
-        actions: const [PosMenuButton(), ProfileMenuButton()],
+        actions: kAppBarTrailingWithProfile,
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(100),
           child: Column(

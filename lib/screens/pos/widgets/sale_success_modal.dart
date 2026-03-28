@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 /// Returns `null` on success, or an error message string on failure.
 typedef SendEmailReceiptCallback = Future<String?> Function(String email);
@@ -86,6 +87,7 @@ class _SaleSuccessModalState extends State<SaleSuccessModal> {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+    final loc = AppLocalizations.of(context)!;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -125,7 +127,7 @@ class _SaleSuccessModalState extends State<SaleSuccessModal> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Payment Successful!',
+                    '${loc.payment} ${loc.completed}!',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
@@ -134,7 +136,7 @@ class _SaleSuccessModalState extends State<SaleSuccessModal> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Order #${widget.orderNumber}',
+                    '${loc.order} #${widget.orderNumber}',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w500,
@@ -158,9 +160,9 @@ class _SaleSuccessModalState extends State<SaleSuccessModal> {
                         widget.onPrintReceipt();
                       },
                       icon: const Icon(Icons.print, size: 20),
-                      label: const Text(
-                        'Print Receipt',
-                        style: TextStyle(
+                      label: Text(
+                        loc.print,
+                        style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                         ),

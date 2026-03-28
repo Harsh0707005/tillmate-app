@@ -15,6 +15,7 @@ import 'package:tillmate/screens/pos/widgets/card_payment_modal.dart';
 import 'package:tillmate/screens/pos/widgets/qr_payment_modal.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class CheckoutBottomSheet extends StatefulWidget {
   final List<Map<String, dynamic>> cart;
@@ -149,11 +150,12 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
       });
     }
 
+    final loc = AppLocalizations.of(context)!;
     final children = <Widget>[];
     if (hasCash) {
       children.add(_PaymentMethodCard(
         icon: FontAwesomeIcons.wallet,
-        label: 'Cash',
+        label: loc.cash,
         isSelected: _selectedPaymentMethod == 'cash',
         onTap: () => setState(() => _selectedPaymentMethod = 'cash'),
       ));
@@ -161,7 +163,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     if (hasCard) {
       children.add(_PaymentMethodCard(
         icon: FontAwesomeIcons.creditCard,
-        label: 'Card/QR',
+        label: loc.cardQR,
         isSelected: _selectedPaymentMethod == 'card',
         onTap: () => setState(() => _selectedPaymentMethod = 'card'),
       ));
@@ -169,7 +171,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     if (hasCredit) {
       children.add(_PaymentMethodCard(
         icon: FontAwesomeIcons.clock,
-        label: 'Credit Sale',
+        label: '${loc.credit} ${loc.sale}',
         isSelected: _selectedPaymentMethod == 'credit',
         onTap: () => setState(() => _selectedPaymentMethod = 'credit'),
       ));
@@ -177,7 +179,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     if (hasWallet) {
       children.add(_PaymentMethodCard(
         icon: FontAwesomeIcons.buildingColumns,
-        label: 'Wallet',
+        label: loc.cashInHand,
         isSelected: _selectedPaymentMethod == 'wallet',
         onTap: () => setState(() => _selectedPaymentMethod = 'wallet'),
       ));
@@ -186,7 +188,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     if (children.isEmpty) {
       children.add(_PaymentMethodCard(
         icon: FontAwesomeIcons.wallet,
-        label: 'Cash',
+        label: loc.cash,
         isSelected: true,
         onTap: () {},
       ));
@@ -257,9 +259,9 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
     final powertranzConfigured = widget.powertranzConfig?['is_configured'] == true;
     if (!powertranzConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'QR Payment is not available. Please configure Powertranz in General Settings.',
+            AppLocalizations.of(context).posQrPaymentUnavailable,
           ),
           backgroundColor: Colors.orange,
         ),
@@ -526,6 +528,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+    final loc = AppLocalizations.of(context)!;
     final mq = MediaQuery.of(context);
     final availableHeight = mq.size.height - mq.viewPadding.top - mq.viewInsets.bottom;
     final maxHeight = (availableHeight * 0.92).clamp(400.0, 900.0);
@@ -559,7 +562,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Checkout',
+                      loc.checkOut,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -568,7 +571,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Order #${widget.orderNumber}',
+                      '${loc.order} #${widget.orderNumber}',
                       style: TextStyle(
                         fontSize: 13,
                         color: AppColors.greyscaleColor[400],
@@ -597,7 +600,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                 children: [
                   // Customer Name Input
                   Text(
-                    'Customer',
+                    loc.customer,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -611,7 +614,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                         controller: _customerController,
                         onChanged: _searchCustomers,
                         decoration: InputDecoration(
-                          hintText: 'Search or add customer...',
+                          hintText: '${loc.search} ${loc.customer}...',
                           hintStyle: TextStyle(color: AppColors.greyscaleColor[400]),
                           prefixIcon: Icon(
                             Icons.person_outline,
@@ -693,7 +696,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
 
                   // Reference Number
                   Text(
-                    'Reference Number (Optional)',
+                    '${loc.referenceNo} (${loc.option})',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -704,7 +707,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                   TextField(
                     controller: _referenceController,
                     decoration: InputDecoration(
-                      hintText: 'Enter reference number...',
+                      hintText: '${loc.enterReferenceNumber}...',
                       hintStyle: TextStyle(color: AppColors.greyscaleColor[400]),
                       prefixIcon: Icon(
                         FontAwesomeIcons.hashtag,
@@ -745,7 +748,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
 
                   // Payment Methods - dynamic from pos-setting
                   Text(
-                    'Payment Method',
+                    loc.paymentMethod,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -769,19 +772,19 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                     child: Column(
                       children: [
                         _SummaryRow(
-                          label: 'Subtotal',
+                          label: loc.subtotal,
                           value: '\$${widget.subtotal.toStringAsFixed(2)}',
                           isDark: isDark,
                         ),
                         const SizedBox(height: 8),
                         _SummaryRow(
-                          label: 'Discount',
+                          label: loc.discount,
                           value: '-\$${widget.discount.toStringAsFixed(2)}',
                           isDark: isDark,
                         ),
                         const SizedBox(height: 8),
                         _SummaryRow(
-                          label: 'Tax',
+                          label: loc.tax,
                           value: '\$${widget.tax.toStringAsFixed(2)}',
                           isDark: isDark,
                         ),
@@ -819,7 +822,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'GRAND TOTAL',
+                        loc.grandTotal.toUpperCase(),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -862,9 +865,9 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'Process Payment',
-                              style: TextStyle(
+                          : Text(
+                              loc.processPayment,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -895,7 +898,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Processing sale...',
+                          '${loc.sale}...',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,

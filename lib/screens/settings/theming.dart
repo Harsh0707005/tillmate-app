@@ -16,8 +16,7 @@ import 'package:tillmate/providers/theme_provider.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 
 class ThemeSettingsScreen extends StatelessWidget {
   const ThemeSettingsScreen({super.key});
@@ -27,7 +26,7 @@ class ThemeSettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Theme Settings"),
-        actions: const [PosMenuButton(), ProfileMenuButton()],
+        actions: kAppBarTrailingWithProfile,
       ),
       drawer: const AppDrawer(),
       body: Container(

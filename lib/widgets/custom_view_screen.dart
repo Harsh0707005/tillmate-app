@@ -11,6 +11,7 @@ import 'package:tillmate/models/message.dart';
 import 'package:tillmate/providers/common_data_provider.dart';
 import 'package:tillmate/providers/debug_provider.dart';
 import 'package:tillmate/screens/debug_screen.dart';
+import 'package:tillmate/widgets/language_switch_button.dart';
 import 'package:tillmate/widgets/pos_menu_button.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/get_theme_font.dart';
@@ -372,6 +373,7 @@ class _CustomViewScreenState extends State<CustomViewScreen> {
       appBar: AppBar(
         title: Text(viewData?['title'] ?? widget.title),
         actions: [
+          const LanguageSwitchButton(),
           const PosMenuButton(),
           // Debug icon button
           if (viewData?['debug_bar'] == true)

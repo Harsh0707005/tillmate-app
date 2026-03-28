@@ -9,6 +9,7 @@ import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class POSBottomBar extends StatelessWidget {
   final int cartItemCount;
@@ -32,6 +33,7 @@ class POSBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+    final loc = AppLocalizations.of(context);
 
     return Container(
       padding: EdgeInsets.only(
@@ -115,7 +117,7 @@ class POSBottomBar extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'GRAND TOTAL',
+                          loc.grandTotal.toUpperCase(),
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w600,
@@ -154,19 +156,19 @@ class POSBottomBar extends StatelessWidget {
               // Cancel Button
               _ActionButton(
                 icon: Icons.close,
-                label: 'Cancel',
+                label: loc.cancel,
                 color: AppColors.roseColor[500]!,
                 onTap: cartItemCount > 0
                     ? () {
                         showDialog(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            title: const Text('Cancel Transaction'),
-                            content: const Text('Are you sure you want to cancel this transaction?'),
+                            title: Text(loc.cancel),
+                            content: Text(loc.posCancelTransactionConfirm),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx),
-                                child: const Text('No'),
+                                child: Text(loc.no),
                               ),
                               TextButton(
                                 onPressed: () {
@@ -174,7 +176,7 @@ class POSBottomBar extends StatelessWidget {
                                   onCancelTap();
                                 },
                                 child: Text(
-                                  'Yes, Cancel',
+                                  loc.cancel,
                                   style: TextStyle(color: AppColors.roseColor[500]),
                                 ),
                               ),
@@ -190,7 +192,7 @@ class POSBottomBar extends StatelessWidget {
               // Hold Button
               _ActionButton(
                 icon: FontAwesomeIcons.pause,
-                label: 'Hold',
+                label: loc.hold,
                 color: AppColors.orangeColor[500]!,
                 onTap: cartItemCount > 0 ? onHoldTap : null,
               ),
@@ -217,9 +219,9 @@ class POSBottomBar extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text(
-                          'Checkout',
-                          style: TextStyle(
+                        Text(
+                          loc.payment,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
                           ),

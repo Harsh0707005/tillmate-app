@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class TodaySaleProfitModal extends StatefulWidget {
   final String? serverUrl;
@@ -125,6 +126,7 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
   @override
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
+    final loc = AppLocalizations.of(context)!;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -143,7 +145,7 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
               child: Row(
                 children: [
                   Text(
-                    "Today's Sale & Profit",
+                    '${loc.todaySale} & ${loc.todayProfit}',
                     style: TextStyle(
                       fontFamily: 'Geist',
                       fontSize: 18,
@@ -167,9 +169,9 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
               unselectedLabelColor: AppColors.greyscaleColor[400],
               indicatorColor: const Color(0xFF2D71F8),
               labelStyle: const TextStyle(fontFamily: 'Geist', fontSize: 14, fontWeight: FontWeight.w600),
-              tabs: const [
-                Tab(text: 'Sales'),
-                Tab(text: 'Profit'),
+              tabs: [
+                Tab(text: loc.sale),
+                Tab(text: loc.todayProfit),
               ],
             ),
 
@@ -178,8 +180,8 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildSalesTab(isDark),
-                  _buildProfitTab(isDark),
+                  _buildSalesTab(isDark, context),
+                  _buildProfitTab(isDark, context),
                 ],
               ),
             ),
@@ -189,7 +191,8 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
     );
   }
 
-  Widget _buildSalesTab(bool isDark) {
+  Widget _buildSalesTab(bool isDark, BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (_isLoadingSales) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
@@ -203,20 +206,20 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Column(
         children: [
-          _row('Total Sale Amount', _fmt(_saleData?['total_sale_amount']), isDark),
+          _row(loc.totalSaleAmount, _fmt(_saleData?['total_sale_amount']), isDark),
           _divider(isDark),
-          _row('Total Payment', _fmt(_saleData?['total_payment']), isDark),
+          _row(loc.totalPayment, _fmt(_saleData?['total_payment']), isDark),
           // Payment breakdown
-          _subRow('Cash', _fmt(_saleData?['cash_payment']), isDark),
-          _subRow('Card', _fmt(_saleData?['credit_card_payment']), isDark),
+          _subRow(loc.cash, _fmt(_saleData?['cash_payment']), isDark),
+          _subRow(loc.card, _fmt(_saleData?['credit_card_payment']), isDark),
           _divider(isDark),
-          _row('Sale Return', _fmt(_saleData?['total_sale_return']), isDark),
+          _row(loc.totalSaleReturn, _fmt(_saleData?['total_sale_return']), isDark),
           _divider(isDark),
-          _row('Total Expense', _fmt(_saleData?['total_expense']), isDark),
+          _row(loc.totalExpense, _fmt(_saleData?['total_expense']), isDark),
           const SizedBox(height: 16),
           // Total Cash highlighted
           _highlightBox(
-            'Total Cash',
+            loc.totalCash,
             _fmt(_saleData?['total_cash']),
           ),
         ],
@@ -224,7 +227,8 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
     );
   }
 
-  Widget _buildProfitTab(bool isDark) {
+  Widget _buildProfitTab(bool isDark, BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (_isLoadingProfit) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
@@ -238,15 +242,15 @@ class _TodaySaleProfitModalState extends State<TodaySaleProfitModal>
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       child: Column(
         children: [
-          _row('Product Revenue', _fmt(_profitData?['product_revenue']), isDark),
+          _row(loc.productRevenue, _fmt(_profitData?['product_revenue']), isDark),
           _divider(isDark),
-          _row('Product Cost', _fmt(_profitData?['product_cost']), isDark),
+          _row(loc.totalCost, _fmt(_profitData?['product_cost']), isDark),
           _divider(isDark),
-          _row('Expense', _fmt(_profitData?['expense_amount']), isDark),
+          _row(loc.expense, _fmt(_profitData?['expense_amount']), isDark),
           const SizedBox(height: 16),
           // Profit highlighted
           _highlightBox(
-            'Profit',
+            loc.todayProfit,
             _fmt(_profitData?['profit']),
           ),
         ],

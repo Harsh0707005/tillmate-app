@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 import 'package:tillmate/screens/pos/widgets/sale_items_modal.dart';
 
@@ -113,6 +114,7 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
   @override
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
+    final loc = AppLocalizations.of(context)!;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -131,7 +133,7 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
               child: Row(
                 children: [
                   Text(
-                    'Recent Transactions',
+                    loc.recentTransaction,
                     style: TextStyle(
                       fontFamily: 'Geist',
                       fontSize: 18,
@@ -156,8 +158,8 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
               indicatorColor: const Color(0xFF2D71F8),
               labelStyle: const TextStyle(fontFamily: 'Geist', fontSize: 14, fontWeight: FontWeight.w600),
               tabs: [
-                const Tab(text: 'Sales'),
-                Tab(text: 'Held (${_drafts.length})'),
+                Tab(text: loc.sale),
+                Tab(text: '${loc.heldTransactions} (${_drafts.length})'),
               ],
             ),
 
@@ -166,8 +168,8 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildSalesTab(isDark),
-                  _buildDraftsTab(isDark),
+                  _buildSalesTab(isDark, context),
+                  _buildDraftsTab(isDark, context),
                 ],
               ),
             ),
@@ -177,13 +179,14 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
     );
   }
 
-  Widget _buildSalesTab(bool isDark) {
+  Widget _buildSalesTab(bool isDark, BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (_isLoadingSales) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
     if (_sales.isEmpty) {
       return Center(
-        child: Text('No recent sales', style: TextStyle(color: AppColors.greyscaleColor[400])),
+        child: Text(loc.saleList, style: TextStyle(color: AppColors.greyscaleColor[400])),
       );
     }
     return ListView.separated(
@@ -192,18 +195,19 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
       separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final sale = _sales[index];
-        return _buildTransactionRow(sale, isDark);
+        return _buildTransactionRow(sale, isDark, context);
       },
     );
   }
 
-  Widget _buildDraftsTab(bool isDark) {
+  Widget _buildDraftsTab(bool isDark, BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (_isLoadingDrafts) {
       return const Center(child: CircularProgressIndicator(strokeWidth: 2));
     }
     if (_drafts.isEmpty) {
       return Center(
-        child: Text('No held transactions', style: TextStyle(color: AppColors.greyscaleColor[400])),
+        child: Text(loc.heldTransactions, style: TextStyle(color: AppColors.greyscaleColor[400])),
       );
     }
     return ListView.separated(
@@ -212,14 +216,15 @@ class _RecentTransactionsModalState extends State<RecentTransactionsModal>
       separatorBuilder: (_, __) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final draft = _drafts[index];
-        return _buildTransactionRow(draft, isDark, isHeld: true);
+        return _buildTransactionRow(draft, isDark, context, isHeld: true);
       },
     );
   }
 
-  Widget _buildTransactionRow(Map<String, dynamic> item, bool isDark, {bool isHeld = false}) {
+  Widget _buildTransactionRow(Map<String, dynamic> item, bool isDark, BuildContext context, {bool isHeld = false}) {
+    final loc = AppLocalizations.of(context)!;
     final refNo = item['reference_no'] ?? '';
-    final customer = item['name'] ?? item['customer_name'] ?? 'Walk-in Customer';
+    final customer = item['name'] ?? item['customer_name'] ?? loc.defaultCustomer;
     final grandTotal = double.tryParse(item['grand_total']?.toString() ?? '0') ?? 0;
     final createdAt = item['created_at']?.toString();
     final date = _formatDate(createdAt);

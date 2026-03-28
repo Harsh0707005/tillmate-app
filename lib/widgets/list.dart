@@ -25,8 +25,7 @@ import 'package:tillmate/widgets/app_table_scroller.dart';
 import 'package:tillmate/widgets/checkbox.dart';
 import 'package:tillmate/widgets/dynamic_form_screen.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 import 'package:tillmate/widgets/sortable_table.dart';
 import 'package:tillmate/widgets/text_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -320,8 +319,7 @@ class _ListScreenState extends State<ListScreen> {
                   const SizedBox(
                     width: AppSpacing.kDefaultPadding,
                   ),
-                  const PosMenuButton(),
-                  const ProfileMenuButton(),
+                  ...kAppBarTrailingWithProfile,
                 ],
               ),
             ),

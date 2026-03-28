@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:provider/provider.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/widgets/data_table.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 
 class IncomeScreen extends StatefulWidget {
   const IncomeScreen({super.key, this.initialTabIndex = 0});
@@ -49,9 +48,7 @@ class _IncomeScreenState extends State<IncomeScreen> with SingleTickerProviderSt
               duration: const Duration(milliseconds: 500),
               curve: Curves.easeInOut,
             ),
-        actions: [
-          const ProfileMenuButton(),
-        ],
+        actions: kAppBarTrailingLanguageAndProfile,
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: useThemeMode(

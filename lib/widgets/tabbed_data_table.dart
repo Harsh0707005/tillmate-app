@@ -25,8 +25,7 @@ import '../utils/is_dark.dart';
 import '../widgets/app_loader.dart';
 import 'dynamic_form_screen.dart';
 import '../widgets/drawer.dart';
-import '../widgets/pos_menu_button.dart';
-import '../widgets/profile_menu_button.dart';
+import '../widgets/app_bar_actions.dart';
 import '../widgets/sortable_table.dart';
 
 class TabbedDataTableScreen extends StatefulWidget {
@@ -569,7 +568,7 @@ class _TabbedDataTableScreenState extends State<TabbedDataTableScreen>
                   duration: const Duration(milliseconds: 500),
                   curve: Curves.easeInOut,
                 ),
-          const ProfileMenuButton(),
+          ...kAppBarTrailingLanguageAndProfile,
         ],
       ),
       drawer: const AppDrawer(),

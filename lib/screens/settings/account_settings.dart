@@ -14,8 +14,7 @@ import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/providers/account_settings_provider.dart';
 import 'package:tillmate/providers/common_data_provider.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 
 // Design tokens to match web account settings (Geist, #2D71F8, etc.)
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
@@ -88,7 +87,7 @@ class _AccountSettingsScaffoldState extends State<_AccountSettingsScaffold>
       appBar: AppBar(
         title: const Text("Account Settings"),
         elevation: 0,
-        actions: const [PosMenuButton(), ProfileMenuButton()],
+        actions: kAppBarTrailingWithProfile,
       ),
       drawer: const AppDrawer(),
       body: Column(

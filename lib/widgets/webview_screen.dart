@@ -5,8 +5,7 @@ import 'package:tillmate/api/client.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/providers/common_data_provider.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -142,7 +141,7 @@ class _WebviewScreenState extends State<WebviewScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        actions: const [PosMenuButton(), ProfileMenuButton()],
+        actions: kAppBarTrailingWithProfile,
         title: Row(
           mainAxisSize: MainAxisSize.max,
           children: [

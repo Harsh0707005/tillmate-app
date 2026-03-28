@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
 import 'package:tillmate/screens/pos/widgets/add_customer_bottom_sheet.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
@@ -297,6 +298,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+    final loc = AppLocalizations.of(context);
 
     return Container(
       decoration: BoxDecoration(
@@ -311,7 +313,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
       child: Column(
         children: [
           // Header
-          _buildHeader(isDark),
+          _buildHeader(context, isDark),
 
           // Scrollable Content
           Expanded(
@@ -321,21 +323,21 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Customer Input with Autocomplete
-                  _buildSectionTitle('Customer', isDark),
+                  _buildSectionTitle(loc.customer, isDark),
                   const SizedBox(height: 8),
                   _buildCustomerInput(context, isDark, themeColor),
 
                   const SizedBox(height: 20),
 
                   // Reference Number
-                  _buildSectionTitle('Reference Number', isDark),
+                  _buildSectionTitle(loc.posReferenceNumber, isDark),
                   const SizedBox(height: 8),
                   _buildReferenceInput(isDark, themeColor),
 
                   const SizedBox(height: 24),
 
                   // Payment Methods
-                  _buildSectionTitle('Payment Method', isDark),
+                  _buildSectionTitle(loc.paymentMethod, isDark),
                   const SizedBox(height: 12),
                   _buildPaymentMethods(isDark, themeColor),
                 ],
@@ -350,7 +352,8 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
     );
   }
 
-  Widget _buildHeader(bool isDark) {
+  Widget _buildHeader(BuildContext context, bool isDark) {
+    final loc = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -366,7 +369,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Payment',
+            loc.payment,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 18,
@@ -394,6 +397,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   }
 
   Widget _buildCustomerInput(BuildContext context, bool isDark, dynamic themeColor) {
+    final loc = AppLocalizations.of(context);
     return Row(
       children: [
         Expanded(
@@ -409,7 +413,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
                 color: isDark ? Colors.white : AppColors.greyscaleColor[900],
               ),
               decoration: InputDecoration(
-                hintText: 'Enter customer name...',
+                hintText: loc.enterCustomerName,
                 hintStyle: TextStyle(
                   color: AppColors.greyscaleColor[400],
                   fontSize: 14,
@@ -511,6 +515,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   }
 
   Widget _buildReferenceInput(bool isDark, dynamic themeColor) {
+    final loc = AppLocalizations.of(context);
     return TextField(
       controller: _referenceController,
       onChanged: (value) => widget.onReferenceChanged?.call(value),
@@ -520,7 +525,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
         color: isDark ? Colors.white : AppColors.greyscaleColor[900],
       ),
       decoration: InputDecoration(
-        hintText: 'Enter reference (optional)...',
+        hintText: loc.posEnterReferenceOptional,
         hintStyle: TextStyle(
           color: AppColors.greyscaleColor[400],
           fontSize: 14,
@@ -561,6 +566,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   }
 
   Widget _buildPaymentMethods(bool isDark, dynamic themeColor) {
+    final loc = AppLocalizations.of(context);
     final options = widget.paymentOptions;
     final hasCash = options.contains('cash');
     final hasCard = options.contains('card');
@@ -569,21 +575,21 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
 
     final methods = <Map<String, dynamic>>[];
     if (hasCash) {
-      methods.add({'id': 'cash', 'label': 'Cash', 'icon': FontAwesomeIcons.moneyBill});
+      methods.add({'id': 'cash', 'label': loc.cash, 'icon': FontAwesomeIcons.moneyBill});
     }
     if (hasCard) {
-      methods.add({'id': 'card', 'label': 'Card/QR', 'icon': FontAwesomeIcons.creditCard});
+      methods.add({'id': 'card', 'label': loc.cardQR, 'icon': FontAwesomeIcons.creditCard});
     }
     if (hasCredit) {
-      methods.add({'id': 'credit', 'label': 'Credit Sale', 'icon': FontAwesomeIcons.clock});
+      methods.add({'id': 'credit', 'label': loc.posCreditSale, 'icon': FontAwesomeIcons.clock});
     }
     if (hasWallet) {
-      methods.add({'id': 'wallet', 'label': 'Wallet', 'icon': FontAwesomeIcons.wallet});
+      methods.add({'id': 'wallet', 'label': loc.posWallet, 'icon': FontAwesomeIcons.wallet});
     }
 
     // Default if nothing enabled
     if (methods.isEmpty) {
-      methods.add({'id': 'cash', 'label': 'Cash', 'icon': FontAwesomeIcons.moneyBill});
+      methods.add({'id': 'cash', 'label': loc.cash, 'icon': FontAwesomeIcons.moneyBill});
     }
 
     return LayoutBuilder(
@@ -651,6 +657,7 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
   }
 
   Widget _buildActionButtons(bool isDark) {
+    final loc = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -679,9 +686,9 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
                 ),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              child: const Text(
-                'Complete Sale',
-                style: TextStyle(
+              child: Text(
+                loc.posCompleteSale,
+                style: const TextStyle(
                   fontFamily: 'Geist',
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -710,9 +717,9 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text(
-                      'Hold',
-                      style: TextStyle(
+                    child: Text(
+                      loc.hold,
+                      style: const TextStyle(
                         fontFamily: 'Geist',
                         fontSize: 14,
                         fontWeight: FontWeight.w500,
@@ -736,9 +743,9 @@ class _POSPaymentColumnState extends State<POSPaymentColumn> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: const Text(
-                      'Cancel',
-                      style: TextStyle(
+                    child: Text(
+                      loc.cancel,
+                      style: const TextStyle(
                         fontFamily: 'Geist',
                         fontSize: 14,
                         fontWeight: FontWeight.w500,

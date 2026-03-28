@@ -9,6 +9,7 @@ import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class CartBottomSheet extends StatelessWidget {
   final List<Map<String, dynamic>> cart;
@@ -40,6 +41,7 @@ class CartBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+    final loc = AppLocalizations.of(context)!;
     final mq = MediaQuery.of(context);
     final availableHeight = mq.size.height - mq.viewPadding.top - mq.viewInsets.bottom;
     final maxHeight = (availableHeight * 0.9).clamp(400.0, 900.0);
@@ -68,7 +70,7 @@ class CartBottomSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Cart (${cart.fold(0, (sum, item) => sum + (item['quantity'] as int? ?? 1))} items)',
+                  '${loc.cart} (${cart.fold(0, (sum, item) => sum + (item['quantity'] as int? ?? 1))} ${loc.items})',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -81,12 +83,12 @@ class CartBottomSheet extends StatelessWidget {
                       showDialog(
                         context: context,
                         builder: (ctx) => AlertDialog(
-                          title: const Text('Clear Cart'),
-                          content: const Text('Are you sure you want to clear all items?'),
+                          title: Text(loc.clear),
+                          content: Text('${loc.cancel} ${loc.order}?'),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(ctx),
-                              child: const Text('Cancel'),
+                              child: Text(loc.cancel),
                             ),
                             TextButton(
                               onPressed: () {
@@ -95,7 +97,7 @@ class CartBottomSheet extends StatelessWidget {
                                 Navigator.pop(context);
                               },
                               child: Text(
-                                'Clear',
+                                loc.clear,
                                 style: TextStyle(color: AppColors.roseColor[500]),
                               ),
                             ),
@@ -109,7 +111,7 @@ class CartBottomSheet extends StatelessWidget {
                       color: AppColors.roseColor[500],
                     ),
                     label: Text(
-                      'Clear',
+                      loc.clear,
                       style: TextStyle(color: AppColors.roseColor[500]),
                     ),
                   ),
@@ -122,7 +124,7 @@ class CartBottomSheet extends StatelessWidget {
           // Cart Items
           Expanded(
             child: cart.isEmpty
-                ? _buildEmptyCart(isDark)
+                ? _buildEmptyCart(isDark, context)
                 : ListView.separated(
                     padding: const EdgeInsets.all(AppSpacing.kDefaultPadding),
                     itemCount: cart.length,
@@ -161,20 +163,20 @@ class CartBottomSheet extends StatelessWidget {
                   children: [
                     // Summary Rows
                     _SummaryRow(
-                      label: 'Subtotal',
+                      label: loc.subtotal,
                       value: '\$${subtotal.toStringAsFixed(2)}',
                       isDark: isDark,
                     ),
                     const SizedBox(height: 8),
                     _SummaryRow(
-                      label: 'Discount',
+                      label: loc.discount,
                       value: '-\$${discount.toStringAsFixed(2)}',
                       isDark: isDark,
                       valueColor: AppColors.greenColor[500],
                     ),
                     const SizedBox(height: 8),
                     _SummaryRow(
-                      label: 'Tax',
+                      label: loc.tax,
                       value: '\$${tax.toStringAsFixed(2)}',
                       isDark: isDark,
                     ),
@@ -183,7 +185,7 @@ class CartBottomSheet extends StatelessWidget {
                       child: Divider(height: 1),
                     ),
                     _SummaryRow(
-                      label: 'Grand Total',
+                      label: loc.grandTotal,
                       value: '\$${grandTotal.toStringAsFixed(2)}',
                       isDark: isDark,
                       isTotal: true,
@@ -205,18 +207,18 @@ class CartBottomSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Proceed to Checkout',
-                              style: TextStyle(
+                              loc.proceedToCheckout,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            SizedBox(width: 8),
-                            Icon(Icons.arrow_forward, size: 20),
+                            const SizedBox(width: 8),
+                            const Icon(Icons.arrow_forward, size: 20),
                           ],
                         ),
                       ),
@@ -231,7 +233,8 @@ class CartBottomSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyCart(bool isDark) {
+  Widget _buildEmptyCart(bool isDark, BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -243,7 +246,7 @@ class CartBottomSheet extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.kDefaultPadding),
           Text(
-            'Your cart is empty',
+            loc.startAddingItemsToTheCart,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -252,7 +255,7 @@ class CartBottomSheet extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Add products to get started',
+            loc.purchasedItemsWillAppearHere,
             style: TextStyle(
               fontSize: 14,
               color: AppColors.greyscaleColor[400],
@@ -281,8 +284,9 @@ class _CartItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
+    final loc = AppLocalizations.of(context);
 
-    final name = item['name'] ?? 'Unknown Product';
+    final name = item['name'] ?? loc.posUnknownProduct;
     final price = double.tryParse(item['price']?.toString() ?? '0') ?? 0.0;
     final markup = double.tryParse(item['markup']?.toString() ?? '0') ?? 0.0;
     final quantity = item['quantity'] ?? 1;
@@ -319,7 +323,10 @@ class _CartItem extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '\$${price.toStringAsFixed(2)} each${markup > 0 ? ' + \$${markup.toStringAsFixed(2)} markup' : ''}',
+                  loc.posPriceEachWithMarkup(
+                    '\$${price.toStringAsFixed(2)}',
+                    markup > 0 ? ' ${loc.posPlusMarkupAmount('\$${markup.toStringAsFixed(2)}')}' : '',
+                  ),
                   style: TextStyle(
                     fontSize: 12,
                     color: AppColors.greyscaleColor[400],
@@ -343,7 +350,9 @@ class _CartItem extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        markup > 0 ? 'Markup: \$${markup.toStringAsFixed(2)}' : 'Add Markup',
+                        markup > 0
+                            ? loc.posMarkupAmount('\$${markup.toStringAsFixed(2)}')
+                            : loc.posAddMarkup,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,

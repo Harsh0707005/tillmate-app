@@ -37,8 +37,6 @@ import 'package:tillmate/screens/pos/widgets/cash_register_details_modal.dart';
 import 'package:tillmate/screens/pos/widgets/today_sale_profit_modal.dart';
 import 'package:tillmate/screens/pos/widgets/sale_success_modal.dart';
 import 'package:tillmate/screens/pos/widgets/markup_modal.dart';
-import 'package:tillmate/screens/pos/widgets/product_grid.dart';
-import 'package:tillmate/screens/pos/widgets/category_tabs.dart';
 import 'package:tillmate/screens/digital_items/widgets/gift_card_modal.dart';
 import 'package:tillmate/screens/digital_items/widgets/topup_modal.dart';
 import 'package:tillmate/models/digital_item.dart';
@@ -46,8 +44,10 @@ import 'package:tillmate/api/digital_items.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 import 'package:tillmate/utils/pos_layout_utils.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/widgets/custom_view_screen.dart';
 import 'package:tillmate/widgets/drawer.dart';
+import 'package:tillmate/widgets/language_switch_button.dart';
 import 'package:tillmate/widgets/pos_menu_button.dart';
 import 'package:tillmate/widgets/profile_menu_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -150,8 +150,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (mounted) setState(() => _isLoading = false);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Authentication error. Please re-configure the app and login again.'),
+          SnackBar(
+            content: Text(AppLocalizations.of(context).posAuthenticationError),
             backgroundColor: Colors.red,
             duration: Duration(seconds: 5),
           ),
@@ -774,7 +774,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Warning: Gift card purchase failed - ${result.message}'),
+                  content: Text(AppLocalizations.of(context).posGiftCardPurchaseFailed(result.message ?? '')),
                   backgroundColor: Colors.orange,
                 ),
               );
@@ -807,7 +807,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Warning: Mobile topup failed - ${result.message}'),
+                  content: Text(AppLocalizations.of(context).posMobileTopupFailed(result.message ?? '')),
                   backgroundColor: Colors.orange,
                 ),
               );
@@ -868,7 +868,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to scan barcode: $e'),
+            content: Text(AppLocalizations.of(context).posFailedScanBarcode('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -907,7 +907,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('No product found with barcode: $code'),
+                content: Text(AppLocalizations.of(context).posNoProductWithBarcode(code)),
                 backgroundColor: Colors.orange,
               ),
             );
@@ -932,7 +932,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed to search for product'),
+              content: Text(AppLocalizations.of(context).posFailedSearchProduct),
               backgroundColor: Colors.red,
             ),
           );
@@ -943,7 +943,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text(AppLocalizations.of(context).posGenericError('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -1144,7 +1144,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Failed to print receipt: $e'),
+            content: Text(AppLocalizations.of(context).posFailedPrintReceipt('$e')),
             backgroundColor: Colors.red,
             duration: const Duration(seconds: 4),
           ),
@@ -1607,19 +1607,19 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No recent receipt found')),
+            SnackBar(content: Text(AppLocalizations.of(context).posNoRecentReceipt)),
           );
         }
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No recent receipt found'), backgroundColor: Colors.orange),
+          SnackBar(content: Text(AppLocalizations.of(context).posNoRecentReceipt), backgroundColor: Colors.orange),
         );
       }
     } catch (e) {
       debugPrint('Error printing last receipt: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to print last receipt: $e'), backgroundColor: Colors.red),
+          SnackBar(content: Text(AppLocalizations.of(context).posFailedPrintLastReceipt('$e')), backgroundColor: Colors.red),
         );
       }
     }
@@ -1981,8 +1981,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
 
     if (!powertranzConfigured) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('QR Payment is not available. Please configure Powertranz in General Settings.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context).posQrPaymentUnavailable),
           backgroundColor: Colors.orange,
         ),
       );
@@ -2054,7 +2054,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'Processing sale...',
+                    AppLocalizations.of(context).posProcessingSale,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -2085,8 +2085,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
           Navigator.of(context).pop(); // Dismiss loading dialog
           _clearCart();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Digital items processed successfully!'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).posDigitalItemsProcessedSuccess),
               backgroundColor: Colors.green,
             ),
           );
@@ -2100,8 +2100,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         if (mounted) {
           Navigator.of(context).pop(); // Dismiss loading dialog
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Cart is empty'),
+            SnackBar(
+              content: Text(AppLocalizations.of(context).posCartIsEmpty),
               backgroundColor: Colors.red,
             ),
           );
@@ -2230,7 +2230,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         Navigator.of(context).pop(); // Dismiss loading dialog on error
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Payment failed: $e'),
+            content: Text(AppLocalizations.of(context).posPaymentFailed('$e')),
             backgroundColor: Colors.red,
           ),
         );
@@ -2250,6 +2250,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   Widget _buildDigitalItemsGrid(BuildContext context, bool isDark, dynamic themeColor) {
+    final loc = AppLocalizations.of(context);
     // Show loading state
     if (_isLoadingDigitalItems) {
       return Center(
@@ -2261,7 +2262,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             ),
             const SizedBox(height: 16),
             Text(
-              'Loading mobile topups...',
+              loc.posLoadingMobileTopups,
               style: TextStyle(
                 color: AppColors.greyscaleColor[600],
                 fontSize: 14,
@@ -2287,7 +2288,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             ),
             const SizedBox(height: 16),
             Text(
-              'Start typing to see results',
+              loc.posStartTypingToSeeResults,
               style: TextStyle(
                 color: AppColors.greyscaleColor[600],
                 fontSize: 16,
@@ -2296,7 +2297,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             ),
             const SizedBox(height: 8),
             Text(
-              'Search for mobile topups',
+              loc.posSearchForMobileTopups,
               style: TextStyle(
                 color: AppColors.greyscaleColor[400],
                 fontSize: 14,
@@ -2342,7 +2343,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             ),
             const SizedBox(height: 16),
             Text(
-              'No available',
+              loc.posNoMatchesAvailable,
               style: TextStyle(
                 color: AppColors.greyscaleColor[600],
                 fontSize: 16,
@@ -2351,7 +2352,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             ),
             const SizedBox(height: 8),
             Text(
-              'Try a different search term',
+              loc.posTryDifferentSearch,
               style: TextStyle(
                 color: AppColors.greyscaleColor[400],
                 fontSize: 14,
@@ -2375,9 +2376,10 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
   
   Widget _buildDigitalItemCard(BuildContext context, Map<String, dynamic> item, bool isDark, dynamic themeColor) {
+    final loc = AppLocalizations.of(context);
     // Gift cards hidden — only topups shown
     const isGiftCard = false;
-    final name = item['productName'] ?? item['name'] ?? 'Unknown';
+    final name = item['productName'] ?? item['name'] ?? loc.posUnknownProduct;
     final imageUrl = item['imageUrl'] ?? item['image'];
     final isCompact = POSLayoutUtils.useCompactProductCard(context);
     final imageHeight = isCompact ? 80.0 : 120.0;
@@ -2509,7 +2511,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
-                        isGiftCard ? 'Gift Card' : 'Mobile Topup',
+                        isGiftCard ? loc.giftCard : loc.posMobileTopupBadge,
                         style: TextStyle(
                           fontSize: isCompact ? 10 : 11,
                           fontWeight: FontWeight.w500,
@@ -2532,6 +2534,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
     final isDark = useThemeMode(context, light: false, dark: true);
     final themeColor = getThemeColor(context);
     final layoutMode = POSLayoutConfig.getLayoutMode(context);
+    final loc = AppLocalizations.of(context);
 
     // Access commonData for warehouses and current user
     final commonData = Provider.of<CommonDataProvider>(context, listen: false);
@@ -2560,9 +2563,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 settings: const RouteSettings(name: '/dashboard'),
-                builder: (ctx) => const CustomViewScreen(
+                builder: (ctx) => CustomViewScreen(
                   apiUrl: '/dashboard',
-                  title: 'Dashboard',
+                  title: loc.dashboard,
                 ),
               ),
             );
@@ -2570,7 +2573,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         ),
         title: layoutMode == POSLayoutMode.mobile
             ? Text(
-                'POS',
+                loc.posScreenTitle,
                 style: TextStyle(
                   fontWeight: FontWeight.w600,
                   color: isDark ? Colors.white : AppColors.textPrimary,
@@ -2587,15 +2590,18 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                   ),
                   onPressed: _showPOSMenuDrawer,
                 ),
+                const LanguageSwitchButton(),
                 const PosMenuButton(),
                 const ProfileMenuButton(),
               ]
             : [
-                // Desktop: Warehouse, Cashier, Currency dropdowns + Exit button
+                // Desktop: language, Warehouse, Cashier, Currency, Exit
+                const LanguageSwitchButton(),
+                const SizedBox(width: 12),
                 _buildAppBarDropdown(
                   context: context,
                   isDark: isDark,
-                  label: 'Warehouse',
+                  label: loc.warehouse,
                   value: _selectedWarehouseId,
                   items: commonData.wareHouses.map((w) {
                     return DropdownMenuItem<int>(
@@ -2637,7 +2643,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            commonData.user?.name ?? 'Cashier',
+                            commonData.user?.name ?? loc.cashier,
                             style: TextStyle(
                               fontFamily: 'Geist',
                               fontSize: 13,
@@ -2654,15 +2660,15 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                       ),
                     ),
                     itemBuilder: (context) => [
-                      const PopupMenuItem<String>(
+                      PopupMenuItem<String>(
                         value: 'logout',
                         child: Row(
                           children: [
-                            Icon(Icons.logout, size: 18),
-                            SizedBox(width: 8),
+                            const Icon(Icons.logout, size: 18),
+                            const SizedBox(width: 8),
                             Text(
-                              'Logout',
-                              style: TextStyle(
+                              loc.logout,
+                              style: const TextStyle(
                                 fontFamily: 'Geist',
                                 fontSize: 13,
                               ),
@@ -2678,7 +2684,7 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                 _buildAppBarDropdown(
                   context: context,
                   isDark: isDark,
-                  label: 'Currency',
+                  label: loc.currency,
                   value: _selectedCurrencyId,
                   items: _currencies.map((c) {
                     return DropdownMenuItem<int>(
@@ -2697,9 +2703,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                       Navigator.of(context).pushReplacement(
                         MaterialPageRoute(
                           settings: const RouteSettings(name: '/dashboard'),
-                          builder: (ctx) => const CustomViewScreen(
+                          builder: (ctx) => CustomViewScreen(
                             apiUrl: '/dashboard',
-                            title: 'Dashboard',
+                            title: loc.dashboard,
                           ),
                         ),
                       );
@@ -2715,12 +2721,12 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.exit_to_app, size: 14),
-                        SizedBox(width: 6),
+                      children: [
+                        const Icon(Icons.exit_to_app, size: 14),
+                        const SizedBox(width: 6),
                         Text(
-                          'Exit POS Mode',
-                          style: TextStyle(
+                          loc.exitPOSMode,
+                          style: const TextStyle(
                             fontFamily: 'Geist',
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -2872,8 +2878,8 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   void _showCustomerSelector() {
     // TODO: Implement customer selector dialog
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Customer selector coming soon'),
+      SnackBar(
+        content: Text(AppLocalizations.of(context).posCustomerSelectorComingSoon),
       ),
     );
   }

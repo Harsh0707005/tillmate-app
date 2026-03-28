@@ -9,6 +9,7 @@ import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class POSMenuDrawer extends StatelessWidget {
   final VoidCallback onRecentTransactions;
@@ -27,6 +28,7 @@ class POSMenuDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = useThemeMode(context, light: false, dark: true);
+    final loc = AppLocalizations.of(context)!;
 
     return Container(
       constraints: const BoxConstraints(maxWidth: 400),
@@ -52,7 +54,7 @@ class POSMenuDrawer extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'POS Options',
+                    loc.pOSSetting,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
@@ -79,29 +81,29 @@ class POSMenuDrawer extends StatelessWidget {
                 children: [
                   _MenuItem(
                     icon: FontAwesomeIcons.clockRotateLeft,
-                    title: 'Recent Transactions',
-                    subtitle: 'View held and recent sales',
+                    title: loc.seeRecentTransactions,
+                    subtitle: loc.recentTransaction,
                     onTap: onRecentTransactions,
                   ),
                   const SizedBox(height: 12),
                   _MenuItem(
                     icon: FontAwesomeIcons.print,
-                    title: 'Print Last Receipt',
-                    subtitle: 'Reprint the last sale receipt',
+                    title: loc.printLastReceipt,
+                    subtitle: loc.printLastReciept,
                     onTap: onPrintLastReceipt,
                   ),
                   const SizedBox(height: 12),
                   _MenuItem(
                     icon: FontAwesomeIcons.cashRegister,
-                    title: 'Register Details',
-                    subtitle: 'View register information',
+                    title: loc.seeCashRegisterDetails,
+                    subtitle: loc.cashRegisterDetails,
                     onTap: onRegisterDetails,
                   ),
                   const SizedBox(height: 12),
                   _MenuItem(
                     icon: FontAwesomeIcons.chartLine,
-                    title: "Today's Sales & Profit",
-                    subtitle: 'View daily summary',
+                    title: loc.seeTodaySSaleProfit,
+                    subtitle: '${loc.todaySale} & ${loc.todayProfit}',
                     onTap: onTodaySales,
                   ),
                 ],

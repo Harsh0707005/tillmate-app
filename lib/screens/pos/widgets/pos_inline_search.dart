@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class POSInlineSearch extends StatefulWidget {
   final String? serverUrl;
@@ -221,7 +222,7 @@ class _POSInlineSearchState extends State<POSInlineSearch> {
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: _buildOverlayContent(),
+              child: _buildOverlayContent(context),
             ),
           ),
         ),
@@ -236,7 +237,8 @@ class _POSInlineSearchState extends State<POSInlineSearch> {
     _overlayEntry = null;
   }
 
-  Widget _buildOverlayContent() {
+  Widget _buildOverlayContent(BuildContext overlayContext) {
+    final loc = AppLocalizations.of(overlayContext);
     if (_isLoading) {
       return const Padding(
         padding: EdgeInsets.all(16),
@@ -255,7 +257,7 @@ class _POSInlineSearchState extends State<POSInlineSearch> {
         padding: const EdgeInsets.all(16),
         child: Center(
           child: Text(
-            'No products found',
+            loc.posNoProductsFound,
             style: TextStyle(
               color: AppColors.greyscaleColor[400],
               fontSize: 14,
@@ -277,12 +279,13 @@ class _POSInlineSearchState extends State<POSInlineSearch> {
       ),
       itemBuilder: (context, index) {
         final product = _results[index];
-        return _buildResultItem(product);
+        return _buildResultItem(context, product);
       },
     );
   }
 
-  Widget _buildResultItem(Map<String, dynamic> product) {
+  Widget _buildResultItem(BuildContext context, Map<String, dynamic> product) {
+    final loc = AppLocalizations.of(context);
     return InkWell(
       onTap: () => _selectProduct(product),
       child: Padding(
@@ -347,7 +350,7 @@ class _POSInlineSearchState extends State<POSInlineSearch> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Code: ${product['code'] ?? ''}',
+                    loc.posProductCode(product['code'] ?? ''),
                     style: TextStyle(
                       fontSize: 12,
                       color: AppColors.greyscaleColor[500],
@@ -374,6 +377,7 @@ class _POSInlineSearchState extends State<POSInlineSearch> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context);
     return CompositedTransformTarget(
       link: _layerLink,
       child: Container(
@@ -418,7 +422,7 @@ class _POSInlineSearchState extends State<POSInlineSearch> {
                   letterSpacing: -0.14,
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Search by name or code',
+                  hintText: loc.posSearchByNameOrCode,
                   hintStyle: TextStyle(
                     fontFamily: 'Geist',
                     fontSize: 14,

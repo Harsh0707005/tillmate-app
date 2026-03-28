@@ -8,8 +8,7 @@ import 'package:tillmate/api/business_settings.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/models/warehouse.dart';
 import 'package:tillmate/widgets/drawer.dart';
-import 'package:tillmate/widgets/pos_menu_button.dart';
-import 'package:tillmate/widgets/profile_menu_button.dart';
+import 'package:tillmate/widgets/app_bar_actions.dart';
 
 // Design tokens to match web
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
@@ -79,7 +78,7 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen>
       appBar: AppBar(
         title: const Text('Business Settings'),
         elevation: 0,
-        actions: const [PosMenuButton(), ProfileMenuButton()],
+        actions: kAppBarTrailingWithProfile,
       ),
       drawer: const AppDrawer(),
       body: Column(

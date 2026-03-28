@@ -11,6 +11,7 @@ import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
 import 'package:tillmate/screens/pos/widgets/category_tabs.dart';
 import 'package:tillmate/screens/pos/widgets/product_grid.dart';
 import 'package:tillmate/screens/pos/widgets/pos_inline_search.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
 
@@ -89,7 +90,7 @@ class POSProductColumn extends StatelessWidget {
       child: Column(
         children: [
           // Header
-          _buildHeader(isDark),
+          _buildHeader(context, isDark),
 
           // Search Bar
           _buildSearchBar(context, isDark, themeColor),
@@ -164,7 +165,8 @@ class POSProductColumn extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(bool isDark) {
+  Widget _buildHeader(BuildContext context, bool isDark) {
+    final loc = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -180,7 +182,7 @@ class POSProductColumn extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'Item List',
+            loc.posItemList,
             style: TextStyle(
               fontFamily: 'Geist',
               fontSize: 18,
@@ -195,6 +197,7 @@ class POSProductColumn extends StatelessWidget {
   }
 
   Widget _buildSearchBar(BuildContext context, bool isDark, dynamic themeColor) {
+    final loc = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -232,7 +235,7 @@ class POSProductColumn extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Scan',
+                    loc.posScan,
                     style: TextStyle(
                       fontFamily: 'Public Sans',
                       fontSize: 14,
