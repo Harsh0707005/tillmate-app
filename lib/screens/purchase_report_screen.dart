@@ -21,17 +21,34 @@ class PurchaseReportScreen extends StatefulWidget {
 
 class _PurchaseReportScreenState extends State<PurchaseReportScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+
+  String _spToken = '';
+  String _token = '';
+  String _serverUrl = '';
+
+  // Tab 1 — Daily
   bool _isLoading = true;
   Map<String, dynamic>? _dailySaleData;
-  Map<String, dynamic>? _monthlySaleData;
-  
   int _currentYear = DateTime.now().year;
   int _currentMonth = DateTime.now().month;
-  
+
+  // Tab 2 — Monthly
+  Map<String, dynamic>? _monthlySaleData;
+
+  // Tab 3 — Purchase Report
+  bool _isLoadingPR = false;
+  bool _prSubmitted = false;
+  List<Map<String, dynamic>> _prItems = [];
+  DateTime _prStartDate = DateTime(DateTime.now().year, 1, 1);
+  DateTime _prEndDate = DateTime.now();
+  int _prWarehouseId = 0;
+
+  List<Map<String, dynamic>> _warehouses = [];
+
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _tabController.addListener(() {
       if (!_tabController.indexIsChanging) {
         if (_tabController.index == 0 && _dailySaleData == null) {
@@ -41,7 +58,80 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
         }
       }
     });
+    _loadCredentials();
+  }
+
+  Future<void> _loadCredentials() async {
+    final prefs = await SharedPreferences.getInstance();
+    _spToken  = prefs.getString(AppKeys.saleproSetupToken) ?? '';
+    _token    = prefs.getString(AppKeys.loginKey) ?? '';
+    _serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
+    _fetchWarehouses();
     _fetchDailySaleData();
+    _fetchPurchaseReport();
+  }
+
+  Map<String, String> get _headers => {
+    'Accept': 'application/json',
+    'Authorization': 'Bearer $_token',
+  };
+
+  Future<void> _fetchWarehouses() async {
+    try {
+      final uri = Uri.parse('$_serverUrl/report/get_warehouses')
+          .replace(queryParameters: {'token': _spToken});
+      final res = await http.get(uri, headers: _headers);
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        final list = data is List ? data : (data['warehouses'] ?? data['data'] ?? []);
+        if (mounted) {
+          setState(() {
+            _warehouses = (list as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Warehouses error: $e');
+    }
+  }
+
+  Future<void> _fetchPurchaseReport() async {
+    setState(() { _isLoadingPR = true; _prSubmitted = true; });
+    try {
+      final uri = Uri.parse('$_serverUrl/report/purchase_report_data')
+          .replace(queryParameters: {'token': _spToken});
+      final res = await http.post(uri, headers: _headers, body: {
+        'start_date': _formatDate(_prStartDate),
+        'end_date': _formatDate(_prEndDate),
+        'warehouse_id': _prWarehouseId.toString(),
+        'start': '0',
+        'length': '500',
+        'order[0][column]': '1',
+        'order[0][dir]': 'asc',
+        'search[value]': '',
+      });
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        final rows = data['data'] ?? [];
+        if (mounted) {
+          setState(() {
+            _prItems = (rows as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('PurchaseReport error: $e');
+    } finally {
+      if (mounted) setState(() => _isLoadingPR = false);
+    }
+  }
+
+  String _formatDate(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  String _formatDateDisplay(DateTime d) {
+    const ms = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return '${d.day.toString().padLeft(2,'0')} ${ms[d.month-1]} ${d.year}';
   }
   
   @override
@@ -51,87 +141,48 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
   }
   
   Future<void> _fetchDailySaleData() async {
-    setState(() {
-      _isLoading = true;
-    });
-    
+    setState(() => _isLoading = true);
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
-      final token = prefs.getString(AppKeys.loginKey) ?? '';
-      final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
-      
       final response = await http.post(
-        Uri.parse('$serverUrl/report/daily_purchase_data?token=$spToken'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
+        Uri.parse('$_serverUrl/report/daily_purchase_data?token=$_spToken'),
+        headers: {..._headers, 'Content-Type': 'application/json'},
         body: jsonEncode({
           'year': _currentYear,
           'month': _currentMonth.toString().padLeft(2, '0'),
           'warehouse_id': 0,
         }),
       );
-      
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['success']) {
-          setState(() {
-            _dailySaleData = data['data'];
-          });
+        if (data['success'] == true && mounted) {
+          setState(() => _dailySaleData = Map<String, dynamic>.from(data['data'] as Map));
         }
       }
-      
     } catch (e) {
       debugPrint('Error fetching daily purchase data: $e');
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) setState(() => _isLoading = false);
     }
   }
-  
+
   Future<void> _fetchMonthlySaleData() async {
-    setState(() {
-      _isLoading = true;
-    });
-    
+    setState(() => _isLoading = true);
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final spToken = prefs.getString(AppKeys.saleproSetupToken) ?? '';
-      final token = prefs.getString(AppKeys.loginKey) ?? '';
-      final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
-      
       final response = await http.post(
-        Uri.parse('$serverUrl/report/monthly_purchase_data?token=$spToken'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'year': _currentYear,
-          'warehouse_id': 0,
-        }),
+        Uri.parse('$_serverUrl/report/monthly_purchase_data?token=$_spToken'),
+        headers: {..._headers, 'Content-Type': 'application/json'},
+        body: jsonEncode({'year': _currentYear, 'warehouse_id': 0}),
       );
-      
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['success']) {
-          setState(() {
-            _monthlySaleData = data['data'];
-          });
+        if (data['success'] == true && mounted) {
+          setState(() => _monthlySaleData = Map<String, dynamic>.from(data['data'] as Map));
         }
       }
-      
     } catch (e) {
       debugPrint('Error fetching monthly purchase data: $e');
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) setState(() => _isLoading = false);
     }
   }
   
@@ -184,9 +235,12 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
           indicatorColor: getThemeColor(context),
           labelColor: getThemeColor(context),
           unselectedLabelColor: const Color(0xFF6B7280),
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           tabs: const [
             Tab(text: 'Daily Purchase'),
             Tab(text: 'Monthly Purchase'),
+            Tab(text: 'Purchase Report'),
           ],
         ),
       ),
@@ -195,6 +249,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
         children: [
           _buildDailySaleTab(),
           _buildMonthlySaleTab(),
+          _buildPurchaseReportTab(context),
         ],
       ),
     );
@@ -472,6 +527,291 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
     return num.toStringAsFixed(2).replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]},',
+    );
+  }
+
+  // ================================================================
+  // TAB 3 – Purchase Report
+  // ================================================================
+  Widget _buildPurchaseReportTab(BuildContext context) {
+    final themeColor = getThemeColor(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final border = isDark ? const Color(0xFF4B5563) : const Color(0xFFE5E7EB);
+    final cardBg = isDark ? const Color(0xFF374151) : Colors.white;
+
+    return Column(
+      children: [
+        // Filter panel
+        Container(
+          color: cardBg,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Column(
+            children: [
+              // Date row
+              Row(
+                children: [
+                  Expanded(child: _buildDateBtn(_formatDateDisplay(_prStartDate), isDark, () async {
+                    final d = await showDatePicker(
+                      context: context,
+                      initialDate: _prStartDate,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now(),
+                    );
+                    if (d != null) setState(() => _prStartDate = d);
+                  })),
+                  const SizedBox(width: 8),
+                  Expanded(child: _buildDateBtn(_formatDateDisplay(_prEndDate), isDark, () async {
+                    final d = await showDatePicker(
+                      context: context,
+                      initialDate: _prEndDate,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now(),
+                    );
+                    if (d != null) setState(() => _prEndDate = d);
+                  })),
+                ],
+              ),
+              const SizedBox(height: 10),
+              // Warehouse + submit row
+              Row(
+                children: [
+                  if (_warehouses.isNotEmpty) ...[
+                    Expanded(child: _buildWarehouseDrop(isDark, border, cardBg)),
+                    const SizedBox(width: 8),
+                  ],
+                  SizedBox(
+                    height: 42,
+                    child: ElevatedButton.icon(
+                      onPressed: _isLoadingPR ? null : _fetchPurchaseReport,
+                      icon: _isLoadingPR
+                          ? const SizedBox(width: 16, height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : const Icon(Icons.search, size: 18),
+                      label: const Text('Get Report'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: themeColor?.shade500 ?? Colors.blue,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        Divider(height: 1, color: border),
+        if (_isLoadingPR) const LinearProgressIndicator(minHeight: 2),
+
+        // Results
+        Expanded(
+          child: !_prSubmitted
+              ? const Center(child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.search, size: 48, color: Color(0xFF9CA3AF)),
+                    SizedBox(height: 12),
+                    Text('Select a date range and tap "Get Report"',
+                        style: TextStyle(color: Color(0xFF9CA3AF))),
+                  ],
+                ))
+              : _isLoadingPR
+                  ? const Center(child: CircularProgressIndicator())
+                  : _prItems.isEmpty
+                      ? const Center(child: Text('No products found.',
+                          style: TextStyle(color: Color(0xFF9CA3AF))))
+                      : _buildPurchaseReportList(_prItems, isDark, border, cardBg, themeColor),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPurchaseReportList(List<Map<String, dynamic>> items,
+      bool isDark, Color border, Color cardBg, dynamic themeColor) {
+    final totalAmt = items.fold<double>(
+        0, (s, e) => s + (double.tryParse(e['purchased_amount']?.toString() ?? '0') ?? 0));
+    final totalQty = items.fold<double>(
+        0, (s, e) => s + (double.tryParse(e['purchased_qty']?.toString() ?? '0') ?? 0));
+
+    String stripHtml(String? s) =>
+        (s ?? '').replaceAll(RegExp(r'<[^>]*>'), '').replaceAll('&amp;', '&').trim();
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.all(12),
+            itemCount: items.length,
+            itemBuilder: (context, i) {
+              final item = items[i];
+              final name = stripHtml(item['name']?.toString());
+              final category = stripHtml(item['category']?.toString());
+              final amt = _formatCurrency(item['purchased_amount']);
+              final qty = item['purchased_qty']?.toString() ?? '-';
+              final inStock = item['in_stock']?.toString() ?? '-';
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  border: Border.all(color: border),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(name,
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w600, fontSize: 14,
+                                    color: isDark ? Colors.white : const Color(0xFF111827),
+                                  )),
+                              if (category.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(category,
+                                    style: const TextStyle(fontSize: 12, color: Color(0xFF9CA3AF))),
+                              ],
+                            ],
+                          ),
+                        ),
+                        Text('\$$amt',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 15,
+                              color: themeColor?.shade600 ??
+                                  (isDark ? Colors.white : const Color(0xFF111827)),
+                            )),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        _chip('Purchased Qty: $qty', isDark),
+                        const SizedBox(width: 8),
+                        _chip('In Stock: $inStock', isDark),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ),
+        // Summary footer
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: cardBg,
+            border: Border(top: BorderSide(color: border)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('${items.length} products',
+                  style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF))),
+              Row(
+                children: [
+                  const Text('Total: ',
+                      style: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF))),
+                  Text('\$${_formatCurrency(totalAmt)}',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 14,
+                        color: themeColor?.shade600 ??
+                            (isDark ? Colors.white : const Color(0xFF111827)),
+                      )),
+                  const SizedBox(width: 16),
+                  Text('Qty: ${totalQty.toStringAsFixed(0)}',
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF))),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDateBtn(String label, bool isDark, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 42,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF374151) : const Color(0xFFF9FAFB),
+          border: Border.all(
+              color: isDark ? const Color(0xFF4B5563) : const Color(0xFFE5E7EB)),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.calendar_today_outlined, size: 16, color: Color(0xFF9CA3AF)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: isDark ? Colors.white : const Color(0xFF374151),
+                  ),
+                  overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWarehouseDrop(bool isDark, Color border, Color cardBg) {
+    final textColor = isDark ? Colors.white : const Color(0xFF374151);
+    return Container(
+      height: 42,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: cardBg,
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<int>(
+          value: _prWarehouseId,
+          isExpanded: true,
+          dropdownColor: cardBg,
+          style: TextStyle(fontSize: 13, color: textColor),
+          icon: const Icon(Icons.keyboard_arrow_down, size: 18, color: Color(0xFF9CA3AF)),
+          items: [
+            DropdownMenuItem(value: 0, child: Text('All Locations', style: TextStyle(color: textColor))),
+            ..._warehouses.map((w) {
+              final id = int.tryParse(w['id']?.toString() ?? '0') ?? 0;
+              return DropdownMenuItem(
+                  value: id,
+                  child: Text(w['name']?.toString() ?? '', style: TextStyle(color: textColor)));
+            }),
+          ],
+          onChanged: (v) { if (v != null) setState(() => _prWarehouseId = v); },
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(String label, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF4B5563) : const Color(0xFFF3F4F6),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(label,
+          style: TextStyle(
+            fontSize: 12,
+            color: isDark ? const Color(0xFFD1D5DB) : const Color(0xFF4B5563),
+          )),
     );
   }
 }
