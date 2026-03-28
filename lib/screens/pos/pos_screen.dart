@@ -26,6 +26,7 @@ import 'package:tillmate/screens/pos/layouts/pos_desktop_layout.dart';
 import 'package:tillmate/screens/pos/layouts/pos_mobile_layout.dart';
 import 'package:tillmate/screens/pos/utils/pos_layout_config.dart';
 import 'package:tillmate/screens/pos/widgets/cart_bottom_sheet.dart';
+import 'package:tillmate/screens/pos/widgets/card_payment_modal.dart';
 import 'package:tillmate/screens/pos/widgets/cash_payment_modal.dart';
 import 'package:tillmate/screens/pos/widgets/checkout_bottom_sheet.dart';
 import 'package:tillmate/screens/pos/widgets/pos_bottom_bar.dart';
@@ -1924,20 +1925,11 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   void _handleDesktopCheckout() {
     if (_cart.isEmpty) return;
 
-    // For Card/QR - show QR modal directly
+    // For Card/QR - first show the Card/QR selection modal (QR, Tap-to-Pay, Offline Terminal)
+    // then route to QR modal or process directly, matching web POS behaviour.
     if (_selectedPaymentMethod == 'card') {
       final powertranzConfig = _posSettings['powertranz_config'] as Map<String, dynamic>?;
       final powertranzConfigured = powertranzConfig?['is_configured'] == true;
-
-      if (!powertranzConfigured) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('QR Payment is not available. Please configure Powertranz in General Settings.'),
-            backgroundColor: Colors.orange,
-          ),
-        );
-        return;
-      }
 
       showDialog(
         context: context,
@@ -1945,19 +1937,22 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         builder: (context) => Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-          child: QrPaymentModal(
+          child: CardPaymentModal(
             grandTotal: _grandTotal,
-            serverUrl: _serverUrl,
-            token: _token,
-            setupToken: _setupToken,
-            onPaymentComplete: () {
+            powertranzConfigured: powertranzConfigured,
+            onPaymentComplete: (paymentType, note) {
               Navigator.pop(context);
-              _processDesktopPayment(cardPaymentType: 'qr');
+              if (paymentType == 'qr') {
+                _showDesktopQrModal();
+              } else {
+                // Offline Terminal: process directly without QR, passing note
+                _processDesktopPayment(cardPaymentType: paymentType, note: note);
+              }
             },
-            onCancel: () => Navigator.pop(context),
           ),
         ),
       );
+      return;
     }
     // For Cash, Wallet, Credit Sale - show cash payment modal with calculator
     else {
@@ -1980,9 +1975,49 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
   }
 
   /// Process payment for desktop mode - hit the sales API
+  void _showDesktopQrModal() {
+    final powertranzConfig = _posSettings['powertranz_config'] as Map<String, dynamic>?;
+    final powertranzConfigured = powertranzConfig?['is_configured'] == true;
+
+    if (!powertranzConfigured) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('QR Payment is not available. Please configure Powertranz in General Settings.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: QrPaymentModal(
+          grandTotal: _grandTotal,
+          serverUrl: _serverUrl,
+          token: _token,
+          setupToken: _setupToken,
+          onPaymentComplete: () {
+            Navigator.pop(context);
+            _processDesktopPayment(cardPaymentType: 'qr');
+          },
+          onCancel: () {
+            Navigator.pop(context);
+            // Go back to Card/QR selection modal
+            _handleDesktopCheckout();
+          },
+        ),
+      ),
+    );
+  }
+
   Future<void> _processDesktopPayment({
     double? cashReceived,
     String? cardPaymentType,
+    String? note,
   }) async {
     if (!mounted) return;
     showDialog(
@@ -2134,7 +2169,9 @@ class _POSScreenState extends State<POSScreen> with SingleTickerProviderStateMix
         'total_amount': _grandTotal,
         'discount': _discount,
         'tax': _tax,
-        'note': _referenceNumber.isNotEmpty ? _referenceNumber : null,
+        'note': note?.isNotEmpty == true
+            ? note
+            : (_referenceNumber.isNotEmpty ? _referenceNumber : null),
       };
 
       debugPrint('POS Desktop: Sending sale data - $saleData');

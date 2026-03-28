@@ -236,12 +236,12 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
           child: CardPaymentModal(
             grandTotal: widget.grandTotal,
             powertranzConfigured: widget.powertranzConfig?['is_configured'] == true,
-            onPaymentComplete: (paymentType) {
+            onPaymentComplete: (paymentType, note) {
               Navigator.pop(context);
               if (paymentType == 'qr') {
                 _showQrPaymentModal();
               } else {
-                _processPayment(cardPaymentType: paymentType);
+                _processPayment(cardPaymentType: paymentType, note: note);
               }
             },
           ),
@@ -291,6 +291,7 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
   Future<void> _processPayment({
     double? cashReceived,
     String? cardPaymentType,
+    String? note,
   }) async {
     setState(() => _isProcessing = true);
 
@@ -383,7 +384,11 @@ class _CheckoutBottomSheetState extends State<CheckoutBottomSheet> {
         'total_amount': widget.grandTotal,
         'discount': widget.discount,
         'tax': widget.tax,
-        'note': _referenceController.text.isNotEmpty ? _referenceController.text : null,
+        'note': note?.isNotEmpty == true
+            ? note
+            : (_referenceController.text.isNotEmpty
+                ? _referenceController.text
+                : null),
       };
 
       debugPrint('POS: Sending sale data - $saleData');
