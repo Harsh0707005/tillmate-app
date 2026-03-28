@@ -1982,7 +1982,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get saleReturnList => 'Sale Return List';
 
   @override
-  String get purchaseReturnList => 'Purchase Return List';
+  String get purchaseReturnList => 'Lista de devoluciones de compra';
 
   @override
   String get purchaseReturnDetails => 'Purchase Return Details';
@@ -2124,7 +2124,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'If this is your default currency, the exchange rate must be 1.';
 
   @override
-  String get addPurchaseReturn => 'Add Purchase Return';
+  String get addPurchaseReturn => 'Añadir devolución de compra';
 
   @override
   String get onlyDefaultCurrencyCanHave1AsExchangeRatePleaseChangeTheExchangeRateOfYourDefaultCurrency =>
@@ -3487,7 +3487,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get incomeCategory => 'Income Category';
 
   @override
-  String get incomeList => 'Income List';
+  String get incomeList => 'Lista de ingresos';
 
   @override
   String get addIncome => 'Add Income';
@@ -5120,4 +5120,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get listOpsUpload => 'Subir';
+
+  @override
+  String get listOpsFilterPurchasesTitle => 'Filtrar compras';
+
+  @override
+  String get listOpsFilterIncomesTitle => 'Filtrar ingresos';
+
+  @override
+  String get listOpsFilterExpensesTitle => 'Filtrar gastos';
+
+  @override
+  String get listOpsSearchPurchasesHint => 'Buscar compras...';
+
+  @override
+  String get listOpsSearchIncomesHint => 'Buscar ingresos...';
+
+  @override
+  String get listOpsSearchExpensesHint => 'Buscar gastos...';
+
+  @override
+  String get listOpsPurchasesExport => 'Exportación de compras';
+
+  @override
+  String get listOpsIncomesExport => 'Exportación de ingresos';
+
+  @override
+  String get listOpsExpensesExport => 'Exportación de gastos';
+
+  @override
+  String get listOpsReset => 'Restablecer';
+
+  @override
+  String get listOpsAddPurchaseUnavailable => 'Añadir compra no disponible';
+
+  @override
+  String get listOpsPleaseSelectWarehouse => 'Seleccione un almacén';
+
+  @override
+  String get listOpsNoSupplier => 'Sin proveedor';
+
+  @override
+  String get listOpsPurchaseImportCsvColumnsHelp =>
+      'Orden de columnas: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). Todas las columnas son obligatorias.';
 }

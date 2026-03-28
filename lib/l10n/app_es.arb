@@ -690,7 +690,7 @@
   "documentation": "Documentation",
   "productExpiryReport": "Product Expiry Report",
   "saleReturnList": "Sale Return List",
-  "purchaseReturnList": "Purchase Return List",
+  "purchaseReturnList": "Lista de devoluciones de compra",
   "purchaseReturnDetails": "Purchase Return Details",
   "purchasePayment": "Purchase Payment",
   "salePayment": "Sale Payment",
@@ -736,7 +736,7 @@
   "customerGroupReport": "Customer Group Report",
   "ifYouWantToSellYourProductAtDefaultPriceThenThePercentageValueMustBeZero": "If you want to sell your product at default price, then the percentage value must be zero.",
   "ifThisIsYourDefaultCurrencyTheExchangeRateMustBe1": "If this is your default currency, the exchange rate must be 1.",
-  "addPurchaseReturn": "Add Purchase Return",
+  "addPurchaseReturn": "Añadir devolución de compra",
   "onlyDefaultCurrencyCanHave1AsExchangeRatePleaseChangeTheExchangeRateOfYourDefaultCurrency": "Only default currency can have 1 as exchange rate. Please change the exchange rate of your default currency",
   "clickToAdd": "Click to Add",
   "freeTrialLimit": "Free Trial Limit",
@@ -1167,7 +1167,7 @@
   "bannerImage": "Banner Image",
   "income": "Income",
   "incomeCategory": "Income Category",
-  "incomeList": "Income List",
+  "incomeList": "Lista de ingresos",
   "addIncome": "Add Income",
   "addIncomeCategory": "Add Income Category",
   "updateIncomeCategory": "Update Income Category",
@@ -1906,5 +1906,19 @@
       }
     }
   },
-  "listOpsUpload": "Subir"
+  "listOpsUpload": "Subir",
+  "listOpsFilterPurchasesTitle": "Filtrar compras",
+  "listOpsFilterIncomesTitle": "Filtrar ingresos",
+  "listOpsFilterExpensesTitle": "Filtrar gastos",
+  "listOpsSearchPurchasesHint": "Buscar compras...",
+  "listOpsSearchIncomesHint": "Buscar ingresos...",
+  "listOpsSearchExpensesHint": "Buscar gastos...",
+  "listOpsPurchasesExport": "Exportación de compras",
+  "listOpsIncomesExport": "Exportación de ingresos",
+  "listOpsExpensesExport": "Exportación de gastos",
+  "listOpsReset": "Restablecer",
+  "listOpsAddPurchaseUnavailable": "Añadir compra no disponible",
+  "listOpsPleaseSelectWarehouse": "Seleccione un almacén",
+  "listOpsNoSupplier": "Sin proveedor",
+  "listOpsPurchaseImportCsvColumnsHelp": "Orden de columnas: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). Todas las columnas son obligatorias."
 }

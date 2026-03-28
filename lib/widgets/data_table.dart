@@ -747,6 +747,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Future<void> _showPurchaseImportModal() async {
+    final loc = AppLocalizations.of(context)!;
     final provider = context.read<CommonDataProvider>();
     final warehouses = provider.wareHouses;
     final taxesFuture = _fetchActiveTaxes();
@@ -809,11 +810,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
         Future<void> submitImport(StateSetter setDialogState, List<Map<String, dynamic>> taxes) async {
           if (csvFile == null) {
-            showSnackBar('Please select a CSV file', context, type: "error");
+            showSnackBar(loc.listOpsPleaseSelectCsvFile, context, type: "error");
             return;
           }
           if (selectedWarehouseId == '0') {
-            showSnackBar('Please select a warehouse', context, type: "error");
+            showSnackBar(loc.listOpsPleaseSelectWarehouse, context, type: "error");
             return;
           }
 
@@ -855,14 +856,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
             if (resp.statusCode == 200) {
               final body = jsonDecode(resp.body);
               if (body is Map && body['success'] == true) {
-                if (mounted) showSnackBar(body['message'] ?? 'Purchase import successful', context);
+                if (mounted) showSnackBar(body['message']?.toString() ?? loc.listOpsImportSuccessDefault, context);
                 if (mounted) Navigator.pop(dialogCtx);
                 fetchData(repeat: true);
               } else {
-                showSnackBar(body['message'] ?? 'Import failed', context, type: "error");
+                showSnackBar(body is Map ? (body['message']?.toString() ?? loc.listOpsImportFailedMessage) : loc.listOpsImportFailedMessage, context, type: "error");
               }
             } else {
-              String msg = 'Import failed (${resp.statusCode})';
+              String msg = loc.listOpsExportFailedStatus('${resp.statusCode}');
               try {
                 final body = jsonDecode(resp.body);
                 if (body is Map && body['message'] != null) msg = body['message'].toString();
@@ -870,7 +871,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
               showSnackBar(msg, context, type: "error");
             }
           } catch (e) {
-            showSnackBar('Import failed: $e', context, type: "error");
+            showSnackBar(loc.listOpsImportFailed('$e'), context, type: "error");
           } finally {
             setDialogState(() => isUploading = false);
           }
@@ -909,7 +910,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                               children: [
                                 Row(
                                   children: [
-                                    Text('Import Purchase', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: useThemeMode(context, light: Colors.black87, dark: Colors.white))),
+                                    Text(loc.importPurchase, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: useThemeMode(context, light: Colors.black87, dark: Colors.white))),
                                     const Spacer(),
                                     IconButton(
                                       icon: const Icon(Icons.close, size: 20),
@@ -928,7 +929,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         buildInput(
-                                          label: 'Warehouse *',
+                                          label: '${loc.warehouse} *',
                                           child: buildDropdown(
                                             value: selectedWarehouseId,
                                             items: [
@@ -939,11 +940,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         ),
                                         const SizedBox(height: 12),
                                         buildInput(
-                                          label: 'Supplier',
+                                          label: loc.supplier,
                                           child: buildDropdown(
                                             value: selectedSupplierId,
                                             items: [
-                                              const DropdownMenuItem(value: '', child: Text('No Supplier')),
+                                              DropdownMenuItem(value: '', child: Text(loc.listOpsNoSupplier)),
                                               ...suppliers.map((s) => DropdownMenuItem(
                                                     value: (s['id'] ?? '').toString(),
                                                     child: Text((s['name'] ?? '').toString().isEmpty ? 'Supplier #${s['id']}' : (s['name'] ?? '').toString()),
@@ -954,13 +955,13 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         ),
                                         const SizedBox(height: 12),
                                         buildInput(
-                                          label: 'Purchase Status',
+                                          label: loc.purchaseStatus,
                                           child: buildDropdown(
                                             value: selectedStatus,
-                                            items: const [
-                                              DropdownMenuItem(value: '1', child: Text('Received')),
-                                              DropdownMenuItem(value: '3', child: Text('Pending')),
-                                              DropdownMenuItem(value: '4', child: Text('Ordered')),
+                                            items: [
+                                              DropdownMenuItem(value: '1', child: Text(loc.received)),
+                                              DropdownMenuItem(value: '3', child: Text(loc.pending)),
+                                              DropdownMenuItem(value: '4', child: Text(loc.ordered)),
                                             ],
                                             onChanged: (v) => setDialogState(() => selectedStatus = v ?? '1'),
                                           ),
@@ -968,9 +969,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         const SizedBox(height: 12),
 
                                         buildInput(
-                                          label: 'Attach Document',
+                                          label: loc.attachDocument,
                                           child: AppFilePicker(
-                                            hintText: 'Attach document',
+                                            hintText: loc.listOpsAttachDocumentHint,
                                             allowMultiple: false,
                                             controller: docController,
                                             allowedExtensions: const ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'csv', 'docx', 'xlsx', 'txt'],
@@ -980,9 +981,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         ),
                                         const SizedBox(height: 12),
                                         buildInput(
-                                          label: 'Upload CSV File *',
+                                          label: loc.listOpsUploadCsvRequired,
                                           child: AppFilePicker(
-                                            hintText: 'Upload CSV file',
+                                            hintText: loc.listOpsUploadCsvButtonHint,
                                             allowMultiple: false,
                                             controller: csvController,
                                             allowedExtensions: const ['csv'],
@@ -992,17 +993,17 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         ),
                                         const SizedBox(height: 8),
                                         Text(
-                                          'Column order: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). All columns are required.',
+                                          loc.listOpsPurchaseImportCsvColumnsHelp,
                                           style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
                                         ),
                                         const SizedBox(height: 12),
 
                                         buildInput(
-                                          label: 'Order Tax',
+                                          label: loc.orderTax,
                                           child: buildDropdown(
                                             value: selectedOrderTaxRate,
                                             items: [
-                                              const DropdownMenuItem(value: '0', child: Text('No Tax')),
+                                              DropdownMenuItem(value: '0', child: Text(loc.listOpsNoTax)),
                                               ...taxes.map((t) => DropdownMenuItem(
                                                     value: (t['rate'] ?? '0').toString(),
                                                     child: Text((t['name'] ?? '').toString()),
@@ -1013,7 +1014,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         ),
                                         const SizedBox(height: 12),
                                         buildInput(
-                                          label: 'Discount',
+                                          label: loc.discount,
                                           child: TextField(
                                             controller: orderDiscountController,
                                             enabled: !isUploading,
@@ -1023,7 +1024,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         ),
                                         const SizedBox(height: 12),
                                         buildInput(
-                                          label: 'Shipping Cost',
+                                          label: loc.shippingCost,
                                           child: TextField(
                                             controller: shippingCostController,
                                             enabled: !isUploading,
@@ -1033,7 +1034,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                         ),
                                         const SizedBox(height: 12),
                                         buildInput(
-                                          label: 'Note',
+                                          label: loc.note,
                                           child: TextField(
                                             controller: noteController,
                                             enabled: !isUploading,
@@ -1056,7 +1057,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                                   await launchUrl(sampleUrl, mode: LaunchMode.externalApplication);
                                                 },
                                           icon: const Icon(Icons.download_outlined),
-                                          label: const Text('Download Sample CSV'),
+                                          label: Text(loc.listOpsDownloadSampleCsv),
                                         ),
                                       ],
                                     ),
@@ -1068,7 +1069,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Expanded(
                                       child: OutlinedButton(
                                         onPressed: isUploading ? null : () => Navigator.pop(dialogCtx),
-                                        child: const Text('Cancel'),
+                                        child: Text(loc.cancel),
                                       ),
                                     ),
                                     const SizedBox(width: 10),
@@ -1079,7 +1080,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                             : () => submitImport(setDialogState, taxes),
                                         child: isUploading
                                             ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                                            : const Text('Upload'),
+                                            : Text(loc.listOpsUpload),
                                       ),
                                     ),
                                   ],
@@ -2180,6 +2181,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   void _showPurchaseFilterSheet() {
+    final loc = AppLocalizations.of(context)!;
     final provider = context.read<CommonDataProvider>();
     final warehouses = provider.wareHouses;
 
@@ -2262,7 +2264,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           Row(
                             children: [
                               Text(
-                                'Filter Purchases',
+                                loc.listOpsFilterPurchasesTitle,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -2281,7 +2283,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           const Divider(height: 16),
 
                           // Date range
-                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text(loc.listOpsDateRange, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
@@ -2321,10 +2323,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           const SizedBox(height: 12),
 
                           buildDropdown(
-                            label: 'Location (Warehouse)',
+                            label: loc.listOpsLocationWarehouse,
                             value: tempWarehouseId,
                             items: [
-                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              DropdownMenuItem(value: '0', child: Text(loc.listOpsAllWarehouses)),
                               ...warehouses.map((w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name))),
                             ],
                             onChanged: (v) => setDialogState(() => tempWarehouseId = v ?? '0'),
@@ -2332,26 +2334,26 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           const SizedBox(height: 12),
 
                           buildDropdown(
-                            label: 'Purchase Status',
+                            label: loc.purchaseStatus,
                             value: tempPurchaseStatus,
-                            items: const [
-                              DropdownMenuItem(value: '0', child: Text('All')),
-                              DropdownMenuItem(value: '1', child: Text('Received')),
-                              DropdownMenuItem(value: '2', child: Text('Partial')),
-                              DropdownMenuItem(value: '3', child: Text('Pending')),
-                              DropdownMenuItem(value: '4', child: Text('Ordered')),
+                            items: [
+                              DropdownMenuItem(value: '0', child: Text(loc.listOpsAll)),
+                              DropdownMenuItem(value: '1', child: Text(loc.received)),
+                              DropdownMenuItem(value: '2', child: Text(loc.listOpsPartial)),
+                              DropdownMenuItem(value: '3', child: Text(loc.pending)),
+                              DropdownMenuItem(value: '4', child: Text(loc.ordered)),
                             ],
                             onChanged: (v) => setDialogState(() => tempPurchaseStatus = v ?? '0'),
                           ),
                           const SizedBox(height: 12),
 
                           buildDropdown(
-                            label: 'Payment Status',
+                            label: loc.listOpsPaymentStatus,
                             value: tempPaymentStatus,
-                            items: const [
-                              DropdownMenuItem(value: '0', child: Text('All')),
-                              DropdownMenuItem(value: '1', child: Text('Due')),
-                              DropdownMenuItem(value: '2', child: Text('Paid')),
+                            items: [
+                              DropdownMenuItem(value: '0', child: Text(loc.listOpsAll)),
+                              DropdownMenuItem(value: '1', child: Text(loc.listOpsDue)),
+                              DropdownMenuItem(value: '2', child: Text(loc.listOpsPaid)),
                             ],
                             onChanged: (v) => setDialogState(() => tempPaymentStatus = v ?? '0'),
                           ),
@@ -2372,7 +2374,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true);
                                   },
-                                  child: const Text('Reset'),
+                                  child: Text(loc.listOpsReset),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -2389,7 +2391,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true);
                                   },
-                                  child: const Text('Apply'),
+                                  child: Text(loc.listOpsApply),
                                 ),
                               ),
                             ],
@@ -2408,6 +2410,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   void _showIncomeFilterSheet() {
+    final loc = AppLocalizations.of(context)!;
     final provider = context.read<CommonDataProvider>();
     final warehouses = provider.wareHouses;
 
@@ -2488,7 +2491,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           Row(
                             children: [
                               Text(
-                                'Filter Incomes',
+                                loc.listOpsFilterIncomesTitle,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -2506,7 +2509,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           ),
                           const Divider(height: 16),
 
-                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text(loc.listOpsDateRange, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
@@ -2546,10 +2549,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           const SizedBox(height: 12),
 
                           buildDropdown(
-                            label: 'Location (Warehouse)',
+                            label: loc.listOpsLocationWarehouse,
                             value: tempWarehouseId,
                             items: [
-                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              DropdownMenuItem(value: '0', child: Text(loc.listOpsAllWarehouses)),
                               ...warehouses.map((w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name))),
                             ],
                             onChanged: (v) => setDialogState(() => tempWarehouseId = v ?? '0'),
@@ -2569,7 +2572,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true);
                                   },
-                                  child: const Text('Reset'),
+                                  child: Text(loc.listOpsReset),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -2584,7 +2587,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true);
                                   },
-                                  child: const Text('Apply'),
+                                  child: Text(loc.listOpsApply),
                                 ),
                               ),
                             ],
@@ -2603,6 +2606,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   void _showExpenseFilterSheet() {
+    final loc = AppLocalizations.of(context)!;
     final provider = context.read<CommonDataProvider>();
     final warehouses = provider.wareHouses;
 
@@ -2683,7 +2687,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           Row(
                             children: [
                               Text(
-                                'Filter Expenses',
+                                loc.listOpsFilterExpensesTitle,
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -2701,7 +2705,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                           ),
                           const Divider(height: 16),
 
-                          const Text('Date Range', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                          Text(loc.listOpsDateRange, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 8),
                           InkWell(
                             borderRadius: BorderRadius.circular(10),
@@ -2740,10 +2744,10 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
                           const SizedBox(height: 12),
                           buildDropdown(
-                            label: 'Location (Warehouse)',
+                            label: loc.listOpsLocationWarehouse,
                             value: tempWarehouseId,
                             items: [
-                              const DropdownMenuItem(value: '0', child: Text('All Warehouses')),
+                              DropdownMenuItem(value: '0', child: Text(loc.listOpsAllWarehouses)),
                               ...warehouses.map((w) => DropdownMenuItem(value: w.id.toString(), child: Text(w.name))),
                             ],
                             onChanged: (v) => setDialogState(() => tempWarehouseId = v ?? '0'),
@@ -2763,7 +2767,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true);
                                   },
-                                  child: const Text('Reset'),
+                                  child: Text(loc.listOpsReset),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -2778,7 +2782,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                                     Navigator.pop(dialogCtx);
                                     fetchData(repeat: true);
                                   },
-                                  child: const Text('Apply'),
+                                  child: Text(loc.listOpsApply),
                                 ),
                               ),
                             ],
@@ -3525,6 +3529,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
     if (api.contains('transfer-data') && !api.contains('money-transfer')) return loc.transferList;
     if (api.contains('adjustment-data')) return loc.adjustmentList;
     if (api.contains('coupon-data')) return loc.couponList;
+    if (api.contains('return-purchase-data') || api.contains('return-purchases/return-purchase-data')) {
+      return loc.purchaseReturnList;
+    }
+    if ((api.contains('purchases/purchase-data') || api.contains('/purchase-data')) &&
+        !api.contains('return-purchase')) {
+      return loc.purchaseList;
+    }
+    if (api.contains('income-data')) return loc.incomeList;
+    if (api.contains('expense-data')) return loc.expenseList;
     return jsonData?['title']?.toString() ?? widget.title ?? '';
   }
 
@@ -5377,6 +5390,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Future<void> _exportPurchases(String format) async {
+    final loc = AppLocalizations.of(context)!;
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
     final token = prefs.getString(AppKeys.loginKey) ?? '';
@@ -5407,14 +5421,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
           'Accept': 'application/json',
         });
         if (response.statusCode != 200) {
-          if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+          if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${response.statusCode}'), context, type: "error");
           return;
         }
 
         final data = jsonDecode(response.body);
         final headers = List<String>.from(data['headers'] ?? []);
         final rowsRaw = data['rows'] as List? ?? [];
-        final title = data['title'] ?? 'Purchases Export';
+        final title = (data['title'] ?? loc.listOpsPurchasesExport).toString();
         final period = data['period'] ?? '';
 
         final pdfDoc = pw.Document();
@@ -5444,7 +5458,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         final bytes = await pdfDoc.save();
         await Printing.sharePdf(bytes: bytes, filename: 'purchases_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
       } catch (e) {
-        if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsPdfExportFailed('$e'), context, type: "error");
       }
       return;
     }
@@ -5463,20 +5477,21 @@ class _DataTableScreenState extends State<DataTableScreen> {
       });
 
       if (response.statusCode != 200) {
-        if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${response.statusCode}'), context, type: "error");
         return;
       }
 
       final tmpDir = Directory.systemTemp;
       final file = File('${tmpDir.path}/purchases_export_${DateTime.now().millisecondsSinceEpoch}.csv');
       await file.writeAsBytes(response.bodyBytes);
-      await Share.shareXFiles([XFile(file.path)], subject: 'Purchases Export');
+      await Share.shareXFiles([XFile(file.path)], subject: loc.listOpsPurchasesExport);
     } catch (e) {
-      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+      if (mounted) showSnackBar(loc.listOpsExportFailed('$e'), context, type: "error");
     }
   }
 
   Future<void> _exportIncomes(String format) async {
+    final loc = AppLocalizations.of(context)!;
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
     final token = prefs.getString(AppKeys.loginKey) ?? '';
@@ -5505,14 +5520,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
           'Accept': 'application/json',
         });
         if (response.statusCode != 200) {
-          if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+          if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${response.statusCode}'), context, type: "error");
           return;
         }
 
         final data = jsonDecode(response.body);
         final headers = List<String>.from(data['headers'] ?? []);
         final rowsRaw = data['rows'] as List? ?? [];
-        final title = data['title'] ?? 'Incomes Export';
+        final title = (data['title'] ?? loc.listOpsIncomesExport).toString();
         final period = data['period'] ?? '';
 
         final pdfDoc = pw.Document();
@@ -5542,7 +5557,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         final bytes = await pdfDoc.save();
         await Printing.sharePdf(bytes: bytes, filename: 'incomes_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
       } catch (e) {
-        if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsPdfExportFailed('$e'), context, type: "error");
       }
       return;
     }
@@ -5561,20 +5576,21 @@ class _DataTableScreenState extends State<DataTableScreen> {
       });
 
       if (response.statusCode != 200) {
-        if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${response.statusCode}'), context, type: "error");
         return;
       }
 
       final tmpDir = Directory.systemTemp;
       final file = File('${tmpDir.path}/incomes_export_${DateTime.now().millisecondsSinceEpoch}.csv');
       await file.writeAsBytes(response.bodyBytes);
-      await Share.shareXFiles([XFile(file.path)], subject: 'Incomes Export');
+      await Share.shareXFiles([XFile(file.path)], subject: loc.listOpsIncomesExport);
     } catch (e) {
-      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+      if (mounted) showSnackBar(loc.listOpsExportFailed('$e'), context, type: "error");
     }
   }
 
   Future<void> _exportExpenses(String format) async {
+    final loc = AppLocalizations.of(context)!;
     final prefs = await SharedPreferences.getInstance();
     final serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? '';
     final token = prefs.getString(AppKeys.loginKey) ?? '';
@@ -5603,14 +5619,14 @@ class _DataTableScreenState extends State<DataTableScreen> {
           'Accept': 'application/json',
         });
         if (response.statusCode != 200) {
-          if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+          if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${response.statusCode}'), context, type: "error");
           return;
         }
 
         final data = jsonDecode(response.body);
         final headers = List<String>.from(data['headers'] ?? []);
         final rowsRaw = data['rows'] as List? ?? [];
-        final title = data['title'] ?? 'Expenses Export';
+        final title = (data['title'] ?? loc.listOpsExpensesExport).toString();
         final period = data['period'] ?? '';
 
         final pdfDoc = pw.Document();
@@ -5640,7 +5656,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
         final bytes = await pdfDoc.save();
         await Printing.sharePdf(bytes: bytes, filename: 'expenses_export_${DateTime.now().millisecondsSinceEpoch}.pdf');
       } catch (e) {
-        if (mounted) showSnackBar("PDF export failed: $e", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsPdfExportFailed('$e'), context, type: "error");
       }
       return;
     }
@@ -5659,16 +5675,16 @@ class _DataTableScreenState extends State<DataTableScreen> {
       });
 
       if (response.statusCode != 200) {
-        if (mounted) showSnackBar("Export failed (${response.statusCode})", context, type: "error");
+        if (mounted) showSnackBar(loc.listOpsExportFailedStatus('${response.statusCode}'), context, type: "error");
         return;
       }
 
       final tmpDir = Directory.systemTemp;
       final file = File('${tmpDir.path}/expenses_export_${DateTime.now().millisecondsSinceEpoch}.csv');
       await file.writeAsBytes(response.bodyBytes);
-      await Share.shareXFiles([XFile(file.path)], subject: 'Expenses Export');
+      await Share.shareXFiles([XFile(file.path)], subject: loc.listOpsExpensesExport);
     } catch (e) {
-      if (mounted) showSnackBar("Export failed: $e", context, type: "error");
+      if (mounted) showSnackBar(loc.listOpsExportFailed('$e'), context, type: "error");
     }
   }
 
@@ -6226,6 +6242,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Widget _buildPurchaseSearchAndActionsRow() {
+    final loc = AppLocalizations.of(context)!;
     final bool compact = MediaQuery.of(context).size.width < 420;
     final defaultRange = _defaultLastYearRange();
     final bool hasActivePurchaseFilters =
@@ -6237,7 +6254,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
     Future<void> openAddPurchase() async {
       final dynamic addUrl = jsonData?['add_url'] ?? '/api/purchases/create-form';
       if (addUrl == null || addUrl.toString().trim().isEmpty) {
-        showSnackBar("Add purchase not available", context, type: "error");
+        showSnackBar(loc.listOpsAddPurchaseUnavailable, context, type: "error");
         return;
       }
 
@@ -6285,7 +6302,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     constraints: const BoxConstraints(maxWidth: 600),
                     child: DynamicFormScreen(
                       apiUrl: cleanAddApiUrl,
-                      title: "Add Purchase",
+                      title: loc.addPurchase,
                       isModal: true,
                     ),
                   ),
@@ -6318,7 +6335,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search purchases...",
+                        hintText: loc.listOpsSearchPurchasesHint,
                         hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                         border: InputBorder.none,
                         isDense: true,
@@ -6393,7 +6410,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   ),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Filter', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsFilter, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -6417,26 +6434,26 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 items: [
                   PopupMenuItem(
                     value: 'pdf',
-                    child: Row(children: const [
-                      Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
-                      SizedBox(width: 8),
-                      Text('PDF'),
+                    child: Row(children: [
+                      const Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportPdf),
                     ]),
                   ),
                   PopupMenuItem(
                     value: 'csv',
-                    child: Row(children: const [
-                      Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
-                      SizedBox(width: 8),
-                      Text('CSV'),
+                    child: Row(children: [
+                      const Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportCsv),
                     ]),
                   ),
                   PopupMenuItem(
                     value: 'xlsx',
-                    child: Row(children: const [
-                      Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
-                      SizedBox(width: 8),
-                      Text('Excel (XLSX)'),
+                    child: Row(children: [
+                      const Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportExcelXlsx),
                     ]),
                   ),
                 ],
@@ -6459,7 +6476,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsExport, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -6487,7 +6504,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   Icon(Icons.file_upload_outlined, size: 18, color: Colors.grey.shade600),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Import', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsImport, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -6509,9 +6526,9 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   const Icon(Icons.add, color: Colors.white, size: 18),
                   if (!compact) ...[
                     const SizedBox(width: 8),
-                    const Text(
-                      "Add Purchase",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                    Text(
+                      loc.addPurchase,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
                     ),
                   ],
                 ],
@@ -6524,6 +6541,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Widget _buildIncomeSearchAndActionsRow() {
+    final loc = AppLocalizations.of(context)!;
     final bool compact = MediaQuery.of(context).size.width < 420;
     final defaultRange = _defaultLastYearRange();
     final bool hasActiveIncomeFilters =
@@ -6551,7 +6569,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search incomes...",
+                        hintText: loc.listOpsSearchIncomesHint,
                         hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                         border: InputBorder.none,
                         isDense: true,
@@ -6625,7 +6643,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   ),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Filter', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsFilter, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -6648,26 +6666,26 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 items: [
                   PopupMenuItem(
                     value: 'pdf',
-                    child: Row(children: const [
-                      Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
-                      SizedBox(width: 8),
-                      Text('PDF'),
+                    child: Row(children: [
+                      const Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportPdf),
                     ]),
                   ),
                   PopupMenuItem(
                     value: 'csv',
-                    child: Row(children: const [
-                      Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
-                      SizedBox(width: 8),
-                      Text('CSV'),
+                    child: Row(children: [
+                      const Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportCsv),
                     ]),
                   ),
                   PopupMenuItem(
                     value: 'xlsx',
-                    child: Row(children: const [
-                      Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
-                      SizedBox(width: 8),
-                      Text('Excel (XLSX)'),
+                    child: Row(children: [
+                      const Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportExcelXlsx),
                     ]),
                   ),
                 ],
@@ -6690,7 +6708,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsExport, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -6755,7 +6773,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   const Icon(Icons.add, color: Colors.white, size: 18),
                   if (!compact) ...[
                     const SizedBox(width: 8),
-                    const Text("Add Income", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(loc.addIncome, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
                 ],
               ),
@@ -6767,6 +6785,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
   }
 
   Widget _buildExpenseSearchAndActionsRow() {
+    final loc = AppLocalizations.of(context)!;
     final bool compact = MediaQuery.of(context).size.width < 420;
     final defaultRange = _defaultLastYearRange();
     final bool hasActiveExpenseFilters =
@@ -6838,7 +6857,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: "Search expenses...",
+                        hintText: loc.listOpsSearchExpensesHint,
                         hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
                         border: InputBorder.none,
                         isDense: true,
@@ -6912,7 +6931,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   ),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Filter', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsFilter, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -6935,26 +6954,26 @@ class _DataTableScreenState extends State<DataTableScreen> {
                 items: [
                   PopupMenuItem(
                     value: 'pdf',
-                    child: Row(children: const [
-                      Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
-                      SizedBox(width: 8),
-                      Text('PDF'),
+                    child: Row(children: [
+                      const Icon(Icons.picture_as_pdf, color: Colors.red, size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportPdf),
                     ]),
                   ),
                   PopupMenuItem(
                     value: 'csv',
-                    child: Row(children: const [
-                      Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
-                      SizedBox(width: 8),
-                      Text('CSV'),
+                    child: Row(children: [
+                      const Icon(Icons.table_chart, color: Color(0xFF1D6F42), size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportCsv),
                     ]),
                   ),
                   PopupMenuItem(
                     value: 'xlsx',
-                    child: Row(children: const [
-                      Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
-                      SizedBox(width: 8),
-                      Text('Excel (XLSX)'),
+                    child: Row(children: [
+                      const Icon(Icons.grid_on, color: Color(0xFF1D6F42), size: 18),
+                      const SizedBox(width: 8),
+                      Text(loc.listOpsExportExcelXlsx),
                     ]),
                   ),
                 ],
@@ -6977,7 +6996,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   Icon(Icons.download_outlined, size: 18, color: Colors.grey.shade600),
                   if (!compact) ...[
                     const SizedBox(width: 6),
-                    Text('Export', style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
+                    Text(loc.listOpsExport, style: TextStyle(fontSize: 14, color: Colors.grey.shade700, fontFamily: 'Public Sans')),
                   ],
                 ],
               ),
@@ -6999,7 +7018,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
                   const Icon(Icons.add, color: Colors.white, size: 18),
                   if (!compact) ...[
                     const SizedBox(width: 8),
-                    const Text("Add Expense", style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
+                    Text(loc.addExpense, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
                 ],
               ),
@@ -11200,12 +11219,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Purchase Return",
-                                   style: TextStyle(
+                                   loc.addPurchaseReturn,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,
@@ -11282,12 +11301,12 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
-                                 Icon(Icons.add, color: Colors.white, size: 18),
-                                 SizedBox(width: 8),
+                               children: [
+                                 const Icon(Icons.add, color: Colors.white, size: 18),
+                                 const SizedBox(width: 8),
                                  Text(
-                                   "Add Expense",
-                                   style: TextStyle(
+                                   loc.addExpense,
+                                   style: const TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
                                      fontWeight: FontWeight.w500,

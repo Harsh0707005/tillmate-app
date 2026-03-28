@@ -5105,4 +5105,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listOpsUpload => 'Upload';
+
+  @override
+  String get listOpsFilterPurchasesTitle => 'Filter Purchases';
+
+  @override
+  String get listOpsFilterIncomesTitle => 'Filter Incomes';
+
+  @override
+  String get listOpsFilterExpensesTitle => 'Filter Expenses';
+
+  @override
+  String get listOpsSearchPurchasesHint => 'Search purchases...';
+
+  @override
+  String get listOpsSearchIncomesHint => 'Search incomes...';
+
+  @override
+  String get listOpsSearchExpensesHint => 'Search expenses...';
+
+  @override
+  String get listOpsPurchasesExport => 'Purchases Export';
+
+  @override
+  String get listOpsIncomesExport => 'Incomes Export';
+
+  @override
+  String get listOpsExpensesExport => 'Expenses Export';
+
+  @override
+  String get listOpsReset => 'Reset';
+
+  @override
+  String get listOpsAddPurchaseUnavailable => 'Add purchase is not available';
+
+  @override
+  String get listOpsPleaseSelectWarehouse => 'Please select a warehouse';
+
+  @override
+  String get listOpsNoSupplier => 'No supplier';
+
+  @override
+  String get listOpsPurchaseImportCsvColumnsHelp =>
+      'Column order: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). All columns are required.';
 }

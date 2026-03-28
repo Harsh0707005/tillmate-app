@@ -9952,6 +9952,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upload'**
   String get listOpsUpload;
+
+  /// No description provided for @listOpsFilterPurchasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Purchases'**
+  String get listOpsFilterPurchasesTitle;
+
+  /// No description provided for @listOpsFilterIncomesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Incomes'**
+  String get listOpsFilterIncomesTitle;
+
+  /// No description provided for @listOpsFilterExpensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Expenses'**
+  String get listOpsFilterExpensesTitle;
+
+  /// No description provided for @listOpsSearchPurchasesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search purchases...'**
+  String get listOpsSearchPurchasesHint;
+
+  /// No description provided for @listOpsSearchIncomesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search incomes...'**
+  String get listOpsSearchIncomesHint;
+
+  /// No description provided for @listOpsSearchExpensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search expenses...'**
+  String get listOpsSearchExpensesHint;
+
+  /// No description provided for @listOpsPurchasesExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases Export'**
+  String get listOpsPurchasesExport;
+
+  /// No description provided for @listOpsIncomesExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Incomes Export'**
+  String get listOpsIncomesExport;
+
+  /// No description provided for @listOpsExpensesExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses Export'**
+  String get listOpsExpensesExport;
+
+  /// No description provided for @listOpsReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get listOpsReset;
+
+  /// No description provided for @listOpsAddPurchaseUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Add purchase is not available'**
+  String get listOpsAddPurchaseUnavailable;
+
+  /// No description provided for @listOpsPleaseSelectWarehouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a warehouse'**
+  String get listOpsPleaseSelectWarehouse;
+
+  /// No description provided for @listOpsNoSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'No supplier'**
+  String get listOpsNoSupplier;
+
+  /// No description provided for @listOpsPurchaseImportCsvColumnsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Column order: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). All columns are required.'**
+  String get listOpsPurchaseImportCsvColumnsHelp;
 }
 
 class _AppLocalizationsDelegate

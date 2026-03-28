@@ -1999,5 +1999,19 @@
       }
     }
   },
-  "listOpsUpload": "Upload"
+  "listOpsUpload": "Upload",
+  "listOpsFilterPurchasesTitle": "Filter Purchases",
+  "listOpsFilterIncomesTitle": "Filter Incomes",
+  "listOpsFilterExpensesTitle": "Filter Expenses",
+  "listOpsSearchPurchasesHint": "Search purchases...",
+  "listOpsSearchIncomesHint": "Search incomes...",
+  "listOpsSearchExpensesHint": "Search expenses...",
+  "listOpsPurchasesExport": "Purchases Export",
+  "listOpsIncomesExport": "Incomes Export",
+  "listOpsExpensesExport": "Expenses Export",
+  "listOpsReset": "Reset",
+  "listOpsAddPurchaseUnavailable": "Add purchase is not available",
+  "listOpsPleaseSelectWarehouse": "Please select a warehouse",
+  "listOpsNoSupplier": "No supplier",
+  "listOpsPurchaseImportCsvColumnsHelp": "Column order: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). All columns are required."
 }
