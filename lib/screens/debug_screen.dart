@@ -5,15 +5,18 @@ import 'package:provider/provider.dart';
 import 'package:tillmate/providers/debug_provider.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:intl/intl.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 class DebugScreen extends StatelessWidget {
   const DebugScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Debug Console'),
+        title: Text(loc.debugConsole),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline),

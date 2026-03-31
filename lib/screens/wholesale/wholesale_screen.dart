@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/pos_layout_utils.dart';
 import 'package:tillmate/widgets/drawer.dart';
@@ -151,10 +152,11 @@ class _WholesaleScreenState extends State<WholesaleScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final loc = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wholesale'),
+        title: Text(loc.wholesale),
         elevation: 0,
         actions: kAppBarTrailingWithProfile,
         bottom: PreferredSize(

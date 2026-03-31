@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tillmate/api/help_center.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/providers/common_data_provider.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2563EB);
@@ -70,13 +71,14 @@ class _HelpCenterCreateTicketScreenState extends State<HelpCenterCreateTicketScr
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final user = context.watch<CommonDataProvider>().user;
     final name = user?.name ?? '';
     final email = user?.email ?? '';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Support Ticket'),
+        title: Text(loc.createSupportTicket),
         elevation: 0,
       ),
       body: SingleChildScrollView(

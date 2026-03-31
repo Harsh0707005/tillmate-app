@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/services/wholesale_cart_service.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -145,10 +146,11 @@ class _WholesaleCheckoutScreenState extends State<WholesaleCheckoutScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final loc = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Checkout'),
+        title: Text(loc.checkout),
         elevation: 0,
       ),
       body: SingleChildScrollView(

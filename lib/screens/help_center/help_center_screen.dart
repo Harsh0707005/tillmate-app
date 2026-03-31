@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:tillmate/api/help_center.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/screens/help_center/help_center_article_screen.dart';
 import 'package:tillmate/screens/help_center/help_center_create_ticket_screen.dart';
 import 'package:tillmate/screens/help_center/help_center_search_screen.dart';
@@ -45,9 +46,11 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Help Center'),
+        title: Text(loc.helpCenter),
         elevation: 0,
         actions: [
           IconButton(
@@ -85,7 +88,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                               ),
                             ),
                             icon: const Icon(Icons.list_alt, size: 18),
-                            label: const Text('My Tickets'),
+                            label: Text(loc.helpCenterMyTickets),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: _kTextPrimary,
                               side: const BorderSide(color: _kBorderLight),
@@ -103,7 +106,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                               ),
                             ),
                             icon: const Icon(Icons.add, size: 18),
-                            label: const Text('Create Ticket'),
+                            label: Text(loc.helpCenterCreateTicket),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: _kPrimaryBlue,
                               foregroundColor: Colors.white,
@@ -134,7 +137,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                             Icon(Icons.search, color: _kTextMuted, size: 22),
                             const SizedBox(width: 12),
                             Text(
-                              'Search articles...',
+                              loc.helpCenterSearchArticles,
                               style: TextStyle(color: _kTextMuted, fontSize: 14),
                             ),
                           ],
@@ -146,7 +149,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                       Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          'No help articles available at the moment.',
+                          loc.helpCenterNoArticlesAvailable,
                           style: TextStyle(color: _kTextMuted, fontSize: 14),
                           textAlign: TextAlign.center,
                         ),
@@ -154,7 +157,8 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                     else
                       ..._data!.sectionsByCategory.map((catSec) {
                         final category = catSec.category;
-                        final categoryName = category['name']?.toString() ?? 'Category';
+                        final categoryName =
+                            category['name']?.toString() ?? loc.helpCenterCategory;
                         final sections = catSec.sections;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,7 +175,8 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                             ...sections.expand((section) {
                               final articles = section['articles'] as List<dynamic>? ?? [];
                               if (articles.isEmpty) return <Widget>[];
-                              final sectionName = section['name']?.toString() ?? 'Section';
+                              final sectionName =
+                                  section['name']?.toString() ?? loc.helpCenterSection;
                               return [
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 12),
@@ -199,7 +204,8 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                                         ...articles.map((a) {
                                           final article = Map<String, dynamic>.from(a as Map);
                                           final id = article['id'];
-                                          final title = article['title']?.toString() ?? 'Article';
+                                          final title =
+                                              article['title']?.toString() ?? loc.helpCenterArticle;
                                           return InkWell(
                                             onTap: () {
                                               if (id != null) {

@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tillmate/constants/colors.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/utils/is_dark.dart';
 
 class ReceiptScreen extends StatelessWidget {
@@ -53,6 +54,7 @@ class ReceiptScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final isDark = useThemeMode(context, light: false, dark: true);
     final bg = isDark ? AppColors.greyscaleColor[900]! : Colors.white;
     final fg = isDark ? Colors.white : AppColors.textPrimary;
@@ -69,7 +71,7 @@ class ReceiptScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
-        title: const Text('Receipt'),
+        title: Text(loc.receipt),
         elevation: 0,
         backgroundColor: bg,
         foregroundColor: fg,

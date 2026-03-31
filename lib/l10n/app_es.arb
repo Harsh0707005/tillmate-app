@@ -667,6 +667,44 @@
   "mails": "Correos",
   "templates": "Plantillas",
   "helpCenter": "Centro de Ayuda",
+  "helpCenterMyTickets": "Mis tickets",
+  "helpCenterCreateTicket": "Crear ticket",
+  "helpCenterSearchArticles": "Buscar artículos...",
+  "helpCenterNoArticlesAvailable": "No hay artículos de ayuda disponibles en este momento.",
+  "helpCenterCategory": "Categoría",
+  "helpCenterSection": "Sección",
+  "helpCenterArticle": "Artículo",
+  "createSupportTicket": "Crear ticket de soporte",
+  "ticketNumber": "Ticket #{id}",
+  "@ticketNumber": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "debugConsole": "Consola de depuración",
+  "walletOverview": "Resumen de billetera",
+  "walletTransactions": "Transacciones de billetera",
+  "invoicePosSettings": "Configuración de facturas y POS",
+  "invoicePosSettingsDescription": "Configura las plantillas de facturas y los valores predeterminados del POS.",
+  "invoiceTemplates": "Plantillas de facturas",
+  "invoiceTemplatesDescription": "Plantillas utilizadas para imprimir facturas",
+  "noInvoiceTemplatesYet": "Aún no hay plantillas de facturas.",
+  "posSettings": "Configuración del POS",
+  "posSettingsDescription": "Cliente, almacén, facturador y opciones de pago predeterminados",
+  "permissionsForRole": "Permisos: {roleName}",
+  "@permissionsForRole": {
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "wholesale": "Venta al por mayor",
+  "shoppingCart": "Carrito de compras",
+  "checkout": "Finalizar compra",
+  "receipt": "Recibo",
   "mENU": "MENÚ",
   "oVERVIEW": "VISTA GENERAL",
   "employees": "Empleados",

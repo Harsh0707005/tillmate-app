@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tillmate/api/help_center.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/screens/help_center/help_center_create_ticket_screen.dart';
 import 'package:tillmate/screens/help_center/help_center_ticket_detail_screen.dart';
 
@@ -35,9 +36,11 @@ class _HelpCenterTicketsScreenState extends State<HelpCenterTicketsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Tickets'),
+        title: Text(loc.helpCenterMyTickets),
         elevation: 0,
         actions: [
           IconButton(

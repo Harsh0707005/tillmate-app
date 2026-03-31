@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:tillmate/api/invoice_pos_settings.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/widgets/drawer.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
@@ -57,9 +58,11 @@ class _InvoicePosSettingsScreenState extends State<InvoicePosSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Invoice & POS Settings'),
+        title: Text(loc.invoicePosSettings),
         elevation: 0,
       ),
       drawer: const AppDrawer(),
@@ -90,7 +93,7 @@ class _InvoicePosSettingsScreenState extends State<InvoicePosSettingsScreen> {
                     children: [
                       // Header (matches web)
                       Text(
-                        'Invoice & POS Settings',
+                        loc.invoicePosSettings,
                         style: TextStyle(
                           color: _kTextPrimary,
                           fontSize: 28,
@@ -100,7 +103,7 @@ class _InvoicePosSettingsScreenState extends State<InvoicePosSettingsScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Configure invoice templates and POS defaults.',
+                        loc.invoicePosSettingsDescription,
                         style: TextStyle(
                           color: _kTextMuted,
                           fontSize: 16,
@@ -110,13 +113,13 @@ class _InvoicePosSettingsScreenState extends State<InvoicePosSettingsScreen> {
                       const SizedBox(height: 24),
                       // Invoice Templates section
                       _SectionHeader(
-                        title: 'Invoice Templates',
-                        subtitle: 'Templates used for printing invoices',
+                        title: loc.invoiceTemplates,
+                        subtitle: loc.invoiceTemplatesDescription,
                       ),
                       const SizedBox(height: 12),
                       _data == null || _data!.invoiceSettings.isEmpty
                           ? _EmptyCard(
-                              message: 'No invoice templates yet.',
+                              message: loc.noInvoiceTemplatesYet,
                             )
                           : Wrap(
                               spacing: 12,
@@ -128,8 +131,8 @@ class _InvoicePosSettingsScreenState extends State<InvoicePosSettingsScreen> {
                       const SizedBox(height: 24),
                       // POS Settings section
                       _SectionHeader(
-                        title: 'POS Settings',
-                        subtitle: 'Default customer, warehouse, biller and payment options',
+                        title: loc.posSettings,
+                        subtitle: loc.posSettingsDescription,
                       ),
                       const SizedBox(height: 12),
                       _data != null ? _PosSettingCard(pos: _data!.posSetting) : const SizedBox(),

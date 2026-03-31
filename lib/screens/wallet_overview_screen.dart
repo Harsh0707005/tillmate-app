@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:tillmate/constants/keys.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/providers/common_data_provider.dart';
 import 'package:tillmate/screens/wallet_transactions_screen.dart';
 import 'package:tillmate/widgets/webview_screen.dart';
@@ -128,10 +129,12 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF3F4F6),
       appBar: AppBar(
-        title: const Text('Wallet Overview'),
+        title: Text(loc.walletOverview),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 0,

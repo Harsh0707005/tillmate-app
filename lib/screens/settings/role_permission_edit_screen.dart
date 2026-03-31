@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:tillmate/api/role_permissions.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/widgets/toast_overlay.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2D71F8);
@@ -86,9 +87,11 @@ class _RolePermissionEditScreenState extends State<RolePermissionEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Permissions: ${widget.roleName}'),
+        title: Text(loc.permissionsForRole(widget.roleName)),
         elevation: 0,
       ),
       body: _loading

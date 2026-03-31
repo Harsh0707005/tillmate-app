@@ -62,7 +62,8 @@ import 'app_localizations_es.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,7 +84,8 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -2859,7 +2862,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Exclusive => Poduct price = Actual product price + Tax. Inclusive => Actual product price = Product price - Tax'**
-  String get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax;
+  String
+      get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax;
 
   /// No description provided for @accounting.
   ///
@@ -3369,7 +3373,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'You can upload multiple image. Only .jpeg, .jpg, .png, .gif file can be uploaded. First image will be base image.'**
-  String get youCanUploadMultipleImageOnlyJpegJpgPngGifFileCanBeUploadedFirstImageWillBeBaseImage;
+  String
+      get youCanUploadMultipleImageOnlyJpegJpgPngGifFileCanBeUploadedFirstImageWillBeBaseImage;
 
   /// No description provided for @thisProductHasVariant.
   ///
@@ -3819,13 +3824,15 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This means how much point customer will get according to sold amount. For example, if you put 100 then for every 100 dollar spent customer will get one point as reward.'**
-  String get thisMeansHowMuchPointCustomerWillGetAccordingToSoldAmountForExampleIfYouPut100ThenForEvery100DollarSpentCustomerWillGetOnePointAsReward;
+  String
+      get thisMeansHowMuchPointCustomerWillGetAccordingToSoldAmountForExampleIfYouPut100ThenForEvery100DollarSpentCustomerWillGetOnePointAsReward;
 
   /// No description provided for @forExampleIfYouPut100ThenCustomerWillOnlyGetPointAfterSpending100DollarOrMore.
   ///
   /// In en, this message translates to:
   /// **'For example, if you put 100 then customer will only get point after spending 100 dollar or more.'**
-  String get forExampleIfYouPut100ThenCustomerWillOnlyGetPointAfterSpending100DollarOrMore;
+  String
+      get forExampleIfYouPut100ThenCustomerWillOnlyGetPointAfterSpending100DollarOrMore;
 
   /// No description provided for @activeRewardPoint.
   ///
@@ -4173,7 +4180,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Minimum qty which must be sold in a day. If not, you will be notified on dashboard. But you have to set up the cron job properly for that. Follow the documentation in that regard.'**
-  String get minimumQtyWhichMustBeSoldInADayIfNotYouWillBeNotifiedOnDashboardButYouHaveToSetUpTheCronJobProperlyForThatFollowTheDocumentationInThatRegard;
+  String
+      get minimumQtyWhichMustBeSoldInADayIfNotYouWillBeNotifiedOnDashboardButYouHaveToSetUpTheCronJobProperlyForThatFollowTheDocumentationInThatRegard;
 
   /// No description provided for @depositedBalance.
   ///
@@ -4341,7 +4349,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'If you want to sell your product at default price, then the percentage value must be zero.'**
-  String get ifYouWantToSellYourProductAtDefaultPriceThenThePercentageValueMustBeZero;
+  String
+      get ifYouWantToSellYourProductAtDefaultPriceThenThePercentageValueMustBeZero;
 
   /// No description provided for @ifThisIsYourDefaultCurrencyTheExchangeRateMustBe1.
   ///
@@ -4359,7 +4368,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Only default currency can have 1 as exchange rate. Please change the exchange rate of your default currency'**
-  String get onlyDefaultCurrencyCanHave1AsExchangeRatePleaseChangeTheExchangeRateOfYourDefaultCurrency;
+  String
+      get onlyDefaultCurrencyCanHave1AsExchangeRatePleaseChangeTheExchangeRateOfYourDefaultCurrency;
 
   /// No description provided for @clickToAdd.
   ///
@@ -5325,7 +5335,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'To obtain WooCommerce API details, navigate to WooCommerce -> Settings -> Advance -> REST API. Provide a description, select a user, and grant Read\\/Write Permission.'**
-  String get toObtainWooCommerceAPIDetailsNavigateToWooCommerceSettingsAdvanceRESTAPIProvideADescriptionSelectAUserAndGrantReadWritePermission;
+  String
+      get toObtainWooCommerceAPIDetailsNavigateToWooCommerceSettingsAdvanceRESTAPIProvideADescriptionSelectAUserAndGrantReadWritePermission;
 
   /// No description provided for @whileSynchronizingRefrainFromRefreshingThePageOrLeavingIt.
   ///
@@ -5481,7 +5492,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Please select Default Customer Group\\/ Default Warehouse\\/ Default Biller\\/ Equivalent POS Sell Status in Order Sync Settings'**
-  String get pleaseSelectDefaultCustomerGroupDefaultWarehouseDefaultBillerEquivalentPOSSellStatusInOrderSyncSettings;
+  String
+      get pleaseSelectDefaultCustomerGroupDefaultWarehouseDefaultBillerEquivalentPOSSellStatusInOrderSyncSettings;
 
   /// No description provided for @moduleImage.
   ///
@@ -6579,7 +6591,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'It seems we can not find what you are looking for. Perhaps searching can help or go back to'**
-  String get itSeemsWeCanNotFindWhatYouAreLookingForPerhapsSearchingCanHelpOrGoBackTo;
+  String
+      get itSeemsWeCanNotFindWhatYouAreLookingForPerhapsSearchingCanHelpOrGoBackTo;
 
   /// No description provided for @sorryThisPageIsDead.
   ///
@@ -6591,7 +6604,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The page is expired due to session expiration. Just refresh the page or hit the button below.'**
-  String get thePageIsExpiredDueToSessionExpirationJustRefreshThePageOrHitTheButtonBelow;
+  String
+      get thePageIsExpiredDueToSessionExpirationJustRefreshThePageOrHitTheButtonBelow;
 
   /// No description provided for @refresh.
   ///
@@ -7599,7 +7613,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'If you have any questions or concerns, please don\'t hesitate to reach out to us. We are here to help!'**
-  String get ifYouHaveAnyQuestionsOrConcernsPleaseDonTHesitateToReachOutToUsWeAreHereToHelp;
+  String
+      get ifYouHaveAnyQuestionsOrConcernsPleaseDonTHesitateToReachOutToUsWeAreHereToHelp;
 
   /// No description provided for @bestRegards.
   ///
@@ -7659,13 +7674,15 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Only use for Select, Multi Select, Checkbox, Radio Button types. Populate the field by separating the options by coma. eq. apple,orange,banana'**
-  String get onlyUseForSelectMultiSelectCheckboxRadioButtonTypesPopulateTheFieldBySeparatingTheOptionsByComaEqAppleOrangeBanana;
+  String
+      get onlyUseForSelectMultiSelectCheckboxRadioButtonTypesPopulateTheFieldBySeparatingTheOptionsByComaEqAppleOrangeBanana;
 
   /// No description provided for @exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax2.
   ///
   /// In en, this message translates to:
   /// **'Exclusive: Poduct price = Actual product price + Tax. Inclusive: Actual product price = Product price - Tax'**
-  String get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax2;
+  String
+      get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax2;
 
   /// No description provided for @fAQ.
   ///
@@ -7743,7 +7760,8 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'If you purchase dedicated IP from your hosting service provider put it down here. By doing this your client will be able to set custom domain.'**
-  String get ifYouPurchaseDedicatedIPFromYourHostingServiceProviderPutItDownHereByDoingThisYourClientWillBeAbleToSetCustomDomain;
+  String
+      get ifYouPurchaseDedicatedIPFromYourHostingServiceProviderPutItDownHereByDoingThisYourClientWillBeAbleToSetCustomDomain;
 
   /// No description provided for @pricingPlans.
   ///
@@ -7894,6 +7912,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help Center'**
   String get helpCenter;
+
+  /// No description provided for @helpCenterMyTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'My Tickets'**
+  String get helpCenterMyTickets;
+
+  /// No description provided for @helpCenterCreateTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Ticket'**
+  String get helpCenterCreateTicket;
+
+  /// No description provided for @helpCenterSearchArticles.
+  ///
+  /// In en, this message translates to:
+  /// **'Search articles...'**
+  String get helpCenterSearchArticles;
+
+  /// No description provided for @helpCenterNoArticlesAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No help articles available at the moment.'**
+  String get helpCenterNoArticlesAvailable;
+
+  /// No description provided for @helpCenterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get helpCenterCategory;
+
+  /// No description provided for @helpCenterSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Section'**
+  String get helpCenterSection;
+
+  /// No description provided for @helpCenterArticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Article'**
+  String get helpCenterArticle;
+
+  /// No description provided for @createSupportTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Support Ticket'**
+  String get createSupportTicket;
+
+  /// No description provided for @ticketNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{id}'**
+  String ticketNumber(String id);
+
+  /// No description provided for @debugConsole.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug Console'**
+  String get debugConsole;
+
+  /// No description provided for @walletOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Overview'**
+  String get walletOverview;
+
+  /// No description provided for @walletTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Transactions'**
+  String get walletTransactions;
+
+  /// No description provided for @invoicePosSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice & POS Settings'**
+  String get invoicePosSettings;
+
+  /// No description provided for @invoicePosSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure invoice templates and POS defaults.'**
+  String get invoicePosSettingsDescription;
+
+  /// No description provided for @invoiceTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'Invoice Templates'**
+  String get invoiceTemplates;
+
+  /// No description provided for @invoiceTemplatesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates used for printing invoices'**
+  String get invoiceTemplatesDescription;
+
+  /// No description provided for @noInvoiceTemplatesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No invoice templates yet.'**
+  String get noInvoiceTemplatesYet;
+
+  /// No description provided for @posSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'POS Settings'**
+  String get posSettings;
+
+  /// No description provided for @posSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Default customer, warehouse, biller and payment options'**
+  String get posSettingsDescription;
+
+  /// No description provided for @permissionsForRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Permissions: {roleName}'**
+  String permissionsForRole(String roleName);
+
+  /// No description provided for @wholesale.
+  ///
+  /// In en, this message translates to:
+  /// **'Wholesale'**
+  String get wholesale;
+
+  /// No description provided for @shoppingCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping Cart'**
+  String get shoppingCart;
+
+  /// No description provided for @checkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkout;
+
+  /// No description provided for @receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receipt;
 
   /// No description provided for @mENU.
   ///
@@ -10650,7 +10812,8 @@ abstract class AppLocalizations {
   String reportTotalRecords(int count);
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -10659,25 +10822,25 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'es'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
-
-
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en': return AppLocalizationsEn();
-    case 'es': return AppLocalizationsEs();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
   }
 
   throw FlutterError(
-    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-    'an issue with the localizations generation tool. Please file an issue '
-    'on GitHub with a reproducible sample app and the gen-l10n configuration '
-    'that was used.'
-  );
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

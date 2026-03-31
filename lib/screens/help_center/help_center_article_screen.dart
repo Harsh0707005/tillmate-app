@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:tillmate/api/help_center.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 
 const Color _kTextPrimary = Color(0xFF030712);
 const Color _kTextMuted = Color(0xFF6A7282);
@@ -35,9 +36,11 @@ class _HelpCenterArticleScreenState extends State<HelpCenterArticleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Article'),
+        title: Text(loc.helpCenterArticle),
         elevation: 0,
       ),
       body: _loading

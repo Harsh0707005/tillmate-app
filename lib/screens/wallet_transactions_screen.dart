@@ -5,6 +5,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/providers/common_data_provider.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
@@ -139,9 +140,11 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
   
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Wallet Transactions'),
+        title: Text(loc.walletTransactions),
         actions: kAppBarTrailingWithProfile,
       ),
       body: _isLoading

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:tillmate/api/help_center.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/screens/help_center/help_center_article_screen.dart';
 
 const Color _kPrimaryBlue = Color(0xFF2563EB);
@@ -41,9 +42,11 @@ class _HelpCenterSearchScreenState extends State<HelpCenterSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Search'),
+        title: Text(loc.search),
         elevation: 0,
       ),
       body: Column(

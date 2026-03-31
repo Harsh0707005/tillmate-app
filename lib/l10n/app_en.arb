@@ -1314,6 +1314,44 @@
   "supportPortal": "Support Portal",
   "mails": "Mails",
   "helpCenter": "Help Center",
+  "helpCenterMyTickets": "My Tickets",
+  "helpCenterCreateTicket": "Create Ticket",
+  "helpCenterSearchArticles": "Search articles...",
+  "helpCenterNoArticlesAvailable": "No help articles available at the moment.",
+  "helpCenterCategory": "Category",
+  "helpCenterSection": "Section",
+  "helpCenterArticle": "Article",
+  "createSupportTicket": "Create Support Ticket",
+  "ticketNumber": "Ticket #{id}",
+  "@ticketNumber": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "debugConsole": "Debug Console",
+  "walletOverview": "Wallet Overview",
+  "walletTransactions": "Wallet Transactions",
+  "invoicePosSettings": "Invoice & POS Settings",
+  "invoicePosSettingsDescription": "Configure invoice templates and POS defaults.",
+  "invoiceTemplates": "Invoice Templates",
+  "invoiceTemplatesDescription": "Templates used for printing invoices",
+  "noInvoiceTemplatesYet": "No invoice templates yet.",
+  "posSettings": "POS Settings",
+  "posSettingsDescription": "Default customer, warehouse, biller and payment options",
+  "permissionsForRole": "Permissions: {roleName}",
+  "@permissionsForRole": {
+    "placeholders": {
+      "roleName": {
+        "type": "String"
+      }
+    }
+  },
+  "wholesale": "Wholesale",
+  "shoppingCart": "Shopping Cart",
+  "checkout": "Checkout",
+  "receipt": "Receipt",
   "mENU": "MENU",
   "oVERVIEW": "OVERVIEW",
   "departments": "Departments",
