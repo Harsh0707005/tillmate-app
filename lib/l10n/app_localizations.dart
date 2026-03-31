@@ -7991,6 +7991,138 @@ abstract class AppLocalizations {
   /// **'Invoice & POS Settings'**
   String get invoicePosSettings;
 
+  /// No description provided for @walletFailedToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load wallet'**
+  String get walletFailedToLoad;
+
+  /// No description provided for @walletFailedToLoadOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load wallet overview'**
+  String get walletFailedToLoadOverview;
+
+  /// No description provided for @walletNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Network error'**
+  String get walletNetworkError;
+
+  /// No description provided for @walletUnableOpenFundBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to open Fund My Business. Please try again.'**
+  String get walletUnableOpenFundBusiness;
+
+  /// No description provided for @walletRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get walletRetry;
+
+  /// No description provided for @walletFundMyBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Fund My Business'**
+  String get walletFundMyBusiness;
+
+  /// No description provided for @walletAddBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Balance'**
+  String get walletAddBalance;
+
+  /// No description provided for @walletInfoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-ups clear in 24-48 hours for digital products. Store Credit is available immediately for other Tillmate purchases.'**
+  String get walletInfoBanner;
+
+  /// No description provided for @walletAvailableStoreCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Available Store Credits'**
+  String get walletAvailableStoreCredits;
+
+  /// No description provided for @walletDigitalProductSpendLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Product Spend Limit'**
+  String get walletDigitalProductSpendLimit;
+
+  /// No description provided for @walletClearing24To48Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing (24-48 hours)'**
+  String get walletClearing24To48Hours;
+
+  /// No description provided for @walletReservedBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved Balance'**
+  String get walletReservedBalance;
+
+  /// No description provided for @walletFundingRequestSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Funding Request Summary'**
+  String get walletFundingRequestSummary;
+
+  /// No description provided for @walletRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request Sent'**
+  String get walletRequestSent;
+
+  /// No description provided for @walletRecentTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Transactions'**
+  String get walletRecentTransactions;
+
+  /// No description provided for @walletSeeWalletTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'See Wallet Transactions'**
+  String get walletSeeWalletTransactions;
+
+  /// No description provided for @walletNoRecentTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent transactions'**
+  String get walletNoRecentTransactions;
+
+  /// No description provided for @walletTopUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet Top-up'**
+  String get walletTopUp;
+
+  /// No description provided for @walletUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get walletUnknown;
+
+  /// No description provided for @walletNoTransactionsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions found'**
+  String get walletNoTransactionsFound;
+
+  /// No description provided for @walletNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'N/A'**
+  String get walletNotAvailable;
+
+  /// No description provided for @walletTransactionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} transactions'**
+  String walletTransactionCount(String count);
+
   /// No description provided for @invoicePosSettingsDescription.
   ///
   /// In en, this message translates to:

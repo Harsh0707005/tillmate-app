@@ -1334,6 +1334,35 @@
   "walletOverview": "Wallet Overview",
   "walletTransactions": "Wallet Transactions",
   "invoicePosSettings": "Invoice & POS Settings",
+  "walletFailedToLoad": "Failed to load wallet",
+  "walletFailedToLoadOverview": "Failed to load wallet overview",
+  "walletNetworkError": "Network error",
+  "walletUnableOpenFundBusiness": "Unable to open Fund My Business. Please try again.",
+  "walletRetry": "Retry",
+  "walletFundMyBusiness": "Fund My Business",
+  "walletAddBalance": "Add Balance",
+  "walletInfoBanner": "Top-ups clear in 24-48 hours for digital products. Store Credit is available immediately for other Tillmate purchases.",
+  "walletAvailableStoreCredits": "Available Store Credits",
+  "walletDigitalProductSpendLimit": "Digital Product Spend Limit",
+  "walletClearing24To48Hours": "Clearing (24-48 hours)",
+  "walletReservedBalance": "Reserved Balance",
+  "walletFundingRequestSummary": "Funding Request Summary",
+  "walletRequestSent": "Request Sent",
+  "walletRecentTransactions": "Recent Transactions",
+  "walletSeeWalletTransactions": "See Wallet Transactions",
+  "walletNoRecentTransactions": "No recent transactions",
+  "walletTopUp": "Wallet Top-up",
+  "walletUnknown": "Unknown",
+  "walletNoTransactionsFound": "No transactions found",
+  "walletNotAvailable": "N/A",
+  "walletTransactionCount": "{count} transactions",
+  "@walletTransactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "invoicePosSettingsDescription": "Configure invoice templates and POS defaults.",
   "invoiceTemplates": "Invoice Templates",
   "invoiceTemplatesDescription": "Templates used for printing invoices",

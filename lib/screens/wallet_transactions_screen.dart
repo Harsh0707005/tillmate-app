@@ -4,13 +4,10 @@
 */
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:tillmate/l10n/app_localizations.dart';
-import 'package:tillmate/providers/common_data_provider.dart';
-import 'package:tillmate/utils/get_theme_color.dart';
-import 'package:tillmate/utils/is_dark.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/widgets/app_bar_actions.dart';
@@ -169,6 +166,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
   
   Widget _buildSummaryCard() {
     if (_summary == null) return const SizedBox.shrink();
+    final loc = AppLocalizations.of(context)!;
     
     final total = _summary!['total_amount'] as double;
     final pendingAmount = _summary!['pending_amount'] as double;
@@ -203,7 +201,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${_summary!['total_count']} transactions',
+                loc.walletTransactionCount(_summary!['total_count'].toString()),
                 style: const TextStyle(
                   fontSize: 14,
                   color: Color(0xFF6B7280),
@@ -275,7 +273,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
             children: [
               Expanded(
                 child: _buildStatusCard(
-                  'Pending',
+                  loc.pending,
                   pendingAmount,
                   _summary!['pending_count'] as int,
                   _selectedStatus == 'pending',
@@ -285,7 +283,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildStatusCard(
-                  'Processing',
+                  loc.processing,
                   processingAmount,
                   _summary!['processing_count'] as int,
                   _selectedStatus == 'processing',
@@ -295,7 +293,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildStatusCard(
-                  'Completed',
+                  loc.completed,
                   completedAmount,
                   _summary!['completed_count'] as int,
                   _selectedStatus == 'completed',
@@ -355,16 +353,17 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
   }
   
   Widget _buildTransactionsList() {
+    final loc = AppLocalizations.of(context)!;
     final filteredTransactions = _selectedStatus.isEmpty
         ? _transactions
         : _transactions.where((t) => t['status'].toString().toLowerCase() == _selectedStatus).toList();
     
     if (filteredTransactions.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.all(40),
         child: Center(
           child: Text(
-            'No transactions found',
+            loc.walletNoTransactionsFound,
             style: TextStyle(color: Color(0xFF6B7280)),
           ),
         ),
@@ -383,6 +382,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
   }
   
   Widget _buildTransactionCard(Map<String, dynamic> transaction) {
+    final loc = AppLocalizations.of(context)!;
     final status = transaction['status'].toString().toLowerCase();
     final amount = double.tryParse(transaction['amount'].toString()) ?? 0.0;
     
@@ -431,7 +431,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
             children: [
               Expanded(
                 child: Text(
-                  transaction['reference'] ?? 'N/A',
+                  transaction['reference'] ?? loc.walletNotAvailable,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -451,7 +451,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
                     Icon(statusIcon, size: 14, color: statusTextColor),
                     const SizedBox(width: 6),
                     Text(
-                      status[0].toUpperCase() + status.substring(1),
+                      _statusLabel(loc, status),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
@@ -479,7 +479,7 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
               Text(
                 transaction['created_at'] != null
                     ? _formatDate(transaction['created_at'])
-                    : 'N/A',
+                    : loc.walletNotAvailable,
                 style: const TextStyle(
                   fontSize: 12,
                   color: Color(0xFF6B7280),
@@ -503,14 +503,22 @@ class _WalletTransactionsScreenState extends State<WalletTransactionsScreen> {
   String _formatDate(String dateStr) {
     try {
       final date = DateTime.parse(dateStr);
-      return '${date.day} ${_getMonthName(date.month)} ${date.year} ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+      return DateFormat('d MMM yyyy HH:mm').format(date);
     } catch (e) {
       return dateStr;
     }
   }
-  
-  String _getMonthName(int month) {
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return months[month - 1];
+
+  String _statusLabel(AppLocalizations loc, String status) {
+    switch (status) {
+      case 'pending':
+        return loc.pending;
+      case 'processing':
+        return loc.processing;
+      case 'completed':
+        return loc.completed;
+      default:
+        return loc.walletUnknown;
+    }
   }
 }

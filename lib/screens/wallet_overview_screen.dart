@@ -64,20 +64,20 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
           });
         } else {
           setState(() {
-            _errorMessage = body['message'] ?? 'Failed to load wallet';
+            _errorMessage = body['message'] ?? AppLocalizations.of(context)!.walletFailedToLoad;
             _isLoading = false;
           });
         }
       } else {
         setState(() {
-          _errorMessage = 'Failed to load wallet overview';
+          _errorMessage = AppLocalizations.of(context)!.walletFailedToLoadOverview;
           _isLoading = false;
         });
       }
     } catch (e) {
       debugPrint('Wallet overview error: $e');
       setState(() {
-        _errorMessage = 'Network error';
+        _errorMessage = AppLocalizations.of(context)!.walletNetworkError;
         _isLoading = false;
       });
     }
@@ -85,11 +85,12 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
 
   void _openAddBalance() {
     if (!context.mounted) return;
+    final loc = AppLocalizations.of(context)!;
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => const WebviewScreen(
-          title: 'Add Balance',
+        builder: (_) => WebviewScreen(
+          title: loc.walletAddBalance,
           url: 'wallet',
         ),
       ),
@@ -98,11 +99,12 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
 
   void _openFundMyBusiness() {
     if (!context.mounted) return;
+    final loc = AppLocalizations.of(context)!;
     final tenantId = _data?['tenant_id']?.toString() ?? '';
     if (tenantId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to open Fund My Business. Please try again.'),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.walletUnableOpenFundBusiness),
         ),
       );
       return;
@@ -111,7 +113,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => WebviewScreen(
-          title: 'Fund My Business',
+          title: loc.walletFundMyBusiness,
           url: 'wallet/fund/$tenantId',
         ),
       ),
@@ -166,6 +168,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
   }
 
   Widget _buildErrorState() {
+    final loc = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -182,7 +185,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: _fetchData,
-              child: const Text('Retry'),
+              child: Text(loc.walletRetry),
             ),
           ],
         ),
@@ -191,6 +194,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
   }
 
   Widget _buildActionButtons() {
+    final loc = AppLocalizations.of(context)!;
     return Container(
       color: Colors.white,
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -208,7 +212,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: const Text('Fund My Business'),
+              child: Text(loc.walletFundMyBusiness),
             ),
           ),
           const SizedBox(width: 12),
@@ -223,7 +227,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: const Text('Add Balance'),
+              child: Text(loc.walletAddBalance),
             ),
           ),
         ],
@@ -232,6 +236,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
   }
 
   Widget _buildInfoBanner() {
+    final loc = AppLocalizations.of(context)!;
     return Container(
       margin: const EdgeInsets.all(20),
       padding: const EdgeInsets.all(16),
@@ -247,7 +252,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Top-ups clear in 24–48 hours for digital products. Store Credit is available immediately for other Tillmate purchases.',
+              loc.walletInfoBanner,
               style: TextStyle(
                 fontSize: 14,
                 color: Colors.grey[700],
@@ -261,6 +266,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
   }
 
   Widget _buildSummaryCards() {
+    final loc = AppLocalizations.of(context)!;
     final d = _data ?? {};
     final currency = d['currency'] ?? 'USD';
     // Web uses wallet->balance for Available Store Credits (not available_balance)
@@ -281,19 +287,19 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
             children: [
               SizedBox(
                 width: cardWidth,
-                child: _buildSummaryCard('Available Store Credits', currency, balance),
+                child: _buildSummaryCard(loc.walletAvailableStoreCredits, currency, balance),
               ),
               SizedBox(
                 width: cardWidth,
-                child: _buildSummaryCard('Digital Product Spend Limit', currency, spendLimit),
+                child: _buildSummaryCard(loc.walletDigitalProductSpendLimit, currency, spendLimit),
               ),
               SizedBox(
                 width: cardWidth,
-                child: _buildSummaryCard('Clearing (24-48 hours)', currency, clearing),
+                child: _buildSummaryCard(loc.walletClearing24To48Hours, currency, clearing),
               ),
               SizedBox(
                 width: cardWidth,
-                child: _buildSummaryCard('Reserved Balance', currency, reserved),
+                child: _buildSummaryCard(loc.walletReservedBalance, currency, reserved),
               ),
             ],
           );
@@ -344,6 +350,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
   }
 
   Widget _buildFundingSummary() {
+    final loc = AppLocalizations.of(context)!;
     final d = _data ?? {};
     final total = _toInt(d['funding_request_total']);
     final completed = _toInt(d['funding_request_completed']);
@@ -363,8 +370,8 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Funding Request Summary',
+          Text(
+            loc.walletFundingRequestSummary,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
@@ -375,8 +382,8 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Request Sent',
+              Text(
+                loc.walletRequestSent,
                 style: TextStyle(fontSize: 14, color: Color(0xFF6B7280)),
               ),
               Text(
@@ -438,7 +445,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
             children: [
               Expanded(
                 child: _buildStatusCard(
-                  'Completed',
+                  loc.completed,
                   completed.toString(),
                   const Color(0xFF049228),
                 ),
@@ -446,7 +453,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: _buildStatusCard(
-                  'Pending',
+                  loc.pending,
                   pending.toString(),
                   const Color(0xFFF97316),
                 ),
@@ -505,6 +512,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
   }
 
   Widget _buildRecentTransactions() {
+    final loc = AppLocalizations.of(context)!;
     final d = _data ?? {};
     final transactions = (d['recent_transactions'] as List?) ?? [];
     final currency = d['currency'] ?? 'USD';
@@ -523,8 +531,8 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                'Recent Transactions',
+              Text(
+                loc.walletRecentTransactions,
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -533,8 +541,8 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
               ),
               TextButton(
                 onPressed: _openWalletTransactions,
-                child: const Text(
-                  'See Wallet Transactions',
+                child: Text(
+                  loc.walletSeeWalletTransactions,
                   style: TextStyle(
                     color: Color(0xFF2563EB),
                     fontSize: 14,
@@ -544,11 +552,11 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
             ],
           ),
           if (transactions.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
-                  'No recent transactions',
+                  loc.walletNoRecentTransactions,
                   style: TextStyle(color: Color(0xFF6B7280)),
                 ),
               ),
@@ -561,6 +569,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
   }
 
   Widget _buildTransactionRow(Map<String, dynamic> t, String defaultCurrency) {
+    final loc = AppLocalizations.of(context)!;
     final currency = t['currency'] ?? defaultCurrency;
     final status = (t['status'] ?? '').toString().toLowerCase();
     final amount = _parseDouble(t['amount']) ?? 0;
@@ -601,7 +610,7 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
         children: [
           Expanded(
             child: Text(
-              t['description']?.toString() ?? 'Wallet Top-up',
+              t['description']?.toString() ?? loc.walletTopUp,
               style: const TextStyle(
                 fontSize: 14,
                 color: Colors.black,
@@ -621,8 +630,8 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
                 const SizedBox(width: 6),
                 Text(
                   status.isEmpty
-                      ? 'Unknown'
-                      : status[0].toUpperCase() + status.substring(1),
+                      ? loc.walletUnknown
+                      : _statusLabel(loc, status),
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: statusFg),
                 ),
               ],
@@ -653,6 +662,19 @@ class _WalletOverviewScreenState extends State<WalletOverviewScreen> {
     if (v is int) return v;
     if (v is num) return v.toInt();
     return int.tryParse(v.toString()) ?? 0;
+  }
+
+  String _statusLabel(AppLocalizations loc, String status) {
+    switch (status) {
+      case 'pending':
+        return loc.pending;
+      case 'processing':
+        return loc.processing;
+      case 'completed':
+        return loc.completed;
+      default:
+        return loc.walletUnknown;
+    }
   }
 
   String _formatAmount(double n) {

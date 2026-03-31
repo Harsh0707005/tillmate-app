@@ -4018,6 +4018,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoicePosSettings => 'Invoice & POS Settings';
 
   @override
+  String get walletFailedToLoad => 'Failed to load wallet';
+
+  @override
+  String get walletFailedToLoadOverview => 'Failed to load wallet overview';
+
+  @override
+  String get walletNetworkError => 'Network error';
+
+  @override
+  String get walletUnableOpenFundBusiness =>
+      'Unable to open Fund My Business. Please try again.';
+
+  @override
+  String get walletRetry => 'Retry';
+
+  @override
+  String get walletFundMyBusiness => 'Fund My Business';
+
+  @override
+  String get walletAddBalance => 'Add Balance';
+
+  @override
+  String get walletInfoBanner =>
+      'Top-ups clear in 24-48 hours for digital products. Store Credit is available immediately for other Tillmate purchases.';
+
+  @override
+  String get walletAvailableStoreCredits => 'Available Store Credits';
+
+  @override
+  String get walletDigitalProductSpendLimit => 'Digital Product Spend Limit';
+
+  @override
+  String get walletClearing24To48Hours => 'Clearing (24-48 hours)';
+
+  @override
+  String get walletReservedBalance => 'Reserved Balance';
+
+  @override
+  String get walletFundingRequestSummary => 'Funding Request Summary';
+
+  @override
+  String get walletRequestSent => 'Request Sent';
+
+  @override
+  String get walletRecentTransactions => 'Recent Transactions';
+
+  @override
+  String get walletSeeWalletTransactions => 'See Wallet Transactions';
+
+  @override
+  String get walletNoRecentTransactions => 'No recent transactions';
+
+  @override
+  String get walletTopUp => 'Wallet Top-up';
+
+  @override
+  String get walletUnknown => 'Unknown';
+
+  @override
+  String get walletNoTransactionsFound => 'No transactions found';
+
+  @override
+  String get walletNotAvailable => 'N/A';
+
+  @override
+  String walletTransactionCount(String count) {
+    return '$count transactions';
+  }
+
+  @override
   String get invoicePosSettingsDescription =>
       'Configure invoice templates and POS defaults.';
 

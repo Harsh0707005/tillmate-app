@@ -303,7 +303,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
     for (var field in formSchema!['fields']) {
       _initializeFieldData(field);
     }
-    
+
     // Evaluate formulas for initial state
     _evaluateFormulas();
   }
@@ -316,7 +316,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
       if (field['formula'] != null && field['name'] != null) {
         final formula = field['formula'].toString();
         final name = field['name'].toString();
-        
+
         // Don't evaluate aggregate formulas here, they are handled by table_generator
         if (!FormulaEvaluator.hasAggregateFunction(formula)) {
           final result = FormulaEvaluator.evaluateFormula(formula, formData);
@@ -330,7 +330,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
         }
       }
     }
-    
+
     if (changed) {
       setState(() {});
     }
@@ -446,18 +446,17 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
   Widget generateField(Map<String, dynamic> field) {
     switch (field['type']) {
       case 'text':
-        final controller = controllers.putIfAbsent(
-            field['name'],
-            () {
-              final c = TextEditingController(text: field['value']?.toString() ?? "");
-              c.addListener(() {
-                if (formData[field['name']] != c.text) {
-                  formData[field['name']] = c.text;
-                  _evaluateFormulas();
-                }
-              });
-              return c;
-            });
+        final controller = controllers.putIfAbsent(field['name'], () {
+          final c =
+              TextEditingController(text: field['value']?.toString() ?? "");
+          c.addListener(() {
+            if (formData[field['name']] != c.text) {
+              formData[field['name']] = c.text;
+              _evaluateFormulas();
+            }
+          });
+          return c;
+        });
         return AppInput(
           hintText: field['label'],
           placeholder: field['placeholder'],
@@ -479,18 +478,17 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
         );
 
       case 'datagenerator':
-        final controller = controllers.putIfAbsent(
-            field['name'],
-            () {
-              final c = TextEditingController(text: field['value']?.toString() ?? "");
-              c.addListener(() {
-                if (formData[field['name']] != c.text) {
-                  formData[field['name']] = c.text;
-                  _evaluateFormulas();
-                }
-              });
-              return c;
-            });
+        final controller = controllers.putIfAbsent(field['name'], () {
+          final c =
+              TextEditingController(text: field['value']?.toString() ?? "");
+          c.addListener(() {
+            if (formData[field['name']] != c.text) {
+              formData[field['name']] = c.text;
+              _evaluateFormulas();
+            }
+          });
+          return c;
+        });
         return AppInput(
           hintText: field['label'],
           placeholder: field['placeholder'],
@@ -817,7 +815,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
               // Also store totals for reference
               final totals = data['totals'] as Map<String, double>;
               formData['${field['name']}_totals'] = totals;
-              
+
               // Map each total to formData top-level for easier formula access
               totals.forEach((key, value) {
                 formData[key.toLowerCase().replaceAll(' ', '_')] = value;
@@ -1147,31 +1145,15 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
 
   // Helper function to check if form has file fields
   bool hasFileFields() {
-    bool hasFiles = false;
+    return images.values.any((paths) => paths.isNotEmpty);
+  }
 
-    void checkForFileFields(List<dynamic> fields) {
-      for (final field in fields) {
-        if (field is Map<String, dynamic>) {
-          final String? type = field['type'];
-
-          if (type == 'file') {
-            hasFiles = true;
-            return;
-          }
-
-          // Handle nested groups
-          if (type == 'group' && field['items'] is List) {
-            checkForFileFields(field['items'] as List<dynamic>);
-          }
-        }
-      }
+  String _stringifyMultipartValue(dynamic value) {
+    if (value == null) return '';
+    if (value is Map || value is List) {
+      return jsonEncode(value);
     }
-
-    if (formSchema != null && formSchema!['fields'] is List) {
-      checkForFileFields(formSchema!['fields'] as List<dynamic>);
-    }
-
-    return hasFiles;
+    return value.toString();
   }
 
   Map<String, dynamic> prepareFormData(Map<String, dynamic> data) {
@@ -1351,8 +1333,7 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
       cleanSubmitUrl = cleanSubmitUrl.substring(3);
     }
     final baseUrl = serverUrl.endsWith('/') ? serverUrl : '$serverUrl/';
-    final url =
-        Uri.parse("$baseUrl$cleanSubmitUrl?token=$spToken");
+    final url = Uri.parse("$baseUrl$cleanSubmitUrl?token=$spToken");
     final method = formSchema?['method'] ?? 'POST';
 
     // collect values from controllers and editors
@@ -1465,7 +1446,10 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
         final multipartPayload = <String, dynamic>{};
         // Only include non-null values
         for (var entry in filteredData.entries) {
-          multipartPayload[entry.key] = entry.value.toString();
+          multipartPayload[entry.key] =
+              entry.value is Map || entry.value is List
+                  ? entry.value
+                  : entry.value.toString();
         }
         // Add file info
         for (var entry in images.entries) {
@@ -1489,8 +1473,9 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
 
         response = await uploadFiles(
           url: url,
-          data:
-              filteredData.map((key, value) => MapEntry(key, value.toString())),
+          data: filteredData.map(
+            (key, value) => MapEntry(key, _stringifyMultipartValue(value)),
+          ),
           fileData: images,
           token: token,
         );
@@ -1776,7 +1761,8 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
                       ? null
                       : () {
                           setState(() {
-                            _activeStep = (_activeStep - 1).clamp(0, stepGroups.length - 1);
+                            _activeStep = (_activeStep - 1)
+                                .clamp(0, stepGroups.length - 1);
                           });
                         },
                 ),
@@ -1791,7 +1777,8 @@ class _DynamicFormScreenState extends State<DynamicFormScreen> {
                   onPressed: () async {
                     if (!isLast) {
                       setState(() {
-                        _activeStep = (_activeStep + 1).clamp(0, stepGroups.length - 1);
+                        _activeStep =
+                            (_activeStep + 1).clamp(0, stepGroups.length - 1);
                       });
                       return;
                     }

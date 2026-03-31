@@ -4028,6 +4028,78 @@ class AppLocalizationsEs extends AppLocalizations {
   String get invoicePosSettings => 'Configuración de facturas y POS';
 
   @override
+  String get walletFailedToLoad => 'No se pudo cargar la billetera';
+
+  @override
+  String get walletFailedToLoadOverview =>
+      'No se pudo cargar el resumen de la billetera';
+
+  @override
+  String get walletNetworkError => 'Error de red';
+
+  @override
+  String get walletUnableOpenFundBusiness =>
+      'No se pudo abrir Financiar mi negocio. Inténtalo de nuevo.';
+
+  @override
+  String get walletRetry => 'Reintentar';
+
+  @override
+  String get walletFundMyBusiness => 'Financiar mi negocio';
+
+  @override
+  String get walletAddBalance => 'Agregar saldo';
+
+  @override
+  String get walletInfoBanner =>
+      'Las recargas se liquidan en 24-48 horas para los productos digitales. El crédito de la tienda está disponible inmediatamente para otras compras de Tillmate.';
+
+  @override
+  String get walletAvailableStoreCredits => 'Créditos disponibles en tienda';
+
+  @override
+  String get walletDigitalProductSpendLimit =>
+      'Límite de gasto en productos digitales';
+
+  @override
+  String get walletClearing24To48Hours => 'Liquidación (24-48 horas)';
+
+  @override
+  String get walletReservedBalance => 'Saldo reservado';
+
+  @override
+  String get walletFundingRequestSummary => 'Resumen de solicitudes de fondos';
+
+  @override
+  String get walletRequestSent => 'Solicitud enviada';
+
+  @override
+  String get walletRecentTransactions => 'Transacciones recientes';
+
+  @override
+  String get walletSeeWalletTransactions => 'Ver transacciones de la billetera';
+
+  @override
+  String get walletNoRecentTransactions => 'No hay transacciones recientes';
+
+  @override
+  String get walletTopUp => 'Recarga de billetera';
+
+  @override
+  String get walletUnknown => 'Desconocido';
+
+  @override
+  String get walletNoTransactionsFound => 'No se encontraron transacciones';
+
+  @override
+  String get walletNotAvailable => 'N/D';
+
+  @override
+  String walletTransactionCount(String count) {
+    return '$count transacciones';
+  }
+
+  @override
   String get invoicePosSettingsDescription =>
       'Configura las plantillas de facturas y los valores predeterminados del POS.';
 

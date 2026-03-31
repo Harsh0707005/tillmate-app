@@ -687,6 +687,35 @@
   "walletOverview": "Resumen de billetera",
   "walletTransactions": "Transacciones de billetera",
   "invoicePosSettings": "Configuración de facturas y POS",
+  "walletFailedToLoad": "No se pudo cargar la billetera",
+  "walletFailedToLoadOverview": "No se pudo cargar el resumen de la billetera",
+  "walletNetworkError": "Error de red",
+  "walletUnableOpenFundBusiness": "No se pudo abrir Financiar mi negocio. Inténtalo de nuevo.",
+  "walletRetry": "Reintentar",
+  "walletFundMyBusiness": "Financiar mi negocio",
+  "walletAddBalance": "Agregar saldo",
+  "walletInfoBanner": "Las recargas se liquidan en 24-48 horas para los productos digitales. El crédito de la tienda está disponible inmediatamente para otras compras de Tillmate.",
+  "walletAvailableStoreCredits": "Créditos disponibles en tienda",
+  "walletDigitalProductSpendLimit": "Límite de gasto en productos digitales",
+  "walletClearing24To48Hours": "Liquidación (24-48 horas)",
+  "walletReservedBalance": "Saldo reservado",
+  "walletFundingRequestSummary": "Resumen de solicitudes de fondos",
+  "walletRequestSent": "Solicitud enviada",
+  "walletRecentTransactions": "Transacciones recientes",
+  "walletSeeWalletTransactions": "Ver transacciones de la billetera",
+  "walletNoRecentTransactions": "No hay transacciones recientes",
+  "walletTopUp": "Recarga de billetera",
+  "walletUnknown": "Desconocido",
+  "walletNoTransactionsFound": "No se encontraron transacciones",
+  "walletNotAvailable": "N/D",
+  "walletTransactionCount": "{count} transacciones",
+  "@walletTransactionCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "invoicePosSettingsDescription": "Configura las plantillas de facturas y los valores predeterminados del POS.",
   "invoiceTemplates": "Plantillas de facturas",
   "invoiceTemplatesDescription": "Plantillas utilizadas para imprimir facturas",
