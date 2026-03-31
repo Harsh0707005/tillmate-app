@@ -4,6 +4,7 @@
 */
 
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/api/role_permissions.dart';
 import 'package:tillmate/screens/settings/role_permission_edit_screen.dart';
 import 'package:tillmate/widgets/drawer.dart';
@@ -56,6 +57,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
   }
 
   void _showAddRoleDialog() {
+    final loc = AppLocalizations.of(context)!;
     final nameController = TextEditingController();
     final descriptionController = TextEditingController();
     final formKey = GlobalKey<FormState>();
@@ -72,7 +74,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
             return AlertDialog(
               insetPadding: const EdgeInsets.symmetric(horizontal: 24),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_kModalRadius)),
-              title: const Text('Add Role'),
+              title: Text(loc.addRoleTitle),
               content: SingleChildScrollView(
                 child: Form(
                   key: formKey,
@@ -91,14 +93,14 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                       ],
                       TextFormField(
                         controller: nameController,
-                        decoration: const InputDecoration(
-                          labelText: 'Role name',
-                          hintText: 'Enter role name',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: loc.roleNameLabel,
+                          hintText: loc.roleNameHint,
+                          border: const OutlineInputBorder(),
                         ),
                         textCapitalization: TextCapitalization.words,
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Name is required';
+                          if (v == null || v.trim().isEmpty) return loc.roleNameRequired;
                           return null;
                         },
                         onChanged: (_) => setDialogState(() => dialogError = null),
@@ -106,10 +108,10 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                       const SizedBox(height: 16),
                       TextFormField(
                         controller: descriptionController,
-                        decoration: const InputDecoration(
-                          labelText: 'Description (optional)',
-                          hintText: 'Enter description',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: loc.descriptionOptional,
+                          hintText: loc.enterDescription,
+                          border: const OutlineInputBorder(),
                           alignLabelWithHint: true,
                         ),
                         maxLines: 3,
@@ -122,7 +124,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
               actions: [
                 TextButton(
                   onPressed: submitting ? null : () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(loc.cancel),
                 ),
                 FilledButton(
                   onPressed: submitting
@@ -142,20 +144,20 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                           if (!ctx.mounted) return;
                           setDialogState(() => submitting = false);
                           if (result.accessDenied) {
-                            setDialogState(() => dialogError = 'You don’t have permission to create roles.');
+                            setDialogState(() => dialogError = loc.noPermissionCreateRole);
                             return;
                           }
                           if (!result.success) {
-                            setDialogState(() => dialogError = result.errorMessage ?? 'Failed to create role');
+                            setDialogState(() => dialogError = result.errorMessage ?? loc.failedToCreateRole);
                             return;
                           }
                           Navigator.of(ctx).pop();
                           _load();
                           if (context.mounted) {
-                            showSuccessToast(context, 'Role created successfully');
+                            showSuccessToast(context, loc.roleCreatedSuccess);
                           }
                         },
-                  child: submitting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Add Role'),
+                  child: submitting ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(loc.addRoleTitle),
                 ),
               ],
             );
@@ -172,9 +174,10 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Role Permissions'),
+        title: Text(loc.rolePermissions),
         elevation: 0,
         actions: kAppBarTrailingWithProfile,
       ),
@@ -191,7 +194,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                         Icon(Icons.lock_outline, size: 48, color: _kTextMuted),
                         const SizedBox(height: 16),
                         Text(
-                          'You don’t have access to role permissions. Only admins can view this page.',
+                          loc.roleAccessDenied,
                           style: TextStyle(color: _kTextSecondary, fontSize: 14),
                           textAlign: TextAlign.center,
                         ),
@@ -207,7 +210,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Failed to load roles',
+                              loc.failedToLoadRoles,
                               style: TextStyle(color: _kTextSecondary),
                               textAlign: TextAlign.center,
                             ),
@@ -221,7 +224,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                                 ),
                               ),
                             const SizedBox(height: 12),
-                            TextButton(onPressed: _load, child: const Text('Retry')),
+                            TextButton(onPressed: _load, child: Text(loc.posRetry)),
                           ],
                         ),
                       ),
@@ -238,8 +241,8 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Roles',
-                                      style: TextStyle(
+                                      loc.roles,
+                                      style: const TextStyle(
                                         color: _kTextPrimary,
                                         fontSize: 28,
                                         fontWeight: FontWeight.w500,
@@ -248,8 +251,8 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
-                                      'View roles and their permissions.',
-                                      style: TextStyle(
+                                      loc.rolesSubtitle,
+                                      style: const TextStyle(
                                         color: _kTextMuted,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w400,
@@ -274,8 +277,8 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                                           const Icon(Icons.add, color: Colors.white, size: 20),
                                           const SizedBox(width: 8),
                                           Text(
-                                            'Add Role',
-                                            style: TextStyle(
+                                            loc.addRoleTitle,
+                                            style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 14,
                                               fontWeight: FontWeight.w600,
@@ -299,7 +302,7 @@ class _RolePermissionsScreenState extends State<RolePermissionsScreen> {
                                 border: Border.all(color: _kBorderLight),
                               ),
                               child: Text(
-                                'No roles found.',
+                                loc.noRolesFound,
                                 style: TextStyle(color: _kTextSecondary, fontSize: 14),
                               ),
                             )
@@ -332,7 +335,7 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
           return AlertDialog(
             insetPadding: const EdgeInsets.symmetric(horizontal: 24),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_kModalRadius)),
-            title: const Text('Edit role'),
+            title: Text(AppLocalizations.of(context)!.editRoleTitle),
             content: SingleChildScrollView(
               child: Form(
                 key: formKey,
@@ -351,14 +354,14 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
                     ],
                     TextFormField(
                       controller: nameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Role name',
-                        hintText: 'Enter role name',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.roleNameLabel,
+                        hintText: AppLocalizations.of(context)!.roleNameHint,
+                        border: const OutlineInputBorder(),
                       ),
                       textCapitalization: TextCapitalization.words,
                       validator: (v) {
-                        if (v == null || v.trim().isEmpty) return 'Name is required';
+                        if (v == null || v.trim().isEmpty) return AppLocalizations.of(context)!.roleNameRequired;
                         return null;
                       },
                       onChanged: (_) => setDialogState(() => dialogError = null),
@@ -366,10 +369,10 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: descriptionController,
-                      decoration: const InputDecoration(
-                        labelText: 'Description (optional)',
-                        hintText: 'Enter description',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.descriptionOptional,
+                        hintText: AppLocalizations.of(context)!.enterDescription,
+                        border: const OutlineInputBorder(),
                         alignLabelWithHint: true,
                       ),
                       maxLines: 3,
@@ -382,7 +385,7 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
             actions: [
               TextButton(
                 onPressed: submitting ? null : () => Navigator.of(ctx).pop(),
-                child: const Text('Cancel'),
+                child: Text(AppLocalizations.of(context)!.cancel),
               ),
               FilledButton(
                 onPressed: submitting
@@ -395,6 +398,7 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
                         });
                         final name = nameController.text;
                         final description = descriptionController.text;
+                        final loc = AppLocalizations.of(context)!;
                         final result = await RolePermissionsAPI.updateRole(
                           id: role.id,
                           name: name,
@@ -403,23 +407,23 @@ void _showEditRoleDialog(BuildContext context, RoleWithPermissions role, VoidCal
                         if (!ctx.mounted) return;
                         setDialogState(() => submitting = false);
                         if (result.accessDenied) {
-                          setDialogState(() => dialogError = 'You don\'t have permission to edit roles.');
+                          setDialogState(() => dialogError = loc.noPermissionEditRole);
                           return;
                         }
                         if (!result.success) {
-                          setDialogState(() => dialogError = result.errorMessage ?? 'Failed to update role');
+                          setDialogState(() => dialogError = result.errorMessage ?? loc.failedToUpdateRole);
                           return;
                         }
                         Navigator.of(ctx).pop();
                         onRefresh();
                         if (context.mounted) {
-                          showSuccessToast(context, 'Role updated successfully');
+                          showSuccessToast(context, loc.roleUpdatedSuccess);
                         }
                       },
                 style: FilledButton.styleFrom(backgroundColor: _kPrimaryBlue),
                 child: submitting
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Save'),
+                    : Text(AppLocalizations.of(context)!.save),
               ),
             ],
           );
@@ -441,19 +445,17 @@ void _showDeleteRoleDialog(BuildContext context, RoleWithPermissions role, VoidC
     builder: (ctx) => AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(_kModalRadius)),
-      title: const Text('Delete role'),
-      content: Text(
-        'Are you sure you want to delete the role "${role.name}"? Users assigned to this role may lose access.',
-      ),
+      title: Text(AppLocalizations.of(ctx)!.deleteRoleTitle),
+      content: Text(AppLocalizations.of(ctx)!.deleteRoleConfirm(role.name)),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Cancel'),
+          child: Text(AppLocalizations.of(ctx)!.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(ctx).pop(true),
           style: FilledButton.styleFrom(backgroundColor: Colors.red),
-          child: const Text('Delete'),
+          child: Text(AppLocalizations.of(ctx)!.delete),
         ),
       ],
     ),
@@ -467,7 +469,7 @@ void _showDeleteRoleDialog(BuildContext context, RoleWithPermissions role, VoidC
     }
     onRefresh();
     if (context.mounted) {
-      showSuccessToast(context, 'Role deleted successfully');
+      showSuccessToast(context, AppLocalizations.of(context)!.roleDeletedSuccess);
     }
   });
 }
@@ -538,12 +540,14 @@ class _RoleCard extends StatelessWidget {
                             _showDeleteRoleDialog(context, role, onRefresh);
                           }
                         },
-                        itemBuilder: (context) => [
+                        itemBuilder: (context) {
+                          final loc = AppLocalizations.of(context)!;
+                          return [
                           PopupMenuItem(
                             value: 'edit_role',
                             child: ListTile(
                               leading: Icon(Icons.edit_outlined, size: 22, color: _kMenuText),
-                              title: Text('Edit role', style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
+                              title: Text(loc.editRoleTitle, style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
                               contentPadding: EdgeInsets.zero,
                               visualDensity: VisualDensity.compact,
                             ),
@@ -552,7 +556,7 @@ class _RoleCard extends StatelessWidget {
                             value: 'edit_permissions',
                             child: ListTile(
                               leading: Icon(Icons.security_outlined, size: 22, color: _kMenuText),
-                              title: Text('Edit permissions', style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
+                              title: Text(loc.editPermissions, style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
                               contentPadding: EdgeInsets.zero,
                               visualDensity: VisualDensity.compact,
                             ),
@@ -561,12 +565,12 @@ class _RoleCard extends StatelessWidget {
                             value: 'delete_role',
                             child: ListTile(
                               leading: Icon(Icons.delete_outline, size: 22, color: _kMenuText),
-                              title: Text('Delete role', style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
+                              title: Text(loc.deleteRoleTitle, style: TextStyle(color: _kMenuText, fontWeight: FontWeight.w500)),
                               contentPadding: EdgeInsets.zero,
                               visualDensity: VisualDensity.compact,
                             ),
                           ),
-                        ],
+                        ];},
                       ),
                     ),
                   ],
@@ -593,14 +597,18 @@ class _RoleCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(6),
                         border: Border.all(color: _kPrimaryBlue),
                       ),
-                      child: Text(
-                        '${role.permissions.length} permission${role.permissions.length == 1 ? '' : 's'}',
-                        style: TextStyle(
-                          color: _kPrimaryBlue,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
+                      child: Builder(builder: (context) {
+                        final loc = AppLocalizations.of(context)!;
+                        final count = role.permissions.length;
+                        return Text(
+                          count == 1 ? loc.permissionsCount(count) : loc.permissionsCountPlural(count),
+                          style: TextStyle(
+                            color: _kPrimaryBlue,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        );
+                      }),
                     ),
                   ],
                 ),
@@ -640,10 +648,12 @@ class _RoleCard extends StatelessWidget {
             if (role.permissions.length > 20)
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Text(
-                  '+ ${role.permissions.length - 20} more',
-                  style: TextStyle(color: _kTextMuted, fontSize: 12),
-                ),
+                child: Builder(builder: (context) {
+                  return Text(
+                    AppLocalizations.of(context)!.permissionsMore(role.permissions.length - 20),
+                    style: TextStyle(color: _kTextMuted, fontSize: 12),
+                  );
+                }),
               ),
           ],
         ],

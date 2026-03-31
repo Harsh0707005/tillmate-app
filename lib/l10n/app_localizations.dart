@@ -10145,6 +10145,366 @@ abstract class AppLocalizations {
   /// **'Returns'**
   String get summaryReportReturns;
 
+  /// No description provided for @businessSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Business Settings'**
+  String get businessSettings;
+
+  /// No description provided for @businessSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage your store locations, branches, and finances'**
+  String get businessSettingsSubtitle;
+
+  /// No description provided for @businessSettingsFailedToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load business settings'**
+  String get businessSettingsFailedToLoad;
+
+  /// No description provided for @storeInformations.
+  ///
+  /// In en, this message translates to:
+  /// **'Store Informations'**
+  String get storeInformations;
+
+  /// No description provided for @financialSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Settings'**
+  String get financialSettings;
+
+  /// No description provided for @storeLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'Store Locations'**
+  String get storeLocations;
+
+  /// No description provided for @storeLocationsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'List of store locations and contacts.'**
+  String get storeLocationsSubtitle;
+
+  /// No description provided for @noStoreLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'No store locations yet.'**
+  String get noStoreLocations;
+
+  /// No description provided for @defaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultLabel;
+
+  /// No description provided for @numberOfStock.
+  ///
+  /// In en, this message translates to:
+  /// **'# of Stock'**
+  String get numberOfStock;
+
+  /// No description provided for @numberOfProductsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'# of Products'**
+  String get numberOfProductsShort;
+
+  /// No description provided for @currenciesUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Currencies Used'**
+  String get currenciesUsed;
+
+  /// No description provided for @currenciesUsedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'List of currency options that you can use'**
+  String get currenciesUsedSubtitle;
+
+  /// No description provided for @taxConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax Configuration'**
+  String get taxConfiguration;
+
+  /// No description provided for @taxConfigurationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage tax rates available across invoices and POS'**
+  String get taxConfigurationSubtitle;
+
+  /// No description provided for @exchangeRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Rate 1:{rate}'**
+  String exchangeRateLabel(String rate);
+
+  /// No description provided for @taxRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate: {rate}%'**
+  String taxRateLabel(String rate);
+
+  /// No description provided for @mailSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail Settings'**
+  String get mailSettings;
+
+  /// No description provided for @mailSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure SMTP details for transactional and notification emails.'**
+  String get mailSettingsSubtitle;
+
+  /// No description provided for @mailSettingsRequiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The field labels marked with * are required input fields.'**
+  String get mailSettingsRequiredNote;
+
+  /// No description provided for @mailSettingsConfigureBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure your mail settings below.'**
+  String get mailSettingsConfigureBelow;
+
+  /// No description provided for @mailSettingsFailedToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load mail settings'**
+  String get mailSettingsFailedToLoad;
+
+  /// No description provided for @mailSettingsFillRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill all required fields.'**
+  String get mailSettingsFillRequired;
+
+  /// No description provided for @mailSettingsPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required when creating new mail settings.'**
+  String get mailSettingsPasswordRequired;
+
+  /// No description provided for @mailDriverField.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail Driver *'**
+  String get mailDriverField;
+
+  /// No description provided for @mailHostField.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail Host *'**
+  String get mailHostField;
+
+  /// No description provided for @mailPortField.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail Port *'**
+  String get mailPortField;
+
+  /// No description provided for @mailAddressField.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail Address *'**
+  String get mailAddressField;
+
+  /// No description provided for @mailFromNameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Mail From Name *'**
+  String get mailFromNameField;
+
+  /// No description provided for @usernameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Username *'**
+  String get usernameField;
+
+  /// No description provided for @passwordField.
+  ///
+  /// In en, this message translates to:
+  /// **'Password *'**
+  String get passwordField;
+
+  /// No description provided for @passwordLeaveBlank.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (leave blank to keep)'**
+  String get passwordLeaveBlank;
+
+  /// No description provided for @encryptionField.
+  ///
+  /// In en, this message translates to:
+  /// **'Encryption *'**
+  String get encryptionField;
+
+  /// No description provided for @encryptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'tls, ssl or empty'**
+  String get encryptionHint;
+
+  /// No description provided for @rolePermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Role Permissions'**
+  String get rolePermissions;
+
+  /// No description provided for @roles.
+  ///
+  /// In en, this message translates to:
+  /// **'Roles'**
+  String get roles;
+
+  /// No description provided for @rolesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'View roles and their permissions.'**
+  String get rolesSubtitle;
+
+  /// No description provided for @noRolesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No roles found.'**
+  String get noRolesFound;
+
+  /// No description provided for @roleAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have access to role permissions. Only admins can view this page.'**
+  String get roleAccessDenied;
+
+  /// No description provided for @failedToLoadRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load roles'**
+  String get failedToLoadRoles;
+
+  /// No description provided for @addRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Role'**
+  String get addRoleTitle;
+
+  /// No description provided for @editRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit role'**
+  String get editRoleTitle;
+
+  /// No description provided for @deleteRoleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete role'**
+  String get deleteRoleTitle;
+
+  /// No description provided for @roleNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role name'**
+  String get roleNameLabel;
+
+  /// No description provided for @roleNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter role name'**
+  String get roleNameHint;
+
+  /// No description provided for @roleNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required'**
+  String get roleNameRequired;
+
+  /// No description provided for @descriptionOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptional;
+
+  /// No description provided for @enterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter description'**
+  String get enterDescription;
+
+  /// No description provided for @roleCreatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Role created successfully'**
+  String get roleCreatedSuccess;
+
+  /// No description provided for @roleUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated successfully'**
+  String get roleUpdatedSuccess;
+
+  /// No description provided for @roleDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Role deleted successfully'**
+  String get roleDeletedSuccess;
+
+  /// No description provided for @failedToCreateRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create role'**
+  String get failedToCreateRole;
+
+  /// No description provided for @failedToUpdateRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update role'**
+  String get failedToUpdateRole;
+
+  /// No description provided for @noPermissionCreateRole.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to create roles.'**
+  String get noPermissionCreateRole;
+
+  /// No description provided for @noPermissionEditRole.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to edit roles.'**
+  String get noPermissionEditRole;
+
+  /// No description provided for @deleteRoleConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete the role \"{name}\"? Users assigned to this role may lose access.'**
+  String deleteRoleConfirm(String name);
+
+  /// No description provided for @editPermissions.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit permissions'**
+  String get editPermissions;
+
+  /// No description provided for @permissionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} permission'**
+  String permissionsCount(int count);
+
+  /// No description provided for @permissionsCountPlural.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} permissions'**
+  String permissionsCountPlural(int count);
+
+  /// No description provided for @permissionsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {count} more'**
+  String permissionsMore(int count);
+
   /// No description provided for @productReportSearchHint.
   ///
   /// In en, this message translates to:

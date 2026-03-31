@@ -5138,6 +5138,198 @@ class AppLocalizationsEs extends AppLocalizations {
   String get summaryReportReturns => 'Devoluciones';
 
   @override
+  String get businessSettings => 'Configuración del negocio';
+
+  @override
+  String get businessSettingsSubtitle => 'Gestione las ubicaciones, sucursales y finanzas de su tienda';
+
+  @override
+  String get businessSettingsFailedToLoad => 'Error al cargar la configuración del negocio';
+
+  @override
+  String get storeInformations => 'Información de tienda';
+
+  @override
+  String get financialSettings => 'Configuración financiera';
+
+  @override
+  String get storeLocations => 'Ubicaciones de tienda';
+
+  @override
+  String get storeLocationsSubtitle => 'Lista de ubicaciones de tienda y contactos.';
+
+  @override
+  String get noStoreLocations => 'No hay ubicaciones de tienda aún.';
+
+  @override
+  String get defaultLabel => 'Predeterminado';
+
+  @override
+  String get numberOfStock => '# de stock';
+
+  @override
+  String get numberOfProductsShort => '# de productos';
+
+  @override
+  String get currenciesUsed => 'Monedas utilizadas';
+
+  @override
+  String get currenciesUsedSubtitle => 'Lista de opciones de moneda que puede usar';
+
+  @override
+  String get taxConfiguration => 'Configuración de impuestos';
+
+  @override
+  String get taxConfigurationSubtitle => 'Gestione las tasas de impuestos disponibles en facturas y POS';
+
+  @override
+  String exchangeRateLabel(String rate) {
+    return 'Tipo de cambio 1:$rate';
+  }
+
+  @override
+  String taxRateLabel(String rate) {
+    return 'Tasa: $rate%';
+  }
+
+  @override
+  String get mailSettings => 'Configuración de correo';
+
+  @override
+  String get mailSettingsSubtitle => 'Configure los detalles SMTP para correos transaccionales y de notificación.';
+
+  @override
+  String get mailSettingsRequiredNote => 'Los campos marcados con * son obligatorios.';
+
+  @override
+  String get mailSettingsConfigureBelow => 'Configure sus ajustes de correo a continuación.';
+
+  @override
+  String get mailSettingsFailedToLoad => 'Error al cargar la configuración de correo';
+
+  @override
+  String get mailSettingsFillRequired => 'Por favor complete todos los campos obligatorios.';
+
+  @override
+  String get mailSettingsPasswordRequired => 'La contraseña es obligatoria al crear una nueva configuración de correo.';
+
+  @override
+  String get mailDriverField => 'Controlador de correo *';
+
+  @override
+  String get mailHostField => 'Host de correo *';
+
+  @override
+  String get mailPortField => 'Puerto de correo *';
+
+  @override
+  String get mailAddressField => 'Dirección de correo *';
+
+  @override
+  String get mailFromNameField => 'Nombre del remitente *';
+
+  @override
+  String get usernameField => 'Nombre de usuario *';
+
+  @override
+  String get passwordField => 'Contraseña *';
+
+  @override
+  String get passwordLeaveBlank => 'Contraseña (dejar en blanco para mantener)';
+
+  @override
+  String get encryptionField => 'Cifrado *';
+
+  @override
+  String get encryptionHint => 'tls, ssl o vacío';
+
+  @override
+  String get rolePermissions => 'Permisos de roles';
+
+  @override
+  String get roles => 'Roles';
+
+  @override
+  String get rolesSubtitle => 'Ver roles y sus permisos.';
+
+  @override
+  String get noRolesFound => 'No se encontraron roles.';
+
+  @override
+  String get roleAccessDenied => 'No tiene acceso a los permisos de roles. Solo los administradores pueden ver esta página.';
+
+  @override
+  String get failedToLoadRoles => 'Error al cargar los roles';
+
+  @override
+  String get addRoleTitle => 'Añadir rol';
+
+  @override
+  String get editRoleTitle => 'Editar rol';
+
+  @override
+  String get deleteRoleTitle => 'Eliminar rol';
+
+  @override
+  String get roleNameLabel => 'Nombre del rol';
+
+  @override
+  String get roleNameHint => 'Ingrese el nombre del rol';
+
+  @override
+  String get roleNameRequired => 'El nombre es obligatorio';
+
+  @override
+  String get descriptionOptional => 'Descripción (opcional)';
+
+  @override
+  String get enterDescription => 'Ingrese una descripción';
+
+  @override
+  String get roleCreatedSuccess => 'Rol creado correctamente';
+
+  @override
+  String get roleUpdatedSuccess => 'Rol actualizado correctamente';
+
+  @override
+  String get roleDeletedSuccess => 'Rol eliminado correctamente';
+
+  @override
+  String get failedToCreateRole => 'Error al crear el rol';
+
+  @override
+  String get failedToUpdateRole => 'Error al actualizar el rol';
+
+  @override
+  String get noPermissionCreateRole => 'No tiene permiso para crear roles.';
+
+  @override
+  String get noPermissionEditRole => 'No tiene permiso para editar roles.';
+
+  @override
+  String deleteRoleConfirm(String name) {
+    return '¿Está seguro de que desea eliminar el rol \"$name\"? Los usuarios asignados a este rol pueden perder acceso.';
+  }
+
+  @override
+  String get editPermissions => 'Editar permisos';
+
+  @override
+  String permissionsCount(int count) {
+    return '$count permiso';
+  }
+
+  @override
+  String permissionsCountPlural(int count) {
+    return '$count permisos';
+  }
+
+  @override
+  String permissionsMore(int count) {
+    return '+ $count más';
+  }
+
+  @override
   String get productReportSearchHint => 'Buscar productos...';
 
   @override

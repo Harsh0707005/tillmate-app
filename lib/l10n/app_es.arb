@@ -1956,6 +1956,96 @@
   "summaryReportReturnedSales": "Ventas devueltas",
   "summaryReportReturnedStock": "Stock devuelto",
   "summaryReportReturns": "Devoluciones",
+  "businessSettings": "Configuración del negocio",
+  "businessSettingsSubtitle": "Gestione las ubicaciones, sucursales y finanzas de su tienda",
+  "businessSettingsFailedToLoad": "Error al cargar la configuración del negocio",
+  "storeInformations": "Información de tienda",
+  "financialSettings": "Configuración financiera",
+  "storeLocations": "Ubicaciones de tienda",
+  "storeLocationsSubtitle": "Lista de ubicaciones de tienda y contactos.",
+  "noStoreLocations": "No hay ubicaciones de tienda aún.",
+  "defaultLabel": "Predeterminado",
+  "numberOfStock": "# de stock",
+  "numberOfProductsShort": "# de productos",
+  "currenciesUsed": "Monedas utilizadas",
+  "currenciesUsedSubtitle": "Lista de opciones de moneda que puede usar",
+  "taxConfiguration": "Configuración de impuestos",
+  "taxConfigurationSubtitle": "Gestione las tasas de impuestos disponibles en facturas y POS",
+  "exchangeRateLabel": "Tipo de cambio 1:{rate}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "taxRateLabel": "Tasa: {rate}%",
+  "@taxRateLabel": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "mailSettings": "Configuración de correo",
+  "mailSettingsSubtitle": "Configure los detalles SMTP para correos transaccionales y de notificación.",
+  "mailSettingsRequiredNote": "Los campos marcados con * son obligatorios.",
+  "mailSettingsConfigureBelow": "Configure sus ajustes de correo a continuación.",
+  "mailSettingsFailedToLoad": "Error al cargar la configuración de correo",
+  "mailSettingsFillRequired": "Por favor complete todos los campos obligatorios.",
+  "mailSettingsPasswordRequired": "La contraseña es obligatoria al crear una nueva configuración de correo.",
+  "mailDriverField": "Controlador de correo *",
+  "mailHostField": "Host de correo *",
+  "mailPortField": "Puerto de correo *",
+  "mailAddressField": "Dirección de correo *",
+  "mailFromNameField": "Nombre del remitente *",
+  "usernameField": "Nombre de usuario *",
+  "passwordField": "Contraseña *",
+  "passwordLeaveBlank": "Contraseña (dejar en blanco para mantener)",
+  "encryptionField": "Cifrado *",
+  "encryptionHint": "tls, ssl o vacío",
+  "rolePermissions": "Permisos de roles",
+  "roles": "Roles",
+  "rolesSubtitle": "Ver roles y sus permisos.",
+  "noRolesFound": "No se encontraron roles.",
+  "roleAccessDenied": "No tiene acceso a los permisos de roles. Solo los administradores pueden ver esta página.",
+  "failedToLoadRoles": "Error al cargar los roles",
+  "addRoleTitle": "Añadir rol",
+  "editRoleTitle": "Editar rol",
+  "deleteRoleTitle": "Eliminar rol",
+  "roleNameLabel": "Nombre del rol",
+  "roleNameHint": "Ingrese el nombre del rol",
+  "roleNameRequired": "El nombre es obligatorio",
+  "descriptionOptional": "Descripción (opcional)",
+  "enterDescription": "Ingrese una descripción",
+  "roleCreatedSuccess": "Rol creado correctamente",
+  "roleUpdatedSuccess": "Rol actualizado correctamente",
+  "roleDeletedSuccess": "Rol eliminado correctamente",
+  "failedToCreateRole": "Error al crear el rol",
+  "failedToUpdateRole": "Error al actualizar el rol",
+  "noPermissionCreateRole": "No tiene permiso para crear roles.",
+  "noPermissionEditRole": "No tiene permiso para editar roles.",
+  "deleteRoleConfirm": "¿Está seguro de que desea eliminar el rol \"{name}\"? Los usuarios asignados a este rol pueden perder acceso.",
+  "@deleteRoleConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "editPermissions": "Editar permisos",
+  "permissionsCount": "{count} permiso",
+  "@permissionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "permissionsCountPlural": "{count} permisos",
+  "@permissionsCountPlural": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "permissionsMore": "+ {count} más",
+  "@permissionsMore": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "productReportSearchHint": "Buscar productos...",
   "productReportNoProducts": "No se encontraron productos",
   "productReportUnnamed": "Producto sin nombre",

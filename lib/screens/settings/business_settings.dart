@@ -4,6 +4,7 @@
 */
 
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/api/business_settings.dart';
 import 'package:tillmate/constants/colors.dart';
 import 'package:tillmate/models/warehouse.dart';
@@ -74,9 +75,10 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Business Settings'),
+        title: Text(loc.businessSettings),
         elevation: 0,
         actions: kAppBarTrailingWithProfile,
       ),
@@ -91,8 +93,8 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Business Settings',
-                  style: TextStyle(
+                  loc.businessSettings,
+                  style: const TextStyle(
                     color: _kTextPrimary,
                     fontSize: 28,
                     fontWeight: FontWeight.w500,
@@ -101,8 +103,8 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Manage your store locations, branches, and finances',
-                  style: TextStyle(
+                  loc.businessSettingsSubtitle,
+                  style: const TextStyle(
                     color: _kTextMuted,
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
@@ -122,8 +124,8 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen>
               ),
               child: Row(
                 children: [
-                  _buildTabChip(0, 'Store Informations'),
-                  _buildTabChip(1, 'Financial Settings'),
+                  _buildTabChip(0, loc.storeInformations),
+                  _buildTabChip(1, loc.financialSettings),
                 ],
               ),
             ),
@@ -139,14 +141,14 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Failed to load business settings',
+                                loc.businessSettingsFailedToLoad,
                                 style: TextStyle(color: _kTextSecondary),
                                 textAlign: TextAlign.center,
                               ),
                               const SizedBox(height: 12),
                               TextButton(
                                 onPressed: _load,
-                                child: const Text('Retry'),
+                                child: Text(loc.posRetry),
                               ),
                             ],
                           ),
@@ -210,6 +212,7 @@ class _StoreInformationsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final warehouses = data?.warehouses ?? [];
 
     return SingleChildScrollView(
@@ -224,7 +227,7 @@ class _StoreInformationsTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Store Locations',
+                  loc.storeLocations,
                   style: TextStyle(
                     color: _kTextPrimary,
                     fontSize: 20,
@@ -234,8 +237,8 @@ class _StoreInformationsTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'List of store locations and contacts.',
-                  style: TextStyle(
+                  loc.storeLocationsSubtitle,
+                  style: const TextStyle(
                     color: _kTextMuted,
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
@@ -255,7 +258,7 @@ class _StoreInformationsTab extends StatelessWidget {
                 border: Border.all(color: _kBorderLight),
               ),
               child: Text(
-                'No store locations yet.',
+                loc.noStoreLocations,
                 style: TextStyle(color: _kTextSecondary, fontSize: 14),
               ),
             )
@@ -328,8 +331,8 @@ class _LocationCard extends StatelessWidget {
                                 border: Border.all(color: _kPrimaryBlue),
                               ),
                               child: Text(
-                                'Default',
-                                style: TextStyle(
+                                AppLocalizations.of(context)!.defaultLabel,
+                                style: const TextStyle(
                                   color: _kPrimaryBlue,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
@@ -364,19 +367,19 @@ class _LocationCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _LabelValue(label: 'Phone Number', value: warehouse.phone ?? '—'),
+                _LabelValue(label: AppLocalizations.of(context)!.phoneNumber, value: warehouse.phone ?? '—'),
                 const SizedBox(height: 16),
                 Row(
                   children: [
                     Expanded(
                       child: _LabelValue(
-                        label: '# of Products',
+                        label: AppLocalizations.of(context)!.numberOfProductsShort,
                         value: warehouse.numberOfProducts.toString(),
                       ),
                     ),
                     Expanded(
                       child: _LabelValue(
-                        label: '# of Stock',
+                        label: AppLocalizations.of(context)!.numberOfStock,
                         value: warehouse.stockQuantity.toString(),
                       ),
                     ),
@@ -433,6 +436,7 @@ class _FinancialSettingsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final currencies = data?.currencies ?? [];
     final taxes = data?.taxes ?? [];
     final defaultId = data?.defaultCurrencyId;
@@ -444,8 +448,8 @@ class _FinancialSettingsTab extends StatelessWidget {
         children: [
           // Currencies Used
           _SectionHeader(
-            title: 'Currencies Used',
-            subtitle: 'List of currency options that you can use',
+            title: loc.currenciesUsed,
+            subtitle: loc.currenciesUsedSubtitle,
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -463,8 +467,8 @@ class _FinancialSettingsTab extends StatelessWidget {
           const SizedBox(height: 24),
           // Tax Configuration
           _SectionHeader(
-            title: 'Tax Configuration',
-            subtitle: 'Manage tax rates available across invoices and POS',
+            title: loc.taxConfiguration,
+            subtitle: loc.taxConfigurationSubtitle,
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -567,8 +571,8 @@ class _CurrencyCard extends StatelessWidget {
                     border: Border.all(color: _kPrimaryBlue),
                   ),
                   child: Text(
-                    'Default',
-                    style: TextStyle(
+                    AppLocalizations.of(context)!.defaultLabel,
+                    style: const TextStyle(
                       color: _kPrimaryBlue,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
@@ -579,8 +583,8 @@ class _CurrencyCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Exchange Rate 1:$rateStr',
-            style: TextStyle(
+            AppLocalizations.of(context)!.exchangeRateLabel(rateStr),
+            style: const TextStyle(
               color: _kTextSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w500,
@@ -632,8 +636,8 @@ class _TaxCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Rate: ${rateStr}%',
-            style: TextStyle(
+            AppLocalizations.of(context)!.taxRateLabel(rateStr),
+            style: const TextStyle(
               color: _kTextSecondary,
               fontSize: 14,
               fontWeight: FontWeight.w500,

@@ -4,6 +4,7 @@
 */
 
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/api/mail_settings.dart';
 import 'package:tillmate/widgets/drawer.dart';
 import 'package:tillmate/widgets/app_bar_actions.dart';
@@ -107,7 +108,7 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
         encryption.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Please fill all required fields.')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.mailSettingsFillRequired)),
         );
       }
       return;
@@ -116,7 +117,7 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
     if (_data == null && password.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Password is required when creating new mail settings.')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.mailSettingsPasswordRequired)),
         );
       }
       return;
@@ -158,9 +159,10 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mail Settings'),
+        title: Text(loc.mailSettings),
         elevation: 0,
         actions: kAppBarTrailingWithProfile,
       ),
@@ -175,12 +177,12 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Failed to load mail settings',
+                          loc.mailSettingsFailedToLoad,
                           style: TextStyle(color: _kTextSecondary),
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 12),
-                        TextButton(onPressed: _load, child: const Text('Retry')),
+                        TextButton(onPressed: _load, child: Text(loc.posRetry)),
                       ],
                     ),
                   ),
@@ -191,8 +193,8 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Mail Settings',
-                        style: TextStyle(
+                        loc.mailSettings,
+                        style: const TextStyle(
                           color: _kTextPrimary,
                           fontSize: 28,
                           fontWeight: FontWeight.w500,
@@ -201,8 +203,8 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Configure SMTP details for transactional and notification emails.',
-                        style: TextStyle(
+                        loc.mailSettingsSubtitle,
+                        style: const TextStyle(
                           color: _kTextMuted,
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
@@ -211,8 +213,8 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'The field labels marked with * are required input fields.',
-                        style: TextStyle(
+                        loc.mailSettingsRequiredNote,
+                        style: const TextStyle(
                           color: _kTextSecondary,
                           fontSize: 12,
                           fontWeight: FontWeight.w400,
@@ -235,30 +237,30 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 16),
                                 child: Text(
-                                  'Configure your mail settings below.',
+                                  loc.mailSettingsConfigureBelow,
                                   style: TextStyle(color: _kTextSecondary, fontSize: 14),
                                 ),
                               ),
-                            _EditableField(label: 'Mail Driver *', controller: _driverController, hint: 'smtp'),
+                            _EditableField(label: loc.mailDriverField, controller: _driverController, hint: 'smtp'),
                             const SizedBox(height: 16),
-                            _EditableField(label: 'Mail Host *', controller: _hostController, hint: 'smtp.example.com'),
+                            _EditableField(label: loc.mailHostField, controller: _hostController, hint: 'smtp.example.com'),
                             const SizedBox(height: 16),
-                            _EditableField(label: 'Mail Port *', controller: _portController, hint: '587'),
+                            _EditableField(label: loc.mailPortField, controller: _portController, hint: '587'),
                             const SizedBox(height: 16),
-                            _EditableField(label: 'Mail Address *', controller: _fromAddressController, hint: 'noreply@example.com', keyboardType: TextInputType.emailAddress),
+                            _EditableField(label: loc.mailAddressField, controller: _fromAddressController, hint: 'noreply@example.com', keyboardType: TextInputType.emailAddress),
                             const SizedBox(height: 16),
-                            _EditableField(label: 'Mail From Name *', controller: _fromNameController, hint: 'Your Business'),
+                            _EditableField(label: loc.mailFromNameField, controller: _fromNameController, hint: 'Your Business'),
                             const SizedBox(height: 16),
-                            _EditableField(label: 'Username *', controller: _usernameController, hint: 'SMTP username'),
+                            _EditableField(label: loc.usernameField, controller: _usernameController, hint: 'SMTP username'),
                             const SizedBox(height: 16),
                             _EditableField(
-                              label: _data == null ? 'Password *' : 'Password (leave blank to keep)',
+                              label: _data == null ? loc.passwordField : loc.passwordLeaveBlank,
                               controller: _passwordController,
                               hint: _data?.passwordSet == true ? '••••••••' : 'SMTP password',
                               obscureText: true,
                             ),
                             const SizedBox(height: 16),
-                            _EditableField(label: 'Encryption *', controller: _encryptionController, hint: 'tls, ssl or empty'),
+                            _EditableField(label: loc.encryptionField, controller: _encryptionController, hint: loc.encryptionHint),
                             const SizedBox(height: 24),
                             SizedBox(
                               width: double.infinity,
@@ -276,7 +278,7 @@ class _MailSettingsScreenState extends State<MailSettingsScreen> {
                                         width: 24,
                                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                       )
-                                    : const Text('Save'),
+                                    : Text(loc.save),
                               ),
                             ),
                           ],

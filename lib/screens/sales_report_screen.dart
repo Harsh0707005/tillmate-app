@@ -61,7 +61,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
   DateTime _chartEndDate = DateTime.now();
   String _chartTimePeriod = 'monthly';
   int _chartWarehouseId = 0;
-  final TextEditingController _chartProductListController = TextEditingController();
+  final TextEditingController _chartProductListController =
+      TextEditingController();
 
   // ---------- Shared: Warehouses ----------
   List<Map<String, dynamic>> _warehouses = [];
@@ -121,12 +122,12 @@ class _SalesReportScreenState extends State<SalesReportScreen>
       final res = await http.get(uri, headers: _headers);
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
-        List<dynamic> list = data is List
-            ? data
-            : (data['warehouses'] ?? data['data'] ?? []);
+        List<dynamic> list =
+            data is List ? data : (data['warehouses'] ?? data['data'] ?? []);
         if (mounted) {
           setState(() {
-            _warehouses = list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+            _warehouses =
+                list.map((e) => Map<String, dynamic>.from(e as Map)).toList();
           });
         }
       }
@@ -153,7 +154,9 @@ class _SalesReportScreenState extends State<SalesReportScreen>
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         if (data['success'] == true && data['data'] != null) {
-          if (mounted) setState(() => _dailySaleData = Map<String, dynamic>.from(data['data'] as Map));
+          if (mounted)
+            setState(() => _dailySaleData =
+                Map<String, dynamic>.from(data['data'] as Map));
         }
       }
     } catch (e) {
@@ -180,7 +183,9 @@ class _SalesReportScreenState extends State<SalesReportScreen>
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         if (data['success'] == true && data['data'] != null) {
-          if (mounted) setState(() => _monthlySaleData = Map<String, dynamic>.from(data['data'] as Map));
+          if (mounted)
+            setState(() => _monthlySaleData =
+                Map<String, dynamic>.from(data['data'] as Map));
         }
       }
     } catch (e) {
@@ -202,24 +207,26 @@ class _SalesReportScreenState extends State<SalesReportScreen>
       final uri = Uri.parse('$_serverUrl/report/sale_report_data')
           .replace(queryParameters: {'token': _spToken});
       // Sale report uses DataTable server-side format
-      final res = await http.post(uri,
-          headers: {'Accept': 'application/json', 'Authorization': 'Bearer $_token'},
-          body: {
-            'start_date': _formatDate(_srStartDate),
-            'end_date': _formatDate(_srEndDate),
-            'warehouse_id': _srWarehouseId.toString(),
-            'start': '0',
-            'length': '500',
-            'order[0][column]': '1',
-            'order[0][dir]': 'asc',
-            'search[value]': '',
-          });
+      final res = await http.post(uri, headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $_token'
+      }, body: {
+        'start_date': _formatDate(_srStartDate),
+        'end_date': _formatDate(_srEndDate),
+        'warehouse_id': _srWarehouseId.toString(),
+        'start': '0',
+        'length': '500',
+        'order[0][column]': '1',
+        'order[0][dir]': 'asc',
+        'search[value]': '',
+      });
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final List<dynamic> rows = data['data'] ?? [];
         if (mounted) {
           setState(() {
-            _saleReportItems = rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+            _saleReportItems =
+                rows.map((e) => Map<String, dynamic>.from(e as Map)).toList();
           });
         }
       } else {
@@ -243,15 +250,16 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     try {
       final uri = Uri.parse('$_serverUrl/report/sale-report-chart')
           .replace(queryParameters: {'token': _spToken});
-      final res = await http.post(uri,
-          headers: {'Accept': 'application/json', 'Authorization': 'Bearer $_token'},
-          body: {
-            'start_date': _formatDate(_chartStartDate),
-            'end_date': _formatDate(_chartEndDate),
-            'warehouse_id': _chartWarehouseId.toString(),
-            'time_period': _chartTimePeriod,
-            'product_list': _chartProductListController.text.trim(),
-          });
+      final res = await http.post(uri, headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $_token'
+      }, body: {
+        'start_date': _formatDate(_chartStartDate),
+        'end_date': _formatDate(_chartEndDate),
+        'warehouse_id': _chartWarehouseId.toString(),
+        'time_period': _chartTimePeriod,
+        'product_list': _chartProductListController.text.trim(),
+      });
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         if (data['success'] == true) {
@@ -291,13 +299,33 @@ class _SalesReportScreenState extends State<SalesReportScreen>
       '${d.day.toString().padLeft(2, '0')} ${_monthShort(d.month)} ${d.year}';
 
   String _monthName(int m) => const [
-        'January', 'February', 'March', 'April', 'May', 'June',
-        'July', 'August', 'September', 'October', 'November', 'December'
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December'
       ][m - 1];
 
   String _monthShort(int m) => const [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec'
       ][m - 1];
 
   bool _isToday(int day) {
@@ -319,8 +347,10 @@ class _SalesReportScreenState extends State<SalesReportScreen>
         RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},');
   }
 
-  String _stripHtml(String? s) =>
-      (s ?? '').replaceAll(RegExp(r'<[^>]*>'), '').replaceAll('&amp;', '&').trim();
+  String _stripHtml(String? s) => (s ?? '')
+      .replaceAll(RegExp(r'<[^>]*>'), '')
+      .replaceAll('&amp;', '&')
+      .trim();
 
   // ---------------------------------------------------------------
   // Scaffold
@@ -371,42 +401,86 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     }
 
     final int days = () {
-      if (_dailySaleData == null) return DateTime(_dailyYear, _dailyMonth + 1, 0).day;
+      if (_dailySaleData == null)
+        return DateTime(_dailyYear, _dailyMonth + 1, 0).day;
       final raw = _dailySaleData!['number_of_day'];
-      return raw is int ? raw : (int.tryParse(raw?.toString() ?? '') ?? DateTime(_dailyYear, _dailyMonth + 1, 0).day);
+      return raw is int
+          ? raw
+          : (int.tryParse(raw?.toString() ?? '') ??
+              DateTime(_dailyYear, _dailyMonth + 1, 0).day);
     }();
 
     return Column(
       children: [
         _buildWarehouseAndNavRow(
           title: '${_monthName(_dailyMonth)} $_dailyYear',
-          onPrev: () { setState(() { if (_dailyMonth == 1) { _dailyMonth = 12; _dailyYear--; } else { _dailyMonth--; } }); _fetchDailySaleData(); },
-          onNext: () { setState(() { if (_dailyMonth == 12) { _dailyMonth = 1; _dailyYear++; } else { _dailyMonth++; } }); _fetchDailySaleData(); },
+          onPrev: () {
+            setState(() {
+              if (_dailyMonth == 1) {
+                _dailyMonth = 12;
+                _dailyYear--;
+              } else {
+                _dailyMonth--;
+              }
+            });
+            _fetchDailySaleData();
+          },
+          onNext: () {
+            setState(() {
+              if (_dailyMonth == 12) {
+                _dailyMonth = 1;
+                _dailyYear++;
+              } else {
+                _dailyMonth++;
+              }
+            });
+            _fetchDailySaleData();
+          },
           warehouseId: _dailyWarehouseId,
-          onWarehouseChanged: (id) { setState(() => _dailyWarehouseId = id); _fetchDailySaleData(); },
+          onWarehouseChanged: (id) {
+            setState(() => _dailyWarehouseId = id);
+            _fetchDailySaleData();
+          },
           isDark: isDark,
         ),
-        if (_isLoadingDaily)
-          const LinearProgressIndicator(minHeight: 2),
+        if (_isLoadingDaily) const LinearProgressIndicator(minHeight: 2),
         Expanded(
           child: _dailySaleData == null
-              ? _buildEmptyState(AppLocalizations.of(context)!.reportCouldNotLoadDailySales, _fetchDailySaleData)
+              ? _buildEmptyState(
+                  AppLocalizations.of(context)!.reportCouldNotLoadDailySales,
+                  _fetchDailySaleData)
               : RefreshIndicator(
                   onRefresh: _fetchDailySaleData,
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: days,
-                    itemBuilder: (context, i) {
-                      final day = i + 1;
-                      return _buildDayCard(
-                        day: day,
-                        isToday: _isToday(day),
-                        orderDiscount: _getDayValue(_dailySaleData!['order_discount'], day),
-                        productTax: _getDayValue(_dailySaleData!['total_tax'], day),
-                        orderTax: _getDayValue(_dailySaleData!['order_tax'], day),
-                        grandTotal: _getDayValue(_dailySaleData!['grand_total'], day),
-                        isDark: isDark,
-                        themeColor: themeColor,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final crossAxisCount =
+                          _reportGridCrossAxisCount(constraints.maxWidth);
+                      return GridView.builder(
+                        padding: const EdgeInsets.all(16),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: crossAxisCount,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          mainAxisExtent: 170,
+                        ),
+                        itemCount: days,
+                        itemBuilder: (context, i) {
+                          final day = i + 1;
+                          return _buildDayCard(
+                            day: day,
+                            isToday: _isToday(day),
+                            orderDiscount: _getDayValue(
+                                _dailySaleData!['order_discount'], day),
+                            productTax:
+                                _getDayValue(_dailySaleData!['total_tax'], day),
+                            orderTax:
+                                _getDayValue(_dailySaleData!['order_tax'], day),
+                            grandTotal: _getDayValue(
+                                _dailySaleData!['grand_total'], day),
+                            isDark: isDark,
+                            themeColor: themeColor,
+                          );
+                        },
                       );
                     },
                   ),
@@ -428,38 +502,62 @@ class _SalesReportScreenState extends State<SalesReportScreen>
       children: [
         _buildWarehouseAndNavRow(
           title: '$_monthlyYear',
-          onPrev: () { setState(() => _monthlyYear--); _fetchMonthlySaleData(); },
-          onNext: () { setState(() => _monthlyYear++); _fetchMonthlySaleData(); },
+          onPrev: () {
+            setState(() => _monthlyYear--);
+            _fetchMonthlySaleData();
+          },
+          onNext: () {
+            setState(() => _monthlyYear++);
+            _fetchMonthlySaleData();
+          },
           warehouseId: _monthlyWarehouseId,
-          onWarehouseChanged: (id) { setState(() => _monthlyWarehouseId = id); _fetchMonthlySaleData(); },
+          onWarehouseChanged: (id) {
+            setState(() => _monthlyWarehouseId = id);
+            _fetchMonthlySaleData();
+          },
           isDark: isDark,
         ),
-        if (_isLoadingMonthly)
-          const LinearProgressIndicator(minHeight: 2),
+        if (_isLoadingMonthly) const LinearProgressIndicator(minHeight: 2),
         Expanded(
           child: _monthlySaleData == null
-              ? _buildEmptyState(AppLocalizations.of(context)!.reportCouldNotLoadMonthlySales, _fetchMonthlySaleData)
+              ? _buildEmptyState(
+                  AppLocalizations.of(context)!.reportCouldNotLoadMonthlySales,
+                  _fetchMonthlySaleData)
               : RefreshIndicator(
                   onRefresh: _fetchMonthlySaleData,
-                  child: ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: 12,
-                    itemBuilder: (context, i) {
-                      return _buildMonthCard(
-                        month: _monthName(i + 1),
-                        orderDiscount: _monthlySaleData!['order_discount'] is List
-                            ? (_monthlySaleData!['order_discount'] as List)[i]
-                            : null,
-                        productTax: _monthlySaleData!['total_tax'] is List
-                            ? (_monthlySaleData!['total_tax'] as List)[i]
-                            : null,
-                        orderTax: _monthlySaleData!['order_tax'] is List
-                            ? (_monthlySaleData!['order_tax'] as List)[i]
-                            : null,
-                        total: _monthlySaleData!['total'] is List
-                            ? (_monthlySaleData!['total'] as List)[i]
-                            : null,
-                        isDark: isDark,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final crossAxisCount =
+                          _reportGridCrossAxisCount(constraints.maxWidth);
+                      return GridView.builder(
+                        padding: const EdgeInsets.all(16),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: crossAxisCount,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          mainAxisExtent: 170,
+                        ),
+                        itemCount: 12,
+                        itemBuilder: (context, i) {
+                          return _buildMonthCard(
+                            month: _monthName(i + 1),
+                            orderDiscount:
+                                _monthlySaleData!['order_discount'] is List
+                                    ? (_monthlySaleData!['order_discount']
+                                        as List)[i]
+                                    : null,
+                            productTax: _monthlySaleData!['total_tax'] is List
+                                ? (_monthlySaleData!['total_tax'] as List)[i]
+                                : null,
+                            orderTax: _monthlySaleData!['order_tax'] is List
+                                ? (_monthlySaleData!['order_tax'] as List)[i]
+                                : null,
+                            total: _monthlySaleData!['total'] is List
+                                ? (_monthlySaleData!['total'] as List)[i]
+                                : null,
+                            isDark: isDark,
+                          );
+                        },
                       );
                     },
                   ),
@@ -474,9 +572,11 @@ class _SalesReportScreenState extends State<SalesReportScreen>
   // ================================================================
   Widget _buildSaleReportTab(bool isDark, dynamic themeColor) {
     final loc = AppLocalizations.of(context)!;
-    final bg = isDark ? AppColors.greyscaleColor[800]! : const Color(0xFFF9FAFB);
+    final bg =
+        isDark ? AppColors.greyscaleColor[800]! : const Color(0xFFF9FAFB);
     final cardBg = isDark ? AppColors.greyscaleColor[700]! : Colors.white;
-    final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
+    final border =
+        isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
 
     return Column(
       children: [
@@ -533,7 +633,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                         : _WarehouseDropdown(
                             warehouses: _warehouses,
                             value: _srWarehouseId,
-                            onChanged: (v) => setState(() => _srWarehouseId = v),
+                            onChanged: (v) =>
+                                setState(() => _srWarehouseId = v),
                             isDark: isDark,
                           ),
                   ),
@@ -543,14 +644,19 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                     child: ElevatedButton.icon(
                       onPressed: _isLoadingSaleReport ? null : _fetchSaleReport,
                       icon: _isLoadingSaleReport
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.search, size: 18),
                       label: Text(loc.reportGetReport),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: themeColor?.shade500 ?? Colors.blue,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
                       ),
                     ),
                   ),
@@ -568,8 +674,10 @@ class _SalesReportScreenState extends State<SalesReportScreen>
               : _isLoadingSaleReport
                   ? const Center(child: CircularProgressIndicator())
                   : _saleReportItems.isEmpty
-                      ? _buildEmptyState(loc.reportNoProductsFound, _fetchSaleReport)
-                      : _buildSaleReportList(_saleReportItems, isDark, bg, cardBg, border, themeColor),
+                      ? _buildEmptyState(
+                          loc.reportNoProductsFound, _fetchSaleReport)
+                      : _buildSaleReportList(_saleReportItems, isDark, bg,
+                          cardBg, border, themeColor),
         ),
       ],
     );
@@ -580,9 +688,11 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     final loc = AppLocalizations.of(context)!;
     // Totals
     final totalSold = items.fold<double>(
-        0, (s, e) => s + (double.tryParse(e['sold_amount']?.toString() ?? '0') ?? 0));
-    final totalQty = items.fold<double>(
-        0, (s, e) => s + (double.tryParse(e['sold_qty']?.toString() ?? '0') ?? 0));
+        0,
+        (s, e) =>
+            s + (double.tryParse(e['sold_amount']?.toString() ?? '0') ?? 0));
+    final totalQty = items.fold<double>(0,
+        (s, e) => s + (double.tryParse(e['sold_qty']?.toString() ?? '0') ?? 0));
 
     return Column(
       children: [
@@ -622,14 +732,18 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                   style: TextStyle(
                                     fontWeight: FontWeight.w600,
                                     fontSize: 14,
-                                    color: isDark ? Colors.white : const Color(0xFF111827),
+                                    color: isDark
+                                        ? Colors.white
+                                        : const Color(0xFF111827),
                                   ),
                                 ),
                                 if (category.isNotEmpty) ...[
                                   const SizedBox(height: 2),
                                   Text(category,
                                       style: TextStyle(
-                                          fontSize: 12, color: AppColors.greyscaleColor[400])),
+                                          fontSize: 12,
+                                          color:
+                                              AppColors.greyscaleColor[400])),
                                 ],
                               ],
                             ),
@@ -640,7 +754,9 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                               fontWeight: FontWeight.w700,
                               fontSize: 15,
                               color: themeColor?.shade600 ??
-                                  (isDark ? Colors.white : const Color(0xFF111827)),
+                                  (isDark
+                                      ? Colors.white
+                                      : const Color(0xFF111827)),
                             ),
                           ),
                         ],
@@ -671,20 +787,25 @@ class _SalesReportScreenState extends State<SalesReportScreen>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(loc.reportProductsCount(items.length),
-                  style: TextStyle(fontSize: 13, color: AppColors.greyscaleColor[400])),
+                  style: TextStyle(
+                      fontSize: 13, color: AppColors.greyscaleColor[400])),
               Row(
                 children: [
                   Text('${loc.reportTotalSold} ',
-                      style: TextStyle(fontSize: 13, color: AppColors.greyscaleColor[400])),
+                      style: TextStyle(
+                          fontSize: 13, color: AppColors.greyscaleColor[400])),
                   Text('\$${_fmtCurrency(totalSold)}',
                       style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 14,
                           color: themeColor?.shade600 ??
-                              (isDark ? Colors.white : const Color(0xFF111827)))),
+                              (isDark
+                                  ? Colors.white
+                                  : const Color(0xFF111827)))),
                   const SizedBox(width: 16),
                   Text('${loc.reportQty}: ${totalQty.toStringAsFixed(0)}',
-                      style: TextStyle(fontSize: 13, color: AppColors.greyscaleColor[400])),
+                      style: TextStyle(
+                          fontSize: 13, color: AppColors.greyscaleColor[400])),
                 ],
               ),
             ],
@@ -698,14 +819,18 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.greyscaleColor[600] : AppColors.greyscaleColor[100],
+        color: isDark
+            ? AppColors.greyscaleColor[600]
+            : AppColors.greyscaleColor[100],
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         label,
         style: TextStyle(
           fontSize: 12,
-          color: isDark ? AppColors.greyscaleColor[200] : AppColors.greyscaleColor[600],
+          color: isDark
+              ? AppColors.greyscaleColor[200]
+              : AppColors.greyscaleColor[600],
         ),
       ),
     );
@@ -717,7 +842,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
   Widget _buildSaleReportChartTab(bool isDark, dynamic themeColor) {
     final loc = AppLocalizations.of(context)!;
     final cardBg = isDark ? AppColors.greyscaleColor[700]! : Colors.white;
-    final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
+    final border =
+        isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
 
     return Column(
       children: [
@@ -815,8 +941,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(
-                        color: themeColor?.shade400 ?? Colors.blue),
+                    borderSide:
+                        BorderSide(color: themeColor?.shade400 ?? Colors.blue),
                   ),
                 ),
               ),
@@ -871,9 +997,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
               : _isLoadingChart
                   ? const Center(child: CircularProgressIndicator())
                   : _chartSoldQty.isEmpty
-                      ? _buildEmptyState(
-                          loc.reportNoDataFound,
-                          _fetchChartData)
+                      ? _buildEmptyState(loc.reportNoDataFound, _fetchChartData)
                       : SingleChildScrollView(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -895,13 +1019,14 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            loc.summaryReportSales.toUpperCase(),
+                                            loc.summaryReportSales
+                                                .toUpperCase(),
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
                                               letterSpacing: 0.8,
-                                              color: AppColors
-                                                  .greyscaleColor[400],
+                                              color:
+                                                  AppColors.greyscaleColor[400],
                                             ),
                                           ),
                                           const SizedBox(height: 4),
@@ -937,8 +1062,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
                                               letterSpacing: 0.8,
-                                              color: AppColors
-                                                  .greyscaleColor[400],
+                                              color:
+                                                  AppColors.greyscaleColor[400],
                                             ),
                                           ),
                                           const SizedBox(height: 4),
@@ -968,11 +1093,10 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                   border: Border.all(color: border),
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                padding: const EdgeInsets.fromLTRB(
-                                    12, 20, 16, 12),
+                                padding:
+                                    const EdgeInsets.fromLTRB(12, 20, 16, 12),
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
                                       padding: const EdgeInsets.only(
@@ -1028,8 +1152,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
-                                              color: AppColors
-                                                  .greyscaleColor[400],
+                                              color:
+                                                  AppColors.greyscaleColor[400],
                                             ),
                                           ),
                                           const SizedBox(width: 16),
@@ -1091,8 +1215,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                                   fontWeight: FontWeight.w600,
                                                   fontSize: 13,
                                                   color: sales > 0
-                                                      ? const Color(
-                                                          0xFF733BEA)
+                                                      ? const Color(0xFF733BEA)
                                                       : AppColors
                                                           .greyscaleColor[400],
                                                 ),
@@ -1139,8 +1262,9 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     final labelColor = isDark
         ? AppColors.greyscaleColor[300]!
         : AppColors.greyscaleColor[500]!;
-    final maxVal =
-        _chartSoldQty.isEmpty ? 10.0 : _chartSoldQty.reduce((a, b) => a > b ? a : b);
+    final maxVal = _chartSoldQty.isEmpty
+        ? 10.0
+        : _chartSoldQty.reduce((a, b) => a > b ? a : b);
 
     String _shortVal(double v) {
       if (v >= 1000000) return '${(v / 1000000).toStringAsFixed(1)}M';
@@ -1236,9 +1360,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
             getTooltipItems: (touchedSpots) {
               return touchedSpots.map((spot) {
                 final idx = spot.x.toInt();
-                final label = idx < _chartDatePoints.length
-                    ? _chartDatePoints[idx]
-                    : '';
+                final label =
+                    idx < _chartDatePoints.length ? _chartDatePoints[idx] : '';
                 return LineTooltipItem(
                   '$label\n${spot.y.toStringAsFixed(0)} units',
                   const TextStyle(
@@ -1267,7 +1390,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     required ValueChanged<int> onWarehouseChanged,
     required bool isDark,
   }) {
-    final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
+    final border =
+        isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
     final cardBg = isDark ? AppColors.greyscaleColor[700]! : Colors.white;
 
     return Container(
@@ -1279,7 +1403,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              IconButton(icon: const Icon(Icons.chevron_left), onPressed: onPrev),
+              IconButton(
+                  icon: const Icon(Icons.chevron_left), onPressed: onPrev),
               Text(
                 title,
                 style: TextStyle(
@@ -1288,7 +1413,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                   color: isDark ? Colors.white : const Color(0xFF111827),
                 ),
               ),
-              IconButton(icon: const Icon(Icons.chevron_right), onPressed: onNext),
+              IconButton(
+                  icon: const Icon(Icons.chevron_right), onPressed: onNext),
             ],
           ),
           // Warehouse filter (only shown when warehouses are loaded)
@@ -1318,10 +1444,10 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     required bool isDark,
     required dynamic themeColor,
   }) {
-    final hasSales = grandTotal != null && (double.tryParse(grandTotal.toString()) ?? 0) > 0;
+    final hasSales =
+        grandTotal != null && (double.tryParse(grandTotal.toString()) ?? 0) > 0;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: isToday
             ? (isDark ? const Color(0xFF1E3A5F) : const Color(0xFFEFF6FF))
@@ -1329,18 +1455,19 @@ class _SalesReportScreenState extends State<SalesReportScreen>
         border: Border.all(
           color: isToday
               ? const Color(0xFF2563EB)
-              : (isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB)),
+              : (isDark
+                  ? AppColors.greyscaleColor[600]!
+                  : const Color(0xFFE5E7EB)),
           width: isToday ? 2 : 1,
         ),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Day number
-            SizedBox(
-              width: 42,
+            Center(
               child: Text(
                 day.toString().padLeft(2, '0'),
                 style: TextStyle(
@@ -1352,29 +1479,28 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                 ),
               ),
             ),
-            const SizedBox(width: 8),
-            // Metrics
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _metricRow(AppLocalizations.of(context)!.orderDiscount, orderDiscount, isDark),
-                  _metricRow(AppLocalizations.of(context)!.productTax, productTax, isDark),
-                  _metricRow(AppLocalizations.of(context)!.orderTax, orderTax, isDark),
-                ],
-              ),
-            ),
-            // Grand Total
-            if (hasSales)
-              Text(
-                '\$${_fmtCurrency(grandTotal)}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  color: themeColor?.shade600 ??
-                      (isDark ? Colors.white : const Color(0xFF111827)),
+            if (hasSales) ...[
+              const SizedBox(height: 6),
+              Center(
+                child: Text(
+                  '\$${_fmtCurrency(grandTotal)}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                    color: themeColor?.shade600 ??
+                        (isDark ? Colors.white : const Color(0xFF111827)),
+                  ),
                 ),
               ),
+            ],
+            const SizedBox(height: 10),
+            _metricRow(AppLocalizations.of(context)!.orderDiscount,
+                orderDiscount, isDark),
+            _metricRow(
+                AppLocalizations.of(context)!.productTax, productTax, isDark),
+            _metricRow(
+                AppLocalizations.of(context)!.orderTax, orderTax, isDark),
           ],
         ),
       ),
@@ -1389,49 +1515,57 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     required dynamic total,
     required bool isDark,
   }) {
+    final hasTotal =
+        total != null && (double.tryParse(total.toString()) ?? 0) > 0;
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: isDark ? AppColors.greyscaleColor[700]! : Colors.white,
         border: Border.all(
-          color: isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB),
+          color:
+              isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB),
         ),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
-              width: 96,
-              child: Text(
-                month,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF111827),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    month,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : const Color(0xFF111827),
+                    ),
+                  ),
                 ),
-              ),
+                if (hasTotal)
+                  Flexible(
+                    child: Text(
+                      '\$${_fmtCurrency(total)}',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                        color: isDark ? Colors.white : const Color(0xFF111827),
+                      ),
+                    ),
+                  ),
+              ],
             ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _metricRow(AppLocalizations.of(context)!.orderDiscount, orderDiscount, isDark),
-                  _metricRow(AppLocalizations.of(context)!.productTax, productTax, isDark),
-                  _metricRow(AppLocalizations.of(context)!.orderTax, orderTax, isDark),
-                ],
-              ),
-            ),
-            if (total != null && (double.tryParse(total.toString()) ?? 0) > 0)
-              Text(
-                '\$${_fmtCurrency(total)}',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 15,
-                  color: isDark ? Colors.white : const Color(0xFF111827),
-                ),
-              ),
+            const SizedBox(height: 10),
+            _metricRow(AppLocalizations.of(context)!.orderDiscount,
+                orderDiscount, isDark),
+            _metricRow(
+                AppLocalizations.of(context)!.productTax, productTax, isDark),
+            _metricRow(
+                AppLocalizations.of(context)!.orderTax, orderTax, isDark),
           ],
         ),
       ),
@@ -1442,22 +1576,44 @@ class _SalesReportScreenState extends State<SalesReportScreen>
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1.5),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontSize: 12, color: AppColors.greyscaleColor[400])),
-          Text(
-            _fmtCurrency(value),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-              color: isDark ? AppColors.greyscaleColor[200]! : const Color(0xFF374151),
+                fontSize: 12,
+                color: AppColors.greyscaleColor[400],
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 72,
+            child: Text(
+              _fmtCurrency(value),
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: isDark
+                    ? AppColors.greyscaleColor[200]!
+                    : const Color(0xFF374151),
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  int _reportGridCrossAxisCount(double width) {
+    if (width >= 1200) return 4;
+    if (width >= 900) return 3;
+    return 2;
   }
 
   Widget _buildEmptyState(String message, VoidCallback onRetry) {
@@ -1471,7 +1627,8 @@ class _SalesReportScreenState extends State<SalesReportScreen>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.bar_chart_outlined, size: 48, color: AppColors.greyscaleColor[300]),
+                Icon(Icons.bar_chart_outlined,
+                    size: 48, color: AppColors.greyscaleColor[300]),
                 const SizedBox(height: 12),
                 Text(message,
                     textAlign: TextAlign.center,
@@ -1515,12 +1672,15 @@ class _DateButton extends StatelessWidget {
   final bool isDark;
   final VoidCallback onTap;
 
-  const _DateButton({required this.label, required this.isDark, required this.onTap});
+  const _DateButton(
+      {required this.label, required this.isDark, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
-    final bg = isDark ? AppColors.greyscaleColor[700]! : const Color(0xFFF9FAFB);
+    final border =
+        isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
+    final bg =
+        isDark ? AppColors.greyscaleColor[700]! : const Color(0xFFF9FAFB);
     final textColor = isDark ? Colors.white : const Color(0xFF374151);
 
     return GestureDetector(
@@ -1535,7 +1695,8 @@ class _DateButton extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(Icons.calendar_today_outlined, size: 16, color: AppColors.greyscaleColor[400]),
+            Icon(Icons.calendar_today_outlined,
+                size: 16, color: AppColors.greyscaleColor[400]),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -1567,8 +1728,10 @@ class _WarehouseDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
-    final bg = isDark ? AppColors.greyscaleColor[700]! : const Color(0xFFF9FAFB);
+    final border =
+        isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
+    final bg =
+        isDark ? AppColors.greyscaleColor[700]! : const Color(0xFFF9FAFB);
     final textColor = isDark ? Colors.white : const Color(0xFF374151);
 
     return Container(
@@ -1585,7 +1748,8 @@ class _WarehouseDropdown extends StatelessWidget {
           isExpanded: true,
           dropdownColor: bg,
           style: TextStyle(fontSize: 13, color: textColor),
-          icon: Icon(Icons.keyboard_arrow_down, size: 18, color: AppColors.greyscaleColor[400]),
+          icon: Icon(Icons.keyboard_arrow_down,
+              size: 18, color: AppColors.greyscaleColor[400]),
           items: [
             DropdownMenuItem(
               value: 0,
@@ -1600,7 +1764,9 @@ class _WarehouseDropdown extends StatelessWidget {
               );
             }),
           ],
-          onChanged: (v) { if (v != null) onChanged(v); },
+          onChanged: (v) {
+            if (v != null) onChanged(v);
+          },
         ),
       ),
     );
@@ -1623,8 +1789,10 @@ class _TimePeriodToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
-    final bg = isDark ? AppColors.greyscaleColor[700]! : const Color(0xFFF9FAFB);
+    final border =
+        isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
+    final bg =
+        isDark ? AppColors.greyscaleColor[700]! : const Color(0xFFF9FAFB);
     final activeColor = themeColor?.shade500 ?? const Color(0xFF733BEA);
     final activeText = Colors.white;
     final inactiveText = isDark ? Colors.white70 : const Color(0xFF374151);

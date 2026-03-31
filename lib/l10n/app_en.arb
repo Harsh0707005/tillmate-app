@@ -2049,6 +2049,96 @@
   "summaryReportReturnedSales": "Returned Sales",
   "summaryReportReturnedStock": "Returned Stock",
   "summaryReportReturns": "Returns",
+  "businessSettings": "Business Settings",
+  "businessSettingsSubtitle": "Manage your store locations, branches, and finances",
+  "businessSettingsFailedToLoad": "Failed to load business settings",
+  "storeInformations": "Store Informations",
+  "financialSettings": "Financial Settings",
+  "storeLocations": "Store Locations",
+  "storeLocationsSubtitle": "List of store locations and contacts.",
+  "noStoreLocations": "No store locations yet.",
+  "defaultLabel": "Default",
+  "numberOfStock": "# of Stock",
+  "numberOfProductsShort": "# of Products",
+  "currenciesUsed": "Currencies Used",
+  "currenciesUsedSubtitle": "List of currency options that you can use",
+  "taxConfiguration": "Tax Configuration",
+  "taxConfigurationSubtitle": "Manage tax rates available across invoices and POS",
+  "exchangeRateLabel": "Exchange Rate 1:{rate}",
+  "@exchangeRateLabel": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "taxRateLabel": "Rate: {rate}%",
+  "@taxRateLabel": {
+    "placeholders": {
+      "rate": { "type": "String" }
+    }
+  },
+  "mailSettings": "Mail Settings",
+  "mailSettingsSubtitle": "Configure SMTP details for transactional and notification emails.",
+  "mailSettingsRequiredNote": "The field labels marked with * are required input fields.",
+  "mailSettingsConfigureBelow": "Configure your mail settings below.",
+  "mailSettingsFailedToLoad": "Failed to load mail settings",
+  "mailSettingsFillRequired": "Please fill all required fields.",
+  "mailSettingsPasswordRequired": "Password is required when creating new mail settings.",
+  "mailDriverField": "Mail Driver *",
+  "mailHostField": "Mail Host *",
+  "mailPortField": "Mail Port *",
+  "mailAddressField": "Mail Address *",
+  "mailFromNameField": "Mail From Name *",
+  "usernameField": "Username *",
+  "passwordField": "Password *",
+  "passwordLeaveBlank": "Password (leave blank to keep)",
+  "encryptionField": "Encryption *",
+  "encryptionHint": "tls, ssl or empty",
+  "rolePermissions": "Role Permissions",
+  "roles": "Roles",
+  "rolesSubtitle": "View roles and their permissions.",
+  "noRolesFound": "No roles found.",
+  "roleAccessDenied": "You don't have access to role permissions. Only admins can view this page.",
+  "failedToLoadRoles": "Failed to load roles",
+  "addRoleTitle": "Add Role",
+  "editRoleTitle": "Edit role",
+  "deleteRoleTitle": "Delete role",
+  "roleNameLabel": "Role name",
+  "roleNameHint": "Enter role name",
+  "roleNameRequired": "Name is required",
+  "descriptionOptional": "Description (optional)",
+  "enterDescription": "Enter description",
+  "roleCreatedSuccess": "Role created successfully",
+  "roleUpdatedSuccess": "Role updated successfully",
+  "roleDeletedSuccess": "Role deleted successfully",
+  "failedToCreateRole": "Failed to create role",
+  "failedToUpdateRole": "Failed to update role",
+  "noPermissionCreateRole": "You don't have permission to create roles.",
+  "noPermissionEditRole": "You don't have permission to edit roles.",
+  "deleteRoleConfirm": "Are you sure you want to delete the role \"{name}\"? Users assigned to this role may lose access.",
+  "@deleteRoleConfirm": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "editPermissions": "Edit permissions",
+  "permissionsCount": "{count} permission",
+  "@permissionsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "permissionsCountPlural": "{count} permissions",
+  "@permissionsCountPlural": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "permissionsMore": "+ {count} more",
+  "@permissionsMore": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "productReportSearchHint": "Search products...",
   "productReportNoProducts": "No products found",
   "productReportUnnamed": "Unnamed product",
