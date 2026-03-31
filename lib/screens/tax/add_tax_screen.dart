@@ -6,6 +6,7 @@ import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/button.dart';
 import 'package:tillmate/widgets/input.dart';
@@ -37,6 +38,7 @@ class _AddTaxScreenState extends State<AddTaxScreen> {
   }
 
   Future<void> _submit() async {
+    final loc = AppLocalizations.of(context)!;
     // Manual validation since AppInput doesn't support validator parameter
     setState(() {
       formErrors = {};
@@ -46,26 +48,26 @@ class _AddTaxScreenState extends State<AddTaxScreen> {
 
     if (nameController.text.trim().isEmpty) {
       setState(() {
-        formErrors['name'] = ['Please enter tax name'];
+        formErrors['name'] = [loc.taxPleaseEnterTaxName];
       });
       hasError = true;
     }
 
     if (rateController.text.trim().isEmpty) {
       setState(() {
-        formErrors['rate'] = ['Please enter tax rate'];
+        formErrors['rate'] = [loc.taxPleaseEnterTaxRate];
       });
       hasError = true;
     } else {
       final rate = double.tryParse(rateController.text);
       if (rate == null) {
         setState(() {
-          formErrors['rate'] = ['Please enter a valid number'];
+          formErrors['rate'] = [loc.taxPleaseEnterValidNumber];
         });
         hasError = true;
       } else if (rate < 0 || rate > 100) {
         setState(() {
-          formErrors['rate'] = ['Rate must be between 0 and 100'];
+          formErrors['rate'] = [loc.taxRateBetween0And100];
         });
         hasError = true;
       }
@@ -114,7 +116,7 @@ class _AddTaxScreenState extends State<AddTaxScreen> {
         setState(() => isLoading = false);
         if (response.statusCode == 200 || response.statusCode == 201) {
            final data = jsonDecode(response.body);
-           showSnackBar(data['message'] ?? "Tax created successfully", context, type: "success");
+           showSnackBar(data['message'] ?? loc.taxCreatedSuccessfullyFallback, context, type: "success");
            Navigator.pop(context);
         } else {
            try {
@@ -124,23 +126,28 @@ class _AddTaxScreenState extends State<AddTaxScreen> {
                    formErrors = Map<String, List<dynamic>>.from(error['errors']);
                 });
               }
-              String msg = error['message'] ?? "Failed to create tax";
+              String msg = error['message'] ?? loc.taxFailedToCreateTaxFallback;
               showSnackBar(msg, context, type: "error");
            } catch (_) {
-              showSnackBar("Failed with status: ${response.statusCode}", context, type: "error");
+              showSnackBar(
+                loc.taxFailedWithStatus(response.statusCode.toString()),
+                context,
+                type: "error",
+              );
            }
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => isLoading = false);
-        showSnackBar("Error: $e", context, type: "error");
+        showSnackBar(loc.hrmErrorGeneric('$e'), context, type: "error");
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Form(
       key: _formKey,
       child: Column(
@@ -150,7 +157,7 @@ class _AddTaxScreenState extends State<AddTaxScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Add Tax",
+                loc.addTax,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -165,7 +172,7 @@ class _AddTaxScreenState extends State<AddTaxScreen> {
           
           AppInput(
             controller: nameController,
-            hintText: "Tax Name *",
+            hintText: '${loc.taxName} *',
             errorLine: formErrors['name'],
           ),
           
@@ -173,7 +180,7 @@ class _AddTaxScreenState extends State<AddTaxScreen> {
 
           AppInput(
             controller: rateController,
-            hintText: "Tax Rate (%) *",
+            hintText: '${loc.taxRate} (%) *',
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             errorLine: formErrors['rate'],
           ),
@@ -181,7 +188,7 @@ class _AddTaxScreenState extends State<AddTaxScreen> {
           const SizedBox(height: AppSpacing.kDefaultPadding),
 
           AppButton(
-            title: isLoading ? "Submitting..." : "Submit",
+            title: isLoading ? loc.hrmSubmitting : loc.submit2,
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8),
             textColor: Colors.white,

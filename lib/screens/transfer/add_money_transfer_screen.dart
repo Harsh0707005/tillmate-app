@@ -6,6 +6,7 @@ import 'package:tillmate/constants/keys.dart';
 import 'package:tillmate/constants/spacing.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:tillmate/utils/is_dark.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/utils/show_success_snack_bar.dart';
 import 'package:tillmate/widgets/button.dart';
 import 'package:tillmate/widgets/input.dart';
@@ -41,6 +42,7 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
   }
 
   Future<void> _fetchDependencies() async {
+    final loc = AppLocalizations.of(context)!;
     try {
       final prefs = await SharedPreferences.getInstance();
       String serverUrl = prefs.getString(AppKeys.saleproInstallURL) ?? "";
@@ -82,23 +84,24 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
       debugPrint("Error loading dependencies: $e");
       if (mounted) {
         setState(() => isInitializing = false);
-        showSnackBar("Failed to load details", context, type: "error");
+        showSnackBar(loc.transferFailedToLoadDetails, context, type: "error");
       }
     }
   }
 
   Future<void> _submit() async {
+    final loc = AppLocalizations.of(context)!;
     if (!_formKey.currentState!.validate()) return;
     if (fromAccountId == null) {
-      showSnackBar("Please select From Account", context, type: "error");
+      showSnackBar(loc.transferPleaseSelectFromAccount, context, type: "error");
       return;
     }
     if (toAccountId == null) {
-      showSnackBar("Please select To Account", context, type: "error");
+      showSnackBar(loc.transferPleaseSelectToAccount, context, type: "error");
       return;
     }
     if (fromAccountId == toAccountId) {
-      showSnackBar("From and To accounts cannot be the same", context, type: "error");
+      showSnackBar(loc.transferFromToAccountsCannotBeSame, context, type: "error");
       return;
     }
 
@@ -142,7 +145,7 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
         setState(() => isLoading = false);
         if (response.statusCode == 200 || response.statusCode == 201) {
            final data = jsonDecode(response.body);
-           showSnackBar(data['message'] ?? "Money transferred successfully", context, type: "success");
+           showSnackBar(data['message'] ?? loc.transferMoneyTransferredSuccessfully, context, type: "success");
            Navigator.pop(context);
         } else {
            try {
@@ -152,23 +155,28 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
                    formErrors = Map<String, List<dynamic>>.from(error['errors']);
                 });
               }
-              String msg = error['message'] ?? "Failed to transfer money";
+              String msg = error['message'] ?? loc.transferFailedToTransferMoney;
               showSnackBar(msg, context, type: "error");
            } catch (_) {
-              showSnackBar("Failed with status: ${response.statusCode}", context, type: "error");
+              showSnackBar(
+                loc.transferFailedWithStatus(response.statusCode.toString()),
+                context,
+                type: "error",
+              );
            }
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() => isLoading = false);
-        showSnackBar("Error: $e", context, type: "error");
+        showSnackBar(loc.hrmErrorGeneric('$e'), context, type: "error");
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     if (isInitializing) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -182,7 +190,7 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                "Add Money Transfer",
+                loc.addMoneyTransfer,
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -197,7 +205,7 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
           
           // From Account - Full Width
           AppSelect(
-            hintText: "From Account *",
+            hintText: '${loc.fromAccount} *',
             value: fromAccountId,
             items: accounts.map((a) => <String, dynamic>{
               'label': "${a['name']} (${a['account_no']})",
@@ -211,7 +219,7 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
 
           // To Account - Full Width
           AppSelect(
-            hintText: "To Account *",
+            hintText: '${loc.toAccount} *',
             value: toAccountId,
             items: accounts.map((a) => <String, dynamic>{
               'label': "${a['name']} (${a['account_no']})",
@@ -225,7 +233,7 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
 
           AppInput(
             controller: amountController,
-            hintText: "Amount *",
+            hintText: loc.hrmAmountRequired,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             errorLine: formErrors['amount'],
           ),
@@ -233,7 +241,7 @@ class _AddMoneyTransferScreenState extends State<AddMoneyTransferScreen> {
           const SizedBox(height: AppSpacing.kDefaultPadding),
 
           AppButton(
-            title: isLoading ? "Submitting..." : "Submit",
+            title: isLoading ? loc.hrmSubmitting : loc.submit2,
             onPressed: isLoading ? null : _submit,
             bgColor: const Color(0xFF2D71F8),
             textColor: Colors.white,

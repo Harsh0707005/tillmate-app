@@ -1,5 +1,3 @@
-// ignore: unused_import
-import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -72,8 +70,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get update => 'Actualizar';
 
   @override
-  String get theFieldLabelsMarkedWithAreRequiredInputFields =>
-      'Las etiquetas de campo marcadas con * son campos de entrada obligatorios';
+  String get theFieldLabelsMarkedWithAreRequiredInputFields => 'Las etiquetas de campo marcadas con * son campos de entrada obligatorios';
 
   @override
   String get settings => 'Ajustes';
@@ -430,11 +427,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reports => 'Informes';
 
   @override
-  String get salesReports => 'Sales Reports';
+  String get salesReports => 'Informes de ventas';
 
   @override
-  String get manageYourStoreLocationsBranchesAndFinances =>
-      'Manage your store locations, branches, and finances';
+  String get manageYourStoreLocationsBranchesAndFinances => 'Manage your store locations, branches, and finances';
 
   @override
   String get allLocations => 'Todas las ubicaciones';
@@ -473,11 +469,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get year => 'Año';
 
   @override
-  String get purchaseReports => 'Purchase Reports';
+  String get purchaseReports => 'Informes de compras';
 
   @override
-  String get manageYourStorePurchasesAndInventory =>
-      'Gestiona las compras e inventario de tu tienda';
+  String get manageYourStorePurchasesAndInventory => 'Gestiona las compras e inventario de tu tienda';
 
   @override
   String get previous => 'Anterior';
@@ -603,8 +598,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get delivered => 'Entregado';
 
   @override
-  String get forDigitalProductSaleUnitWillBeNA =>
-      'For Digital product sale_unit will be n\\/a';
+  String get forDigitalProductSaleUnitWillBeNA => 'For Digital product sale_unit will be n\\/a';
 
   @override
   String get forgotPassword => '¿Se te olvidó tu contraseña?';
@@ -751,7 +745,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get showing => 'Demostración';
 
   @override
-  String get stockWorth => 'Stock Worth';
+  String get stockWorth => 'Valor del stock';
 
   @override
   String get orderDiscount => 'orden de descuento';
@@ -979,8 +973,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taxMethod => 'Método de impuestos';
 
   @override
-  String get featuredProductWillBeDisplayedInPOS =>
-      'El producto destacado se mostrará en POS';
+  String get featuredProductWillBeDisplayedInPOS => 'El producto destacado se mostrará en POS';
 
   @override
   String get productInvoiceDetails => 'Detalles de la factura del producto';
@@ -1103,8 +1096,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updateBiller => 'Actualizar Biller';
 
   @override
-  String get toDisplayImageItMustBeStoredIn =>
-      'Para visualizar la imagen se debe almacenar en';
+  String get toDisplayImageItMustBeStoredIn => 'Para visualizar la imagen se debe almacenar en';
 
   @override
   String get directory => 'directorio';
@@ -1200,8 +1192,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get defaultWarehouse => 'Almacén predeterminado';
 
   @override
-  String get displayedNumberOfProductRow =>
-      'Cantidad mostrada de la fila del producto';
+  String get displayedNumberOfProductRow => 'Cantidad mostrada de la fila del producto';
 
   @override
   String get addBrand => 'Añadir marca';
@@ -1268,6 +1259,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get taxName => 'Nombre del impuesto';
+
+  @override
+  String get taxPleaseEnterTaxName => 'Por favor ingrese el nombre del impuesto';
+
+  @override
+  String get taxPleaseEnterTaxRate => 'Por favor ingrese la tasa del impuesto';
+
+  @override
+  String get taxPleaseEnterValidNumber => 'Por favor ingrese un número válido';
+
+  @override
+  String get taxRateBetween0And100 => 'La tasa debe estar entre 0 y 100';
+
+  @override
+  String get taxCreatedSuccessfullyFallback => 'Impuesto creado correctamente';
+
+  @override
+  String get taxFailedToCreateTaxFallback => 'No se pudo crear el impuesto';
+
+  @override
+  String taxFailedWithStatus(String status) {
+    return 'Falló con el estado: $status';
+  }
 
   @override
   String get fromWarehouse => 'De almacén';
@@ -1357,8 +1371,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get comboProducts => 'Productos Combo';
 
   @override
-  String get imageNameMustBeSameAsProductName =>
-      'El nombre de la imagen debe ser igual al nombre del producto';
+  String get imageNameMustBeSameAsProductName => 'El nombre de la imagen debe ser igual al nombre del producto';
 
   @override
   String get payingAmount => 'Cantidad de pago';
@@ -1376,8 +1389,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rolePermission => 'Permiso de rol';
 
   @override
-  String get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax =>
-      'Exclusive => Poduct price = Actual product price + Tax. Inclusive => Actual product price = Product price - Tax';
+  String get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax => 'Exclusive => Poduct price = Actual product price + Tax. Inclusive => Actual product price = Product price - Tax';
 
   @override
   String get accounting => 'Contabilidad';
@@ -1536,8 +1548,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get finalizeStockCount => 'Finalizar recuento de existencias';
 
   @override
-  String get youJustNeedToUpdateTheCountedColumnInTheInitialFile =>
-      'Solo necesitas actualizar la columna Contada en el archivo inicial.';
+  String get youJustNeedToUpdateTheCountedColumnInTheInitialFile => 'Solo necesitas actualizar la columna Contada en el archivo inicial.';
 
   @override
   String get files => 'Archivos';
@@ -1576,23 +1587,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get message => 'Mensaje';
 
   @override
-  String get addMobileNumbersBySelectingTheCustomers =>
-      'Añadir números de móvil seleccionando los clientes.';
+  String get addMobileNumbersBySelectingTheCustomers => 'Añadir números de móvil seleccionando los clientes.';
 
   @override
   String get help => 'ayuda';
 
   @override
-  String get typeProductNameOrCode =>
-      'Escriba el nombre o código del producto ...';
+  String get typeProductNameOrCode => 'Escriba el nombre o código del producto ...';
 
   @override
-  String get typeDateOrSaleReference =>
-      'Escriba la fecha o referencia de venta ...';
+  String get typeDateOrSaleReference => 'Escriba la fecha o referencia de venta ...';
 
   @override
-  String get typeDateOrPurchaseReference =>
-      'Escriba la fecha o la referencia de compra ...';
+  String get typeDateOrPurchaseReference => 'Escriba la fecha o la referencia de compra ...';
 
   @override
   String get taxNumber => 'Número de impuesto';
@@ -1637,15 +1644,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get clear => 'Claro';
 
   @override
-  String get youCanUploadMultipleImageOnlyJpegJpgPngGifFileCanBeUploadedFirstImageWillBeBaseImage =>
-      'Puedes subir múltiples imágenes. Solo se pueden cargar archivos .jpeg, .jpg, .png, .gif. La primera imagen será la imagen base.';
+  String get youCanUploadMultipleImageOnlyJpegJpgPngGifFileCanBeUploadedFirstImageWillBeBaseImage => 'Puedes subir múltiples imágenes. Solo se pueden cargar archivos .jpeg, .jpg, .png, .gif. La primera imagen será la imagen base.';
 
   @override
   String get thisProductHasVariant => 'Este producto tiene variante';
 
   @override
-  String get enterVariantValueSeperatedByComma =>
-      'Enter variant value seperated by comma';
+  String get enterVariantValueSeperatedByComma => 'Enter variant value seperated by comma';
 
   @override
   String get itemCode => 'Código del objeto';
@@ -1660,12 +1665,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get warehouseQuantity => 'Cantidad de almacén';
 
   @override
-  String get warehouseQuantityOfProductVariants =>
-      'Cantidad de almacén de variantes de producto';
+  String get warehouseQuantityOfProductVariants => 'Cantidad de almacén de variantes de producto';
 
   @override
-  String get thankYouForShoppingWithUsPleaseComeAgain =>
-      'Gracias por comprar con nosotros. Por favor ven de nuevo';
+  String get thankYouForShoppingWithUsPleaseComeAgain => 'Gracias por comprar con nosotros. Por favor ven de nuevo';
 
   @override
   String get moneyTransfer => 'Transferencia de dinero';
@@ -1683,6 +1686,29 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updateMoneyTransfer => 'Actualizar transferencia de dinero';
 
   @override
+  String get transferPleaseSelectFromAccount => 'Por favor seleccione la cuenta de origen';
+
+  @override
+  String get transferPleaseSelectToAccount => 'Por favor seleccione la cuenta de destino';
+
+  @override
+  String get transferFromToAccountsCannotBeSame => 'Las cuentas de origen y destino no pueden ser las mismas';
+
+  @override
+  String get transferFailedToLoadDetails => 'No se pudieron cargar los detalles';
+
+  @override
+  String get transferMoneyTransferredSuccessfully => 'Transferencia de dinero realizada correctamente';
+
+  @override
+  String get transferFailedToTransferMoney => 'No se pudo transferir el dinero';
+
+  @override
+  String transferFailedWithStatus(String status) {
+    return 'Falló con el estado: $status';
+  }
+
+  @override
   String get stockQuantity => 'Cantidad de stock';
 
   @override
@@ -1698,8 +1724,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cashRegisterDetails => 'Detalles de la caja registradora';
 
   @override
-  String get pleaseReviewTheTransactionAndPayments =>
-      'Revise la transacción y los pagos.';
+  String get pleaseReviewTheTransactionAndPayments => 'Revise la transacción y los pagos.';
 
   @override
   String get seeRecentTransactions => 'Ver transacciones recientes';
@@ -1810,8 +1835,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get systemLogo => 'Logotipo del sistema';
 
   @override
-  String get thisProductHasDifferentPriceForDifferentWarehouse =>
-      'Este producto tiene un precio diferente para diferentes almacenes.';
+  String get thisProductHasDifferentPriceForDifferentWarehouse => 'Este producto tiene un precio diferente para diferentes almacenes.';
 
   @override
   String get backupDatabase => 'Base de datos de respaldo';
@@ -1829,8 +1853,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get batchNo => 'Lote N º';
 
   @override
-  String get thisProductHasBatchAndExpiredDate =>
-      'Este producto tiene lote y fecha de vencimiento.';
+  String get thisProductHasBatchAndExpiredDate => 'Este producto tiene lote y fecha de vencimiento.';
 
   @override
   String get rewardPointSetting => 'Configuración de puntos de recompensa';
@@ -1839,8 +1862,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get soldAmountPerPoint => 'Cantidad vendida por punto';
 
   @override
-  String get minumumSoldAmountToGetPoint =>
-      'Cantidad mínima vendida para obtener el punto';
+  String get minumumSoldAmountToGetPoint => 'Cantidad mínima vendida para obtener el punto';
 
   @override
   String get pointExpiryDuration => 'Duración de vencimiento de puntos';
@@ -1849,12 +1871,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get durationType => 'Tipo de duración';
 
   @override
-  String get thisMeansHowMuchPointCustomerWillGetAccordingToSoldAmountForExampleIfYouPut100ThenForEvery100DollarSpentCustomerWillGetOnePointAsReward =>
-      'Esto significa la cantidad de puntos que obtendrá el cliente según la cantidad vendida. Por ejemplo, si pones 100, por cada 100 dólares gastados, el cliente recibirá un punto como recompensa.';
+  String get thisMeansHowMuchPointCustomerWillGetAccordingToSoldAmountForExampleIfYouPut100ThenForEvery100DollarSpentCustomerWillGetOnePointAsReward => 'Esto significa la cantidad de puntos que obtendrá el cliente según la cantidad vendida. Por ejemplo, si pones 100, por cada 100 dólares gastados, el cliente recibirá un punto como recompensa.';
 
   @override
-  String get forExampleIfYouPut100ThenCustomerWillOnlyGetPointAfterSpending100DollarOrMore =>
-      'Por ejemplo, si pones 100, el cliente solo obtendrá puntos después de gastar 100 dólares o más.';
+  String get forExampleIfYouPut100ThenCustomerWillOnlyGetPointAfterSpending100DollarOrMore => 'Por ejemplo, si pones 100, el cliente solo obtendrá puntos después de gastar 100 dólares o más.';
 
   @override
   String get activeRewardPoint => 'Punto de recompensa activo';
@@ -1866,8 +1886,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get onePointIsEquivalentTo => 'One Point is Equivalent to =>';
 
   @override
-  String get thisProductHasIMEIOrSerialNumbers =>
-      'Este producto tiene IMEI o números de serie';
+  String get thisProductHasIMEIOrSerialNumbers => 'Este producto tiene IMEI o números de serie';
 
   @override
   String get iMEIOrSerialNumbers => 'IMEI o números de serie';
@@ -1924,8 +1943,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get maximumQty => 'Maximum Qty';
 
   @override
-  String get typeProductCodeSeperatedByComma =>
-      'Type product code seperated by comma';
+  String get typeProductCodeSeperatedByComma => 'Type product code seperated by comma';
 
   @override
   String get applicableFor => 'Applicable For';
@@ -2030,8 +2048,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get embeddedBarcode => 'Embedded Barcode';
 
   @override
-  String get minimumQtyWhichMustBeSoldInADayIfNotYouWillBeNotifiedOnDashboardButYouHaveToSetUpTheCronJobProperlyForThatFollowTheDocumentationInThatRegard =>
-      'Minimum qty which must be sold in a day. If not, you will be notified on dashboard. But you have to set up the cron job properly for that. Follow the documentation in that regard.';
+  String get minimumQtyWhichMustBeSoldInADayIfNotYouWillBeNotifiedOnDashboardButYouHaveToSetUpTheCronJobProperlyForThatFollowTheDocumentationInThatRegard => 'Minimum qty which must be sold in a day. If not, you will be notified on dashboard. But you have to set up the cron job properly for that. Follow the documentation in that regard.';
 
   @override
   String get depositedBalance => 'Deposited Balance';
@@ -2046,8 +2063,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get bothCustomerAndSupplier => 'Both Customer and Supplier';
 
   @override
-  String get checkThisIfThisProductWillBeUsedInWeightScaleMachine =>
-      'Check this if this product will be used in weight scale machine.';
+  String get checkThisIfThisProductWillBeUsedInWeightScaleMachine => 'Check this if this product will be used in weight scale machine.';
 
   @override
   String get addMoreVariant => 'Add More Variant';
@@ -2116,19 +2132,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get customerGroupReport => 'Customer Group Report';
 
   @override
-  String get ifYouWantToSellYourProductAtDefaultPriceThenThePercentageValueMustBeZero =>
-      'If you want to sell your product at default price, then the percentage value must be zero.';
+  String get ifYouWantToSellYourProductAtDefaultPriceThenThePercentageValueMustBeZero => 'If you want to sell your product at default price, then the percentage value must be zero.';
 
   @override
-  String get ifThisIsYourDefaultCurrencyTheExchangeRateMustBe1 =>
-      'If this is your default currency, the exchange rate must be 1.';
+  String get ifThisIsYourDefaultCurrencyTheExchangeRateMustBe1 => 'If this is your default currency, the exchange rate must be 1.';
 
   @override
   String get addPurchaseReturn => 'Añadir devolución de compra';
 
   @override
-  String get onlyDefaultCurrencyCanHave1AsExchangeRatePleaseChangeTheExchangeRateOfYourDefaultCurrency =>
-      'Only default currency can have 1 as exchange rate. Please change the exchange rate of your default currency';
+  String get onlyDefaultCurrencyCanHave1AsExchangeRatePleaseChangeTheExchangeRateOfYourDefaultCurrency => 'Only default currency can have 1 as exchange rate. Please change the exchange rate of your default currency';
 
   @override
   String get clickToAdd => 'Click to Add';
@@ -2383,7 +2396,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get openGraphDescription => 'Open Graph Description';
 
   @override
-  String get submit2 => 'Submit';
+  String get submit2 => 'Enviar';
 
   @override
   String get link => 'Link';
@@ -2410,8 +2423,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get defaultValue => 'Default Value';
 
   @override
-  String get gridBootstrapColumnEq12MaxIs12 =>
-      'Grid (Bootstrap Column eq. 12) - Max is 12';
+  String get gridBootstrapColumnEq12MaxIs12 => 'Grid (Bootstrap Column eq. 12) - Max is 12';
 
   @override
   String get lbl_required => 'Required';
@@ -2462,8 +2474,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get mailDriver => 'Mail Driver';
 
   @override
-  String get updateExistingClientsWhoAreUsingThisPackage =>
-      'Update existing clients who are using this package';
+  String get updateExistingClientsWhoAreUsingThisPackage => 'Update existing clients who are using this package';
 
   @override
   String get zATCAQrCode => 'ZATCA QrCode';
@@ -2514,8 +2525,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get initialStock => 'Initial Stock';
 
   @override
-  String get thisFeatureWillNotWorkForProductWithVariantsAndBatches =>
-      'This feature will not work for product with variants and batches';
+  String get thisFeatureWillNotWorkForProductWithVariantsAndBatches => 'This feature will not work for product with variants and batches';
 
   @override
   String get queue => 'Queue';
@@ -2614,16 +2624,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equivalentPOSSellStatus => 'Equivalent POS Sell Status';
 
   @override
-  String get toObtainWooCommerceAPIDetailsNavigateToWooCommerceSettingsAdvanceRESTAPIProvideADescriptionSelectAUserAndGrantReadWritePermission =>
-      'To obtain WooCommerce API details, navigate to WooCommerce -> Settings -> Advance -> REST API. Provide a description, select a user, and grant Read\\/Write Permission.';
+  String get toObtainWooCommerceAPIDetailsNavigateToWooCommerceSettingsAdvanceRESTAPIProvideADescriptionSelectAUserAndGrantReadWritePermission => 'To obtain WooCommerce API details, navigate to WooCommerce -> Settings -> Advance -> REST API. Provide a description, select a user, and grant Read\\/Write Permission.';
 
   @override
-  String get whileSynchronizingRefrainFromRefreshingThePageOrLeavingIt =>
-      'While synchronizing, refrain from refreshing the page or leaving it.';
+  String get whileSynchronizingRefrainFromRefreshingThePageOrLeavingIt => 'While synchronizing, refrain from refreshing the page or leaving it.';
 
   @override
-  String get inTheWordPressPermalinkOptionSelectPostNameAsThePermalinksOption =>
-      'In the WordPress permalink option, select Post Name as the permalinks option.';
+  String get inTheWordPressPermalinkOptionSelectPostNameAsThePermalinksOption => 'In the WordPress permalink option, select Post Name as the permalinks option.';
 
   @override
   String get buyNow => 'Buy Now';
@@ -2680,15 +2687,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncedCategorySuccessfully => 'Synced category successfully';
 
   @override
-  String get resetSyncedCategorySuccessfully =>
-      'Reset synced category successfully';
+  String get resetSyncedCategorySuccessfully => 'Reset synced category successfully';
 
   @override
   String get syncedProductSuccessfully => 'Synced product successfully';
 
   @override
-  String get resetSyncedProductSuccessfully =>
-      'Reset synced product successfully';
+  String get resetSyncedProductSuccessfully => 'Reset synced product successfully';
 
   @override
   String get taxMapedSuccessfully => 'Tax maped successfully';
@@ -2697,8 +2702,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncedOrderSuccessfully => 'Synced order successfully';
 
   @override
-  String get pleaseSelectDefaultCustomerGroupDefaultWarehouseDefaultBillerEquivalentPOSSellStatusInOrderSyncSettings =>
-      'Please select Default Customer Group\\/ Default Warehouse\\/ Default Biller\\/ Equivalent POS Sell Status in Order Sync Settings';
+  String get pleaseSelectDefaultCustomerGroupDefaultWarehouseDefaultBillerEquivalentPOSSellStatusInOrderSyncSettings => 'Please select Default Customer Group\\/ Default Warehouse\\/ Default Biller\\/ Equivalent POS Sell Status in Order Sync Settings';
 
   @override
   String get moduleImage => 'Module Image';
@@ -2845,8 +2849,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get orderNotes => 'Order Notes';
 
   @override
-  String get billingAddressSameAsShippingAddress =>
-      'Billing address same as Shipping Address';
+  String get billingAddressSameAsShippingAddress => 'Billing address same as Shipping Address';
 
   @override
   String get yourOrder => 'Your order';
@@ -2894,12 +2897,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get weHaveSentYouAnEmail => 'We have sent you an email';
 
   @override
-  String get justClickOnTheLinkInThatEmailToVerify =>
-      'Just click on the link in that email to verify';
+  String get justClickOnTheLinkInThatEmailToVerify => 'Just click on the link in that email to verify';
 
   @override
-  String get thankYouForVerifyingYourEmail =>
-      'Thank you for verifying your email';
+  String get thankYouForVerifyingYourEmail => 'Thank you for verifying your email';
 
   @override
   String get orderDetails => 'Order Details';
@@ -2920,12 +2921,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get processPayment => 'Procesar pago';
 
   @override
-  String get startAddingItemsToTheCart =>
-      'Comienza a añadir artículos al carrito';
+  String get startAddingItemsToTheCart => 'Comienza a añadir artículos al carrito';
 
   @override
-  String get purchasedItemsWillAppearHere =>
-      'Los artículos comprados aparecerán aquí';
+  String get purchasedItemsWillAppearHere => 'Los artículos comprados aparecerán aquí';
 
   @override
   String get scanBarcode => 'Escanear código de barras';
@@ -2934,8 +2933,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exitPOSMode => 'Salir del modo POS';
 
   @override
-  String get youHaveNotOrderedAnythingYet =>
-      'You have not ordered anything yet!';
+  String get youHaveNotOrderedAnythingYet => 'You have not ordered anything yet!';
 
   @override
   String get tags => 'Tags';
@@ -2950,8 +2948,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hereIsYourOrderReferenceNo => 'Here is your order reference no';
 
   @override
-  String get youWillReceiveAnEmailWithDeliveryDetailsShortly =>
-      'You will receive an email with delivery details shortly';
+  String get youWillReceiveAnEmailWithDeliveryDetailsShortly => 'You will receive an email with delivery details shortly';
 
   @override
   String get addCollection => 'Add Collection';
@@ -3038,8 +3035,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get menuStructure => 'Menu Structure';
 
   @override
-  String get selectCategoriesPagesOrAddCustomLinksToMenus =>
-      'Select categories, pages or add custom links to menus';
+  String get selectCategoriesPagesOrAddCustomLinksToMenus => 'Select categories, pages or add custom links to menus';
 
   @override
   String get linkName => 'Link Name';
@@ -3057,8 +3053,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pageLayout => 'Page Layout';
 
   @override
-  String get clickOnTheWidgetsBelowToAddItToYourLayout =>
-      'click on the widgets below to add it to your layout';
+  String get clickOnTheWidgetsBelowToAddItToYourLayout => 'click on the widgets below to add it to your layout';
 
   @override
   String get productCategory => 'Product Category';
@@ -3163,8 +3158,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get flatRateShipping => 'Flat Rate Shipping';
 
   @override
-  String get pagesToReadAcceptBeforeCheckout =>
-      'Pages to read & accept before checkout';
+  String get pagesToReadAcceptBeforeCheckout => 'Pages to read & accept before checkout';
 
   @override
   String get customCSS => 'Custom CSS';
@@ -3200,8 +3194,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get availableWidgets => 'Available Widgets';
 
   @override
-  String get toAddAWidgetToASectionDragItOntoThatSection =>
-      'To add a widget to a section, drag it onto that section';
+  String get toAddAWidgetToASectionDragItOntoThatSection => 'To add a widget to a section, drag it onto that section';
 
   @override
   String get customMenu => 'Custom Menu';
@@ -3258,15 +3251,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ohSnapWeAreLost => 'Oh snap! We are lost...';
 
   @override
-  String get itSeemsWeCanNotFindWhatYouAreLookingForPerhapsSearchingCanHelpOrGoBackTo =>
-      'It seems we can not find what you are looking for. Perhaps searching can help or go back to';
+  String get itSeemsWeCanNotFindWhatYouAreLookingForPerhapsSearchingCanHelpOrGoBackTo => 'It seems we can not find what you are looking for. Perhaps searching can help or go back to';
 
   @override
   String get sorryThisPageIsDead => 'Sorry this page is dead!';
 
   @override
-  String get thePageIsExpiredDueToSessionExpirationJustRefreshThePageOrHitTheButtonBelow =>
-      'The page is expired due to session expiration. Just refresh the page or hit the button below.';
+  String get thePageIsExpiredDueToSessionExpirationJustRefreshThePageOrHitTheButtonBelow => 'The page is expired due to session expiration. Just refresh the page or hit the button below.';
 
   @override
   String get refresh => 'Refresh';
@@ -3275,16 +3266,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get ohServerJustSnapped => 'Oh server just snapped!';
 
   @override
-  String get anErrorOccuredDueToServerNotBeingToAbleToHandleYourRequest =>
-      'An error occured due to server not being to able to handle your request.';
+  String get anErrorOccuredDueToServerNotBeingToAbleToHandleYourRequest => 'An error occured due to server not being to able to handle your request.';
 
   @override
-  String get anErrorOccuredBecauseTheServiceIsUnavailable =>
-      'An error occured because the service is unavailable.';
+  String get anErrorOccuredBecauseTheServiceIsUnavailable => 'An error occured because the service is unavailable.';
 
   @override
-  String get pleaseTypeAProductNameToSearch =>
-      'Please type a product name to search';
+  String get pleaseTypeAProductNameToSearch => 'Please type a product name to search';
 
   @override
   String get send => 'Send';
@@ -3326,8 +3314,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get productAddedToWishlist => 'Product added to wishlist';
 
   @override
-  String get youHaveNotAddedAnythingToWishlistYet =>
-      'You have not added anything to wishlist yet';
+  String get youHaveNotAddedAnythingToWishlistYet => 'You have not added anything to wishlist yet';
 
   @override
   String get productRemovedFromWishlist => 'Product removed from wishlist';
@@ -3450,8 +3437,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get verifyClose => 'Verify & Close';
 
   @override
-  String get enableGiftCardPaymentOnCheckoutPage =>
-      'Enable Gift Card payment on checkout page';
+  String get enableGiftCardPaymentOnCheckoutPage => 'Enable Gift Card payment on checkout page';
 
   @override
   String get themeColor => 'Theme Color';
@@ -3499,8 +3485,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updateIncomeCategory => 'Update Income Category';
 
   @override
-  String get packingSlipToManageOrdersSales =>
-      'Packing Slip to manage orders/sales';
+  String get packingSlipToManageOrdersSales => 'Packing Slip to manage orders/sales';
 
   @override
   String get enable => 'Enable';
@@ -3575,8 +3560,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get stickerSheetSettingName => 'Sticker Sheet setting Name';
 
   @override
-  String get stickerSheetSettingDescription =>
-      'Sticker Sheet setting Description';
+  String get stickerSheetSettingDescription => 'Sticker Sheet setting Description';
 
   @override
   String get continuousFeedOrRolls => 'Continuous feed or rolls';
@@ -3774,12 +3758,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dear => 'Dear';
 
   @override
-  String get thankYouForYourPurchaseYourInvoiceNumberIs =>
-      'Thank you for your purchase! Your invoice number is';
+  String get thankYouForYourPurchaseYourInvoiceNumberIs => 'Thank you for your purchase! Your invoice number is';
 
   @override
-  String get ifYouHaveAnyQuestionsOrConcernsPleaseDonTHesitateToReachOutToUsWeAreHereToHelp =>
-      'If you have any questions or concerns, please don\'t hesitate to reach out to us. We are here to help!';
+  String get ifYouHaveAnyQuestionsOrConcernsPleaseDonTHesitateToReachOutToUsWeAreHereToHelp => 'If you have any questions or concerns, please don\'t hesitate to reach out to us. We are here to help!';
 
   @override
   String get bestRegards => 'Best regards';
@@ -3791,12 +3773,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addMorePaymentOption => 'Add More Payment Option';
 
   @override
-  String get typeDateOrQuotationReference =>
-      'Type date or quotation reference...';
+  String get typeDateOrQuotationReference => 'Type date or quotation reference...';
 
   @override
-  String get forDigitalProductSaleUnitWillBeNA2 =>
-      'Para producto digital sale_unit será n / a';
+  String get forDigitalProductSaleUnitWillBeNA2 => 'Para producto digital sale_unit será n / a';
 
   @override
   String get saleReferenceNo => 'Sale Reference No.';
@@ -3811,12 +3791,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updateIncome => 'Update Income';
 
   @override
-  String get onlyUseForSelectMultiSelectCheckboxRadioButtonTypesPopulateTheFieldBySeparatingTheOptionsByComaEqAppleOrangeBanana =>
-      'Only use for Select, Multi Select, Checkbox, Radio Button types. Populate the field by separating the options by coma. eq. apple,orange,banana';
+  String get onlyUseForSelectMultiSelectCheckboxRadioButtonTypesPopulateTheFieldBySeparatingTheOptionsByComaEqAppleOrangeBanana => 'Only use for Select, Multi Select, Checkbox, Radio Button types. Populate the field by separating the options by coma. eq. apple,orange,banana';
 
   @override
-  String get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax2 =>
-      'Exclusivo: precio del producto = precio real del producto + impuestos. Incluido: Precio real del producto = Precio del producto - Impuestos.';
+  String get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax2 => 'Exclusivo: precio del producto = precio real del producto + impuestos. Incluido: Precio real del producto = Precio del producto - Impuestos.';
 
   @override
   String get fAQ => 'FAQ';
@@ -3855,8 +3833,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get disableFrontendSignup => 'Disable frontend signup';
 
   @override
-  String get ifYouPurchaseDedicatedIPFromYourHostingServiceProviderPutItDownHereByDoingThisYourClientWillBeAbleToSetCustomDomain =>
-      'If you purchase dedicated IP from your hosting service provider put it down here. By doing this your client will be able to set custom domain.';
+  String get ifYouPurchaseDedicatedIPFromYourHostingServiceProviderPutItDownHereByDoingThisYourClientWillBeAbleToSetCustomDomain => 'If you purchase dedicated IP from your hosting service provider put it down here. By doing this your client will be able to set custom domain.';
 
   @override
   String get pricingPlans => 'Pricing Plans';
@@ -3991,12 +3968,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get posEnterReferenceOptional => 'Introduce referencia (opcional)...';
 
   @override
-  String get posQrPaymentUnavailable =>
-      'El pago QR no está disponible. Configure Powertranz en Ajustes generales.';
+  String get posQrPaymentUnavailable => 'El pago QR no está disponible. Configure Powertranz en Ajustes generales.';
 
   @override
-  String get posCancelTransactionConfirm =>
-      '¿Seguro que deseas cancelar esta transacción?';
+  String get posCancelTransactionConfirm => '¿Seguro que deseas cancelar esta transacción?';
 
   @override
   String get posTransactions => 'Transacciones';
@@ -4023,8 +3998,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get posLoadingMobileTopups => 'Cargando recargas móviles...';
 
   @override
-  String get posStartTypingToSeeResults =>
-      'Empieza a escribir para ver resultados';
+  String get posStartTypingToSeeResults => 'Empieza a escribir para ver resultados';
 
   @override
   String get posSearchForMobileTopups => 'Busca recargas móviles';
@@ -4036,12 +4010,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get posTryDifferentSearch => 'Prueba con otro término de búsqueda';
 
   @override
-  String get posAuthenticationError =>
-      'Error de autenticación. Vuelve a configurar la aplicación e inicia sesión de nuevo.';
+  String get posAuthenticationError => 'Error de autenticación. Vuelve a configurar la aplicación e inicia sesión de nuevo.';
 
   @override
-  String get posDigitalItemsProcessedSuccess =>
-      '¡Artículos digitales procesados correctamente!';
+  String get posDigitalItemsProcessedSuccess => '¡Artículos digitales procesados correctamente!';
 
   @override
   String posPaymentFailed(String error) {
@@ -4049,8 +4021,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get posCustomerSelectorComingSoon =>
-      'Selector de cliente próximamente';
+  String get posCustomerSelectorComingSoon => 'Selector de cliente próximamente';
 
   @override
   String get posNoRecentReceipt => 'No hay recibo reciente';
@@ -4176,8 +4147,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get posQrCodeExpired => 'Código QR vencido';
 
   @override
-  String get posQrExpiredBody =>
-      'El código QR ha vencido. Genere uno nuevo para continuar.';
+  String get posQrExpiredBody => 'El código QR ha vencido. Genere uno nuevo para continuar.';
 
   @override
   String get posGenerateNewQrCode => 'Generar nuevo código QR';
@@ -4195,8 +4165,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get posQrExpiringSoon => 'El código QR vence pronto';
 
   @override
-  String get posScanOrShareQr =>
-      'Escanee o comparta este código QR para completar el pago';
+  String get posScanOrShareQr => 'Escanee o comparta este código QR para completar el pago';
 
   @override
   String get posChooseOtherMethods => 'Elegir otros métodos';
@@ -4210,8 +4179,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get posFailedToHoldTransaction =>
-      'No se pudo poner la transacción en espera';
+  String get posFailedToHoldTransaction => 'No se pudo poner la transacción en espera';
 
   @override
   String posOrderRestoredFor(String customerName) {
@@ -4233,12 +4201,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashboardWelcomeGuestName => 'amigo';
 
   @override
-  String get dashboardSubtitleAssessBusiness =>
-      'Tomémonos un momento para evaluar el estado actual de su negocio';
+  String get dashboardSubtitleAssessBusiness => 'Tomémonos un momento para evaluar el estado actual de su negocio';
 
   @override
-  String get dashboardJoinWhatsappCommunity =>
-      'Únase a nuestra comunidad de WhatsApp';
+  String get dashboardJoinWhatsappCommunity => 'Únase a nuestra comunidad de WhatsApp';
 
   @override
   String get dashboardFilterToday => 'Hoy';
@@ -4558,8 +4524,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get digitalCustomerCreatedSuccess => 'Cliente creado correctamente';
 
   @override
-  String get digitalFailedLoadCustomerGroups =>
-      'No se pudieron cargar los grupos de clientes';
+  String get digitalFailedLoadCustomerGroups => 'No se pudieron cargar los grupos de clientes';
 
   @override
   String get digitalFailedCreateCustomer => 'No se pudo crear el cliente';
@@ -4577,8 +4542,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hrmTapPlusAddDepartment => 'Pulse + para añadir un departamento.';
 
   @override
-  String get hrmTryDifferentSearchTerm =>
-      'Pruebe con otro término de búsqueda.';
+  String get hrmTryDifferentSearchTerm => 'Pruebe con otro término de búsqueda.';
 
   @override
   String get hrmEditDepartment => 'Editar departamento';
@@ -4593,15 +4557,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hrmDepartmentCreatedSuccess => 'Departamento creado correctamente';
 
   @override
-  String get hrmDepartmentUpdatedSuccess =>
-      'Departamento actualizado correctamente';
+  String get hrmDepartmentUpdatedSuccess => 'Departamento actualizado correctamente';
 
   @override
   String get hrmDepartmentSaveFailed => 'No se pudo guardar el departamento';
 
   @override
-  String get hrmDepartmentDeletedSuccess =>
-      'Departamento eliminado correctamente';
+  String get hrmDepartmentDeletedSuccess => 'Departamento eliminado correctamente';
 
   @override
   String get hrmDepartmentDeleteFailed => 'No se pudo eliminar el departamento';
@@ -4634,8 +4596,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hrmSelectDepartment => 'Seleccione un departamento';
 
   @override
-  String get hrmRolePasswordRequired =>
-      'El rol y la contraseña son obligatorios para la cuenta de usuario';
+  String get hrmRolePasswordRequired => 'El rol y la contraseña son obligatorios para la cuenta de usuario';
 
   @override
   String get hrmEmployeeAddedSuccess => 'Empleado añadido correctamente';
@@ -4769,8 +4730,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hrmValidationFailed => 'Error de validación';
 
   @override
-  String get hrmNoPermissionEditEmployees =>
-      'No tiene permiso para editar empleados';
+  String get hrmNoPermissionEditEmployees => 'No tiene permiso para editar empleados';
 
   @override
   String hrmFailedToUpdateEmployeeStatus(String status) {
@@ -4781,12 +4741,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hrmSaveChanges => 'Guardar cambios';
 
   @override
-  String get hrmFailedToLoadEmployeeData =>
-      'No se pudieron cargar los datos del empleado';
+  String get hrmFailedToLoadEmployeeData => 'No se pudieron cargar los datos del empleado';
 
   @override
-  String get hrmFailedToLoadEmployeeDataRetry =>
-      'No se pudieron cargar los datos del empleado. Inténtelo de nuevo.';
+  String get hrmFailedToLoadEmployeeDataRetry => 'No se pudieron cargar los datos del empleado. Inténtelo de nuevo.';
 
   @override
   String hrmErrorUpdatingEmployee(String error) {
@@ -4833,8 +4791,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get catalogPleaseSelectCustomerGroup =>
-      'Seleccione un grupo de clientes';
+  String get catalogPleaseSelectCustomerGroup => 'Seleccione un grupo de clientes';
 
   @override
   String get catalogCustomerAddedSuccess => 'Cliente añadido correctamente';
@@ -5039,12 +4996,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listOpsContinue => 'Continuar';
 
   @override
-  String get listOpsFailedResolveSaleReference =>
-      'No se pudo resolver la referencia de venta';
+  String get listOpsFailedResolveSaleReference => 'No se pudo resolver la referencia de venta';
 
   @override
-  String get listOpsMissingSaleId =>
-      'No se pudo abrir el formulario de devolución (falta el ID de venta)';
+  String get listOpsMissingSaleId => 'No se pudo abrir el formulario de devolución (falta el ID de venta)';
 
   @override
   String listOpsAddRefundFailed(String error) {
@@ -5070,8 +5025,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listOpsSelectCustomerTitle => 'Seleccionar cliente';
 
   @override
-  String get listOpsSearchCustomersHint =>
-      'Buscar por nombre, teléfono, correo...';
+  String get listOpsSearchCustomersHint => 'Buscar por nombre, teléfono, correo...';
 
   @override
   String get listOpsTypeToSearchCustomers => 'Escriba para buscar clientes';
@@ -5086,8 +5040,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listOpsPleaseSelectCsvFile => 'Seleccione un archivo CSV';
 
   @override
-  String get listOpsPleaseSelectWarehouseAndBiller =>
-      'Seleccione almacén y cajero';
+  String get listOpsPleaseSelectWarehouseAndBiller => 'Seleccione almacén y cajero';
 
   @override
   String get listOpsUploadCsvRequired => 'Archivo CSV *';
@@ -5161,6 +5114,108 @@ class AppLocalizationsEs extends AppLocalizations {
   String get listOpsNoSupplier => 'Sin proveedor';
 
   @override
-  String get listOpsPurchaseImportCsvColumnsHelp =>
-      'Orden de columnas: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). Todas las columnas son obligatorias.';
+  String get listOpsPurchaseImportCsvColumnsHelp => 'Orden de columnas: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). Todas las columnas son obligatorias.';
+
+  @override
+  String get summaryReportCouldNotLoad => 'No se pudo cargar el resumen. Tire para actualizar.';
+
+  @override
+  String get summaryReportNetProfitLoss => 'Neto / Pérdidas y ganancias';
+
+  @override
+  String get summaryReportPurchases => 'Compras';
+
+  @override
+  String get summaryReportSales => 'Ventas';
+
+  @override
+  String get summaryReportReturnedSales => 'Ventas devueltas';
+
+  @override
+  String get summaryReportReturnedStock => 'Stock devuelto';
+
+  @override
+  String get summaryReportReturns => 'Devoluciones';
+
+  @override
+  String get productReportSearchHint => 'Buscar productos...';
+
+  @override
+  String get productReportNoProducts => 'No se encontraron productos';
+
+  @override
+  String get productReportUnnamed => 'Producto sin nombre';
+
+  @override
+  String get reportGetReport => 'Obtener informe';
+
+  @override
+  String get reportSelectDatePrompt => 'Seleccione un rango de fechas y toque \"Obtener informe\"';
+
+  @override
+  String get reportCouldNotLoadDailySales => 'No se pudieron cargar las ventas diarias.';
+
+  @override
+  String get reportCouldNotLoadMonthlySales => 'No se pudieron cargar las ventas mensuales.';
+
+  @override
+  String get reportNoProductsFound => 'No se encontraron productos para el rango seleccionado.';
+
+  @override
+  String get reportNoProductsFoundShort => 'No se encontraron productos.';
+
+  @override
+  String get reportNoDataFound => 'No se encontraron datos para el rango seleccionado.';
+
+  @override
+  String get reportPeriodLabel => 'Período';
+
+  @override
+  String get reportProductCodesHint => 'Códigos de producto (separados por comas, opcional)';
+
+  @override
+  String get reportSoldQtyOverTime => 'Cantidad vendida en el tiempo';
+
+  @override
+  String get reportQty => 'Cant.';
+
+  @override
+  String get reportTotalSold => 'Total vendido:';
+
+  @override
+  String reportProductsCount(int count) {
+    return '$count productos';
+  }
+
+  @override
+  String get reportSearchHint => 'Buscar informe...';
+
+  @override
+  String get reportExportPrint => 'Exportar/Imprimir';
+
+  @override
+  String reportRecordsCount(int count) {
+    return '$count registros';
+  }
+
+  @override
+  String reportRecordsOf(int filtered, int total) {
+    return '$filtered de $total registros';
+  }
+
+  @override
+  String reportNoResults(String query) {
+    return 'Sin resultados para \"$query\"';
+  }
+
+  @override
+  String get reportNoPaymentsFound => 'No se encontraron pagos';
+
+  @override
+  String get reportExportFailed => 'Error al exportar';
+
+  @override
+  String reportTotalRecords(int count) {
+    return 'Total de registros: $count';
+  }
 }

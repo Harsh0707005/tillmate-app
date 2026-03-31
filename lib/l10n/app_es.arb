@@ -413,6 +413,20 @@
   "invoiceGeneratedBy": "Factura generada por",
   "addTax": "Añadir impuesto",
   "taxName": "Nombre del impuesto",
+  "taxPleaseEnterTaxName": "Por favor ingrese el nombre del impuesto",
+  "taxPleaseEnterTaxRate": "Por favor ingrese la tasa del impuesto",
+  "taxPleaseEnterValidNumber": "Por favor ingrese un número válido",
+  "taxRateBetween0And100": "La tasa debe estar entre 0 y 100",
+  "taxCreatedSuccessfullyFallback": "Impuesto creado correctamente",
+  "taxFailedToCreateTaxFallback": "No se pudo crear el impuesto",
+  "taxFailedWithStatus": "Falló con el estado: {status}",
+  "@taxFailedWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "fromWarehouse": "De almacén",
   "toWarehouse": "Al almacén",
   "addUnit": "Añadir unidad",
@@ -548,6 +562,20 @@
   "fromAccount": "De la cuenta",
   "toAccount": "A la cuenta",
   "updateMoneyTransfer": "Actualizar transferencia de dinero",
+  "transferPleaseSelectFromAccount": "Por favor seleccione la cuenta de origen",
+  "transferPleaseSelectToAccount": "Por favor seleccione la cuenta de destino",
+  "transferFromToAccountsCannotBeSame": "Las cuentas de origen y destino no pueden ser las mismas",
+  "transferFailedToLoadDetails": "No se pudieron cargar los detalles",
+  "transferMoneyTransferredSuccessfully": "Transferencia de dinero realizada correctamente",
+  "transferFailedToTransferMoney": "No se pudo transferir el dinero",
+  "transferFailedWithStatus": "Falló con el estado: {status}",
+  "@transferFailedWithStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "stockQuantity": "Cantidad de stock",
   "stockWorthPriceCost2": "Valor de la acción (precio / costo)",
   "numberOfProduct": "Número de producto",
@@ -647,14 +675,14 @@
   "languages": "Languages",
   "addedBy": "Added By",
   "cashier": "Cashier",
-  "salesReports": "Sales Reports",
+  "salesReports": "Informes de ventas",
   "manageYourStoreLocationsBranchesAndFinances": "Manage your store locations, branches, and finances",
   "weekly": "Weekly",
-  "purchaseReports": "Purchase Reports",
+  "purchaseReports": "Informes de compras",
   "forDigitalProductSaleUnitWillBeNA": "For Digital product sale_unit will be n\\/a",
   "expiryDate": "Expiry Date",
   "addons": "Addons",
-  "stockWorth": "Stock Worth",
+  "stockWorth": "Valor del stock",
   "exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax": "Exclusive => Poduct price = Actual product price + Tax. Inclusive => Actual product price = Product price - Tax",
   "enterVariantValueSeperatedByComma": "Enter variant value seperated by comma",
   "stockWorthPriceCost": "Stock Worth (Price\\/Cost)",
@@ -822,7 +850,7 @@
   "updatePage": "Update Page",
   "openGraphTitle": "Open Graph Title",
   "openGraphDescription": "Open Graph Description",
-  "submit2": "Submit",
+  "submit2": "Enviar",
   "link": "Link",
   "updateSocial": "Update Social",
   "allBlogs": "All Blogs",
@@ -1920,5 +1948,62 @@
   "listOpsAddPurchaseUnavailable": "Añadir compra no disponible",
   "listOpsPleaseSelectWarehouse": "Seleccione un almacén",
   "listOpsNoSupplier": "Sin proveedor",
-  "listOpsPurchaseImportCsvColumnsHelp": "Orden de columnas: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). Todas las columnas son obligatorias."
+  "listOpsPurchaseImportCsvColumnsHelp": "Orden de columnas: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). Todas las columnas son obligatorias.",
+  "summaryReportCouldNotLoad": "No se pudo cargar el resumen. Tire para actualizar.",
+  "summaryReportNetProfitLoss": "Neto / Pérdidas y ganancias",
+  "summaryReportPurchases": "Compras",
+  "summaryReportSales": "Ventas",
+  "summaryReportReturnedSales": "Ventas devueltas",
+  "summaryReportReturnedStock": "Stock devuelto",
+  "summaryReportReturns": "Devoluciones",
+  "productReportSearchHint": "Buscar productos...",
+  "productReportNoProducts": "No se encontraron productos",
+  "productReportUnnamed": "Producto sin nombre",
+  "reportGetReport": "Obtener informe",
+  "reportSelectDatePrompt": "Seleccione un rango de fechas y toque \"Obtener informe\"",
+  "reportCouldNotLoadDailySales": "No se pudieron cargar las ventas diarias.",
+  "reportCouldNotLoadMonthlySales": "No se pudieron cargar las ventas mensuales.",
+  "reportNoProductsFound": "No se encontraron productos para el rango seleccionado.",
+  "reportNoProductsFoundShort": "No se encontraron productos.",
+  "reportNoDataFound": "No se encontraron datos para el rango seleccionado.",
+  "reportPeriodLabel": "Período",
+  "reportProductCodesHint": "Códigos de producto (separados por comas, opcional)",
+  "reportSoldQtyOverTime": "Cantidad vendida en el tiempo",
+  "reportQty": "Cant.",
+  "reportTotalSold": "Total vendido:",
+  "reportProductsCount": "{count} productos",
+  "@reportProductsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportSearchHint": "Buscar informe...",
+  "reportExportPrint": "Exportar/Imprimir",
+  "reportRecordsCount": "{count} registros",
+  "@reportRecordsCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "reportRecordsOf": "{filtered} de {total} registros",
+  "@reportRecordsOf": {
+    "placeholders": {
+      "filtered": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "reportNoResults": "Sin resultados para \"{query}\"",
+  "@reportNoResults": {
+    "placeholders": {
+      "query": { "type": "String" }
+    }
+  },
+  "reportNoPaymentsFound": "No se encontraron pagos",
+  "reportExportFailed": "Error al exportar",
+  "reportTotalRecords": "Total de registros: {count}",
+  "@reportTotalRecords": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }

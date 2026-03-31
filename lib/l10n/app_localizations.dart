@@ -62,8 +62,7 @@ import 'app_localizations_es.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,8 +82,7 @@ abstract class AppLocalizations {
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
-  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates = <LocalizationsDelegate<dynamic>>[
     delegate,
     GlobalMaterialLocalizations.delegate,
     GlobalCupertinoLocalizations.delegate,
@@ -2606,6 +2603,48 @@ abstract class AppLocalizations {
   /// **'Tax Name'**
   String get taxName;
 
+  /// No description provided for @taxPleaseEnterTaxName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter tax name'**
+  String get taxPleaseEnterTaxName;
+
+  /// No description provided for @taxPleaseEnterTaxRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter tax rate'**
+  String get taxPleaseEnterTaxRate;
+
+  /// No description provided for @taxPleaseEnterValidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid number'**
+  String get taxPleaseEnterValidNumber;
+
+  /// No description provided for @taxRateBetween0And100.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate must be between 0 and 100'**
+  String get taxRateBetween0And100;
+
+  /// No description provided for @taxCreatedSuccessfullyFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax created successfully'**
+  String get taxCreatedSuccessfullyFallback;
+
+  /// No description provided for @taxFailedToCreateTaxFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create tax'**
+  String get taxFailedToCreateTaxFallback;
+
+  /// No description provided for @taxFailedWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed with status: {status}'**
+  String taxFailedWithStatus(String status);
+
   /// No description provided for @fromWarehouse.
   ///
   /// In en, this message translates to:
@@ -2820,8 +2859,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Exclusive => Poduct price = Actual product price + Tax. Inclusive => Actual product price = Product price - Tax'**
-  String
-      get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax;
+  String get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax;
 
   /// No description provided for @accounting.
   ///
@@ -3331,8 +3369,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'You can upload multiple image. Only .jpeg, .jpg, .png, .gif file can be uploaded. First image will be base image.'**
-  String
-      get youCanUploadMultipleImageOnlyJpegJpgPngGifFileCanBeUploadedFirstImageWillBeBaseImage;
+  String get youCanUploadMultipleImageOnlyJpegJpgPngGifFileCanBeUploadedFirstImageWillBeBaseImage;
 
   /// No description provided for @thisProductHasVariant.
   ///
@@ -3411,6 +3448,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update Money Transfer'**
   String get updateMoneyTransfer;
+
+  /// No description provided for @transferPleaseSelectFromAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select From Account'**
+  String get transferPleaseSelectFromAccount;
+
+  /// No description provided for @transferPleaseSelectToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select To Account'**
+  String get transferPleaseSelectToAccount;
+
+  /// No description provided for @transferFromToAccountsCannotBeSame.
+  ///
+  /// In en, this message translates to:
+  /// **'From and To accounts cannot be the same'**
+  String get transferFromToAccountsCannotBeSame;
+
+  /// No description provided for @transferFailedToLoadDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load details'**
+  String get transferFailedToLoadDetails;
+
+  /// No description provided for @transferMoneyTransferredSuccessfully.
+  ///
+  /// In en, this message translates to:
+  /// **'Money transferred successfully'**
+  String get transferMoneyTransferredSuccessfully;
+
+  /// No description provided for @transferFailedToTransferMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to transfer money'**
+  String get transferFailedToTransferMoney;
+
+  /// No description provided for @transferFailedWithStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed with status: {status}'**
+  String transferFailedWithStatus(String status);
 
   /// No description provided for @stockQuantity.
   ///
@@ -3740,15 +3819,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'This means how much point customer will get according to sold amount. For example, if you put 100 then for every 100 dollar spent customer will get one point as reward.'**
-  String
-      get thisMeansHowMuchPointCustomerWillGetAccordingToSoldAmountForExampleIfYouPut100ThenForEvery100DollarSpentCustomerWillGetOnePointAsReward;
+  String get thisMeansHowMuchPointCustomerWillGetAccordingToSoldAmountForExampleIfYouPut100ThenForEvery100DollarSpentCustomerWillGetOnePointAsReward;
 
   /// No description provided for @forExampleIfYouPut100ThenCustomerWillOnlyGetPointAfterSpending100DollarOrMore.
   ///
   /// In en, this message translates to:
   /// **'For example, if you put 100 then customer will only get point after spending 100 dollar or more.'**
-  String
-      get forExampleIfYouPut100ThenCustomerWillOnlyGetPointAfterSpending100DollarOrMore;
+  String get forExampleIfYouPut100ThenCustomerWillOnlyGetPointAfterSpending100DollarOrMore;
 
   /// No description provided for @activeRewardPoint.
   ///
@@ -4096,8 +4173,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Minimum qty which must be sold in a day. If not, you will be notified on dashboard. But you have to set up the cron job properly for that. Follow the documentation in that regard.'**
-  String
-      get minimumQtyWhichMustBeSoldInADayIfNotYouWillBeNotifiedOnDashboardButYouHaveToSetUpTheCronJobProperlyForThatFollowTheDocumentationInThatRegard;
+  String get minimumQtyWhichMustBeSoldInADayIfNotYouWillBeNotifiedOnDashboardButYouHaveToSetUpTheCronJobProperlyForThatFollowTheDocumentationInThatRegard;
 
   /// No description provided for @depositedBalance.
   ///
@@ -4265,8 +4341,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'If you want to sell your product at default price, then the percentage value must be zero.'**
-  String
-      get ifYouWantToSellYourProductAtDefaultPriceThenThePercentageValueMustBeZero;
+  String get ifYouWantToSellYourProductAtDefaultPriceThenThePercentageValueMustBeZero;
 
   /// No description provided for @ifThisIsYourDefaultCurrencyTheExchangeRateMustBe1.
   ///
@@ -4284,8 +4359,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Only default currency can have 1 as exchange rate. Please change the exchange rate of your default currency'**
-  String
-      get onlyDefaultCurrencyCanHave1AsExchangeRatePleaseChangeTheExchangeRateOfYourDefaultCurrency;
+  String get onlyDefaultCurrencyCanHave1AsExchangeRatePleaseChangeTheExchangeRateOfYourDefaultCurrency;
 
   /// No description provided for @clickToAdd.
   ///
@@ -5251,8 +5325,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'To obtain WooCommerce API details, navigate to WooCommerce -> Settings -> Advance -> REST API. Provide a description, select a user, and grant Read\\/Write Permission.'**
-  String
-      get toObtainWooCommerceAPIDetailsNavigateToWooCommerceSettingsAdvanceRESTAPIProvideADescriptionSelectAUserAndGrantReadWritePermission;
+  String get toObtainWooCommerceAPIDetailsNavigateToWooCommerceSettingsAdvanceRESTAPIProvideADescriptionSelectAUserAndGrantReadWritePermission;
 
   /// No description provided for @whileSynchronizingRefrainFromRefreshingThePageOrLeavingIt.
   ///
@@ -5408,8 +5481,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Please select Default Customer Group\\/ Default Warehouse\\/ Default Biller\\/ Equivalent POS Sell Status in Order Sync Settings'**
-  String
-      get pleaseSelectDefaultCustomerGroupDefaultWarehouseDefaultBillerEquivalentPOSSellStatusInOrderSyncSettings;
+  String get pleaseSelectDefaultCustomerGroupDefaultWarehouseDefaultBillerEquivalentPOSSellStatusInOrderSyncSettings;
 
   /// No description provided for @moduleImage.
   ///
@@ -6507,8 +6579,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'It seems we can not find what you are looking for. Perhaps searching can help or go back to'**
-  String
-      get itSeemsWeCanNotFindWhatYouAreLookingForPerhapsSearchingCanHelpOrGoBackTo;
+  String get itSeemsWeCanNotFindWhatYouAreLookingForPerhapsSearchingCanHelpOrGoBackTo;
 
   /// No description provided for @sorryThisPageIsDead.
   ///
@@ -6520,8 +6591,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The page is expired due to session expiration. Just refresh the page or hit the button below.'**
-  String
-      get thePageIsExpiredDueToSessionExpirationJustRefreshThePageOrHitTheButtonBelow;
+  String get thePageIsExpiredDueToSessionExpirationJustRefreshThePageOrHitTheButtonBelow;
 
   /// No description provided for @refresh.
   ///
@@ -7529,8 +7599,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'If you have any questions or concerns, please don\'t hesitate to reach out to us. We are here to help!'**
-  String
-      get ifYouHaveAnyQuestionsOrConcernsPleaseDonTHesitateToReachOutToUsWeAreHereToHelp;
+  String get ifYouHaveAnyQuestionsOrConcernsPleaseDonTHesitateToReachOutToUsWeAreHereToHelp;
 
   /// No description provided for @bestRegards.
   ///
@@ -7590,15 +7659,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Only use for Select, Multi Select, Checkbox, Radio Button types. Populate the field by separating the options by coma. eq. apple,orange,banana'**
-  String
-      get onlyUseForSelectMultiSelectCheckboxRadioButtonTypesPopulateTheFieldBySeparatingTheOptionsByComaEqAppleOrangeBanana;
+  String get onlyUseForSelectMultiSelectCheckboxRadioButtonTypesPopulateTheFieldBySeparatingTheOptionsByComaEqAppleOrangeBanana;
 
   /// No description provided for @exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax2.
   ///
   /// In en, this message translates to:
   /// **'Exclusive: Poduct price = Actual product price + Tax. Inclusive: Actual product price = Product price - Tax'**
-  String
-      get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax2;
+  String get exclusivePoductPriceActualProductPriceTaxInclusiveActualProductPriceProductPriceTax2;
 
   /// No description provided for @fAQ.
   ///
@@ -7676,8 +7743,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'If you purchase dedicated IP from your hosting service provider put it down here. By doing this your client will be able to set custom domain.'**
-  String
-      get ifYouPurchaseDedicatedIPFromYourHostingServiceProviderPutItDownHereByDoingThisYourClientWillBeAbleToSetCustomDomain;
+  String get ifYouPurchaseDedicatedIPFromYourHostingServiceProviderPutItDownHereByDoingThisYourClientWillBeAbleToSetCustomDomain;
 
   /// No description provided for @pricingPlans.
   ///
@@ -10036,10 +10102,195 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Column order: (product_code, quantity, purchase_unit_code, cost, discount_per_unit, tax_name). All columns are required.'**
   String get listOpsPurchaseImportCsvColumnsHelp;
+
+  /// No description provided for @summaryReportCouldNotLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load summary. Pull to refresh.'**
+  String get summaryReportCouldNotLoad;
+
+  /// No description provided for @summaryReportNetProfitLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Net / Profit Loss'**
+  String get summaryReportNetProfitLoss;
+
+  /// No description provided for @summaryReportPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get summaryReportPurchases;
+
+  /// No description provided for @summaryReportSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get summaryReportSales;
+
+  /// No description provided for @summaryReportReturnedSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned Sales'**
+  String get summaryReportReturnedSales;
+
+  /// No description provided for @summaryReportReturnedStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Returned Stock'**
+  String get summaryReportReturnedStock;
+
+  /// No description provided for @summaryReportReturns.
+  ///
+  /// In en, this message translates to:
+  /// **'Returns'**
+  String get summaryReportReturns;
+
+  /// No description provided for @productReportSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search products...'**
+  String get productReportSearchHint;
+
+  /// No description provided for @productReportNoProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found'**
+  String get productReportNoProducts;
+
+  /// No description provided for @productReportUnnamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unnamed product'**
+  String get productReportUnnamed;
+
+  /// No description provided for @reportGetReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Report'**
+  String get reportGetReport;
+
+  /// No description provided for @reportSelectDatePrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date range and tap \"Get Report\"'**
+  String get reportSelectDatePrompt;
+
+  /// No description provided for @reportCouldNotLoadDailySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load daily sales.'**
+  String get reportCouldNotLoadDailySales;
+
+  /// No description provided for @reportCouldNotLoadMonthlySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load monthly sales.'**
+  String get reportCouldNotLoadMonthlySales;
+
+  /// No description provided for @reportNoProductsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found for the selected range.'**
+  String get reportNoProductsFound;
+
+  /// No description provided for @reportNoProductsFoundShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No products found.'**
+  String get reportNoProductsFoundShort;
+
+  /// No description provided for @reportNoDataFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No data found for the selected range.'**
+  String get reportNoDataFound;
+
+  /// No description provided for @reportPeriodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get reportPeriodLabel;
+
+  /// No description provided for @reportProductCodesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Product codes (comma-separated, optional)'**
+  String get reportProductCodesHint;
+
+  /// No description provided for @reportSoldQtyOverTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold Qty over Time'**
+  String get reportSoldQtyOverTime;
+
+  /// No description provided for @reportQty.
+  ///
+  /// In en, this message translates to:
+  /// **'Qty'**
+  String get reportQty;
+
+  /// No description provided for @reportTotalSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Sold:'**
+  String get reportTotalSold;
+
+  /// No description provided for @reportProductsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} products'**
+  String reportProductsCount(int count);
+
+  /// No description provided for @reportSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search report...'**
+  String get reportSearchHint;
+
+  /// No description provided for @reportExportPrint.
+  ///
+  /// In en, this message translates to:
+  /// **'Export/Print'**
+  String get reportExportPrint;
+
+  /// No description provided for @reportRecordsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} records'**
+  String reportRecordsCount(int count);
+
+  /// No description provided for @reportRecordsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{filtered} of {total} records'**
+  String reportRecordsOf(int filtered, int total);
+
+  /// No description provided for @reportNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No results for \"{query}\"'**
+  String reportNoResults(String query);
+
+  /// No description provided for @reportNoPaymentsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No payments found'**
+  String get reportNoPaymentsFound;
+
+  /// No description provided for @reportExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Export failed'**
+  String get reportExportFailed;
+
+  /// No description provided for @reportTotalRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Total records: {count}'**
+  String reportTotalRecords(int count);
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -10048,25 +10299,25 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'es'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'es'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
 }
 
 AppLocalizations lookupAppLocalizations(Locale locale) {
+
+
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
-    case 'en':
-      return AppLocalizationsEn();
-    case 'es':
-      return AppLocalizationsEs();
+    case 'en': return AppLocalizationsEn();
+    case 'es': return AppLocalizationsEs();
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.'
+  );
 }

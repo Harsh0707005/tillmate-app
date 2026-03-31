@@ -5,6 +5,7 @@
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -326,12 +327,13 @@ class _SalesReportScreenState extends State<SalesReportScreen>
   // ---------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final themeColor = getThemeColor(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sales Reports'),
+        title: Text(loc.salesReports),
         actions: kAppBarTrailingWithProfile,
         bottom: TabBar(
           controller: _tabController,
@@ -340,11 +342,11 @@ class _SalesReportScreenState extends State<SalesReportScreen>
           unselectedLabelColor: const Color(0xFF6B7280),
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          tabs: const [
-            Tab(text: 'Daily Sale'),
-            Tab(text: 'Monthly Sale'),
-            Tab(text: 'Sale Report'),
-            Tab(text: 'Sale Report Chart'),
+          tabs: [
+            Tab(text: loc.dailySale),
+            Tab(text: loc.monthlySale),
+            Tab(text: loc.saleReport),
+            Tab(text: loc.saleReportChart),
           ],
         ),
       ),
@@ -388,7 +390,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
           const LinearProgressIndicator(minHeight: 2),
         Expanded(
           child: _dailySaleData == null
-              ? _buildEmptyState('Could not load daily sales.', _fetchDailySaleData)
+              ? _buildEmptyState(AppLocalizations.of(context)!.reportCouldNotLoadDailySales, _fetchDailySaleData)
               : RefreshIndicator(
                   onRefresh: _fetchDailySaleData,
                   child: ListView.builder(
@@ -436,7 +438,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
           const LinearProgressIndicator(minHeight: 2),
         Expanded(
           child: _monthlySaleData == null
-              ? _buildEmptyState('Could not load monthly sales.', _fetchMonthlySaleData)
+              ? _buildEmptyState(AppLocalizations.of(context)!.reportCouldNotLoadMonthlySales, _fetchMonthlySaleData)
               : RefreshIndicator(
                   onRefresh: _fetchMonthlySaleData,
                   child: ListView.builder(
@@ -471,6 +473,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
   // TAB 3 – Sale Report
   // ================================================================
   Widget _buildSaleReportTab(bool isDark, dynamic themeColor) {
+    final loc = AppLocalizations.of(context)!;
     final bg = isDark ? AppColors.greyscaleColor[800]! : const Color(0xFFF9FAFB);
     final cardBg = isDark ? AppColors.greyscaleColor[700]! : Colors.white;
     final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
@@ -542,7 +545,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                       icon: _isLoadingSaleReport
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.search, size: 18),
-                      label: const Text('Get Report'),
+                      label: Text(loc.reportGetReport),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: themeColor?.shade500 ?? Colors.blue,
                         foregroundColor: Colors.white,
@@ -561,11 +564,11 @@ class _SalesReportScreenState extends State<SalesReportScreen>
         // Results
         Expanded(
           child: !_saleReportSubmitted
-              ? _buildPromptState('Select a date range and tap "Get Report"')
+              ? _buildPromptState(loc.reportSelectDatePrompt)
               : _isLoadingSaleReport
                   ? const Center(child: CircularProgressIndicator())
                   : _saleReportItems.isEmpty
-                      ? _buildEmptyState('No products found for the selected range.', _fetchSaleReport)
+                      ? _buildEmptyState(loc.reportNoProductsFound, _fetchSaleReport)
                       : _buildSaleReportList(_saleReportItems, isDark, bg, cardBg, border, themeColor),
         ),
       ],
@@ -574,6 +577,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
 
   Widget _buildSaleReportList(List<Map<String, dynamic>> items, bool isDark,
       Color bg, Color cardBg, Color border, dynamic themeColor) {
+    final loc = AppLocalizations.of(context)!;
     // Totals
     final totalSold = items.fold<double>(
         0, (s, e) => s + (double.tryParse(e['sold_amount']?.toString() ?? '0') ?? 0));
@@ -644,9 +648,9 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                       const SizedBox(height: 8),
                       Row(
                         children: [
-                          _buildChip('Sold Qty: $soldQty', isDark),
+                          _buildChip('${loc.soldQty}: $soldQty', isDark),
                           const SizedBox(width: 8),
-                          _buildChip('In Stock: $inStock', isDark),
+                          _buildChip('${loc.inStock}: $inStock', isDark),
                         ],
                       ),
                     ],
@@ -666,11 +670,11 @@ class _SalesReportScreenState extends State<SalesReportScreen>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${items.length} products',
+              Text(loc.reportProductsCount(items.length),
                   style: TextStyle(fontSize: 13, color: AppColors.greyscaleColor[400])),
               Row(
                 children: [
-                  Text('Total Sold: ',
+                  Text('${loc.reportTotalSold} ',
                       style: TextStyle(fontSize: 13, color: AppColors.greyscaleColor[400])),
                   Text('\$${_fmtCurrency(totalSold)}',
                       style: TextStyle(
@@ -679,7 +683,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                           color: themeColor?.shade600 ??
                               (isDark ? Colors.white : const Color(0xFF111827)))),
                   const SizedBox(width: 16),
-                  Text('Qty: ${totalQty.toStringAsFixed(0)}',
+                  Text('${loc.reportQty}: ${totalQty.toStringAsFixed(0)}',
                       style: TextStyle(fontSize: 13, color: AppColors.greyscaleColor[400])),
                 ],
               ),
@@ -711,6 +715,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
   // TAB 4 – Sale Report Chart
   // ================================================================
   Widget _buildSaleReportChartTab(bool isDark, dynamic themeColor) {
+    final loc = AppLocalizations.of(context)!;
     final cardBg = isDark ? AppColors.greyscaleColor[700]! : Colors.white;
     final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
 
@@ -764,7 +769,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
               Row(
                 children: [
                   Text(
-                    'Period:',
+                    '${loc.reportPeriodLabel}:',
                     style: TextStyle(
                       fontSize: 13,
                       color: isDark ? Colors.white70 : const Color(0xFF374151),
@@ -788,7 +793,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                   color: isDark ? Colors.white : const Color(0xFF374151),
                 ),
                 decoration: InputDecoration(
-                  hintText: 'Product codes (comma-separated, optional)',
+                  hintText: loc.reportProductCodesHint,
                   hintStyle: TextStyle(
                     fontSize: 13,
                     color: AppColors.greyscaleColor[400],
@@ -841,7 +846,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.bar_chart, size: 18),
-                      label: const Text('Get Report'),
+                      label: Text(loc.reportGetReport),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: themeColor?.shade500 ?? Colors.blue,
                         foregroundColor: Colors.white,
@@ -862,13 +867,12 @@ class _SalesReportScreenState extends State<SalesReportScreen>
         // Results
         Expanded(
           child: !_chartSubmitted
-              ? _buildPromptState(
-                  'Select a date range and tap "Get Report"')
+              ? _buildPromptState(loc.reportSelectDatePrompt)
               : _isLoadingChart
                   ? const Center(child: CircularProgressIndicator())
                   : _chartSoldQty.isEmpty
                       ? _buildEmptyState(
-                          'No data found for the selected range.',
+                          loc.reportNoDataFound,
                           _fetchChartData)
                       : SingleChildScrollView(
                           padding: const EdgeInsets.all(16),
@@ -891,7 +895,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'SALES',
+                                            loc.summaryReportSales.toUpperCase(),
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
@@ -928,7 +932,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'SOLD QTY',
+                                            loc.soldQty.toUpperCase(),
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
@@ -974,7 +978,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                       padding: const EdgeInsets.only(
                                           left: 4, bottom: 16),
                                       child: Text(
-                                        'Sold Qty over Time',
+                                        loc.reportSoldQtyOverTime,
                                         style: TextStyle(
                                           fontWeight: FontWeight.w600,
                                           fontSize: 14,
@@ -1010,7 +1014,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                           Expanded(
                                             flex: 3,
                                             child: Text(
-                                              'Period',
+                                              loc.reportPeriodLabel,
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
@@ -1020,7 +1024,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                             ),
                                           ),
                                           Text(
-                                            'Sales',
+                                            loc.summaryReportSales,
                                             style: TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w600,
@@ -1032,7 +1036,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                                           SizedBox(
                                             width: 52,
                                             child: Text(
-                                              'Qty',
+                                              loc.reportQty,
                                               textAlign: TextAlign.right,
                                               style: TextStyle(
                                                 fontSize: 11,
@@ -1354,9 +1358,9 @@ class _SalesReportScreenState extends State<SalesReportScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _metricRow('Order Discount', orderDiscount, isDark),
-                  _metricRow('Product Tax', productTax, isDark),
-                  _metricRow('Order Tax', orderTax, isDark),
+                  _metricRow(AppLocalizations.of(context)!.orderDiscount, orderDiscount, isDark),
+                  _metricRow(AppLocalizations.of(context)!.productTax, productTax, isDark),
+                  _metricRow(AppLocalizations.of(context)!.orderTax, orderTax, isDark),
                 ],
               ),
             ),
@@ -1413,9 +1417,9 @@ class _SalesReportScreenState extends State<SalesReportScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _metricRow('Order Discount', orderDiscount, isDark),
-                  _metricRow('Product Tax', productTax, isDark),
-                  _metricRow('Order Tax', orderTax, isDark),
+                  _metricRow(AppLocalizations.of(context)!.orderDiscount, orderDiscount, isDark),
+                  _metricRow(AppLocalizations.of(context)!.productTax, productTax, isDark),
+                  _metricRow(AppLocalizations.of(context)!.orderTax, orderTax, isDark),
                 ],
               ),
             ),
@@ -1476,7 +1480,7 @@ class _SalesReportScreenState extends State<SalesReportScreen>
                 OutlinedButton.icon(
                   onPressed: onRetry,
                   icon: const Icon(Icons.refresh, size: 16),
-                  label: const Text('Retry'),
+                  label: Text(AppLocalizations.of(context)!.posRetry),
                 ),
               ],
             ),
@@ -1562,6 +1566,7 @@ class _WarehouseDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
     final bg = isDark ? AppColors.greyscaleColor[700]! : const Color(0xFFF9FAFB);
     final textColor = isDark ? Colors.white : const Color(0xFF374151);
@@ -1584,7 +1589,7 @@ class _WarehouseDropdown extends StatelessWidget {
           items: [
             DropdownMenuItem(
               value: 0,
-              child: Text('All Locations', style: TextStyle(color: textColor)),
+              child: Text(loc.allLocations, style: TextStyle(color: textColor)),
             ),
             ...warehouses.map((w) {
               final id = int.tryParse(w['id']?.toString() ?? '0') ?? 0;
@@ -1617,6 +1622,7 @@ class _TimePeriodToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final border = isDark ? AppColors.greyscaleColor[600]! : const Color(0xFFE5E7EB);
     final bg = isDark ? AppColors.greyscaleColor[700]! : const Color(0xFFF9FAFB);
     final activeColor = themeColor?.shade500 ?? const Color(0xFF733BEA);
@@ -1650,9 +1656,9 @@ class _TimePeriodToggle extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _pill('Weekly', 'weekly'),
+        _pill(loc.weekly, 'weekly'),
         const SizedBox(width: 6),
-        _pill('Monthly', 'monthly'),
+        _pill(loc.monthly, 'monthly'),
       ],
     );
   }

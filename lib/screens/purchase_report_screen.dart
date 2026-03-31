@@ -4,6 +4,7 @@
 */
 
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -225,9 +226,10 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
   
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Purchase Reports'),
+        title: Text(loc.purchaseReports),
         actions: kAppBarTrailingWithProfile,
         bottom: TabBar(
           controller: _tabController,
@@ -236,10 +238,10 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
           unselectedLabelColor: const Color(0xFF6B7280),
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          tabs: const [
-            Tab(text: 'Daily Purchase'),
-            Tab(text: 'Monthly Purchase'),
-            Tab(text: 'Purchase Report'),
+          tabs: [
+            Tab(text: loc.dailyPurchase),
+            Tab(text: loc.monthlyPurchase),
+            Tab(text: loc.purchaseReport),
           ],
         ),
       ),
@@ -352,7 +354,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
                   onPressed: _previousYear,
                 ),
                 Text(
-                  '$_currentYear Sale',
+                  '$_currentYear ${AppLocalizations.of(context)!.sale}',
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
@@ -429,15 +431,15 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
               ],
             ),
             const SizedBox(height: 12),
-            _buildMetricRow('Order Discount', orderDiscount),
-            _buildMetricRow('Product Tax', productTax),
-            _buildMetricRow('Order Tax', orderTax),
+            _buildMetricRow(AppLocalizations.of(context)!.orderDiscount, orderDiscount),
+            _buildMetricRow(AppLocalizations.of(context)!.productTax, productTax),
+            _buildMetricRow(AppLocalizations.of(context)!.orderTax, orderTax),
           ],
         ),
       ),
     );
   }
-  
+
   Widget _buildMonthSaleCard(String month, dynamic orderDiscount, dynamic productTax, dynamic orderTax, dynamic total) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -474,15 +476,15 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
               ],
             ),
             const SizedBox(height: 12),
-            _buildMetricRow('Order Discount', orderDiscount),
-            _buildMetricRow('Product Tax', productTax),
-            _buildMetricRow('Order Tax', orderTax),
+            _buildMetricRow(AppLocalizations.of(context)!.orderDiscount, orderDiscount),
+            _buildMetricRow(AppLocalizations.of(context)!.productTax, productTax),
+            _buildMetricRow(AppLocalizations.of(context)!.orderTax, orderTax),
           ],
         ),
       ),
     );
   }
-  
+
   Widget _buildMetricRow(String label, dynamic value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -533,6 +535,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
   // TAB 3 – Purchase Report
   // ================================================================
   Widget _buildPurchaseReportTab(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final themeColor = getThemeColor(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final border = isDark ? const Color(0xFF4B5563) : const Color(0xFFE5E7EB);
@@ -586,7 +589,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
                           ? const SizedBox(width: 16, height: 16,
                               child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                           : const Icon(Icons.search, size: 18),
-                      label: const Text('Get Report'),
+                      label: Text(loc.reportGetReport),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: themeColor?.shade500 ?? Colors.blue,
                         foregroundColor: Colors.white,
@@ -606,20 +609,20 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
         // Results
         Expanded(
           child: !_prSubmitted
-              ? const Center(child: Column(
+              ? Center(child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.search, size: 48, color: Color(0xFF9CA3AF)),
-                    SizedBox(height: 12),
-                    Text('Select a date range and tap "Get Report"',
-                        style: TextStyle(color: Color(0xFF9CA3AF))),
+                    const Icon(Icons.search, size: 48, color: Color(0xFF9CA3AF)),
+                    const SizedBox(height: 12),
+                    Text(loc.reportSelectDatePrompt,
+                        style: const TextStyle(color: Color(0xFF9CA3AF))),
                   ],
                 ))
               : _isLoadingPR
                   ? const Center(child: CircularProgressIndicator())
                   : _prItems.isEmpty
-                      ? const Center(child: Text('No products found.',
-                          style: TextStyle(color: Color(0xFF9CA3AF))))
+                      ? Center(child: Text(loc.reportNoProductsFoundShort,
+                          style: const TextStyle(color: Color(0xFF9CA3AF))))
                       : _buildPurchaseReportList(_prItems, isDark, border, cardBg, themeColor),
         ),
       ],
@@ -628,6 +631,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
 
   Widget _buildPurchaseReportList(List<Map<String, dynamic>> items,
       bool isDark, Color border, Color cardBg, dynamic themeColor) {
+    final loc = AppLocalizations.of(context)!;
     final totalAmt = items.fold<double>(
         0, (s, e) => s + (double.tryParse(e['purchased_amount']?.toString() ?? '0') ?? 0));
     final totalQty = items.fold<double>(
@@ -692,9 +696,9 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        _chip('Purchased Qty: $qty', isDark),
+                        _chip('${loc.purchasedQty}: $qty', isDark),
                         const SizedBox(width: 8),
-                        _chip('In Stock: $inStock', isDark),
+                        _chip('${loc.inStock}: $inStock', isDark),
                       ],
                     ),
                   ],
@@ -713,12 +717,12 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('${items.length} products',
+              Text(loc.reportProductsCount(items.length),
                   style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF))),
               Row(
                 children: [
-                  const Text('Total: ',
-                      style: TextStyle(fontSize: 13, color: Color(0xFF9CA3AF))),
+                  Text('${loc.total}: ',
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF))),
                   Text('\$${_formatCurrency(totalAmt)}',
                       style: TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 14,
@@ -726,7 +730,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
                             (isDark ? Colors.white : const Color(0xFF111827)),
                       )),
                   const SizedBox(width: 16),
-                  Text('Qty: ${totalQty.toStringAsFixed(0)}',
+                  Text('${loc.reportQty}: ${totalQty.toStringAsFixed(0)}',
                       style: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF))),
                 ],
               ),
@@ -768,6 +772,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
   }
 
   Widget _buildWarehouseDrop(bool isDark, Color border, Color cardBg) {
+    final loc = AppLocalizations.of(context)!;
     final textColor = isDark ? Colors.white : const Color(0xFF374151);
     return Container(
       height: 42,
@@ -785,7 +790,7 @@ class _PurchaseReportScreenState extends State<PurchaseReportScreen> with Single
           style: TextStyle(fontSize: 13, color: textColor),
           icon: const Icon(Icons.keyboard_arrow_down, size: 18, color: Color(0xFF9CA3AF)),
           items: [
-            DropdownMenuItem(value: 0, child: Text('All Locations', style: TextStyle(color: textColor))),
+            DropdownMenuItem(value: 0, child: Text(loc.allLocations, style: TextStyle(color: textColor))),
             ..._warehouses.map((w) {
               final id = int.tryParse(w['id']?.toString() ?? '0') ?? 0;
               return DropdownMenuItem(

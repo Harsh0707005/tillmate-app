@@ -3518,6 +3518,15 @@ class _DataTableScreenState extends State<DataTableScreen> {
 
   String _localizedListTitle(AppLocalizations loc) {
     final api = widget.apiUrl.toLowerCase();
+    if (api.contains('money-transfer-data') || api.contains('money-transfers')) {
+      return loc.moneyTransfer;
+    }
+    if (api.contains('tax-data') || api.contains('taxdata')) {
+      return loc.tax;
+    }
+    if (api.contains('account-data') || api.contains('accountdata')) {
+      return loc.accountList;
+    }
     if (api.contains('customer-data')) return loc.customerList;
     if (api.contains('supplier-data')) return loc.supplierList;
     if (api.contains('product-data')) return loc.productList;
@@ -3876,7 +3885,7 @@ class _DataTableScreenState extends State<DataTableScreen> {
               
               // For accounts, show account number and balance
               if (row['account_no'] != null && row['account_no'].toString().isNotEmpty) {
-                subtitle = 'A/C: ${stripTags(row['account_no'].toString())}';
+                subtitle = '${loc.accountNo}: ${stripTags(row['account_no'].toString())}';
               }
               
               if (row['total_balance'] != null) {
@@ -11383,11 +11392,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
+                               children: [
                                  Icon(Icons.add, color: Colors.white, size: 18),
                                  SizedBox(width: 8),
                                  Text(
-                                   "Add Money Transfer",
+                                   loc.addMoneyTransfer,
                                    style: TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,
@@ -11465,11 +11474,11 @@ class _DataTableScreenState extends State<DataTableScreen> {
                             ),
                             child: Row(
                                mainAxisSize: MainAxisSize.min,
-                               children: const [
+                               children: [
                                  Icon(Icons.add, color: Colors.white, size: 18),
                                  SizedBox(width: 8),
                                  Text(
-                                   "Add Tax",
+                                   loc.addTax,
                                    style: TextStyle(
                                      fontFamily: 'Public Sans',
                                      fontSize: 14,

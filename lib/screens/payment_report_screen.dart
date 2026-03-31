@@ -5,6 +5,7 @@
 
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -128,6 +129,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
   // ----------------------------------------------------------------
 
   void _showExportSheet() {
+    final loc = AppLocalizations.of(context)!;
     final box = _exportBtnKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
     final offset = box.localToGlobal(Offset.zero);
@@ -145,10 +147,10 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
         0,
       ),
       items: [
-        _menuItem('csv',   Icons.table_chart_outlined,    'Export as .CSV',  const Color(0xFF16A34A)),
-        _menuItem('xlsx',  Icons.grid_on_outlined,         'Export as .XLSX', const Color(0xFF0EA5E9)),
-        _menuItem('pdf',   Icons.picture_as_pdf_outlined,  'Export as .PDF',  const Color(0xFFDC2626)),
-        _menuItem('print', Icons.print_outlined,           'Print',           const Color(0xFF7C3AED)),
+        _menuItem('csv',   Icons.table_chart_outlined,    loc.exportAsCSV,  const Color(0xFF16A34A)),
+        _menuItem('xlsx',  Icons.grid_on_outlined,         loc.exportAsXLSX, const Color(0xFF0EA5E9)),
+        _menuItem('pdf',   Icons.picture_as_pdf_outlined,  loc.exportAsPDF,  const Color(0xFFDC2626)),
+        _menuItem('print', Icons.print_outlined,           loc.print,        const Color(0xFF7C3AED)),
       ],
     ).then((value) {
       switch (value) {
@@ -181,6 +183,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
   }
 
   Future<void> _exportCsv() async {
+    final exportFailedMsg = AppLocalizations.of(context)!.reportExportFailed;
     setState(() => _isExporting = true);
     try {
       final rows = _filtered;
@@ -212,7 +215,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
       debugPrint('CSV export error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Export failed')));
+            SnackBar(content: Text(exportFailedMsg)));
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -220,6 +223,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
   }
 
   Future<void> _exportXlsx() async {
+    final exportFailedMsg = AppLocalizations.of(context)!.reportExportFailed;
     setState(() => _isExporting = true);
     try {
       final rows = _filtered;
@@ -265,7 +269,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
       debugPrint('XLSX export error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Export failed')));
+            SnackBar(content: Text(exportFailedMsg)));
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -273,6 +277,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
   }
 
   Future<void> _exportPdf() async {
+    final exportFailedMsg = AppLocalizations.of(context)!.reportExportFailed;
     setState(() => _isExporting = true);
     try {
       final rows = _filtered;
@@ -326,7 +331,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
       debugPrint('PDF export error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Export failed')));
+            SnackBar(content: Text(exportFailedMsg)));
       }
     } finally {
       if (mounted) setState(() => _isExporting = false);
@@ -339,12 +344,13 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     final themeColor = getThemeColor(context);
     final filtered = _filtered;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Payment Report'),
+        title: Text(loc.paymentReport),
         actions: kAppBarTrailingWithProfile,
       ),
       body: Column(
@@ -392,7 +398,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
                         onChanged: (v) => setState(() => _searchQuery = v.toLowerCase()),
                         style: const TextStyle(fontSize: 13),
                         decoration: InputDecoration(
-                          hintText: 'Search report...',
+                          hintText: loc.reportSearchHint,
                           hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF9CA3AF)),
                           prefixIcon: const Icon(Icons.search, size: 18, color: Color(0xFF9CA3AF)),
                           suffixIcon: _searchQuery.isNotEmpty
@@ -447,7 +453,7 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
                                   Icon(Icons.output, size: 18, color: Colors.grey.shade700),
                                   const SizedBox(width: 6),
                                   Text(
-                                    'Export/Print',
+                                    loc.reportExportPrint,
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w500,
@@ -475,8 +481,8 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
                   : const Color(0xFFF9FAFB),
               child: Text(
                 _searchQuery.isEmpty
-                    ? '${_payments.length} record${_payments.length == 1 ? '' : 's'}'
-                    : '${filtered.length} of ${_payments.length} record${_payments.length == 1 ? '' : 's'}',
+                    ? loc.reportRecordsCount(_payments.length)
+                    : loc.reportRecordsOf(filtered.length, _payments.length),
                 style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
               ),
             ),
@@ -502,8 +508,8 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
                                     const SizedBox(height: 12),
                                     Text(
                                       _searchQuery.isNotEmpty
-                                          ? 'No results for "$_searchQuery"'
-                                          : 'No payments found',
+                                          ? loc.reportNoResults(_searchQuery)
+                                          : loc.reportNoPaymentsFound,
                                       style: const TextStyle(color: Color(0xFF9CA3AF)),
                                     ),
                                   ],
@@ -574,10 +580,10 @@ class _PaymentReportScreenState extends State<PaymentReportScreen> {
             Divider(height: 1,
                 color: isDark ? const Color(0xFF374151) : const Color(0xFFF3F4F6)),
             const SizedBox(height: 10),
-            _detailRow('Sale Reference', payment['sale_reference'], isDark),
-            _detailRow('Purchase Reference', payment['purchase_reference'], isDark),
-            _detailRow('Paid By', payment['paid_by'], isDark),
-            _detailRow('Created By', payment['created_by'], isDark),
+            _detailRow(AppLocalizations.of(context)!.saleReference, payment['sale_reference'], isDark),
+            _detailRow(AppLocalizations.of(context)!.purchaseReference, payment['purchase_reference'], isDark),
+            _detailRow(AppLocalizations.of(context)!.paidBy, payment['paid_by'], isDark),
+            _detailRow(AppLocalizations.of(context)!.createdBy, payment['created_by'], isDark),
           ],
         ),
       ),

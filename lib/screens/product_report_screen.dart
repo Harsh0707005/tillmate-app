@@ -5,6 +5,7 @@
 
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:tillmate/l10n/app_localizations.dart';
 import 'package:tillmate/utils/get_theme_color.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -198,6 +199,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
   }
 
   void _showExportMenu() {
+    final loc = AppLocalizations.of(context)!;
     final box = _exportBtnKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
     final offset = box.localToGlobal(Offset.zero);
@@ -215,10 +217,10 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
         0,
       ),
       items: [
-        _menuItem('csv',   Icons.table_chart_outlined,   'Export as .CSV',  const Color(0xFF16A34A)),
-        _menuItem('xlsx',  Icons.grid_on_outlined,        'Export as .XLSX', const Color(0xFF0EA5E9)),
-        _menuItem('pdf',   Icons.picture_as_pdf_outlined, 'Export as .PDF',  const Color(0xFFDC2626)),
-        _menuItem('print', Icons.print_outlined,          'Print',           const Color(0xFF7C3AED)),
+        _menuItem('csv',   Icons.table_chart_outlined,   loc.exportAsCSV,  const Color(0xFF16A34A)),
+        _menuItem('xlsx',  Icons.grid_on_outlined,        loc.exportAsXLSX, const Color(0xFF0EA5E9)),
+        _menuItem('pdf',   Icons.picture_as_pdf_outlined, loc.exportAsPDF,  const Color(0xFFDC2626)),
+        _menuItem('print', Icons.print_outlined,          loc.print,        const Color(0xFF7C3AED)),
       ],
     ).then((value) {
       switch (value) {
@@ -282,7 +284,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
       await Share.shareXFiles([XFile(file.path, mimeType: 'text/csv')], subject: 'Product Report');
     } catch (e) {
       debugPrint('CSV export error: $e');
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Export failed')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.reportExportFailed)));
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -317,7 +319,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
       );
     } catch (e) {
       debugPrint('XLSX export error: $e');
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Export failed')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.reportExportFailed)));
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -367,7 +369,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
       );
     } catch (e) {
       debugPrint('PDF export error: $e');
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Export failed')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.reportExportFailed)));
     } finally {
       if (mounted) setState(() => _isExporting = false);
     }
@@ -412,9 +414,10 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Product Report'),
+        title: Text(loc.productReport),
         actions: kAppBarTrailingWithProfile,
       ),
       body: Column(
@@ -476,7 +479,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
                             isExpanded: true,
                             icon: const Icon(Icons.arrow_drop_down),
                             items: [
-                              const DropdownMenuItem(value: '0', child: Text('All Warehouse')),
+                              DropdownMenuItem(value: '0', child: Text(loc.allWarehouse)),
                               ..._warehouses.map((w) => DropdownMenuItem(
                                 value: w['id'].toString(),
                                 child: Text(w['name']),
@@ -504,7 +507,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
                     Expanded(
                       child: TextField(
                         decoration: InputDecoration(
-                          hintText: 'Search products...',
+                          hintText: loc.productReportSearchHint,
                           prefixIcon: const Icon(Icons.search),
                           contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 12),
                           border: OutlineInputBorder(
@@ -539,7 +542,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
                                 children: [
                                   Icon(Icons.output, size: 18, color: Colors.grey.shade700),
                                   const SizedBox(width: 6),
-                                  Text('Export/Print', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey.shade700)),
+                                  Text(loc.reportExportPrint, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Colors.grey.shade700)),
                                   const SizedBox(width: 4),
                                   Icon(Icons.keyboard_arrow_down, size: 18, color: Colors.grey.shade600),
                                 ],
@@ -559,10 +562,10 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
                 : RefreshIndicator(
                     onRefresh: () => _fetchProductData(refresh: true),
                     child: _products.isEmpty
-                        ? const Center(
+                        ? Center(
                             child: Text(
-                              'No products found',
-                              style: TextStyle(color: Color(0xFF6B7280)),
+                              loc.productReportNoProducts,
+                              style: const TextStyle(color: Color(0xFF6B7280)),
                             ),
                           )
                         : ListView.builder(
@@ -595,7 +598,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
     final map = Map<String, dynamic>.from(product as Map);
     // Clean up name if it contains HTML like <br/>
     String name = (map['name'] ?? '').toString().replaceAll('<br/>', '\n').replaceAll('&amp;', '&').trim();
-    if (name.isEmpty) name = 'Unnamed product';
+    if (name.isEmpty) name = AppLocalizations.of(context)!.productReportUnnamed;
     final inStock = map['in_stock'];
     final category = map['category'] ?? '';
     final purchasedQty = map['purchased_qty'];
@@ -647,7 +650,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
-                      'Stock: ${inStock ?? 0}',
+                      '${AppLocalizations.of(context)!.inStock}: ${inStock ?? 0}',
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -670,10 +673,10 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
           children: [
             const Divider(color: Color(0xFFF3F4F6)),
             const SizedBox(height: 8),
-            _buildDetailRow('Purchased', '${purchasedQty ?? 0} (${_formatCurrency(purchasedAmount)})'),
-            _buildDetailRow('Sold', '${soldQty ?? 0} (${_formatCurrency(soldAmount)})'),
-            _buildDetailRow('Profit', _formatCurrency(profit)),
-            _buildDetailRow('Stock Worth', _formatCurrency(stockWorth)),
+            _buildDetailRow(AppLocalizations.of(context)!.purchased, '${purchasedQty ?? 0} (${_formatCurrency(purchasedAmount)})'),
+            _buildDetailRow(AppLocalizations.of(context)!.sold, '${soldQty ?? 0} (${_formatCurrency(soldAmount)})'),
+            _buildDetailRow(AppLocalizations.of(context)!.profit, _formatCurrency(profit)),
+            _buildDetailRow(AppLocalizations.of(context)!.stockWorth, _formatCurrency(stockWorth)),
           ],
         ),
       ),
